@@ -26,6 +26,7 @@ describe("users.viewer", () => {
       email: "seller@example.com",
       hasShop: false,
       ownsShop: false,
+      canCreateShop: true,
       status: "active",
       shopStatus: null,
       // Not migrated yet (no role): treated as a seller.
@@ -41,6 +42,7 @@ describe("users.viewer", () => {
     expect(await as(t, userId).query(api.users.viewer, {})).toMatchObject({
       hasShop: true,
       ownsShop: true,
+      canCreateShop: true,
       shopStatus: "active",
       shop: { role: "owner" },
       shops: [{ role: "owner", state: "active" }],

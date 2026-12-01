@@ -3,7 +3,7 @@ import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import * as seedModule from "./seed";
 import { findRoleByKey } from "./lib/roles";
-import { as, shopArgs, newTest } from "./lib/test.utils";
+import { as, sellerWithShop, shopArgs, newTest } from "./lib/test.utils";
 
 const setup = newTest;
 type T = ReturnType<typeof setup>;
@@ -195,6 +195,30 @@ describe("seed:superAdmin, unverified account (possible squatter)", () => {
     expect(await count(t, "users")).toBe(usersBefore);
     const actions = (await t.run((ctx) => ctx.db.query("auditLogs").collect())).map((l) => l.action);
     expect(actions).toEqual(["superAdmin.replaceUnverified", "superAdmin.seed"]);
+  });
+
+  test("replaceUnverified releases an invite the deleted account had claimed", async () => {
+    const t = setup();
+    const squatter = await insertUnverifiedAccount(t, "boss@example.com");
+    const { userId: ownerId, shopId } = await sellerWithShop(t, "owner@example.com");
+    const inviteId = await t.run((ctx) =>
+      ctx.db.insert("shopInvites", {
+        shopId,
+        role: "viewer",
+        tokenHash: "hash",
+        language: "en",
+        createdBy: ownerId,
+        expiresAt: Date.now() + 86_400_000,
+        status: "pending",
+        claimedBy: squatter,
+        claimedAt: Date.now(),
+      }),
+    );
+    await t.run((ctx) => ctx.db.patch("users", squatter, { signedUpWithInvite: inviteId }));
+    await seed(t, "boss@example.com", { replaceUnverified: true, force: true });
+    const invite = await t.run((ctx) => ctx.db.get("shopInvites", inviteId));
+    expect(invite?.claimedBy).toBeUndefined();
+    expect(invite?.claimedAt).toBeUndefined();
   });
 
   test("replaceUnverified refuses an account that owns a shop, keeping it", async () => {

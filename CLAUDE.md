@@ -164,10 +164,23 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   (32 random bytes; only its SHA-256 is stored; shown once — "New link"
   rotates it), `INVITE_TTL_DAYS` (7), anyone holding it may accept.
   Optional email through `sendEmail` (`emails/teamInvite.ts`, template
-  `teamInvite`, owner-picked language), limited by `teamInvite`. A valid
-  invite lets its person sign up while public sign-up is closed (`invite`
-  sign-up param → `users.pendingInvite`, read and cleared in
-  `setUpNewAccount`). Login / signup accept a safe internal `?next=`
+  `teamInvite`, owner-picked language). Limits: pending invites never
+  exceed the free seats (`seatsUsed`), and `teamInvite` (a burst of 5, then
+  3 an hour per shop). A usable invite lets **one** person sign up while
+  public sign-up is closed (`invite` sign-up param → `users.pendingInvite`,
+  read and cleared in `setUpNewAccount`): the new account **claims** it
+  (`shopInvites.claimedBy`, `users.signedUpWithInvite`, same transaction),
+  so the link creates no other account (`INVITE_CLAIMED`) and only that
+  account may accept it; "New link" (`renewInvite`) releases the claim.
+  `signupAllowed` (`lib/accounts.ts`) is the one rule and gives the reason
+  from the token only (`INVITE_EXPIRED / USED / REVOKED / CLAIMED /
+  INVALID`, else `SIGNUP_DISABLED`); with sign-up open nothing is recorded.
+  While sign-up is closed, an account that came in through an invite can't
+  open a shop: `canOpenShop` (checked by `shops.create` →
+  `SHOP_CREATION_CLOSED`, and `users.viewer.canCreateShop`, which hides
+  onboarding / "Create your own shop"); existing accounts and admins are
+  unaffected. The join page explains expired, cancelled, used and taken
+  links. Login / signup accept a safe internal `?next=`
   (`nextParam`). `join` is in `RESERVED_SLUGS`.
 - A person can belong to several shops: the header's `ShopSwitcher`
   (`team.switchShop`, usable shops only; also "Create your own shop" and

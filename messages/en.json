@@ -135,7 +135,10 @@
     "INVITE_USED": "This invite link was already used. Ask the shop owner for a new one.",
     "ALREADY_MEMBER": "You're already in this shop's team.",
     "INVITE_OWN_SHOP": "This is your own shop: you already have full access.",
-    "INVITE_RATE_LIMITED": "Too many invites in a short time. Try again in a few minutes.",
+    "INVITE_RATE_LIMITED": "Too many invites in a short time. Try again in an hour.",
+    "INVITE_CLAIMED": "This invite link was already used to create an account. Ask the shop owner for a new one.",
+    "INVITE_REVOKED": "This invite was cancelled by the shop owner. Ask them for a new one.",
+    "SHOP_CREATION_CLOSED": "Opening a new shop is closed for now. Your account can join the shop that invited you.",
     "COST_PRICE_INVALID": "Enter a valid cost price (0 or more).",
     "PRODUCT_CODE_INVALID": "Use 2 to 16 letters, numbers or dashes for the product code.",
     "PRODUCT_CODE_TAKEN": "Another product already uses this code."
@@ -271,7 +274,10 @@
     "subtitle": "You can change all of this later in your shop settings.",
     "submit": "Create my shop",
     "creating": "Creating…",
-    "created": "Your shop is ready!"
+    "created": "Your shop is ready!",
+    "closedTitle": "Opening a new shop is closed for now",
+    "closedBody": "Your account was created with a team invite, so for now it can only join the shop that invited you. Open your invite link to join it.",
+    "closedAction": "Go to Vano"
   },
   "ShopForm": {
     "sectionShop": "Your shop",
@@ -3667,6 +3673,10 @@
       "usedBody": "Each invite link works once. Ask the shop owner for a new link.",
       "expiredTitle": "This invite has expired",
       "expiredBody": "Ask the shop owner for a new link.",
+      "revokedTitle": "This invite was cancelled",
+      "revokedBody": "The shop owner cancelled this invite. Ask them for a new link.",
+      "claimedTitle": "This invite link is already taken",
+      "claimedBody": "It was used to create another account, and each link works for one person only. Ask the shop owner for a new link.",
       "goDashboard": "Go to Vano",
       "ownShop": "This is your own shop: you already have full access.",
       "alreadyMember": "You're already in this team: open the dashboard",

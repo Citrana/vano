@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { query } from "./_generated/server";
 import { accessOf, isAdmin } from "./lib/access";
+import { canOpenShop } from "./lib/accounts";
 import { getCurrentUserOrNull } from "./lib/auth";
 import { urlOf } from "./lib/images";
 import { roleKeyValidator } from "./lib/permissions";
@@ -36,6 +37,11 @@ export const viewer = query({
       hasShop: v.boolean(),
       /** Owns a shop (onboarding creates one only if not). */
       ownsShop: v.boolean(),
+      /**
+       * May open a shop (`canOpenShop`): false for an account that came in
+       * through an invite while public sign-up is closed.
+       */
+      canCreateShop: v.boolean(),
       status: statusValidator,
       shopStatus: v.union(statusValidator, v.null()),
       /** Built-in role key, or null for a custom role. */
@@ -73,6 +79,7 @@ export const viewer = query({
       email: user.email ?? null,
       hasShop: current !== null,
       ownsShop: shops.some((s) => s.role === "owner"),
+      canCreateShop: await canOpenShop(ctx, user, access),
       status: user.status ?? "active",
       shopStatus: current === null ? null : (current.shop.status ?? "active"),
       // Not migrated yet (no role) = seller, like `accessOf`.

@@ -37,9 +37,10 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
    */
   /**
    * Team invites created or renewed (CLAUDE.md "Team accounts"), per shop:
-   * a burst of 10, then 30 an hour (each may send an email).
+   * a burst of 5, then 3 an hour (each may send an email). On top of the
+   * seats: pending invites never exceed the plan's free member slots.
    */
-  teamInvite: { kind: "token bucket", rate: 30, period: HOUR, capacity: 10 },
+  teamInvite: { kind: "token bucket", rate: 3, period: HOUR, capacity: 5 },
   resetCodeCheck: { kind: "token bucket", rate: AUTH_MAX_FAILED_PER_HOUR, period: HOUR, capacity: AUTH_MAX_FAILED_PER_HOUR },
   /**
    * Sign-up attempts per email address, new or already registered (the

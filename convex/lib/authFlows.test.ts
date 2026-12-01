@@ -9,7 +9,7 @@ const ok = { userId: "u1" as never };
 type Base = (params: Record<string, unknown>) => Promise<typeof ok | null>;
 type State = Awaited<ReturnType<SignupDeps["state"]>>;
 
-function setup(base: Base, state: State = { allowed: true, account: null }) {
+function setup(base: Base, state: State = { refusal: null, account: null }) {
   let clock = 0;
   const sleeps: number[] = [];
   const consumeResetSend = vi.fn(async () => {});
@@ -46,7 +46,7 @@ describe("guardAuthorize: signUp never reveals an existing account", () => {
   });
 
   test("a registered email gets the same answer and time, and its owner an email instead of a code", async () => {
-    const s: ReturnType<typeof setup> = setup(async () => ok, { allowed: true, account: { verified: true } });
+    const s: ReturnType<typeof setup> = setup(async () => ok, { refusal: null, account: { verified: true } });
     s.signup.sendAccountExists.mockImplementation(async () => {
       s.tick(300);
     });
@@ -59,7 +59,7 @@ describe("guardAuthorize: signUp never reveals an existing account", () => {
   });
 
   test("someone else's pending account gets the email too", async () => {
-    const s = setup(async () => ok, { allowed: true, account: { verified: false } });
+    const s = setup(async () => ok, { refusal: null, account: { verified: false } });
     expect(await s.guarded(signUpParams, ctx)).toBeNull();
     expect(s.signup.passwordMatches).toHaveBeenCalledWith(ctx, "a@x.com", "password1");
     expect(s.signup.sendAccountExists).toHaveBeenCalledOnce();
@@ -67,7 +67,7 @@ describe("guardAuthorize: signUp never reveals an existing account", () => {
   });
 
   test("signing up again on your own pending account is a resend (a new code)", async () => {
-    const s = setup(async () => null, { allowed: true, account: { verified: false } });
+    const s = setup(async () => null, { refusal: null, account: { verified: false } });
     s.signup.passwordMatches.mockResolvedValueOnce(true);
     expect(await s.guarded(signUpParams, ctx)).toBeNull();
     expect(s.base).toHaveBeenCalledWith({ ...signUpParams, email: "a@x.com", flow: "signIn" }, ctx);
@@ -83,7 +83,7 @@ describe("guardAuthorize: signUp never reveals an existing account", () => {
   });
 
   test("the attempt budget is taken first, for every address", async () => {
-    const s = setup(async () => null, { allowed: true, account: { verified: true } });
+    const s = setup(async () => null, { refusal: null, account: { verified: true } });
     s.signup.consumeAttempt.mockRejectedValueOnce(new Error("CODE_RATE_LIMITED"));
     await expect(s.guarded(signUpParams, ctx)).rejects.toThrow("CODE_RATE_LIMITED");
     expect(s.signup.consumeAttempt).toHaveBeenCalledWith(ctx, "a@x.com");
@@ -91,13 +91,17 @@ describe("guardAuthorize: signUp never reveals an existing account", () => {
     expect(s.signup.sendAccountExists).not.toHaveBeenCalled();
   });
 
-  test("closed sign-up is refused alike for new and registered emails", async () => {
+  test("closed sign-up (or an unusable invite) is refused alike for new and registered emails", async () => {
     for (const account of [null, { verified: true }]) {
-      const s = setup(async () => null, { allowed: false, account });
+      const s = setup(async () => null, { refusal: "SIGNUP_DISABLED", account });
       await expect(s.guarded(signUpParams, ctx)).rejects.toThrow(/SIGNUP_DISABLED/);
       expect(s.base).not.toHaveBeenCalled();
       expect(s.signup.sendAccountExists).not.toHaveBeenCalled();
       expect(s.sleeps).toEqual([SIGNUP_MIN_RESPONSE_MS]);
+
+      const claimed = setup(async () => null, { refusal: "INVITE_CLAIMED", account });
+      await expect(claimed.guarded(signUpParams, ctx)).rejects.toThrow(/INVITE_CLAIMED/);
+      expect(claimed.signup.sendAccountExists).not.toHaveBeenCalled();
     }
   });
 

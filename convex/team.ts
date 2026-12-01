@@ -143,7 +143,9 @@ export const overview = sellerQuery({
 
 /**
  * Creates a one-time invite link. The token is returned once (only its
- * hash is stored); with an email, Vano also sends it there.
+ * hash is stored); with an email, Vano also sends it there. Limited by the
+ * free seats (pending invites count) and `teamInvite` (a burst of 5, then
+ * 3 an hour per shop).
  */
 export const createInvite = sellerMutation({
   permission: PERMISSION,
@@ -196,7 +198,13 @@ export const renewInvite = sellerMutation({
     const { ok } = await rateLimiter.limit(ctx, "teamInvite", { key: shop._id });
     if (!ok) fail("INVITE_RATE_LIMITED");
     const { token, tokenHash } = await newInviteToken();
-    await ctx.db.patch("shopInvites", inviteId, { tokenHash, expiresAt: now + INVITE_TTL_MS });
+    // A fresh link: whoever claimed the old one has no hold on this one.
+    await ctx.db.patch("shopInvites", inviteId, {
+      tokenHash,
+      expiresAt: now + INVITE_TTL_MS,
+      claimedBy: undefined,
+      claimedAt: undefined,
+    });
     const emailSent = invite.email
       ? await sendTeamInviteEmail(ctx, {
           to: invite.email,
@@ -324,7 +332,8 @@ export const invitePreview = query({
   returns: v.union(
     v.object({ state: v.literal("invalid") }),
     v.object({
-      state: v.union(v.literal("pending"), v.literal("used"), v.literal("revoked")),
+      /** `claimed`: the link already created another account (only that account may join). */
+      state: v.union(v.literal("pending"), v.literal("used"), v.literal("revoked"), v.literal("claimed")),
       shopName: v.string(),
       logoUrl: v.union(v.string(), v.null()),
       role: teamRoleValidator,
@@ -351,8 +360,14 @@ export const invitePreview = query({
           : (await findMember(ctx, shop._id, userId))
             ? ("member" as const)
             : null;
+    const claimedByOther = invite.claimedBy !== undefined && invite.claimedBy !== userId;
     return {
-      state: invite.status === "accepted" ? ("used" as const) : invite.status,
+      state:
+        invite.status === "accepted"
+          ? ("used" as const)
+          : invite.status === "pending" && claimedByOther
+            ? ("claimed" as const)
+            : invite.status,
       shopName: shop.name,
       logoUrl: await urlOf(ctx, shop.logoId),
       role: invite.role,
@@ -378,9 +393,11 @@ export const acceptInvite = accountMutation({
     if (!invite || !shop) fail("INVITE_INVALID");
     const state = inviteStateAt(invite, now);
     if (state === "used") fail("INVITE_USED");
-    if (state === "revoked") fail("INVITE_INVALID");
+    if (state === "revoked") fail("INVITE_REVOKED");
     if (state === "expired") fail("INVITE_EXPIRED");
     if (shop.ownerId === ctx.user._id) fail("INVITE_OWN_SHOP");
+    // A link that created an account while sign-up was closed is that account's.
+    if (invite.claimedBy !== undefined && invite.claimedBy !== ctx.user._id) fail("INVITE_CLAIMED");
     if (await findMember(ctx, shop._id, ctx.user._id)) fail("ALREADY_MEMBER");
     await requireCan(ctx, shop, { kind: "addMember", seats: await seatsUsed(ctx, shop._id, now, invite._id) });
 
