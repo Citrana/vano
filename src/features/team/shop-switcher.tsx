@@ -102,7 +102,7 @@ export function ShopSwitcher() {
           })}
         </DropdownMenuGroup>
         {current.role !== "owner" || !viewer.ownsShop ? <DropdownMenuSeparator /> : null}
-        {viewer.ownsShop ? null : (
+        {viewer.ownsShop || !viewer.canCreateShop ? null : (
           <DropdownMenuItem onClick={() => router.push("/onboarding")}>
             <PlusIcon />
             {t("createOwn")}

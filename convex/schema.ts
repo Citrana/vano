@@ -96,6 +96,12 @@ export default defineSchema({
      * by `setUpNewAccount` so an invite works while sign-up is closed.
      */
     pendingInvite: v.optional(v.string()),
+    /**
+     * The invite that let this account in while public sign-up was closed
+     * (CLAUDE.md "Team accounts"): such an account can only join that shop,
+     * not open its own, until sign-up opens (`canOpenShop`).
+     */
+    signedUpWithInvite: v.optional(v.id("shopInvites")),
   })
     .index("email", ["email"])
     .index("phone", ["phone"])
@@ -386,8 +392,16 @@ export default defineSchema({
     acceptedAt: v.optional(v.number()),
     /** When it was accepted, revoked or (for cleanup) when it expired. */
     endedAt: v.optional(v.number()),
+    /**
+     * The account created with this link while public sign-up was closed:
+     * the link can't create another account, and only this one may accept
+     * it. Cleared by "New link" (`renewInvite`).
+     */
+    claimedBy: v.optional(v.id("users")),
+    claimedAt: v.optional(v.number()),
   })
     .index("by_tokenHash", ["tokenHash"])
+    .index("by_claimedBy", ["claimedBy"])
     .index("by_shopId_and_status", ["shopId", "status"])
     .index("by_status_and_expiresAt", ["status", "expiresAt"])
     .index("by_status_and_endedAt", ["status", "endedAt"]),

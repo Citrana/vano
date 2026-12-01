@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { isAdmin, type Access } from "./access";
 import { fail } from "./errors";
 import { onUserCreated, onUserDeleted } from "./platformStats";
 import { ensureBuiltInRoles, findRoleByKey } from "./roles";
@@ -31,56 +32,93 @@ export async function assignSellerRoleIfMissing(
   await ctx.db.patch("users", userId, { roleId: seller, status: user.status ?? "active" });
 }
 
+/** Why a sign-up is refused: the code the screen shows (depends on the token, never on the email). */
+export type SignupRefusal =
+  | "SIGNUP_DISABLED"
+  | "INVITE_INVALID"
+  | "INVITE_EXPIRED"
+  | "INVITE_USED"
+  | "INVITE_REVOKED"
+  | "INVITE_CLAIMED";
+
+export type SignupPermission =
+  | { allowed: true; via: "open" }
+  | { allowed: true; via: "invite"; invite: Doc<"shopInvites"> }
+  | { allowed: true; via: "bypass"; bypass: Doc<"signupBypasses"> }
+  | { allowed: false; refusal: SignupRefusal };
+
 /**
  * Whether a new account may be created for `email` (CLAUDE.md "Roles &
- * permissions"): public sign-up is open, or a valid team invite comes with
- * it, or the terminal seed command left a live one-time permission for it.
- * Read-only: shared by `assertSignupAllowed` (account creation) and the
- * sign-up guard (`authSignup.signupState`), which must give the same
- * answer for registered and new emails. Returns the bypass row to use up.
+ * permissions", "Team accounts"): public sign-up is open (then nothing
+ * else matters), or a usable team invite comes with it, or the terminal
+ * seed command left a live one-time permission for it. An invite is
+ * one-time: once a new account claimed it, it lets no other account in
+ * (the claimer itself still passes, e.g. resending its code). Read-only:
+ * shared by `assertSignupAllowed` (account creation) and the sign-up guard
+ * (`authSignup.signupState`), which must answer registered and new emails
+ * alike.
  */
 export async function signupAllowed(
   ctx: QueryCtx,
   email: string | undefined,
-  invite: string | undefined,
+  token: string | undefined,
   now: number,
-): Promise<{ allowed: false } | { allowed: true; bypass: Doc<"signupBypasses"> | null }> {
-  if ((await readSettings(ctx)).signupEnabled) return { allowed: true, bypass: null };
-  // A valid team invite lets that person in (CLAUDE.md "Team accounts").
-  // It isn't used up here: joining is still `team.acceptInvite`.
-  if (invite !== undefined && (await inviteStillValid(ctx, invite, now))) return { allowed: true, bypass: null };
+): Promise<SignupPermission> {
+  if ((await readSettings(ctx)).signupEnabled) return { allowed: true, via: "open" };
+  const invite = token === undefined ? null : await inviteForSignup(ctx, token, email, now);
+  if (invite && "invite" in invite) return { allowed: true, via: "invite", invite: invite.invite };
   const bypass = email
     ? await ctx.db
         .query("signupBypasses")
         .withIndex("by_email", (q) => q.eq("email", email))
         .first()
     : null;
-  return bypass && bypass.expiresAt >= now ? { allowed: true, bypass } : { allowed: false };
+  if (bypass && bypass.expiresAt >= now) return { allowed: true, via: "bypass", bypass };
+  return { allowed: false, refusal: invite?.refusal ?? "SIGNUP_DISABLED" };
 }
 
-/**
- * While public sign-up is closed, refuses a new account (`signupAllowed`)
- * and uses up the seed command's one-time permission. Throwing aborts the
- * transaction, so the account is never created.
- */
-async function assertSignupAllowed(
-  ctx: MutationCtx,
+/** The invite behind a sign-up token, or why it can't let an account in. */
+async function inviteForSignup(
+  ctx: QueryCtx,
+  token: string,
   email: string | undefined,
-  pendingInvite: string | undefined,
-): Promise<void> {
-  const result = await signupAllowed(ctx, email, pendingInvite, Date.now());
-  if (!result.allowed) fail("SIGNUP_DISABLED");
-  if (result.bypass) await ctx.db.delete("signupBypasses", result.bypass._id);
-}
-
-async function inviteStillValid(ctx: QueryCtx, token: string, now: number): Promise<boolean> {
-  if (!isInviteToken(token)) return false;
+  now: number,
+): Promise<{ invite: Doc<"shopInvites"> } | { refusal: SignupRefusal }> {
+  if (!isInviteToken(token)) return { refusal: "INVITE_INVALID" };
   const tokenHash = await sha256Hex(token);
   const invite = await ctx.db
     .query("shopInvites")
     .withIndex("by_tokenHash", (q) => q.eq("tokenHash", tokenHash))
     .unique();
-  return invite !== null && inviteStateAt(invite, now) === "valid";
+  if (invite === null) return { refusal: "INVITE_INVALID" };
+  const state = inviteStateAt(invite, now);
+  if (state === "used") return { refusal: "INVITE_USED" };
+  if (state === "revoked") return { refusal: "INVITE_REVOKED" };
+  if (state === "expired") return { refusal: "INVITE_EXPIRED" };
+  if (invite.claimedBy !== undefined) {
+    const claimer = await ctx.db.get("users", invite.claimedBy);
+    if (!claimer || claimer.email !== email) return { refusal: "INVITE_CLAIMED" };
+  }
+  return { invite };
+}
+
+/**
+ * While public sign-up is closed, refuses a new account (`signupAllowed`),
+ * uses up the seed command's one-time permission, and records which invite
+ * let the account in: the invite is claimed by it (no other account can
+ * use the link) and the account is marked (`signedUpWithInvite`, it can't
+ * open a shop while sign-up stays closed, `canOpenShop`). Same transaction
+ * as the account, so two sign-ups with one link can't both claim it.
+ * Throwing aborts it: the account is never created.
+ */
+async function assertSignupAllowed(ctx: MutationCtx, user: Doc<"users">): Promise<void> {
+  const result = await signupAllowed(ctx, user.email, user.pendingInvite, Date.now());
+  if (!result.allowed) fail(result.refusal);
+  if (result.via === "bypass") await ctx.db.delete("signupBypasses", result.bypass._id);
+  if (result.via === "invite" && result.invite.claimedBy === undefined) {
+    await ctx.db.patch("shopInvites", result.invite._id, { claimedBy: user._id, claimedAt: Date.now() });
+    await ctx.db.patch("users", user._id, { signedUpWithInvite: result.invite._id });
+  }
 }
 
 /**
@@ -90,13 +128,23 @@ async function inviteStillValid(ctx: QueryCtx, token: string, now: number): Prom
  */
 export async function setUpNewAccount(ctx: MutationCtx, userId: Id<"users">): Promise<void> {
   const created = await ctx.db.get("users", userId);
-  if (created && created.roleId === undefined) {
-    await assertSignupAllowed(ctx, created.email, created.pendingInvite);
-  }
+  if (created && created.roleId === undefined) await assertSignupAllowed(ctx, created);
   if (created?.pendingInvite !== undefined) await ctx.db.patch("users", userId, { pendingInvite: undefined });
   await assignSellerRoleIfMissing(ctx, userId);
   const user = await ctx.db.get("users", userId);
   if (user) await onUserCreated(ctx, user);
+}
+
+/**
+ * Whether this account may open its own shop (CLAUDE.md "Team accounts"):
+ * an account that came in through an invite while public sign-up was
+ * closed can only join that shop until sign-up opens. Everyone else
+ * (existing accounts, admins) is unaffected. The one rule, used by
+ * `shops.create` and `users.viewer` (`canCreateShop`).
+ */
+export async function canOpenShop(ctx: QueryCtx, user: Doc<"users">, access: Access): Promise<boolean> {
+  if (user.signedUpWithInvite === undefined || isAdmin(access)) return true;
+  return (await readSettings(ctx)).signupEnabled;
 }
 
 /** Before every new session (sign-in or sign-up): suspended users can't log in. */
@@ -164,6 +212,12 @@ export async function deleteUnverifiedAccount(ctx: MutationCtx, userId: Id<"user
       await ctx.db.delete("authVerificationCodes", code._id);
     }
     await ctx.db.delete("authAccounts", login._id);
+  }
+  // An invite it claimed works again for its real invitee.
+  for await (const invite of ctx.db
+    .query("shopInvites")
+    .withIndex("by_claimedBy", (q) => q.eq("claimedBy", userId))) {
+    await ctx.db.patch("shopInvites", invite._id, { claimedBy: undefined, claimedAt: undefined });
   }
   await revokeSessions(ctx, userId);
   await onUserDeleted(ctx, user);

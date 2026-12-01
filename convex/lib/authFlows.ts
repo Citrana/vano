@@ -1,4 +1,5 @@
 import type { ConvexCredentialsConfig } from "@convex-dev/auth/server";
+import type { SignupRefusal } from "./accounts";
 import { RESET_MIN_RESPONSE_MS, SIGNIN_FAILURE_MIN_MS, SIGNUP_MIN_RESPONSE_MS } from "./authCodes";
 import { normalizeEmail, passwordProblem } from "./credentials";
 import { fail } from "./errors";
@@ -33,12 +34,15 @@ type AuthorizeCtx = Parameters<Authorize>[1];
 export type SignupDeps = {
   /** Takes one attempt from the address's `signupAttempt` budget; throws CODE_RATE_LIMITED. */
   consumeAttempt: (ctx: AuthorizeCtx, email: string) => Promise<void>;
-  /** Whether sign-up is allowed for this email (open / invite / seed) and its existing account, if any. */
+  /**
+   * Null when sign-up is allowed for this email (open / usable invite / seed), else the
+   * refusal code (from the token only), and its existing account, if any.
+   */
   state: (
     ctx: AuthorizeCtx,
     email: string,
     invite: string | undefined,
-  ) => Promise<{ allowed: boolean; account: null | { verified: boolean } }>;
+  ) => Promise<{ refusal: SignupRefusal | null; account: null | { verified: boolean } }>;
   /** True when the password opens this (unverified) account. */
   passwordMatches: (ctx: AuthorizeCtx, email: string, password: string) => Promise<boolean>;
   /** Emails the owner "you already have an account" (same budget and errors as a code email). */
@@ -104,8 +108,8 @@ export function guardAuthorize(base: Authorize, deps: FlowGuardDeps): Authorize 
     const invite = typeof params.invite === "string" && isInviteToken(params.invite) ? params.invite : undefined;
 
     return await atLeast(SIGNUP_MIN_RESPONSE_MS, async () => {
-      const { allowed, account } = await deps.signup.state(ctx, email, invite);
-      if (!allowed) fail("SIGNUP_DISABLED");
+      const { refusal, account } = await deps.signup.state(ctx, email, invite);
+      if (refusal !== null) fail(refusal);
       if (account === null) {
         try {
           return await base({ ...params, email }, ctx);

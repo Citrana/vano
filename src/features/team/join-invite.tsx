@@ -19,8 +19,10 @@ import { RoleBadge } from "./role-label"
 /**
  * The join page of a team invite: the shop, the role and what it allows;
  * signed out → sign in / create an account (they come back here); signed
- * in → "Join {shop}". The invite works once; joining switches the seller
- * screens to the shop.
+ * in → "Join {shop}". The invite works once (and, if it created an account
+ * while sign-up was closed, only for that account); joining switches the
+ * seller screens to the shop. Expired, cancelled, used and taken links each
+ * explain themselves.
  */
 export function JoinInvite({ token }: { token: string }) {
   const t = useTranslations("Team.join")
@@ -37,16 +39,19 @@ export function JoinInvite({ token }: { token: string }) {
 
   if (preview === undefined || isLoading) return <LoadingState className="min-h-[40vh]" />
 
+  // Every unusable link says why (CLAUDE.md "Team accounts").
   const unusable =
     preview.state === "invalid"
       ? "invalid"
       : preview.state === "used"
         ? "used"
         : preview.state === "revoked"
-          ? "invalid"
-          : preview.expiresAt <= now
-            ? "expired"
-            : null
+          ? "revoked"
+          : preview.state === "claimed"
+            ? "claimed"
+            : preview.expiresAt <= now
+              ? "expired"
+              : null
   if (preview.state === "invalid" || unusable) {
     return (
       <EmptyState

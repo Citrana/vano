@@ -3,7 +3,18 @@ import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { setUpNewAccount } from "./lib/accounts";
 import { TEAM_ROLES, type TeamRole } from "./lib/team";
-import { as, insertUser, newTest, productArgs, sellerWithShop, setSubscription, storeFile, type T } from "./lib/test.utils";
+import {
+  as,
+  builtInRoles,
+  insertUser,
+  newTest,
+  productArgs,
+  sellerWithShop,
+  setSubscription,
+  shopArgs,
+  storeFile,
+  type T,
+} from "./lib/test.utils";
 
 const DAY = 86_400_000;
 
@@ -73,7 +84,7 @@ describe("invites", () => {
 
     const revoked = await invite(owner);
     await owner.mutation(api.team.revokeInvite, { inviteId: revoked.inviteId });
-    await expect(as(t, someone).mutation(api.team.acceptInvite, { token: revoked.token })).rejects.toThrow(/INVITE_INVALID/);
+    await expect(as(t, someone).mutation(api.team.acceptInvite, { token: revoked.token })).rejects.toThrow(/INVITE_REVOKED/);
 
     await expect(as(t, someone).mutation(api.team.acceptInvite, { token: "nope" })).rejects.toThrow(/INVITE_INVALID/);
     expect(await t.query(api.team.invitePreview, { token: "nope" })).toEqual({ state: "invalid" });
@@ -158,6 +169,162 @@ describe("invites", () => {
     const user = await t.run((ctx) => ctx.db.get("users", invited));
     expect(user?.roleId).toBeDefined();
     expect(user?.pendingInvite).toBeUndefined();
+  });
+});
+
+/** Closes (or opens) public sign-up, as the admin setting does. */
+async function setSignup(t: T, signupEnabled: boolean) {
+  await t.run(async (ctx) => {
+    const row = await ctx.db.query("platformSettings").first();
+    if (row) await ctx.db.patch("platformSettings", row._id, { signupEnabled });
+    else await ctx.db.insert("platformSettings", { signupEnabled });
+  });
+}
+
+/** A new account created the way Convex Auth does (user row, then `setUpNewAccount`). */
+async function signUpWith(t: T, email: string, token?: string): Promise<Id<"users">> {
+  return await t.run(async (ctx) => {
+    const userId = await ctx.db.insert("users", { email, ...(token ? { pendingInvite: token } : {}) });
+    await setUpNewAccount(ctx, userId);
+    return userId;
+  });
+}
+
+const inviteRow = (t: T, inviteId: Id<"shopInvites">) => t.run((ctx) => ctx.db.get("shopInvites", inviteId));
+const userRow = (t: T, userId: Id<"users">) => t.run((ctx) => ctx.db.get("users", userId));
+
+describe("invite sign-up while public sign-up is closed", () => {
+  test("a link creates one account: the second sign-up with it is refused", async () => {
+    const t = newTest();
+    const { owner } = await businessShop(t);
+    const { token, inviteId } = await invite(owner, "viewer");
+    await setSignup(t, false);
+
+    const first = await signUpWith(t, "first@example.com", token);
+    expect(await inviteRow(t, inviteId)).toMatchObject({ claimedBy: first, claimedAt: expect.any(Number) });
+    expect(await userRow(t, first)).toMatchObject({ signedUpWithInvite: inviteId });
+    expect((await userRow(t, first))?.pendingInvite).toBeUndefined();
+
+    await expect(signUpWith(t, "second@example.com", token)).rejects.toThrow(/INVITE_CLAIMED/);
+    const users = await t.run((ctx) => ctx.db.query("users").withIndex("email", (q) => q.eq("email", "second@example.com")).collect());
+    expect(users).toEqual([]);
+  });
+
+  test("only the account that claimed the link can accept it; others see it's taken", async () => {
+    const t = newTest();
+    const { owner, shopId } = await businessShop(t);
+    const { token } = await invite(owner, "viewer");
+    await setSignup(t, false);
+    const claimer = await signUpWith(t, "first@example.com", token);
+
+    const existing = await insertUser(t, "existing@example.com");
+    expect(await as(t, existing).query(api.team.invitePreview, { token })).toMatchObject({ state: "claimed" });
+    expect(await t.query(api.team.invitePreview, { token })).toMatchObject({ state: "claimed" });
+    await expect(as(t, existing).mutation(api.team.acceptInvite, { token })).rejects.toThrow(/INVITE_CLAIMED/);
+
+    expect(await as(t, claimer).query(api.team.invitePreview, { token })).toMatchObject({ state: "pending" });
+    expect(await as(t, claimer).mutation(api.team.acceptInvite, { token })).toBe(shopId);
+  });
+
+  test("an invited account can't open a shop while sign-up is closed, and can once it opens", async () => {
+    const t = newTest();
+    const { owner } = await businessShop(t);
+    const { token } = await invite(owner, "viewer");
+    await setSignup(t, false);
+    const invited = await signUpWith(t, "first@example.com", token);
+    const me = as(t, invited);
+
+    expect(await me.query(api.users.viewer, {})).toMatchObject({ canCreateShop: false });
+    await expect(me.mutation(api.shops.create, shopArgs({ slug: "my-own-shop" }))).rejects.toThrow(/SHOP_CREATION_CLOSED/);
+    expect(await t.run((ctx) => ctx.db.query("shops").withIndex("by_ownerId", (q) => q.eq("ownerId", invited)).first())).toBeNull();
+
+    await setSignup(t, true);
+    expect(await me.query(api.users.viewer, {})).toMatchObject({ canCreateShop: true });
+    await me.mutation(api.shops.create, shopArgs({ slug: "my-own-shop" }));
+    expect(await me.query(api.shops.myShop, {})).not.toBeNull();
+  });
+
+  test("existing accounts and admins can still open a shop while sign-up is closed", async () => {
+    const t = newTest();
+    const { owner } = await businessShop(t);
+    const { inviteId } = await invite(owner, "viewer");
+    await setSignup(t, false);
+    const existing = await insertUser(t, "existing@example.com");
+    await as(t, existing).mutation(api.shops.create, shopArgs({ slug: "existing-shop" }));
+
+    const { super_admin } = await builtInRoles(t);
+    const admin = await t.run((ctx) =>
+      ctx.db.insert("users", { email: "admin@vano.app", roleId: super_admin, status: "active", signedUpWithInvite: inviteId }),
+    );
+    expect(await as(t, admin).query(api.users.viewer, {})).toMatchObject({ canCreateShop: true });
+    await as(t, admin).mutation(api.shops.create, shopArgs({ slug: "admin-shop" }));
+  });
+
+  test("while sign-up is open, nothing changes for invited people", async () => {
+    const t = newTest();
+    const { owner } = await businessShop(t);
+    const { token, inviteId } = await invite(owner, "viewer");
+    const person = await signUpWith(t, "first@example.com", token);
+    expect((await inviteRow(t, inviteId))?.claimedBy).toBeUndefined();
+    expect((await userRow(t, person))?.signedUpWithInvite).toBeUndefined();
+    expect(await as(t, person).query(api.users.viewer, {})).toMatchObject({ canCreateShop: true });
+    // A second sign-up with the link works too (sign-up is open anyway).
+    await signUpWith(t, "second@example.com", token);
+  });
+
+  test("expired, cancelled, used and unknown links each give their own reason", async () => {
+    const t = newTest();
+    const { owner } = await businessShop(t);
+    const expired = await invite(owner, "viewer");
+    await t.run((ctx) => ctx.db.patch("shopInvites", expired.inviteId, { expiresAt: Date.now() - 1 }));
+    const revoked = await invite(owner, "viewer");
+    await owner.mutation(api.team.revokeInvite, { inviteId: revoked.inviteId });
+    const used = await invite(owner, "viewer");
+    await as(t, await insertUser(t, "joined@example.com")).mutation(api.team.acceptInvite, { token: used.token });
+    await setSignup(t, false);
+
+    await expect(signUpWith(t, "a@example.com", expired.token)).rejects.toThrow(/INVITE_EXPIRED/);
+    await expect(signUpWith(t, "b@example.com", revoked.token)).rejects.toThrow(/INVITE_REVOKED/);
+    await expect(signUpWith(t, "c@example.com", used.token)).rejects.toThrow(/INVITE_USED/);
+    await expect(signUpWith(t, "d@example.com", "f".repeat(64))).rejects.toThrow(/INVITE_INVALID/);
+    await expect(signUpWith(t, "e@example.com")).rejects.toThrow(/SIGNUP_DISABLED/);
+    expect(await t.query(api.team.invitePreview, { token: revoked.token })).toMatchObject({ state: "revoked" });
+  });
+
+  test("a new link releases the claim", async () => {
+    const t = newTest();
+    const { owner } = await businessShop(t);
+    const { token, inviteId } = await invite(owner, "viewer");
+    await setSignup(t, false);
+    await signUpWith(t, "first@example.com", token);
+    const renewed = await owner.mutation(api.team.renewInvite, { inviteId });
+    expect((await inviteRow(t, inviteId))?.claimedBy).toBeUndefined();
+    const someone = await signUpWith(t, "second@example.com", renewed.token);
+    expect((await inviteRow(t, inviteId))?.claimedBy).toBe(someone);
+  });
+});
+
+describe("invite limits", () => {
+  test("a burst of 5 invites per shop, then refused, even with free seats", async () => {
+    const t = newTest();
+    const { owner } = await businessShop(t);
+    const made = [];
+    for (let i = 0; i < 5; i++) made.push(await invite(owner, "viewer"));
+    // Free the seats: the rate limit still applies.
+    for (const { inviteId } of made) await owner.mutation(api.team.revokeInvite, { inviteId });
+    await expect(invite(owner, "viewer")).rejects.toThrow(/INVITE_RATE_LIMITED/);
+  });
+
+  test("pending invites never exceed the free seats", async () => {
+    const t = newTest();
+    const { owner } = await businessShop(t);
+    await member(t, owner, "seller", "a@team.cd");
+    await member(t, owner, "seller", "b@team.cd");
+    await member(t, owner, "seller", "c@team.cd");
+    // 5 seats, 3 members: 2 pending invites at most (seats are checked before the rate limit).
+    await invite(owner, "viewer");
+    await invite(owner, "viewer");
+    await expect(invite(owner, "viewer")).rejects.toThrow(/PLAN_LIMIT_TEAM/);
   });
 });
 

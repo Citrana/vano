@@ -120,6 +120,9 @@ export const ERROR_CODES = [
   "ALREADY_MEMBER",
   "INVITE_OWN_SHOP",
   "INVITE_RATE_LIMITED",
+  "INVITE_CLAIMED",
+  "INVITE_REVOKED",
+  "SHOP_CREATION_CLOSED",
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

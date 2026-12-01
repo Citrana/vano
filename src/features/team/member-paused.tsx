@@ -12,7 +12,8 @@ import { SignOutButton } from "@/features/auth/sign-out-button"
  * A team member with no shop they can use right now (CLAUDE.md "Team
  * accounts"): the shop's plan no longer includes their seat (paused, back
  * when the owner upgrades) or the owner suspended them. Short and calm;
- * they can still open their own shop.
+ * they can still open their own shop, unless their account came in through
+ * an invite while sign-up is closed (`canCreateShop`).
  */
 export function MemberPaused() {
   const t = useTranslations("Team.paused")
@@ -31,9 +32,11 @@ export function MemberPaused() {
         {suspendedOnly ? t("suspendedBody", { shop: names }) : t("body", { shop: names })}
       </p>
       <div className="mt-2 flex w-full flex-col gap-2">
-        <Link href="/onboarding" className={buttonVariants({ variant: "outline" })}>
-          {t("createOwn")}
-        </Link>
+        {viewer?.canCreateShop === false ? null : (
+          <Link href="/onboarding" className={buttonVariants({ variant: "outline" })}>
+            {t("createOwn")}
+          </Link>
+        )}
         <SignOutButton variant="ghost" showLabel />
       </div>
     </div>

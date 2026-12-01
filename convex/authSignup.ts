@@ -11,23 +11,33 @@ import { rateLimiter } from "./lib/rateLimits";
  */
 
 /**
- * Whether sign-up is allowed for this email (open, a valid invite or the
- * seed's permission: `signupAllowed`) and whether an account already uses
- * it. `now` comes from the action (queries don't read the clock).
+ * Whether sign-up is allowed for this email (open, a usable invite or the
+ * seed's permission: `signupAllowed`), else why, and whether an account
+ * already uses it. `now` comes from the action (queries don't read the clock).
  */
 export const signupState = internalQuery({
   args: { email: v.string(), invite: v.optional(v.string()), now: v.number() },
   returns: v.object({
-    allowed: v.boolean(),
+    /** Null when allowed, else the code to show (it depends on the token only, never the email). */
+    refusal: v.union(
+      v.null(),
+      v.literal("SIGNUP_DISABLED"),
+      v.literal("INVITE_INVALID"),
+      v.literal("INVITE_EXPIRED"),
+      v.literal("INVITE_USED"),
+      v.literal("INVITE_REVOKED"),
+      v.literal("INVITE_CLAIMED"),
+    ),
     account: v.union(v.null(), v.object({ verified: v.boolean() })),
   }),
   handler: async (ctx, { email, invite, now }) => {
-    const { allowed } = await signupAllowed(ctx, email, invite, now);
+    const permission = await signupAllowed(ctx, email, invite, now);
+    const refusal = permission.allowed ? null : permission.refusal;
     const account = await ctx.db
       .query("authAccounts")
       .withIndex("providerAndAccountId", (q) => q.eq("provider", "password").eq("providerAccountId", email))
       .unique();
-    return { allowed, account: account ? { verified: !isUnverifiedLogin(account) } : null };
+    return { refusal, account: account ? { verified: !isUnverifiedLogin(account) } : null };
   },
 });
 

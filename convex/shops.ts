@@ -3,6 +3,7 @@ import { isSupportedCountry, type CountryCode } from "libphonenumber-js";
 import { v, type Infer } from "convex/values";
 import { query } from "./_generated/server";
 import { accountMutation, requirePermission } from "./lib/access";
+import { canOpenShop } from "./lib/accounts";
 import { categoryValidator, languageValidator, LIMITS } from "./lib/catalog";
 import { cleanShopName } from "./lib/changeRequests";
 import { fail } from "./lib/errors";
@@ -175,6 +176,9 @@ export const create = accountMutation({
     // The global role decides who may open a shop: being a team member
     // elsewhere (with a narrower role there) never prevents it.
     requirePermission(ctx.access, "ownShop.manage");
+    // An account that came in through an invite while sign-up is closed can
+    // only join that shop (CLAUDE.md "Team accounts").
+    if (!(await canOpenShop(ctx, ctx.user, ctx.access))) fail("SHOP_CREATION_CLOSED");
     if (await findShopByOwner(ctx, ctx.user._id)) fail("SHOP_EXISTS");
     const input = cleanShopInput(args);
     if ((await slugHolder(ctx, input.slug)) !== null) fail("SLUG_TAKEN");

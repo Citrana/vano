@@ -341,6 +341,25 @@ describe("sign-up never reveals whether an email has an account", () => {
     });
     expect(notices()).toHaveLength(1);
     expect(emails().filter(hasCode)).toHaveLength(1);
+
+    // The new account claimed the link: it lets no other account in, and a
+    // registered email gets the same refusal (nothing reveals an account).
+    const claimed = await t.run((ctx) => ctx.db.query("shopInvites").withIndex("by_tokenHash", (q) => q.eq("tokenHash", tokenHash)).unique());
+    const newUser = await t.run((ctx) => ctx.db.query("users").withIndex("email", (q) => q.eq("email", "new@example.com")).unique());
+    expect(claimed?.claimedBy).toBe(newUser!._id);
+    expect(newUser?.signedUpWithInvite).toBe(claimed!._id);
+    await expect(
+      signIn(t, { email: "third@example.com", password: PASSWORD, flow: "signUp", invite: token }),
+    ).rejects.toThrow(/INVITE_CLAIMED/);
+    await expect(signUp(t, { password: "someone-else", invite: token })).rejects.toThrow(/INVITE_CLAIMED/);
+
+    // The claimer can still ask for a new code (Resend = the same sign-up again).
+    logs = [];
+    expect(await signIn(t, { email: "new@example.com", password: PASSWORD, flow: "signUp", invite: token })).toEqual({
+      tokens: null,
+    });
+    expect(emails().filter(hasCode)).toHaveLength(1);
+    expect((await verify(t, lastCode(), "new@example.com")).tokens).not.toBeNull();
   });
 });
 

@@ -135,7 +135,10 @@
     "INVITE_USED": "Ce lien d'invitation a déjà été utilisé. Demandez-en un nouveau au propriétaire.",
     "ALREADY_MEMBER": "Vous faites déjà partie de l'équipe de cette boutique.",
     "INVITE_OWN_SHOP": "C'est votre propre boutique : vous avez déjà tous les accès.",
-    "INVITE_RATE_LIMITED": "Trop d'invitations en peu de temps. Réessayez dans quelques minutes.",
+    "INVITE_RATE_LIMITED": "Trop d'invitations en peu de temps. Réessayez dans une heure.",
+    "INVITE_CLAIMED": "Ce lien d'invitation a déjà servi à créer un compte. Demandez-en un nouveau au propriétaire de la boutique.",
+    "INVITE_REVOKED": "Cette invitation a été annulée par le propriétaire de la boutique. Demandez-lui-en une nouvelle.",
+    "SHOP_CREATION_CLOSED": "L'ouverture de nouvelles boutiques est fermée pour le moment. Votre compte peut rejoindre la boutique qui vous a invité.",
     "COST_PRICE_INVALID": "Entrez un prix d’achat valide (0 ou plus).",
     "PRODUCT_CODE_INVALID": "Utilisez 2 à 16 lettres, chiffres ou tirets pour le code produit.",
     "PRODUCT_CODE_TAKEN": "Un autre produit utilise déjà ce code."
@@ -271,7 +274,10 @@
     "subtitle": "Vous pourrez tout modifier plus tard dans les paramètres.",
     "submit": "Créer ma boutique",
     "creating": "Création…",
-    "created": "Votre boutique est prête !"
+    "created": "Votre boutique est prête !",
+    "closedTitle": "L'ouverture de nouvelles boutiques est fermée pour le moment",
+    "closedBody": "Votre compte a été créé avec une invitation d'équipe : pour l'instant, il peut seulement rejoindre la boutique qui vous a invité. Ouvrez votre lien d'invitation pour la rejoindre.",
+    "closedAction": "Aller sur Vano"
   },
   "ShopForm": {
     "sectionShop": "Votre boutique",
@@ -3667,6 +3673,10 @@
       "usedBody": "Chaque lien ne fonctionne qu'une fois. Demandez un nouveau lien au propriétaire.",
       "expiredTitle": "Cette invitation a expiré",
       "expiredBody": "Demandez un nouveau lien au propriétaire.",
+      "revokedTitle": "Cette invitation a été annulée",
+      "revokedBody": "Le propriétaire de la boutique a annulé cette invitation. Demandez-lui un nouveau lien.",
+      "claimedTitle": "Ce lien d'invitation est déjà pris",
+      "claimedBody": "Il a servi à créer un autre compte, et chaque lien ne vaut que pour une personne. Demandez un nouveau lien au propriétaire.",
       "goDashboard": "Aller sur Vano",
       "ownShop": "C'est votre propre boutique : vous avez déjà tous les accès.",
       "alreadyMember": "Vous faites déjà partie de l'équipe : ouvrir le tableau de bord",
