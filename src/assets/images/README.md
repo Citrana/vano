@@ -42,8 +42,9 @@ file is a build error. Use `public/` only for files that need a fixed URL
   `messages/en.json` + `messages/fr.json`; use `alt=""` only for purely
   decorative images.
 - **Licensing**: own work or free-license only, and no visible third-party
-  brand logos. Exception: the WhatsApp icon (`icons/whatsapp.png`), used
-  only to show "order / chat on WhatsApp". Add every external file to the
+  brand logos. Exceptions: the WhatsApp icon (`icons/whatsapp.png`), used
+  only to show "order / chat on WhatsApp", and the Facebook, Instagram and
+  TikTok marks, used only for links to a shop's own profiles. Add every external file to the
   credits table below.
 
 ## Credits
@@ -53,6 +54,8 @@ file is a build error. Use `public/` only for files that need a fixed URL
 | `brand/vano-mobile.png` | Vano design team (not used right now: the Home phone renders the live demo shop) | Own work |
 | `icons/whatsapp.png` | Vano design team (WhatsApp mark; landing hero and the shop order buttons, via `WhatsAppIcon`) | WhatsApp brand guidelines |
 | `icons/link.png` | Vano design team | Own work |
+| `icons/facebook.png`, `icons/instagram.png`, `icons/tiktok.png` | Added by the project owner (the platforms' marks; Metro's Contact page, linking to the shop's own profile only) | Each platform's brand guidelines |
+| `icons/location.png` | Added by the project owner (Metro's Contact page) | To confirm: add the source and its licence (or attribution) |
 | `stickers/*.svg` | Vano design team, simple geometric motifs (see `stickers/README.md`) | Own work |
 | `patterns/banners/*.svg` (kitenge-diamonds, kitenge-waves, petals, gold-arcs, soft-dots) | Vano design team, original geometric and floral motifs | Own work |
 | `photos/products/demo/slip-dress.webp` | https://unsplash.com/photos/PTFAGC9Whmg | Unsplash License |

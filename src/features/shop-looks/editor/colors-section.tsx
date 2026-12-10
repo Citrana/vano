@@ -1,5 +1,7 @@
 "use client"
 
+import { templateDeclaration } from "../../../../convex/lib/templates/registry"
+import { PRESETS } from "../../../../convex/lib/looks/presets"
 import { CheckIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
@@ -117,8 +119,11 @@ export function ColorsSection({ editor, disabled }: { editor: LookEditorState; d
   const t = useTranslations("LookEditor.colors")
   const { colors } = editor.resolved
   const custom = editor.draft.overrides.colors
+  // CLAUDE.md "Shop templates": a template with its own background offers the accent only,
+  // and the saved background (for the other templates) is kept as it is.
+  const accentOnly = templateDeclaration(editor.draft).colors === "accent"
   const accent = (custom?.accent ?? colors.primary) as Hex
-  const background = (custom?.background ?? colors.background) as Hex
+  const background = (accentOnly ? (custom?.background ?? PRESETS[editor.draft.preset].colors.background) : (custom?.background ?? colors.background)) as Hex
 
   const set = (next: { accent?: Hex; background?: Hex }) =>
     editor.setOverride("colors", { accent: next.accent ?? accent, background: next.background ?? background })
@@ -127,13 +132,15 @@ export function ColorsSection({ editor, disabled }: { editor: LookEditorState; d
     <div className="flex flex-col gap-6">
       <p className="text-sm text-muted-foreground">{t("intro")}</p>
       <ColorPicker label={t("accent")} swatches={ACCENT_SWATCHES} value={accent} onChange={(c) => set({ accent: c })} disabled={disabled} />
-      <ColorPicker
-        label={t("background")}
-        swatches={BACKGROUND_SWATCHES}
-        value={background}
-        onChange={(c) => set({ background: c })}
-        disabled={disabled}
-      />
+      {accentOnly ? null : (
+        <ColorPicker
+          label={t("background")}
+          swatches={BACKGROUND_SWATCHES}
+          value={background}
+          onChange={(c) => set({ background: c })}
+          disabled={disabled}
+        />
+      )}
       <ContrastNotes problems={editor.problems} onFix={editor.applyFix} disabled={disabled} />
       {custom ? (
         <Button

@@ -2652,6 +2652,10 @@
       "name": "Tous les styles de boutique",
       "description": "Tous les styles, couleurs, boutons, bannière et styles de photo de profil. Sans cela, seul le style gratuit peut être publié."
     },
+    "allTemplates": {
+      "name": "Tous les modèles de boutique",
+      "description": "Tous les modèles de boutique (mise en page et design). Sans cela, la boutique affiche le modèle Classique ; un modèle enregistré revient après une mise à niveau."
+    },
     "colorsLogoBanner": {
       "name": "Couleurs, logo et bannière",
       "description": "Affiché sur la page Tarifs ; la vérification est Tous les styles."

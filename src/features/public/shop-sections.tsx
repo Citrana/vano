@@ -2,10 +2,18 @@
 
 import { SearchXIcon, TagIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useMemo } from "react"
+import { Fragment, useMemo, type ReactNode } from "react"
 import { NO_FILTER_ACCESS, type FilterAccess } from "../../../convex/lib/looks/filters"
 import type { Currency } from "../../../convex/lib/money"
-import { buildShopSections, type BuiltSection, type SectionsFacet } from "../../../convex/lib/looks/sections"
+import {
+  buildShopSections,
+  isTemplateSectionId,
+  sectionKey,
+  type BuiltSection,
+  type SectionId,
+  type SectionsFacet,
+  type TemplateSectionId,
+} from "../../../convex/lib/looks/sections"
 import { EmptyState } from "@/components/states/states"
 import { Button } from "@/components/ui/button"
 import { ShopFilterBar } from "./filters/shop-filter-bar"
@@ -15,6 +23,8 @@ import { ProductList, type GridItem } from "./product-grid"
 import { ShopOrderProvider, type ShopOrder } from "./order-context"
 import type { GridColumns } from "./product-layout"
 import { SaleCountdown } from "./sale"
+import { FilterPanel } from "./filters/filter-panel"
+import { useShopSkin } from "./shop-skin"
 
 /**
  * The shop's products as the seller arranged them (CLAUDE.md "Shop
@@ -38,6 +48,7 @@ export function ShopSections({
   saleEndsAt = null,
   maxPerSection,
   order,
+  blocks,
 }: {
   sections: SectionsFacet
   /** Visible products, newest first. */
@@ -57,15 +68,18 @@ export function ShopSections({
   maxPerSection?: number
   /** The cards' WhatsApp order details; missing = cards without actions. */
   order?: ShopOrder
+  /** Template-only sections (`TEMPLATE_SECTION_IDS`), drawn by the template where the seller placed them. */
+  blocks?: Partial<Record<TemplateSectionId, ReactNode>>
 }) {
   const t = useTranslations("Public")
   const tf = useTranslations("Public.filters")
+  const skin = useShopSkin()
   const { filters: chosen, update } = useShopFilters(initialFilters ?? NO_FILTERS, { syncUrl })
   const options = useMemo(() => filterOptions(products), [products])
   const built = buildShopSections(sections, products)
   if (built.length === 0) return <EmptyState title={t("empty")} />
   // A lone "All products" list needs no heading (today's page).
-  const headings = built.length > 1 || built[0].id !== "all"
+  const headings = built.length > 1 || built[0].id !== "all" || blocks !== undefined
   const showBar = initialFilters !== undefined && access.show && products.length > 1
   // Only what this shop offers counts (the page already dropped the rest from the link).
   const filters = limitShopFilters(chosen, access, options)
@@ -73,7 +87,39 @@ export function ShopSections({
   const results = filtering ? applyShopFilters(products, filters) : products
   const chips = activeFilterChips(filters)
 
-  const list = filtering ? (
+  // A template with a filter sidebar (`ShopSkin.filters`): the panel beside the products on wide screens.
+  const sidebar = skin.filters === "sidebar" && access.panel
+  const withFilters = (node: ReactNode) =>
+    !showBar ? (
+      node
+    ) : sidebar ? (
+      <div className="grid gap-8 @5xl/shop:grid-cols-[15rem_minmax(0,1fr)]">
+        <aside aria-label={tf("filters")} className="hidden @5xl/shop:block">
+          <div className="sticky top-40 flex flex-col gap-5">
+            <FilterPanel filters={filters} options={options} access={access} currency={currency} onChange={update} />
+          </div>
+        </aside>
+        <div className="flex min-w-0 flex-col gap-4">
+          <ShopFilterBar
+            filters={filters}
+            options={options}
+            access={access}
+            currency={currency}
+            resultCount={results.length}
+            onChange={update}
+            panelButtonClassName="@5xl/shop:hidden"
+          />
+          {node}
+        </div>
+      </div>
+    ) : (
+      <div className="flex flex-col gap-4">
+        <ShopFilterBar filters={filters} options={options} access={access} currency={currency} resultCount={results.length} onChange={update} />
+        {node}
+      </div>
+    )
+
+  const resultsList =
     results.length > 0 ? (
       <ProductList slug={slug} currency={currency} products={results} layout={sections.layout} columns={columns} />
     ) : (
@@ -95,30 +141,41 @@ export function ShopSections({
         }
       />
     )
-  ) : (
-    <div className="flex flex-col gap-10">
-      {built.map((section) => (
-        <ShopSection
-          key={section.key}
-          section={maxPerSection ? { ...section, products: section.products.slice(0, maxPerSection) } : section}
-          heading={headings}
-          layout={sections.layout}
-          slug={slug}
-          currency={currency}
-          columns={columns}
-          saleEndsAt={saleEndsAt}
-        />
-      ))}
-    </div>
+
+  // The sections in the seller's order; template-only sections (`blocks`) where they're placed.
+  const atAll = skin.filtersAt === "all"
+  const renderSection = (section: BuiltSection<GridItem>) => (
+    <ShopSection
+      key={section.key}
+      section={maxPerSection ? { ...section, products: section.products.slice(0, maxPerSection) } : section}
+      heading={headings}
+      layout={sections.layout}
+      slug={slug}
+      currency={currency}
+      columns={columns}
+      saleEndsAt={saleEndsAt}
+      wrap={atAll && section.id === "all" ? withFilters : undefined}
+    />
   )
-  const content = showBar ? (
-    <div className="flex flex-col gap-4">
-      <ShopFilterBar filters={filters} options={options} access={access} currency={currency} resultCount={results.length} onChange={update} />
-      {list}
-    </div>
-  ) : (
-    list
-  )
+  const byKey = new Map(built.map((section) => [section.key, section]))
+  const placed = new Set<string>()
+  const ordered: ReactNode[] = []
+  for (const entry of sections.order) {
+    if (!entry.on) continue
+    if (isTemplateSectionId(entry.id)) {
+      const block = blocks?.[entry.id]
+      if (block) ordered.push(<Fragment key={entry.id}>{block}</Fragment>)
+      continue
+    }
+    const section = byKey.get(sectionKey(entry))
+    if (!section) continue
+    placed.add(section.key)
+    ordered.push(renderSection(section))
+  }
+  // "All products" added when nothing else shows (`buildShopSections`).
+  for (const section of built) if (!placed.has(section.key)) ordered.push(renderSection(section))
+
+  const content = filtering ? withFilters(resultsList) : atAll ? <div className={skin.stack}>{ordered}</div> : withFilters(<div className={skin.stack}>{ordered}</div>)
   return order ? <ShopOrderProvider order={order}>{content}</ShopOrderProvider> : content
 }
 
@@ -130,6 +187,7 @@ function ShopSection({
   currency,
   columns,
   saleEndsAt,
+  wrap,
 }: {
   section: BuiltSection<GridItem>
   heading: boolean
@@ -138,31 +196,40 @@ function ShopSection({
   currency: Currency
   columns: GridColumns
   saleEndsAt: number | null
+  /** Wraps the product list (the filter row, when the template puts it at "All products"). */
+  wrap?: (list: ReactNode) => ReactNode
 }) {
   const t = useTranslations("Public")
   const tc = useTranslations("Categories")
+  const skin = useShopSkin()
   const id = `section-${section.key.replace(":", "-")}`
-  const title = section.id === "category" && section.category ? tc(section.category) : t(`sections.${section.id}`)
+  const title =
+    skin.title(section.id) ??
+    (section.id === "category" && section.category ? tc(section.category) : t(`sections.${section.id as Exclude<SectionId, TemplateSectionId>}`))
+  const list = (
+    <ProductList
+      slug={slug}
+      currency={currency}
+      products={section.products}
+      layout={layout}
+      columns={columns}
+      highlight={section.id === "backInStock" ? t("backInStock") : null}
+      row={skin.rowSections.includes(section.id)}
+    />
+  )
 
   return (
-    <section aria-labelledby={heading ? id : undefined} className="flex scroll-mt-4 flex-col gap-4">
+    <section aria-labelledby={heading ? id : undefined} className={skin.section(section.id)}>
       {heading ? (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-          <h2 id={id} className="flex items-center gap-2 font-heading text-lg font-bold tracking-tight md:text-xl">
+          <h2 id={id} className={`flex items-center gap-2 ${skin.heading}`}>
             {section.id === "sale" ? <TagIcon className="size-4 text-[var(--shop-price,currentColor)]" aria-hidden /> : null}
             {title}
           </h2>
           {section.id === "sale" && saleEndsAt !== null ? <SaleCountdown endsAt={saleEndsAt} /> : null}
         </div>
       ) : null}
-      <ProductList
-        slug={slug}
-        currency={currency}
-        products={section.products}
-        layout={layout}
-        columns={columns}
-        highlight={section.id === "backInStock" ? t("backInStock") : null}
-      />
+      {wrap ? wrap(list) : list}
     </section>
   )
 }

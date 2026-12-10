@@ -1,7 +1,11 @@
 "use client"
 
 import {
+  BadgeCheckIcon,
   CircleUserRoundIcon,
+  GalleryHorizontalIcon,
+  PanelsTopLeftIcon,
+  StarIcon,
   ImageIcon,
   LayoutListIcon,
   LayoutTemplateIcon,
@@ -15,6 +19,11 @@ import type { ReactNode } from "react"
 import type { StaticImageData } from "next/image"
 import type { LookOverrides, StoredLook } from "../../../../convex/lib/looks/validators"
 import type { FeatureFlag } from "../../../../convex/lib/planFeatures"
+import { templateDeclaration, templateOf, type EditorOption } from "../../../../convex/lib/templates/registry"
+import { HighlightsSection } from "@/features/shop-templates/editor/highlights-section"
+import { SlidesSection } from "@/features/shop-templates/editor/slides-section"
+import { SpotlightSection, type SpotlightChoice } from "@/features/shop-templates/editor/spotlight-section"
+import { TemplatesSection, type TemplatePreviewData } from "@/features/shop-templates/editor/templates-section"
 import { PromoBarMoved } from "./promo-bar-moved"
 import { BannerSection } from "./banner-section"
 import { ButtonsSection } from "./buttons-section"
@@ -34,6 +43,10 @@ export type SectionProps = {
   tiles: readonly (StaticImageData | string)[]
   /** The shop's name and profile photo (Profile tiles, decoration suggestion). */
   shop: ProfileShopInfo
+  /** What the previews draw (the template switch preview). */
+  preview: TemplatePreviewData
+  /** The shop's visible products (the Spotlight's choices). */
+  products: readonly SpotlightChoice[]
 }
 
 export type LookSection = {
@@ -51,6 +64,11 @@ export type LookSection = {
   resets?: keyof LookOverrides
   /** Which banner the preview shows while this section is open. */
   previewBanner?: "event" | "normal"
+  /**
+   * The template option this section edits (CLAUDE.md "Shop templates"):
+   * it shows only when the draft's template declares it. Missing = every template.
+   */
+  option?: EditorOption
 }
 
 /**
@@ -61,7 +79,16 @@ export type LookSection = {
  */
 export const LOOK_SECTIONS = [
   {
+    key: "templates",
+    icon: PanelsTopLeftIcon,
+    Panel: ({ editor, mine, disabled, preview }) => <TemplatesSection editor={editor} mine={mine} disabled={disabled} preview={preview} />,
+    changed: (draft, live) => templateOf(draft) !== templateOf(live),
+    locked: (mine) => !mine.templatesEntitled,
+    lockedBy: "allTemplates",
+  },
+  {
     key: "looks",
+    option: "looks",
     icon: LayoutTemplateIcon,
     Panel: ({ editor, mine, disabled, tiles }) => (
       <LooksSection editor={editor} entitled={mine.entitled} disabled={disabled} tiles={tiles} />
@@ -72,6 +99,7 @@ export const LOOK_SECTIONS = [
   },
   {
     key: "colors",
+    option: "colors",
     icon: PaletteIcon,
     Panel: ({ editor, disabled }) => <ColorsSection editor={editor} disabled={disabled} />,
     changed: facetChanged("colors"),
@@ -81,6 +109,7 @@ export const LOOK_SECTIONS = [
   },
   {
     key: "buttons",
+    option: "buttons",
     icon: SquareIcon,
     Panel: ({ editor, mine, disabled }) => <ButtonsSection editor={editor} entitled={mine.entitled} disabled={disabled} />,
     changed: facetChanged("buttons"),
@@ -90,6 +119,7 @@ export const LOOK_SECTIONS = [
   },
   {
     key: "banner",
+    option: "banner",
     icon: ImageIcon,
     Panel: ({ editor, disabled }) => <BannerSection editor={editor} disabled={disabled} />,
     changed: facetChanged("banner"),
@@ -99,7 +129,36 @@ export const LOOK_SECTIONS = [
     previewBanner: "normal",
   },
   {
+    key: "slides",
+    option: "slides",
+    icon: GalleryHorizontalIcon,
+    Panel: ({ editor, mine, disabled }) => <SlidesSection editor={editor} categories={mine.categories} disabled={disabled} />,
+    changed: facetChanged("slides"),
+    locked: (mine) => !mine.templatesEntitled,
+    lockedBy: "allTemplates",
+    previewBanner: "normal",
+  },
+  {
+    key: "highlights",
+    option: "highlights",
+    icon: BadgeCheckIcon,
+    Panel: ({ editor, disabled }) => <HighlightsSection editor={editor} disabled={disabled} />,
+    changed: facetChanged("highlights"),
+    locked: (mine) => !mine.templatesEntitled,
+    lockedBy: "allTemplates",
+  },
+  {
+    key: "spotlight",
+    option: "spotlight",
+    icon: StarIcon,
+    Panel: ({ editor, products, disabled }) => <SpotlightSection editor={editor} products={products} disabled={disabled} />,
+    changed: facetChanged("spotlight"),
+    locked: (mine) => !mine.templatesEntitled,
+    lockedBy: "allTemplates",
+  },
+  {
     key: "profile",
+    option: "profile",
     icon: CircleUserRoundIcon,
     Panel: ({ editor, mine, shop, disabled }) => <ProfileSection editor={editor} mine={mine} shop={shop} disabled={disabled} />,
     changed: facetChanged("profile"),
@@ -109,6 +168,7 @@ export const LOOK_SECTIONS = [
   },
   {
     key: "events",
+    option: "events",
     icon: SparklesIcon,
     Panel: ({ editor, mine, shop, disabled }) => <PromoSection editor={editor} mine={mine} shop={shop} disabled={disabled} />,
     changed: facetChanged("promo"),
@@ -118,6 +178,7 @@ export const LOOK_SECTIONS = [
   },
   {
     key: "sections",
+    option: "sections",
     icon: LayoutListIcon,
     Panel: ({ editor, mine, disabled }) => <SectionsSection editor={editor} mine={mine} disabled={disabled} />,
     changed: facetChanged("sections"),
@@ -138,3 +199,9 @@ export const LOOK_SECTIONS = [
 
 export type SectionKey = (typeof LOOK_SECTIONS)[number]["key"]
 export const SECTION_KEYS: readonly SectionKey[] = LOOK_SECTIONS.map((s) => s.key)
+
+/** The sections the draft's template shows (CLAUDE.md "Shop templates"), in order. */
+export function sectionsFor(look: StoredLook): readonly (typeof LOOK_SECTIONS)[number][] {
+  const template = templateDeclaration(look)
+  return LOOK_SECTIONS.filter((s) => !("option" in s) || template.editable.includes(s.option))
+}

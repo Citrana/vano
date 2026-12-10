@@ -57,7 +57,10 @@ export function PromoBar({
   slug,
   preview = false,
   className,
+  saleHref,
 }: {
+  /** Where "View sale" goes; missing = the shop page's own filter (`?sale=1`). */
+  saleHref?: string
   bar: ResolvedAnnouncement | null
   sale: PromoSaleSummary | null
   slug: string
@@ -116,7 +119,7 @@ export function PromoBar({
         {arrow}
       </span>
     ) : (
-      <Link href={`/${slug}?sale=1#products`} className={linkClass}>
+      <Link href={saleHref ?? `/${slug}?sale=1#products`} className={linkClass}>
         {t("viewSale")}
         {arrow}
       </Link>

@@ -1,0 +1,34 @@
+import type { ReactNode } from "react"
+import type { TemplateId } from "../../../convex/lib/templates/registry"
+import { ClassicProduct } from "./classic/classic-product"
+import { ClassicShop } from "./classic/classic-shop"
+import { MetroAbout, MetroContact } from "./metro/metro-info-pages"
+import { MetroListing } from "./metro/metro-listing"
+import { MetroProduct } from "./metro/metro-product"
+import { MetroShop } from "./metro/metro-shop"
+import type { TemplateProductProps } from "./product-types"
+import type { TemplateInfoProps, TemplateListingProps, TemplateShopProps } from "./types"
+
+type Page<P> = (props: P) => ReactNode | Promise<ReactNode>
+
+/**
+ * The public pages of each template (CLAUDE.md "Shop templates"): the
+ * routes `/[slug]` and `/[slug]/[productId]` build one model and draw the
+ * shop's template. A new template = one folder + one entry here and in
+ * `views.tsx` (typed by `TemplateId`, so none can be forgotten).
+ */
+export const TEMPLATE_PAGES: Record<
+  TemplateId,
+  {
+    Shop: Page<TemplateShopProps>
+    Product: Page<TemplateProductProps>
+    usesCatalog: boolean
+    /** The declaration's `pages` (`/[slug]/shop`, `/about`, `/contact`). */
+    Listing?: Page<TemplateListingProps>
+    About?: Page<TemplateInfoProps>
+    Contact?: Page<TemplateInfoProps>
+  }
+> = {
+  classic: { Shop: ClassicShop, Product: ClassicProduct, usesCatalog: false },
+  metro: { Shop: MetroShop, Product: MetroProduct, usesCatalog: true, Listing: MetroListing, About: MetroAbout, Contact: MetroContact },
+}

@@ -1,5 +1,6 @@
 "use client"
 
+import { templateDeclaration } from "../../../../convex/lib/templates/registry"
 import { BanIcon, LockIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { cn } from "cn"
@@ -63,6 +64,19 @@ export function ButtonsSection({
   const set = (patch: Partial<ButtonsFacet>) => editor.setOverride("buttons", { ...facet, ...patch })
   const pickDesign = (design: ButtonDesign) => set({ design, decoration: undefined })
   const decorationIndex = BUTTON_DECORATIONS.indexOf(resolved.decoration)
+  // CLAUDE.md "Shop templates": a template with its own button style offers the order wording only.
+  const labelOnly = templateDeclaration(editor.draft).base !== null
+  const labelChoice = (
+    <ChoiceGroup
+      label={t("label")}
+      wrap
+      value={resolved.label}
+      disabled={disabled}
+      onChange={(label) => set({ label })}
+      options={ORDER_LABELS.map((label) => ({ value: label, label: tp(`orderLabels.${label}`) }))}
+    />
+  )
+  if (labelOnly) return <div className="flex flex-col gap-6">{labelChoice}</div>
 
   return (
     <div className="flex flex-col gap-6">
@@ -144,14 +158,7 @@ export function ButtonsSection({
         </div>
       </div>
 
-      <ChoiceGroup
-        label={t("label")}
-        wrap
-        value={resolved.label}
-        disabled={disabled}
-        onChange={(label) => set({ label })}
-        options={ORDER_LABELS.map((label) => ({ value: label, label: tp(`orderLabels.${label}`) }))}
-      />
+      {labelChoice}
 
       <ChoiceGroup
         label={t("shape")}

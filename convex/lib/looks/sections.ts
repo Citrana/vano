@@ -13,8 +13,17 @@ import { CATEGORY_KEYS, categoryValidator, type Category } from "../catalog";
  * `freeSectionsOf(saved)`; the saved choice is kept.
  */
 
-export const SECTION_IDS = ["sale", "newArrivals", "featured", "backInStock", "category", "all"] as const;
+export const SECTION_IDS = ["sale", "newArrivals", "featured", "backInStock", "category", "all", "promoTiles", "spotlight"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
+/**
+ * Sections only some templates draw (CLAUDE.md "Shop templates"): a
+ * template lists them in its declaration (`sectionIds`). They hold no
+ * product list of their own (`buildShopSections` skips them; the template
+ * draws them), and stay stored, hidden, while another template is used.
+ */
+export const TEMPLATE_SECTION_IDS = ["promoTiles", "spotlight"] as const satisfies readonly SectionId[];
+export type TemplateSectionId = (typeof TEMPLATE_SECTION_IDS)[number];
+export const isTemplateSectionId = (id: SectionId): id is TemplateSectionId => (TEMPLATE_SECTION_IDS as readonly SectionId[]).includes(id);
 /** Sections that appear once (category sections appear once per category). */
 export const BUILT_IN_SECTIONS = ["sale", "newArrivals", "featured", "backInStock", "all"] as const satisfies readonly SectionId[];
 
@@ -25,6 +34,8 @@ export const sectionIdValidator = v.union(
   v.literal("backInStock"),
   v.literal("category"),
   v.literal("all"),
+  v.literal("promoTiles"),
+  v.literal("spotlight"),
 );
 
 export const sectionEntryValidator = v.object({
@@ -64,7 +75,7 @@ export type SectionsFacet = Infer<typeof sectionsFacetValidator>;
 export const NEW_ARRIVALS_COUNT = 8;
 /** At most this many products in a section: few enough to read as a highlight. */
 export const SECTION_MAX_PRODUCTS = 12;
-const MAX_ENTRIES = BUILT_IN_SECTIONS.length + CATEGORY_KEYS.length;
+const MAX_ENTRIES = BUILT_IN_SECTIONS.length + TEMPLATE_SECTION_IDS.length + CATEGORY_KEYS.length;
 
 export const DEFAULT_SECTIONS: SectionsFacet = {
   order: [
@@ -112,11 +123,21 @@ export function sectionsOf(facet: SectionsFacet | undefined): SectionsFacet {
 
 /**
  * The editor's rows: the saved order, then any built-in section it
- * doesn't list yet (off), so every option can be switched on.
+ * doesn't list yet (off), so every option can be switched on. `extra` are
+ * the template-only sections the current template draws
+ * (`TemplateDeclaration.sectionIds`); other template-only entries are left
+ * out of the rows (kept in storage by `withHiddenRows`).
  */
-export function sectionRows(facet: SectionsFacet): SectionEntry[] {
-  const listed = new Set(facet.order.map(sectionKey));
-  return [...facet.order, ...BUILT_IN_SECTIONS.filter((id) => !listed.has(id)).map((id) => ({ id, on: false }))];
+export function sectionRows(facet: SectionsFacet, extra: readonly TemplateSectionId[] = []): SectionEntry[] {
+  const shown = facet.order.filter((e) => !isTemplateSectionId(e.id) || extra.includes(e.id));
+  const listed = new Set(shown.map(sectionKey));
+  const missing = [...BUILT_IN_SECTIONS, ...extra].filter((id) => !listed.has(id));
+  return [...shown, ...missing.map((id) => ({ id, on: false }))];
+}
+
+/** The rows the editor wrote, plus the saved template-only entries it didn't show (another template's), so nothing is lost. */
+export function withHiddenRows(rows: readonly SectionEntry[], base: SectionsFacet, extra: readonly TemplateSectionId[] = []): SectionEntry[] {
+  return [...rows, ...base.order.filter((e) => isTemplateSectionId(e.id) && !extra.includes(e.id))];
 }
 
 /** What Free publishes: every product in 2 columns. The About switch and the filters setting are free. */
@@ -150,6 +171,10 @@ export type BuiltSection<P> = {
 
 function sectionProducts<P extends SectionProduct>(entry: SectionEntry, products: readonly P[]): P[] {
   switch (entry.id) {
+    case "promoTiles":
+    case "spotlight":
+      // Drawn by the template from its own data (TEMPLATE_SECTION_IDS).
+      return [];
     case "all":
       return [...products];
     case "sale":
@@ -178,7 +203,7 @@ export function buildShopSections<P extends SectionProduct>(facet: SectionsFacet
   const all = facet.order.find((e) => e.id === "all")?.on ? products : null;
   const built: BuiltSection<P>[] = [];
   for (const entry of facet.order) {
-    if (!entry.on) continue;
+    if (!entry.on || isTemplateSectionId(entry.id)) continue;
     const items = sectionProducts(entry, products);
     if (items.length === 0) continue;
     if (entry.id !== "all" && all && sameIds(items, all)) continue;

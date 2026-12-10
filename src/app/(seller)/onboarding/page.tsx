@@ -14,14 +14,15 @@ import { buttonVariants } from "@/components/ui/button"
 import { SellerGate } from "@/features/auth/gates"
 import { SignOutButton } from "@/features/auth/sign-out-button"
 import { LanguageSwitcher } from "@/features/i18n/language-switcher"
-import { BUSINESS_CHECKOUT_HREF, startPlanParam } from "@/features/billing/start-plan"
+import { startPlanParam } from "@/features/billing/start-plan"
 import { ShopForm } from "@/features/shop/shop-form"
 
 export default function OnboardingPage({ searchParams }: { searchParams: Promise<{ plan?: string | string[] }> }) {
   const t = useTranslations("Onboarding")
   // "Get Business": no trial; the new shop goes straight to the Business payment.
   const startPlan = startPlanParam(use(searchParams).plan)
-  const doneHref = startPlan ? BUSINESS_CHECKOUT_HREF : "/dashboard"
+  // Next: choose a template (CLAUDE.md "Shop templates"), then the dashboard or the Business payment.
+  const doneHref = startPlan ? "/onboarding/template?plan=business" : "/onboarding/template"
   const createShop = useMutation(api.shops.create)
   const viewer = useQuery(api.users.viewer, {})
   const router = useRouter()

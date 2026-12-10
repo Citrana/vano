@@ -7,7 +7,7 @@ import { shownLook } from "../../../convex/lib/looks/clean"
 import { resolveLook } from "../../../convex/lib/looks/resolve"
 import type { Currency } from "../../../convex/lib/money"
 import type { PublicSale } from "../../../convex/lib/sales/active"
-import { ProductCard } from "@/features/public/product-card"
+import { TEMPLATE_VIEWS } from "@/features/shop-templates/views"
 import { SaleCountdown } from "@/features/public/sale"
 import { ShopLookScope } from "@/features/shop-looks/look-scope"
 
@@ -34,14 +34,17 @@ export function SalePreview({
       decorationShown: false,
       sectionsEntitled: mine?.sectionsEntitled ?? false,
       announcementShown: false,
+      templateEntitled: mine?.templatesEntitled ?? false,
     }),
   )
+  // CLAUDE.md "Shop templates": the card as the shop's template draws it.
+  const Card = TEMPLATE_VIEWS[look.template].Card
   return (
     <ShopLookScope look={look} className="rounded-xl border bg-background p-4 text-foreground">
       <div className="mx-auto flex w-44 flex-col gap-3">
         {/* A picture of the card: not a link the seller can follow. */}
         <div className="pointer-events-none" inert>
-          <ProductCard
+          <Card
             href="#"
             name={product.name}
             price={product.price}

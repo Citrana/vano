@@ -14,8 +14,9 @@ import { isFreeSections } from "./lib/looks/sections";
 import { bannerUrls, lookRow, publicLookFor } from "./lib/looks/store";
 import { liveSaleSummary, liveSalesFor } from "./lib/sales/store";
 import { storedLookValidator, type StoredLook } from "./lib/looks/validators";
-import { claimImages, deleteFilesNotIn, requireOwnShop, sellerMutation, sellerQuery } from "./lib/seller";
+import { claimImages, deleteFilesNotIn, requireOwnProduct, requireOwnShop, sellerMutation, sellerQuery } from "./lib/seller";
 import { logShopActivity } from "./lib/shopActivity";
+import { needsTemplatePlan } from "./lib/templates/registry";
 
 /**
  * The seller's "Shop look" editor (CLAUDE.md "Shop looks"). Edits are
@@ -32,7 +33,8 @@ import { logShopActivity } from "./lib/shopActivity";
  * scheduled at their start and end (lib/looks/schedule.ts).
  *
  * Sections other than "All products" and layouts other than 2 columns
- * need `featuredSections`.
+ * need `featuredSections`. A template other than Classic (with its
+ * slides and highlights) needs `allTemplates` (CLAUDE.md "Shop templates").
  *
  * The Promo bar (`overrides.announcement`) is edited on the Sales page and
  * saved straight away by `savePromoBar` (published and draft); the Look
@@ -67,6 +69,7 @@ export const mine = sellerQuery({
     const sectionsEntitled = await hasFeature(ctx, shop, "featuredSections");
     const announcementEntitled = await hasFeature(ctx, shop, "announcementBar");
     const filtersEntitled = await hasFeature(ctx, shop, "shopFilters");
+    const templatesEntitled = await hasFeature(ctx, shop, "allTemplates");
     const published = row?.published ?? null;
     const draft = row?.draft ?? null;
     return {
@@ -93,6 +96,10 @@ export const mine = sellerQuery({
       /** The published sections / layout are saved but the plan shows the Free ones. */
       sectionsHiddenByPlan: !sectionsEntitled && !isFreeSections(published?.overrides.sections),
       announcementEntitled,
+      /** `allTemplates`: templates other than Classic (CLAUDE.md "Shop templates"). */
+      templatesEntitled,
+      /** The published template is saved but the plan shows Classic instead. */
+      templateHiddenByPlan: !templatesEntitled && published !== null && needsTemplatePlan(published),
       /** `shopFilters`: the full customer filters (Free: category chips and sort). */
       filtersEntitled,
       /** The published announcement bar is saved but the plan doesn't show it. */
@@ -117,6 +124,9 @@ export const saveDraft = sellerMutation({
     const shop = await requireOwnShop(ctx);
     const cleaned = cleanLook(args.look);
     if (cleaned === null) fail("LOOK_INVALID");
+    // CLAUDE.md "Shop templates": the spotlight shows one of the shop's own products (else NOT_FOUND).
+    const spotlightId = cleaned.overrides.spotlight?.productId;
+    if (spotlightId) await requireOwnProduct(ctx, spotlightId);
     const row = await lookRow(ctx, shop._id);
     // The Promo bar is saved from the Sales page: keep the published one.
     const look = withPublishedBar(cleaned, row?.published);
@@ -149,6 +159,8 @@ export const publish = sellerMutation({
     // Checks the normal banner and, if any, the event banner's text.
     if (hasBlockingProblem(lookProblems(resolveLook(draft)))) fail("LOOK_CONTRAST");
     if (!isFreeLook(withoutPromo(draft))) await requireCan(ctx, shop, { kind: "feature", feature: "allLooks" });
+    // CLAUDE.md "Shop templates": Classic is free, the others need `allTemplates`.
+    if (needsTemplatePlan(draft)) await requireCan(ctx, shop, { kind: "feature", feature: "allTemplates" });
     const promo = draft.overrides.promo;
     if (promo) {
       await requireCan(ctx, shop, { kind: "feature", feature: "salesPromotions" });

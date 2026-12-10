@@ -9,6 +9,8 @@ import { countryName } from "@/features/shop/countries"
 import { profileLabelsFrom } from "../profile/labels"
 import { ShopLookScope } from "../look-scope"
 import { SHOP_BANNER_EDGE, ShopBanner } from "../shop-banner"
+import { TemplatePreview } from "@/features/shop-templates/editor/template-preview"
+import type { TemplateShop } from "@/features/shop-templates/types"
 import { PreviewAnnouncement, PreviewBody, type PreviewProduct, type PreviewShop } from "./preview-body"
 
 /**
@@ -24,7 +26,7 @@ export function WidePreview({
   label,
 }: {
   look: ResolvedLook<string>
-  shop: PreviewShop
+  shop: PreviewShop & Pick<TemplateShop, "whatsappNumber" | "categories">
   currency: Currency
   products: PreviewProduct[]
   /** The filter row to show (`filterAccess`); missing = none. */
@@ -44,6 +46,12 @@ export function WidePreview({
             <span key={i} className="size-1.5 rounded-full bg-muted-foreground/40" />
           ))}
         </div>
+        {look.template !== "classic" ? (
+          // CLAUDE.md "Shop templates": another template draws its own page at 1280px.
+          <div className="h-[230px] overflow-hidden">
+            <TemplatePreview look={look} shop={shop} currency={currency} products={products} filters={filters} width="wide" zoomClassName="[zoom:0.25]" />
+          </div>
+        ) : (
         <ShopLookScope look={look} className="h-[230px] overflow-hidden">
           {/* The public page's desktop layout: banner, header and grid share the column's left edge. */}
           <div inert aria-hidden className="w-[1280px] [zoom:0.25]">
@@ -73,6 +81,7 @@ export function WidePreview({
             </div>
           </div>
         </ShopLookScope>
+        )}
       </div>
       <figcaption className="text-center text-xs text-muted-foreground">{label}</figcaption>
     </figure>

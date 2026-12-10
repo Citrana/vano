@@ -1,16 +1,11 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
-import Link from "next/link"
-import { notFound } from "next/navigation"
-import { promoSaleSummary } from "../../../../convex/lib/looks/announcement"
-import { getShopPage, withNewBadges } from "@/features/public/data"
-import { filterOptions, limitShopFilters, parseShopFilters, shopFiltersToQuery } from "@/features/public/filters/shop-filters"
-import { PromoBar } from "@/features/public/promo-bar"
-import { ShopHeader } from "@/features/public/shop-header"
-import { ShopInfo } from "@/features/public/shop-info"
-import { ShopSections } from "@/features/public/shop-sections"
-import { SHOP_BANNER_EDGE, ShopBanner } from "@/features/shop-looks/shop-banner"
-import { ShopLookScope } from "@/features/shop-looks/look-scope"
+import { notFound, redirect } from "next/navigation"
+import { catalogPath, TEMPLATES } from "../../../../convex/lib/templates/registry"
+import { getShopPage } from "@/features/public/data"
+import { isFiltering, parseShopFilters, shopFiltersToQuery } from "@/features/public/filters/shop-filters"
+import { buildShopModel } from "@/features/shop-templates/page-model"
+import { TEMPLATE_PAGES } from "@/features/shop-templates/pages"
 import { ShopLocaleProvider } from "@/features/public/shop-locale-provider"
 import { ShopUnavailable } from "@/features/public/shop-unavailable"
 import { ViewTracker } from "@/features/public/view-tracker"
@@ -47,63 +42,18 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
   if (!page) notFound()
   // Layouts and pages render in parallel, so this page handles it too.
   if (page.suspended) return <ShopUnavailable name={page.name} language={page.language} />
-  const { shop } = page
-  const products = withNewBadges(page.products)
-  // CLAUDE.md "Shop looks": only the filters the server says this shop
-  // offers (setting, product count, plan) are kept from the link.
-  const filters = limitShopFilters(linkFilters, page.filters, filterOptions(products))
-  const hasBanner = shop.look.banner.kind !== "none"
-  const t = await getTranslations({ locale: shop.language, namespace: "Public" })
-  // CLAUDE.md "Sales": the "Sale" filter, the Promo bar's sale and the
-  // event banner's link only exist while a sale is running.
-  const onSale = products.filter((p) => p.sale)
-  const sale = promoSaleSummary(products)
-  const banner = hasBanner ? <ShopBanner banner={shop.look.banner} className={SHOP_BANNER_EDGE.responsive} /> : null
-  const bannerLinksToSale = shop.look.banner.kind === "event" && shop.look.banner.link === "sale" && onSale.length > 0
-  // CLAUDE.md "Shop looks": the Promo bar carries the sale's countdown; a
-  // Sale section's heading shows it only when the bar doesn't.
-  const { sections, announcement } = shop.look
-  const barCountdown = sale?.endsAt != null && (announcement?.countdown ?? true)
-  const info = {
-    openingHours: shop.openingHours,
-    deliveryAreas: shop.deliveryAreas,
-    socials: shop.socials,
+  // A template with a Shop page applies filter links there (old and shared links keep working).
+  if (isFiltering(linkFilters) && TEMPLATES[page.shop.look.template].pages.includes("shop")) {
+    redirect(`${catalogPath(page.shop.look.template, page.shop.slug)}${shopFiltersToQuery(linkFilters)}`)
   }
+  // CLAUDE.md "Shop templates": one model, drawn by the shop's template.
+  const model = buildShopModel(page, linkFilters)
+  const { Shop } = TEMPLATE_PAGES[model.look.template]
 
   return (
-    <ShopLocaleProvider language={shop.language}>
-      <ShopLookScope look={shop.look} className="flex flex-1 flex-col">
-        <PromoBar bar={announcement} sale={sale} slug={shop.slug} className="sticky top-0 z-30" />
-        <main className={`mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pb-10 ${hasBanner ? "md:pt-6" : "pt-6 md:pt-10"}`}>
-          <div className="flex flex-col">
-            {bannerLinksToSale ? (
-              <Link href={`/${shop.slug}?sale=1#products`} aria-label={t("seeSaleItems")} className="block rounded-xl focus-ring">
-                {banner}
-              </Link>
-            ) : (
-              banner
-            )}
-            <ShopHeader shop={shop} profile={shop.look.profile} onBanner={hasBanner} />
-          </div>
-          <div id="products" className="scroll-mt-16">
-            <ShopSections
-              // A link to other filters (e.g. "View sale") starts over from them.
-              key={shopFiltersToQuery(filters)}
-              sections={sections}
-              slug={shop.slug}
-              currency={shop.currency}
-              products={products}
-              filters={filters}
-              access={page.filters}
-              syncUrl
-              saleEndsAt={barCountdown ? null : (sale?.endsAt ?? null)}
-              order={{ slug: shop.slug, currency: shop.currency, label: shop.look.buttons.label, whatsappNumber: shop.whatsappNumber }}
-            />
-          </div>
-          {sections.about ? <ShopInfo info={info} shopName={shop.name} /> : null}
-        </main>
-      </ShopLookScope>
-      <ViewTracker shopId={shop._id} />
+    <ShopLocaleProvider language={model.shop.language}>
+      <Shop {...model} mode="live" />
+      <ViewTracker shopId={page.shop._id} />
     </ShopLocaleProvider>
   )
 }
