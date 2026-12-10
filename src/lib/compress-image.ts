@@ -2,7 +2,10 @@
  * Browser-side image compression (CLAUDE.md "Images"): longest side
  * ≤ 1200px, JPEG, quality stepped down until the file is ≤ ~300 KB. JPEG
  * (not WebP) so WhatsApp / Facebook link previews work everywhere;
- * transparent areas become white.
+ * transparent areas become white. With `keepTransparency` (photos that sit
+ * on a coloured tile and are never link previews: hero cards), a picture
+ * with transparent areas stays transparent (WebP, or PNG where the browser
+ * can't write WebP).
  */
 
 export const MAX_DIMENSION = 1200
@@ -18,11 +21,17 @@ export function fitWithin(width: number, height: number, max: number): { width: 
   return { width: Math.max(1, Math.round(width * scale)), height: Math.max(1, Math.round(height * scale)) }
 }
 
-function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+/** Whether any pixel is see-through (RGBA bytes). */
+export function hasTransparency(pixels: Uint8ClampedArray): boolean {
+  for (let i = 3; i < pixels.length; i += 4) if (pixels[i] < 250) return true
+  return false
+}
+
+function canvasToBlob(canvas: HTMLCanvasElement, quality: number, type = "image/jpeg"): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       (blob) => (blob ? resolve(blob) : reject(new Error("toBlob failed"))),
-      "image/jpeg",
+      type,
       quality,
     )
   })
@@ -30,7 +39,7 @@ function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob>
 
 export async function compressImage(
   file: Blob,
-  { maxDimension = MAX_DIMENSION, targetBytes = TARGET_BYTES } = {},
+  { maxDimension = MAX_DIMENSION, targetBytes = TARGET_BYTES, keepTransparency = false } = {},
 ): Promise<Blob> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" })
   try {
@@ -43,11 +52,16 @@ export async function compressImage(
       canvas.height = height
       const ctx = canvas.getContext("2d")
       if (!ctx) throw new Error("Canvas unsupported")
-      ctx.fillStyle = "#ffffff"
-      ctx.fillRect(0, 0, width, height)
       ctx.drawImage(bitmap, 0, 0, width, height)
+      const transparent = keepTransparency && hasTransparency(ctx.getImageData(0, 0, width, height).data)
+      if (!transparent) {
+        // Paint white behind the picture (JPEG has no transparency).
+        ctx.globalCompositeOperation = "destination-over"
+        ctx.fillStyle = "#ffffff"
+        ctx.fillRect(0, 0, width, height)
+      }
       for (const quality of QUALITIES) {
-        const blob = await canvasToBlob(canvas, quality)
+        const blob = await canvasToBlob(canvas, quality, transparent ? "image/webp" : "image/jpeg")
         if (!best || blob.size < best.size) best = blob
         if (blob.size <= targetBytes) return blob
       }
