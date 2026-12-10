@@ -141,7 +141,8 @@
     "SHOP_CREATION_CLOSED": "L'ouverture de nouvelles boutiques est fermée pour le moment. Votre compte peut rejoindre la boutique qui vous a invité.",
     "COST_PRICE_INVALID": "Entrez un prix d’achat valide (0 ou plus).",
     "PRODUCT_CODE_INVALID": "Utilisez 2 à 16 lettres, chiffres ou tirets pour le code produit.",
-    "PRODUCT_CODE_TAKEN": "Un autre produit utilise déjà ce code."
+    "PRODUCT_CODE_TAKEN": "Un autre produit utilise déjà ce code.",
+    "HERO_CARDS_REQUIRED": "Remplissez les 3 cartes d’en-tête (une photo et un titre chacune) avant de publier ce modèle."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",

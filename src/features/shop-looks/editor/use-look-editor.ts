@@ -21,10 +21,11 @@ const AUTOSAVE_MS = 800
 
 /**
  * The parts a preset never replaces: event banner, profile photo,
- * sections, announcement bar, and a template's slides and highlights.
+ * sections, announcement bar, and a template's slides, hero cards, highlights
+ * and spotlight.
  */
 function ownParts(look: StoredLook): LookOverrides {
-  const { promo, profile, sections, announcement, slides, highlights } = look.overrides
+  const { promo, profile, sections, announcement, slides, highlights, spotlight, heroCards } = look.overrides
   return {
     ...(promo ? { promo } : {}),
     ...(profile ? { profile } : {}),
@@ -32,6 +33,8 @@ function ownParts(look: StoredLook): LookOverrides {
     ...(announcement ? { announcement } : {}),
     ...(slides ? { slides } : {}),
     ...(highlights ? { highlights } : {}),
+    ...(spotlight ? { spotlight } : {}),
+    ...(heroCards ? { heroCards } : {}),
   }
 }
 

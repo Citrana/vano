@@ -4,6 +4,8 @@ import type { ComponentType } from "react"
 import type { TemplateId } from "../../../convex/lib/templates/registry"
 import { ProductCard } from "@/features/public/product-card"
 import type { ProductCardProps } from "@/features/public/shop-skin"
+import { AuraCard } from "./aura/aura-card"
+import { AuraShop } from "./aura/aura-shop"
 import { MetroCard } from "./metro/metro-card"
 import { MetroShop } from "./metro/metro-shop"
 import type { TemplateShopProps } from "./types"
@@ -17,4 +19,5 @@ import type { TemplateShopProps } from "./types"
 export const TEMPLATE_VIEWS: Record<TemplateId, { Shop: ComponentType<TemplateShopProps> | null; Card: ComponentType<ProductCardProps> }> = {
   classic: { Shop: null, Card: ProductCard },
   metro: { Shop: MetroShop, Card: MetroCard },
+  aura: { Shop: AuraShop, Card: AuraCard },
 }

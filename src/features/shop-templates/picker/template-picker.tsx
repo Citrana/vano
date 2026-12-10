@@ -82,7 +82,39 @@ export function TemplateThumb({ id, className }: { id: TemplateId; className?: s
   const bar = "rounded-[2px] bg-muted-foreground/25"
   return (
     <span aria-hidden className={cn("flex aspect-[4/5] w-full flex-col overflow-hidden rounded-lg border bg-card", className)}>
-      {id === "metro" ? (
+      {id === "aura" ? (
+        <>
+          <span className="flex h-[9%] items-center justify-between border-b px-2">
+            <span className={cn(bar, "h-1.5 w-8 bg-foreground/70")} />
+            <span className="h-2 w-6 rounded-full bg-foreground/60" />
+          </span>
+          <span className="flex h-[34%] gap-1 p-2">
+            <span className="flex flex-[2] flex-col justify-center gap-1 rounded-lg bg-muted-foreground/25 px-2">
+              <span className="h-1.5 w-10 rounded-full bg-foreground/60" />
+              <span className="h-1 w-7 rounded-full bg-foreground/30" />
+              <span className="mt-0.5 h-2 w-6 rounded-[2px] bg-foreground/70" />
+            </span>
+            <span className="flex flex-1 flex-col gap-1">
+              <span className="flex-1 rounded-lg bg-muted-foreground/20" />
+              <span className="flex-1 rounded-lg bg-muted" />
+            </span>
+          </span>
+          <span className="flex gap-1 px-2">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="h-2 flex-1 rounded-[2px] bg-muted" />
+            ))}
+          </span>
+          <span className="mx-auto mt-2 h-1.5 w-12 rounded-full bg-foreground/60" />
+          <span className="grid flex-1 grid-cols-4 gap-1.5 p-2">
+            {[0, 1, 2, 3].map((i) => (
+              <span key={i} className="flex flex-col gap-1">
+                <span className="flex-1 rounded-md bg-muted" />
+                <span className="h-1 w-3/4 rounded-full bg-muted-foreground/30" />
+              </span>
+            ))}
+          </span>
+        </>
+      ) : id === "metro" ? (
         <>
           <span className="flex h-[9%] items-center justify-between border-b px-2">
             <span className={cn(bar, "h-1.5 w-8 bg-foreground/70")} />

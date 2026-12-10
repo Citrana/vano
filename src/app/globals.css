@@ -53,6 +53,10 @@
   --color-metro-grey: var(--metro-grey);
   --color-metro-light: var(--metro-light);
   --color-metro-placeholder: var(--metro-placeholder);
+  --color-aura-tile: var(--aura-tile);
+  --color-aura-spec-1: var(--aura-spec-1);
+  --color-aura-spec-2: var(--aura-spec-2);
+  --color-aura-spec-3: var(--aura-spec-3);
   /*
    * One radius scale (12px base): sm 6px tags/badges, md 10px buttons and
    * inputs, lg 12px tiles and inner panels, xl 16px cards. 2xl/3xl are
@@ -91,6 +95,15 @@
   --animate-typing: typing 1.2s ease-in-out infinite;
   /* Metro's menus rise into place like the original (y 30px → 0, 0.5s); `motion-safe:` only. */
   --animate-metro-rise: metro-rise 0.5s ease-out both;
+  /* Aura's category ribbon (docs/shop-templates.md "Aura"): half the doubled row. */
+  --animate-aura-marquee: aura-marquee 20s linear infinite;
+  --animate-aura-marquee-slow: aura-marquee 40s linear infinite;
+
+  @keyframes aura-marquee {
+    to {
+      translate: -50% 0;
+    }
+  }
 
   @keyframes metro-rise {
     from {
@@ -166,6 +179,11 @@
   --metro-grey: #767676;
   --metro-light: #6d6d6d;
   --metro-placeholder: #c4c4c4;
+  /* Aura's fixed neutrals and accents (the original template's). */
+  --aura-tile: #f5f5f5;
+  --aura-spec-1: #05df72;
+  --aura-spec-2: #ff8904;
+  --aura-spec-3: #a684ff;
   /*
    * Vano brand. Contrast (WCAG AA): white on coral-strong 4.6:1, white on
    * whatsapp 4.5:1, muted on cream 7.8:1. Plain coral (#F4511E) is only

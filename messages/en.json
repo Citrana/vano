@@ -141,7 +141,8 @@
     "SHOP_CREATION_CLOSED": "Opening a new shop is closed for now. Your account can join the shop that invited you.",
     "COST_PRICE_INVALID": "Enter a valid cost price (0 or more).",
     "PRODUCT_CODE_INVALID": "Use 2 to 16 letters, numbers or dashes for the product code.",
-    "PRODUCT_CODE_TAKEN": "Another product already uses this code."
+    "PRODUCT_CODE_TAKEN": "Another product already uses this code.",
+    "HERO_CARDS_REQUIRED": "Fill all 3 hero cards (a photo and a title each) before publishing this template."
   },
   "Validation": {
     "required": "This field is required.",
@@ -3827,6 +3828,50 @@
       "byOffer": "Offers",
       "continueShopping": "Continue Shopping",
       "contactLine": "Reach {shop} on WhatsApp or find us on the map."
+    },
+    "aura": {
+      "nav": {
+        "home": "Home",
+        "shop": "Shop",
+        "about": "About",
+        "contact": "Contact"
+      },
+      "headerLabel": "Shop menu",
+      "openMenu": "Open menu",
+      "menuTitle": "Menu",
+      "whatsapp": "WhatsApp",
+      "chat": "Chat on WhatsApp",
+      "searchPlaceholder": "Search products",
+      "searchLabel": "Search products",
+      "heroLabel": "Highlights of the shop",
+      "news": "NEWS",
+      "startsFrom": "Starts from",
+      "learnMore": "LEARN MORE",
+      "viewMore": "View more",
+      "categoriesLabel": "Categories",
+      "sections": {
+        "newArrivals": "Latest Products",
+        "featured": "Featured",
+        "sale": "Special Offers",
+        "backInStock": "Back in Stock"
+      },
+      "showing": "Showing {count} of {total} products",
+      "specs": "Our Specifications",
+      "all": "All",
+      "products": "Products",
+      "backToAll": "Show all products",
+      "breadcrumb": "Breadcrumb",
+      "description": "Description",
+      "shopInfo": "Shop info",
+      "productBy": "Product by {shop}",
+      "viewStore": "view store",
+      "footerProducts": "PRODUCTS",
+      "footerWebsite": "WEBSITE",
+      "footerContact": "CONTACT",
+      "copyright": "Copyright {year} © {shop} All Right Reserved.",
+      "aboutMore": "Visit the shop",
+      "contactLine": "Reach {shop} on WhatsApp or find us on the map.",
+      "share": "Share"
     }
   },
   "ShopTemplates": {
@@ -3834,11 +3879,13 @@
     "current": "Current",
     "names": {
       "classic": "Classic",
-      "metro": "Metro"
+      "metro": "Metro",
+      "aura": "Aura"
     },
     "descriptions": {
       "classic": "Your banner and profile photo on top, then your products in soft cards. Every look and colour.",
-      "metro": "A big-store layout: photo slider with a numbered counter, category menu and search, promo tiles, carousels and a light footer."
+      "metro": "A big-store layout: photo slider with a numbered counter, category menu and search, promo tiles, carousels and a light footer.",
+      "aura": "A bright, rounded layout: three hero cards you fill, a category ribbon, soft grey product tiles and an airy footer."
     },
     "intro": "A template sets how your shop page and product pages are laid out. Your products, offers, sections and settings work in every template.",
     "keepsSettings": "Switching never deletes anything. Options a template doesn't use are kept and come back when you switch back.",
@@ -3857,7 +3904,9 @@
       "highlights": "Highlights",
       "highlightsHint": "Short reasons to buy from you, under the slides.",
       "spotlight": "Spotlight",
-      "spotlightHint": "One product in a wide band, with its own description."
+      "spotlightHint": "One product in a wide band, with its own description.",
+      "heroCards": "Hero cards",
+      "heroCardsHint": "The three cards at the top of your shop."
     },
     "logo": {
       "intro": "This template shows your shop image as a logo: the whole image, no circle or frame. Without one, your shop's name is shown.",
@@ -3941,7 +3990,8 @@
       "previewLabel": "Your shop in this template",
       "sampleNote": "Sample products until you add your own.",
       "lockedNote": "This template isn't in your plan yet: we'll save it, and you can publish it after you upgrade.",
-      "later": "Your products, offers and settings work in every template."
+      "later": "Your products, offers and settings work in every template.",
+      "cardsNote": "Aura needs its 3 hero cards before it goes live. We keep it as a draft: fill the cards in Shop look, then publish."
     },
     "sectionNames": {
       "promoTiles": "Promo tiles",
@@ -3960,6 +4010,41 @@
       "titlePlaceholder": "Spotlight",
       "titleHint": "Up to {max} characters. Empty = “Spotlight”.",
       "textHint": "Its place on the page is set in Sections."
+    },
+    "heroCards": {
+      "intro": "One large card and two small ones open your shop. Fill all three to publish this template.",
+      "progress": "{done} of 3 cards ready",
+      "complete": "All 3 cards are ready.",
+      "until": "Until all three are filled, your banner shows instead.",
+      "slots": {
+        "large": "Large card",
+        "top": "Small card 1",
+        "bottom": "Small card 2"
+      },
+      "ready": "Ready",
+      "missing": "Needs a photo and a title",
+      "addPhoto": "Add photo",
+      "changePhoto": "Change photo",
+      "removePhoto": "Remove photo",
+      "uploading": "Uploading…",
+      "photoTip": "A cut-out with a transparent background (PNG) looks best. Other photos are shown with rounded corners.",
+      "tooBig": "This photo is too big (over {mb} MB). Pick a smaller one.",
+      "notAnImage": "This file isn't a photo.",
+      "uploadFailed": "The photo didn't upload. Try again.",
+      "title": "Title",
+      "badge": "Short news line",
+      "badgeHint": "Shown in a small pill above the title",
+      "buttonLabel": "Button text",
+      "buttonLabelHint": "Empty = “Learn more”",
+      "link": "Opens",
+      "targets": {
+        "all": "All products",
+        "sale": "Items on sale"
+      },
+      "saleHint": "While no sale runs, this opens all products.",
+      "priceHint": "“Starts from” shows the lowest price of what this card opens.",
+      "chars": "{count}/{max}",
+      "publishHint": "Fill all 3 hero cards to publish."
     }
   }
 }

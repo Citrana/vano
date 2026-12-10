@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl"
 
 /** Sections added with shop templates: their labels are English-first (`ShopTemplates.sectionLabels`). */
-const TEMPLATE_SECTION_KEYS = ["templates", "slides", "highlights", "spotlight"] as const
+const TEMPLATE_SECTION_KEYS = ["templates", "slides", "heroCards", "highlights", "spotlight"] as const
 type TemplateSectionKey = (typeof TEMPLATE_SECTION_KEYS)[number]
 const isTemplateSection = (key: string): key is TemplateSectionKey => (TEMPLATE_SECTION_KEYS as readonly string[]).includes(key)
 

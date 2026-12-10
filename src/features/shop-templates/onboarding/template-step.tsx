@@ -8,7 +8,8 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { api } from "../../../../convex/_generated/api"
 import { mapBannerImage, resolveLook } from "../../../../convex/lib/looks/resolve"
-import { FREE_TEMPLATE, templateOf, withTemplate, type TemplateId } from "../../../../convex/lib/templates/registry"
+import { heroCardsComplete } from "../../../../convex/lib/looks/heroCards"
+import { FREE_TEMPLATE, templateDeclaration, templateOf, withTemplate, type TemplateId } from "../../../../convex/lib/templates/registry"
 import { LoadingState } from "@/components/states/states"
 import { Button } from "@/components/ui/button"
 import { DEMO_CURRENCY } from "@/features/marketing/demo/demo-shop"
@@ -51,6 +52,9 @@ export function TemplateStep({ next }: { next: string }) {
   const preview = previewProducts(own, samples, PREVIEW_SECTIONS_MAX)
   const entitled = mine.templatesEntitled || choice === FREE_TEMPLATE
 
+  // A card hero can't go live before its three cards are filled (in Shop look).
+  const needsCards = look.template !== "classic" && templateDeclaration({ template: choice }).hero === "cards" && !heroCardsComplete(base.overrides.heroCards)
+
   async function onContinue() {
     if (!base) return
     setBusy(true)
@@ -58,7 +62,7 @@ export function TemplateStep({ next }: { next: string }) {
       if (choice !== templateOf(base)) {
         await saveDraft({ look: withTemplate(base, choice) })
         // Not in the plan: kept as a draft, published from Shop look after an upgrade.
-        if (entitled) await publish({})
+        if (entitled && !needsCards) await publish({})
       }
       router.replace(next)
     } catch (error) {
@@ -77,6 +81,7 @@ export function TemplateStep({ next }: { next: string }) {
         <div className="flex flex-col gap-4">
           <TemplatePicker value={choice} entitled={mine.templatesEntitled} disabled={busy} onSelect={setPicked} />
           {!entitled ? <p className="text-sm text-muted-foreground">{t("lockedNote")}</p> : null}
+          {needsCards ? <p className="text-sm text-muted-foreground">{t("cardsNote")}</p> : null}
           <p className="text-xs text-muted-foreground">{t("later")}</p>
         </div>
         <div className="flex flex-col items-center gap-2 md:sticky md:top-6">
