@@ -1,0 +1,20 @@
+"use client"
+
+import type { ComponentType } from "react"
+import type { TemplateId } from "../../../convex/lib/templates/registry"
+import { ProductCard } from "@/features/public/product-card"
+import type { ProductCardProps } from "@/features/public/shop-skin"
+import { MetroCard } from "./metro/metro-card"
+import { MetroShop } from "./metro/metro-shop"
+import type { TemplateShopProps } from "./types"
+
+/**
+ * Each template's client views (CLAUDE.md "Shop templates"): its shop
+ * view for the previews (editor, picker, onboarding; `null` = Classic,
+ * drawn by the existing look previews) and its product card (e.g. the
+ * Offers page's sale preview). The public pages use `pages.tsx`.
+ */
+export const TEMPLATE_VIEWS: Record<TemplateId, { Shop: ComponentType<TemplateShopProps> | null; Card: ComponentType<ProductCardProps> }> = {
+  classic: { Shop: null, Card: ProductCard },
+  metro: { Shop: MetroShop, Card: MetroCard },
+}

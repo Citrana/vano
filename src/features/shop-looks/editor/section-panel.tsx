@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { Button, buttonVariants } from "@/components/ui/button"
 import type { LookSection, SectionProps } from "./sections"
+import { useSectionLabels } from "./section-labels"
 import { useUpgradePlanName } from "@/features/billing/use-plan-catalog"
 
 /**
@@ -17,12 +18,13 @@ export function SectionPanel({ section, props }: { section: LookSection; props: 
   const { editor, mine, disabled } = props
   const { Panel, resets } = section
   const upgradePlan = useUpgradePlanName(section.lockedBy)
+  const labels = useSectionLabels()
   const canReset = resets !== undefined && editor.draft.overrides[resets] !== undefined
 
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <p className="min-w-0 flex-1 text-sm text-muted-foreground">{t(`sections.${section.key}Hint` as "sections.looksHint")}</p>
+        <p className="min-w-0 flex-1 text-sm text-muted-foreground">{labels.hint(section.key)}</p>
         {canReset ? (
           <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={() => editor.setOverride(resets, undefined)}>
             <RotateCcwIcon />

@@ -10,6 +10,8 @@ import { countryName } from "@/features/shop/countries"
 import { profileLabelsFrom } from "../profile/labels"
 import { PhoneFrame } from "../phone-frame"
 import { ShopPreview } from "../shop-preview"
+import { TemplatePreview } from "@/features/shop-templates/editor/template-preview"
+import type { TemplateShop } from "@/features/shop-templates/types"
 import { PreviewAnnouncement, PreviewBody, type PreviewProduct, type PreviewShop } from "./preview-body"
 
 export type { PreviewProduct } from "./preview-body"
@@ -31,7 +33,7 @@ export function LookPreview({
   className,
 }: {
   look: ResolvedLook<string>
-  shop: PreviewShop
+  shop: PreviewShop & Pick<TemplateShop, "whatsappNumber" | "categories">
   currency: Currency
   /** 2 to PREVIEW_SECTIONS_MAX (`previewProducts`). */
   products: PreviewProduct[]
@@ -44,6 +46,22 @@ export function LookPreview({
   const t = useTranslations("Public")
   const locationLabel =
     shop.city && shop.country ? t("location", { city: shop.city, country: countryName(shop.country, shop.language) }) : null
+
+  // CLAUDE.md "Shop templates": another template draws its own page.
+  if (look.template !== "classic") {
+    const template = (zoom: string) => (
+      <TemplatePreview look={look} shop={shop} currency={currency} products={products} filters={filters} width="phone" zoomClassName={zoom} />
+    )
+    return compact ? (
+      <figure role="img" aria-label={label} className={cn("mx-auto w-[328px] max-w-full overflow-hidden rounded-xl border", className)}>
+        {template("[zoom:0.8747]")}
+      </figure>
+    ) : (
+      <PhoneFrame label={label} className={cn("w-[300px]", className)}>
+        {template("[zoom:0.757]")}
+      </PhoneFrame>
+    )
+  }
 
   const page = (zoom: string) => (
     <ShopPreview look={look} zoomClassName={zoom} top={<PreviewAnnouncement look={look} shop={shop} />}>

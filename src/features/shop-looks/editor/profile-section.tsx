@@ -1,5 +1,7 @@
 "use client"
 
+import { templateDeclaration } from "../../../../convex/lib/templates/registry"
+import { LogoGuidance } from "@/features/shop-templates/editor/logo-guidance"
 import { BanIcon, CalendarClockIcon, LockIcon, Trash2Icon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { useId, useState } from "react"
@@ -231,6 +233,10 @@ export function ProfileSection({
   const borderProblems = editor.problems.filter((p) => p.target === "profileBorder")
   const pickDecoration = (id: ProfileDecorationId | null) =>
     set({ decoration: id === null ? undefined : { id, startsAt: decoration?.startsAt, endsAt: decoration?.endsAt } })
+
+  // CLAUDE.md "Shop templates": a logo-style template shows the shop image as a logo;
+  // the profile photo options are kept for the templates that use them.
+  if (templateDeclaration(editor.draft).profile === "logo") return <LogoGuidance shop={shop} />
 
   return (
     <div className="flex flex-col gap-6">

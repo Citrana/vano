@@ -34,12 +34,15 @@ import { LookPreview, type PreviewProduct } from "./look-preview"
 import { SectionPanel } from "./section-panel"
 import { PREVIEW_SECTIONS_MAX, previewProducts } from "./section-state"
 import { SectionTabs, type SectionFlags } from "./section-tabs"
-import { LOOK_SECTIONS, SECTION_KEYS, type SectionKey, type SectionProps } from "./sections"
+import { LOOK_SECTIONS, SECTION_KEYS, sectionsFor, type SectionKey, type SectionProps } from "./sections"
+import { needsTemplatePlan } from "../../../../convex/lib/templates/registry"
 import { useIsDesktop } from "@/lib/use-is-desktop"
 import { filterAccess } from "../../../../convex/lib/looks/filters"
 import { useLeaveGuard } from "./use-leave-guard"
 import { useLookEditor, type MineLook } from "./use-look-editor"
 import { useLookSection } from "./use-look-section"
+import { useSectionLabels } from "./section-labels"
+import { useSampleProducts } from "./use-sample-products"
 import { WidePreview } from "./wide-preview"
 import { useUpgradePlanName } from "@/features/billing/use-plan-catalog"
 
@@ -76,14 +79,18 @@ function Notice({ tone = "info", children }: { tone?: "info" | "warn"; children:
  */
 export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Shop; products: Products }) {
   const t = useTranslations("LookEditor")
+  const tt = useTranslations("ShopTemplates")
+  const sectionLabels = useSectionLabels()
   const promoPlan = useUpgradePlanName("salesPromotions")
-  const td = useTranslations("Demo")
   const format = useFormatter()
   const errorMessage = useErrorMessage()
   const editor = useLookEditor(mine)
   const isDesktop = useIsDesktop()
-  const { section, select, inUrl } = useLookSection(SECTION_KEYS)
-  const current = LOOK_SECTIONS.find((s) => s.key === section) ?? LOOK_SECTIONS[0]
+  const { section: asked, select, inUrl } = useLookSection(SECTION_KEYS)
+  // CLAUDE.md "Shop templates": only the sections the draft's template declares.
+  const visible = sectionsFor(editor.draft)
+  const current = visible.find((s) => s.key === asked) ?? visible[0]
+  const section = current.key
 
   const [previewOpen, setPreviewOpen] = useState(false)
   const [previewMode, setPreviewMode] = useState<"draft" | "live">("draft")
@@ -132,13 +139,15 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
   const hasWarnings = editor.problems.some((p) => p.level === "warn")
   const promoLocked = !mine.promoEntitled && editor.draft.overrides.promo !== undefined
   const sectionsLocked = !mine.sectionsEntitled && !isFreeSections(editor.draft.overrides.sections)
-  const planLocked = (!mine.entitled && !isFreeLook(withoutPromo(editor.draft))) || promoLocked || sectionsLocked
+  const templateLocked = !mine.templatesEntitled && needsTemplatePlan(editor.draft)
+  const planLocked = (!mine.entitled && !isFreeLook(withoutPromo(editor.draft))) || promoLocked || sectionsLocked || templateLocked
   const canPublish = editor.unpublished && !blocking && !planLocked && !suspended && busy === null
   // "Live now" differs from the draft: unpublished edits, a hidden design, or a saved promo that isn't on.
   const showLiveToggle =
     editor.unpublished ||
     mine.hiddenByPlan ||
     mine.sectionsHiddenByPlan ||
+    mine.templateHiddenByPlan ||
     (mine.published?.overrides.promo !== undefined && !(mine.promoLive && mine.promoEntitled))
   const unsaved = editor.saveState === "dirty" || editor.saveState === "saving" || editor.saveState === "error"
   useLeaveGuard(unsaved, t("leave"))
@@ -149,21 +158,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
   ) as SectionFlags
 
   // Preview data: the seller's own products first, samples to fill (enough for the sections to show).
-  const samples: PreviewProduct[] = useMemo(
-    () =>
-      DEMO_PRODUCTS.map((p) => ({
-        _id: p.id,
-        name: td(`products.${p.id}.name`),
-        price: p.price,
-        category: p.category,
-        soldOut: p.soldOut ?? false,
-        coverUrl: p.photos[0].src,
-        featured: p.featured ?? false,
-        fewLeft: p.fewLeft ?? false,
-        backInStock: p.backInStock ?? false,
-      })),
-    [td],
-  )
+  const samples = useSampleProducts()
   const ownProducts: PreviewProduct[] = products.filter((p) => !p.hidden && !p.overLimit)
   const preview = previewProducts(ownProducts, samples, PREVIEW_SECTIONS_MAX)
   const previewCurrency = ownProducts.length === 0 ? DEMO_CURRENCY : shop.currency
@@ -183,6 +178,8 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
     openingHours: shop.openingHours ?? null,
     deliveryAreas: shop.deliveryAreas ?? null,
     socials: shop.socials ?? {},
+    whatsappNumber: shop.whatsappNumber,
+    categories: shop.categories,
   }
 
   async function publish() {
@@ -247,7 +244,9 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
     ? null
     : promoLocked
       ? t("hints.promoLocked", { plan: promoPlan })
-      : planLocked
+      : templateLocked
+        ? tt("publishLocked")
+        : planLocked
         ? t("hints.planLocked")
         : blocking
           ? t("hints.blocking")
@@ -339,6 +338,14 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
           </Link>
         </Notice>
       ) : null}
+      {mine.templateHiddenByPlan ? (
+        <Notice tone="warn">
+          <p>{tt("hiddenByPlan")}</p>
+          <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
+            {t("actions.upgrade")}
+          </Link>
+        </Notice>
+      ) : null}
       {mine.sectionsHiddenByPlan && !mine.hiddenByPlan ? (
         <Notice tone="warn">
           <p>{t("notices.sectionsHidden")}</p>
@@ -366,8 +373,23 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
     </>
   )
 
-  const panelProps: SectionProps = { editor, mine, disabled: suspended, tiles, shop: { name: shop.name, logoUrl: shop.logoUrl } }
-  const sectionTitle = t(`sections.${current.key}`)
+  const panelProps: SectionProps = {
+    editor,
+    mine,
+    disabled: suspended,
+    tiles,
+    shop: { name: shop.name, logoUrl: shop.logoUrl },
+    // The Spotlight's choices: products visitors can see.
+    products: products.filter((p) => !p.hidden && !p.hiddenBySeller && !p.overLimit).map((p) => ({ _id: p._id, name: p.name, coverUrl: p.coverUrl })),
+    preview: {
+      shop: headerShop,
+      currency: previewCurrency,
+      products: preview.products,
+      filters: previewFilters,
+      banner: hasPromo && previewBanner === "event" ? "event" : "normal",
+    },
+  }
+  const sectionTitle = sectionLabels.label(current.key)
 
   const dialogs = (
     <Dialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
@@ -402,7 +424,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
         {notices}
         <div className="grid grid-cols-[176px_minmax(0,1fr)_300px] items-start gap-6">
           <div className="sticky top-20">
-            <SectionTabs orientation="vertical" flags={flags} />
+            <SectionTabs orientation="vertical" flags={flags} sections={visible} />
           </div>
           <Tabs.Panel value={section} className="flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-5 focus-ring">
             <h2 className="font-heading text-lg font-bold tracking-tight">{sectionTitle}</h2>
@@ -515,7 +537,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
             {t("preview.expand")}
           </Button>
         </div>
-        <SectionTabs orientation="horizontal" flags={flags} onTabClick={() => setSheetOpen(true)} />
+        <SectionTabs orientation="horizontal" flags={flags} sections={visible} onTabClick={() => setSheetOpen(true)} />
       </div>
 
       {notices}

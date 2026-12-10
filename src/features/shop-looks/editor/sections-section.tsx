@@ -1,5 +1,6 @@
 "use client"
 
+import { templateDeclaration } from "../../../../convex/lib/templates/registry"
 import { ArrowDownIcon, ArrowUpIcon, GripVerticalIcon, LockIcon, PlusIcon, Trash2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
@@ -15,8 +16,7 @@ import {
   type FilterMode,
   type ProductLayout,
   type SectionEntry,
-  type SectionsFacet,
-} from "../../../../convex/lib/looks/sections"
+  type SectionsFacet, isTemplateSectionId, withHiddenRows } from "../../../../convex/lib/looks/sections"
 import { FULL_FILTERS_MIN_PRODUCTS } from "../../../../convex/lib/looks/filters"
 import { RESTOCK_DAYS } from "../../../../convex/lib/restock"
 import { Button } from "@/components/ui/button"
@@ -52,30 +52,42 @@ export function SectionsSection({
   const tl = useTranslations("LookEditor.lock")
   const availableOn = tl("availableOn", { plan: useUpgradePlanName("featuredSections") })
   const entitled = mine.sectionsEntitled
+  const tt = useTranslations("ShopTemplates.sectionNames")
   const facet = editor.draft.overrides.sections ?? DEFAULT_SECTIONS
-  const rows = sectionRows(facet)
+  // CLAUDE.md "Shop templates": the template's own sections (promo tiles, spotlight) are rows too;
+  // another template's stay saved, hidden (`withHiddenRows`).
+  const extra = templateDeclaration(editor.draft).sectionIds
+  const rows = sectionRows(facet, extra)
   const [announce, setAnnounce] = useState("")
 
   const write = useCallback(
     (patch: Partial<SectionsFacet>) =>
       editor.update((current) => {
         const base = current.overrides.sections ?? DEFAULT_SECTIONS
+        const ids = templateDeclaration(current).sectionIds
+        const order = withHiddenRows(patch.order ?? sectionRows(base, ids), base, ids)
         return {
           ...current,
-          overrides: { ...current.overrides, sections: { ...base, order: sectionRows(base), ...patch } },
+          overrides: { ...current.overrides, sections: { ...base, ...patch, order } },
         }
       }),
     [editor],
   )
 
   const label = (entry: SectionEntry) =>
-    entry.id === "category" && entry.category ? tc(entry.category) : t(`names.${entry.id}`)
+    isTemplateSectionId(entry.id)
+      ? tt(entry.id)
+      : entry.id === "category" && entry.category
+        ? tc(entry.category)
+        : t(`names.${entry.id}`)
 
   const move = useCallback(
     (from: number, to: number) =>
       editor.update((current) => {
         const base = current.overrides.sections ?? DEFAULT_SECTIONS
-        return { ...current, overrides: { ...current.overrides, sections: { ...base, order: moveItem(sectionRows(base), from, to) } } }
+        const ids = templateDeclaration(current).sectionIds
+        const order = withHiddenRows(moveItem(sectionRows(base, ids), from, to), base, ids)
+        return { ...current, overrides: { ...current.overrides, sections: { ...base, order } } }
       }),
     [editor],
   )
@@ -86,7 +98,8 @@ export function SectionsSection({
     (mode: FilterMode) =>
       editor.update((current) => {
         const base = current.overrides.sections ?? DEFAULT_SECTIONS
-        const next: SectionsFacet = { ...base, order: sectionRows(base) }
+        const ids = templateDeclaration(current).sectionIds
+        const next: SectionsFacet = { ...base, order: withHiddenRows(sectionRows(base, ids), base, ids) }
         if (mode === "auto") delete next.filters
         else next.filters = mode
         return { ...current, overrides: { ...current.overrides, sections: next } }
@@ -128,6 +141,9 @@ export function SectionsSection({
         return t("hints.category")
       case "all":
         return t("hints.all")
+      case "promoTiles":
+      case "spotlight":
+        return tt(`${entry.id}Hint`)
     }
   }
 
@@ -241,6 +257,8 @@ export function SectionsSection({
         <p className="text-xs text-muted-foreground">{t("emptyNote")}</p>
       </div>
 
+      {/* CLAUDE.md "Shop templates": a template with its own grid has no layout choice (the saved one is kept). */}
+      {templateDeclaration(editor.draft).layouts.length === 0 ? null : (
       <div className="flex flex-col gap-2">
         <ChoiceGroup<ProductLayout>
           label={t("layout")}
@@ -256,6 +274,7 @@ export function SectionsSection({
         />
         <p className="text-xs text-muted-foreground">{t("layoutHelp")}</p>
       </div>
+      )}
 
       {!entitled && (facet.layout !== FREE_LAYOUT || rows.some((r) => r.on && r.id !== "all")) ? (
         <ProNote feature="featuredSections" />

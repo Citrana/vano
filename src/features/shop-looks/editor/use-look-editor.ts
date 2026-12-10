@@ -10,6 +10,7 @@ import { FREE_LOOK, presetLook } from "../../../../convex/lib/looks/presets"
 import { DEFAULT_PROFILE } from "../../../../convex/lib/looks/profile"
 import { mapBannerImage, resolveColors, resolveLook, type ResolvedLook } from "../../../../convex/lib/looks/resolve"
 import type { LookOverrides, PresetId, StoredLook } from "../../../../convex/lib/looks/validators"
+import { withTemplate, type TemplateId } from "../../../../convex/lib/templates/registry"
 
 export type MineLook = FunctionReturnType<typeof api.shopLooks.mine>
 
@@ -18,16 +19,24 @@ export type SaveState = "idle" | "dirty" | "saving" | "saved" | "error"
 
 const AUTOSAVE_MS = 800
 
-/** The parts a preset never replaces: event banner, profile photo, sections, announcement bar. */
+/**
+ * The parts a preset never replaces: event banner, profile photo,
+ * sections, announcement bar, and a template's slides and highlights.
+ */
 function ownParts(look: StoredLook): LookOverrides {
-  const { promo, profile, sections, announcement } = look.overrides
+  const { promo, profile, sections, announcement, slides, highlights } = look.overrides
   return {
     ...(promo ? { promo } : {}),
     ...(profile ? { profile } : {}),
     ...(sections ? { sections } : {}),
     ...(announcement ? { announcement } : {}),
+    ...(slides ? { slides } : {}),
+    ...(highlights ? { highlights } : {}),
   }
 }
+
+/** The look's template, kept by presets and resets (CLAUDE.md "Shop templates"). */
+const templatePart = (look: StoredLook) => (look.template ? { template: look.template } : {})
 
 /**
  * The "Shop look" editor state (CLAUDE.md "Shop looks"). The draft lives
@@ -123,6 +132,7 @@ export function useLookEditor(mine: MineLook) {
         return {
           v: 1,
           preset,
+          ...templatePart(current),
           overrides: { ...(banner?.kind === "photo" ? { banner } : {}), ...ownParts(current) },
         }
       }),
@@ -134,7 +144,7 @@ export function useLookEditor(mine: MineLook) {
    * photo, the sections and the announcement bar are their own things and stay.
    */
   const resetToPreset = useCallback(
-    () => update((current) => ({ ...presetLook(current.preset), overrides: ownParts(current) })),
+    () => update((current) => ({ ...presetLook(current.preset), ...templatePart(current), overrides: ownParts(current) })),
     [update],
   )
 
@@ -172,12 +182,24 @@ export function useLookEditor(mine: MineLook) {
     setSaveError(null)
   }, [discardMutation, mine.published])
 
+  /** Switches the draft to another template; nothing saved is lost (`withTemplate`). */
+  const switchTemplate = useCallback((id: TemplateId) => update((current) => withTemplate(current, id)), [update])
+
   const addLocalUrl = useCallback((id: string, url: string) => setLocalUrls((urls) => ({ ...urls, [id]: url })), [])
 
   const urls = useMemo(() => ({ ...mine.bannerUrls, ...localUrls }), [mine.bannerUrls, localUrls])
   const withUrls = useCallback(
     (look: StoredLook): ResolvedLook<string> => mapBannerImage(resolveLook(look), (id) => urls[id] ?? null),
     [urls],
+  )
+  /** Any look as the previews draw it (saved Promo bar, photo URLs; the event banner with `event`): the template switch preview. */
+  const previewOf = useCallback(
+    (look: StoredLook, { event = false }: { event?: boolean } = {}) => {
+      const withBar = withPublishedBar(look, mine.published)
+      // `event`: the event banner, like the main preview's "Banner: Event".
+      return withUrls(event ? withBar : withoutPromo(withBar))
+    },
+    [withUrls, mine.published],
   )
   /** The draft with the saved Promo bar (it's edited on the Sales page, never here). */
   const withBar = useMemo(() => withPublishedBar(draft, mine.published), [draft, mine.published])
@@ -199,6 +221,7 @@ export function useLookEditor(mine: MineLook) {
         decorationShown: mine.decorationLive,
         sectionsEntitled: mine.sectionsEntitled,
         announcementShown: mine.announcementLive && mine.announcementEntitled,
+        templateEntitled: mine.templatesEntitled,
       }),
     [
       mine.entitled,
@@ -209,6 +232,7 @@ export function useLookEditor(mine: MineLook) {
       mine.sectionsEntitled,
       mine.announcementLive,
       mine.announcementEntitled,
+      mine.templatesEntitled,
     ],
   )
   const unpublished = !sameLook(withBar, mine.published ?? FREE_LOOK)
@@ -229,6 +253,8 @@ export function useLookEditor(mine: MineLook) {
     applyPreset,
     resetToPreset,
     applyFix,
+    switchTemplate,
+    previewOf,
     flush,
     publish,
     discard,
