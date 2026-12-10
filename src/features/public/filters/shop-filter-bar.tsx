@@ -196,7 +196,7 @@ function ActiveChip({ chip, currency, onRemove }: { chip: ActiveFilterChip; curr
  * The "Filters" button (count badge in the look's badge colours) and its
  * panel: a side sheet on computers, a bottom sheet on phones.
  */
-function FilterPanelButton({
+export function FilterPanelButton({
   count,
   container,
   resultCount,
