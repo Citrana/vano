@@ -589,6 +589,65 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 - Admin reset: "banner" also removes the Promo bar; "all" goes back
   to `FREE_LOOK` (default sections and layout, no bar).
 
+## Shop templates
+
+- **`docs/shop-templates.md` is the contract** for templates (declaration,
+  design fidelity, profile / logo, shared blocks, scope, fallbacks, plans,
+  tech stack, language, checklist). Follow it for every template.
+- A template decides the **layout and design** of the shop page and the
+  product page; every feature (banners, event banners, Promo bar, Offers,
+  sections, filters, cards and badges, discount codes, share, WhatsApp
+  order) works in every template. It's part of the look
+  (`StoredLook.template`, missing = `classic`, today's page, so existing
+  shops never change), drafted and published with it.
+- Ids and declarations live **only** in `convex/lib/templates/registry.ts`
+  (`TEMPLATES`: profile `avatar | logo`, hero `banner | slider`, slides,
+  highlights, colours, own palette `base`, layouts, `editable` options,
+  `defaultSections`). The editor shows only declared options
+  (`sectionsFor`); never special-case a template by name elsewhere.
+- Pages: one model (`buildShopModel` / `buildProductModel`,
+  `src/features/shop-templates/page-model.ts`), drawn by
+  `TEMPLATE_PAGES[look.template]` (`pages.tsx`); previews and cards from
+  `TEMPLATE_VIEWS` (`views.tsx`). Templates reuse the shared blocks
+  (`ShopSections` with a `ShopSkin`, `ShopOrderProvider`,
+  `CardOrderButton` / `CardShareButton`, `OrderPanel`, `PromoBar`,
+  `ShopBanner`, `ProductGallery`…): a feature is added once, never per
+  template. Layouts use `@container/shop` queries so previews match.
+- Template-only facets: `slides` (`convex/lib/looks/slides.ts`, ≤ 3,
+  buttons only inside the shop), `highlights` (`highlights.ts`, ≤ 4,
+  seller-written) and `spotlight` (`spotlight.ts`: one of the shop's
+  products, checked by `saveDraft`, shown only while visible, with its
+  own description). Template-only sections (`promoTiles`, `spotlight`,
+  `TEMPLATE_SECTION_IDS`) are declared per template (`sectionIds`), drawn
+  through `ShopSections` `blocks`, kept hidden for other templates
+  (`withHiddenRows`). Slide photos are look photos (`lookImageIds`,
+  `claimImages` / `deleteFilesNotIn`). An admin "banner" reset removes
+  slides, highlights and the spotlight. `public.shopBySlug` returns
+  `spotlight` and `offers` (`offerTiles`: live sales' names, biggest
+  discount, a photo) for the templates.
+- Metro duplicates the original Orebi home page (docs/shop-templates.md
+  "Metro"), with two recorded exceptions: product photos fill its tiles
+  (cropped; the product page gallery stays whole) and its strip / search
+  list keep the template's shadows.
+- Switching (`withTemplate`) never deletes data: unused settings are kept
+  and come back; the editor previews the new template before confirming.
+  Onboarding has a "Choose a template" step (`/onboarding/template`).
+- Plans: Classic on every plan; the others (with their slides and
+  highlights) need `allTemplates` (`shopLooks.publish` →
+  `PLAN_FEATURE_LOCKED`); visitors see Classic without it (`shownLook`
+  `templateEntitled`), the saved template comes back on upgrade.
+- Scope: only the shop and product pages. No cart, checkout, accounts,
+  wishlist, blog, about / contact pages or other routes from a reference
+  template; never invented data (ratings, stock or shipping claims).
+- Language: template texts are **English only for now**
+  (`ShopTemplates.*`, `TemplateShop.*`, `ENGLISH_FIRST_NAMESPACES` in
+  `src/i18n/fallback.ts`); French falls back to English key by key
+  (`loadMessages`). Don't add French for them unless asked.
+- The product page and card rules in "Public pages" and "Shop looks" are
+  **Classic's**; other templates follow their reference design within
+  the same data rules (whole product photos, no surface shadows, order
+  through `orderHref`), except where an exception is recorded (Metro's).
+
 ## Sales
 
 - A sale is **a temporary price on top of the real price**: the `sales`
@@ -934,6 +993,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 
 - English and French, always. Every string ships in `messages/en.json` and
   `messages/fr.json` together, scoped by namespace. No hardcoded UI text.
+  Exception: the English-first namespaces (`ENGLISH_FIRST_NAMESPACES`,
+  shop templates), where French falls back to English.
 - No locale in URLs. Seller pages use the `NEXT_LOCALE` cookie (set by
   `LanguageSwitcher`), falling back to `Accept-Language`, then `en`
   (`src/i18n/request.ts`).
@@ -974,7 +1035,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   forms with several fields show `<RequiredFieldsHint />`.
 - Components are small and grouped by feature in `src/features/<feature>/`
   (`auth`, `shop`, `product`, `public`, `stats`, `i18n`, `marketing/*`,
-  `shop-looks`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `admin/*`).
+  `shop-looks`, `shop-templates`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `admin/*`).
   Generic primitives live in `src/components/ui/`.
 - Admin pages live under `src/app/admin/` and wrap their content in
   `<RequirePermission permission="…">`. Sidebar sections are defined only
@@ -1025,6 +1086,7 @@ convex/
   authCodeJobs.ts   # deletes expired sign-up / reset codes
   users.ts shops.ts products.ts files.ts public.ts stats.ts
   shopLooks.ts      # shop look draft / publish (lib/looks/: model, presets, contrast, sections)
+                    # lib/templates/: shop template ids, declarations, switching
   productJobs.ts    # ends "Back in stock"
   sales.ts saleJobs.ts   # seller sales, start/end jobs (lib/sales/: rules)
   salesRecords.ts        # recorded sales (lib/salesRecords/: rules)

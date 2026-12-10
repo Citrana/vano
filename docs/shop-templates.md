@@ -1,0 +1,263 @@
+# Shop templates
+
+How a shop's **template** works and how to add a new one. This is the
+contract every template follows; `CLAUDE.md` ("Shop templates") has the
+short version of the rules.
+
+## What a template is
+
+- A **template** decides the **layout and design** of the two public
+  pages: the shop page (`/[slug]`) and the product page
+  (`/[slug]/[productId]`).
+- The **look** (colours, banner, event banners, sections, profile, Promo
+  bar, slides, highlights) is the shop's content and settings.
+- Every Vano **feature** works in every template, through shared blocks
+  (see below):
+  - banner and event banners, the Promo bar;
+  - Offers (sale badges, sale price, countdown) and discount codes;
+  - sections (New arrivals, Featured, Back in stock, categories, All products);
+  - filters, product cards and their badges (New, Sale, Few left, Sold out, Thrift);
+  - the product page, share buttons, and the WhatsApp order button.
+- The template's job is how these look, not whether they exist.
+- The template is part of the look: `StoredLook.template` (optional).
+  - A missing value means `"classic"`, today's page.
+  - It is saved as a draft and published like any other look change (`shopLooks.saveDraft` / `publish`).
+
+## Where things live
+
+| What | Where |
+| --- | --- |
+| Template ids and declarations (pure, server + client) | `convex/lib/templates/registry.ts` |
+| Switching rule (`withTemplate`) and plan rule (`needsTemplatePlan`) | same file |
+| Slides rules (validator, limits, `cleanSlides`, `slideHref`) | `convex/lib/looks/slides.ts` |
+| Highlights rules | `convex/lib/looks/highlights.ts` |
+| Spotlight rules (one product + title) | `convex/lib/looks/spotlight.ts` |
+| Offers as tiles (public) | `convex/lib/sales/offers.ts` (`offerTiles`, in `public.shopBySlug`) |
+| What visitors see (plan fallback to Classic) | `shownLook` in `convex/lib/looks/clean.ts` |
+| Resolving (template palette, slides, highlights) | `resolveLook` in `convex/lib/looks/resolve.ts` |
+| The data a template gets (built once) | `src/features/shop-templates/page-model.ts`, `types.ts`, `product-types.ts` |
+| Public pages per template (server) | `src/features/shop-templates/pages.tsx` |
+| Client views per template (previews, card) | `src/features/shop-templates/views.tsx` |
+| A template's code | `src/features/shop-templates/<id>/` |
+| Shared skin (card, grid, headings, rows, filters) | `src/features/public/shop-skin.tsx` |
+| Template picker, editor panels, onboarding step | `src/features/shop-templates/{picker,editor,onboarding}/` |
+| English texts | `messages/en.json`: `ShopTemplates.*` (editor, picker, onboarding), `TemplateShop.*` (shop pages) |
+
+## The declaration
+
+Every template has one entry in `TEMPLATES` (`convex/lib/templates/registry.ts`):
+
+| Field | Meaning |
+| --- | --- |
+| `profile` | `"avatar"`: the profile photo, with shape, border, size and decorations. `"logo"`: the shop image uncropped, no frame, sized by the template; the shop name when there's no image. |
+| `hero` | `"banner"`: the look's banner. `"slider"`: up to `maxSlides` slides; with none, the look's banner shows. |
+| `maxSlides` | At most `SLIDES_MAX` (3). Must be 0 when the hero is `"banner"`. |
+| `highlights` | The template has a trust strip under the hero. |
+| `colors` | `"full"`: accent and background. `"accent"`: accent only; the template keeps its own background. |
+| `base` | The template's own palette and button style (accent, background, card, radius, button shape), used instead of the preset's. `null` means the preset's, as in Classic. |
+| `layouts` | The product layouts the seller can pick. Empty means the template's own grid, and the layout option is hidden. |
+| `editable` | The editor options it shows: `looks`, `colors`, `buttons`, `banner`, `slides`, `highlights`, `profile`, `events`, `sections`, `spotlight`. "Template" and "Promo bar" always show. |
+| `defaultSections` | The sections a seller starts from when switching to this template without arranging their own. The template's design is the default starting point. |
+| `sectionIds` | Template-only sections it draws (`promoTiles`, `spotlight`): rows in the Sections tab, skipped by `buildShopSections`, drawn by the template through `ShopSections`' `blocks`. Other templates keep them saved, hidden (`withHiddenRows`). |
+
+The editor reads the declaration:
+- `sectionsFor(look)` in `editor/sections.tsx` shows only the declared options.
+- Each panel follows its own fields:
+  - Colours hide the background for `"accent"`.
+  - Buttons show only the order wording when there is a `base`.
+  - Sections hide the layout when `layouts` is empty.
+  - Profile shows the logo guidance for `"logo"`.
+
+## Design fidelity
+
+- The reference template dictates what the shop page and product page look like: layout, spacing, typography, colours, image treatment, card style, hover and motion.
+- Follow it closely. Don't restyle it to look like Classic.
+- Differ only where Vano's data or features require it, and write those differences down (the PR and this doc's per-template notes).
+- Rebuild with our components, Tailwind and the look tokens. Never paste the template's code, stylesheets, scripts, trackers or assets.
+- Text colours come from the look tokens (`--foreground`, `--primary`, `--muted`…), so the contrast check covers the template. Every template's own design must pass `lookProblems` with zero warnings (tested in `registry.test.ts`).
+- Product photos are whole (`object-contain` on a `bg-muted` tile), never cropped. Hero slide photos fill the slide around the seller's focal point.
+- No shadows on surfaces. Borders only; `shadow-float` only for floating menus.
+- Lay a template out with container queries on its root: `@container/shop` and the `@3xl/shop:` … variants, not viewport `md:`. The same component then draws correctly on the page, in the phone preview and in the wide preview.
+
+## Profile / logo
+
+- The seller uploads one shop image (`shops.logoId`, Shop settings).
+- `"avatar"` templates draw it with `ProfileAvatar`, with every profile option.
+- `"logo"` templates draw it uncropped (for example `MetroShopMark`). On dark backgrounds it sits on a light chip.
+- With no image, a template shows the shop name or initials in its own style.
+- In a `"logo"` template the Profile tab shows `LogoGuidance`:
+  - tips (transparent PNG, wide, at least 400 px);
+  - a link to Shop settings.
+- The profile options stay saved for templates that use them.
+
+## Shared blocks (features are added once)
+
+A template composes these, never re-implements them:
+
+- **Data:** `buildShopModel` / `buildProductModel` (`page-model.ts`):
+  - the "New" badges and the link's filters, limited to what the shop offers;
+  - the running sale's summary, the event banner's sale link and the Promo bar countdown;
+  - for templates with `usesCatalog`, the products on sale and the used categories.
+- **Order:**
+  - `ShopOrderProvider` gives live prices and stats.
+  - The card buttons are `CardOrderButton` and `CardShareButton` (`product-card.tsx`).
+  - The product page uses `OrderPanel`: sizes, colours, discount code, the WhatsApp message (`orderHref`) and share.
+- **Catalogue:**
+  - `ShopSections` draws the sections in the seller's order, the filters and the results grid.
+  - It draws with the template's `ShopSkin` (`ShopSkinProvider`): the card component, grid classes, heading classes, which sections are a sideways row (`ProductRow`), and filters as a bar or a sidebar.
+- **Other blocks:**
+  - `PromoBar` and `ShopBanner` (normal and event banners);
+  - `SalePrice` / `SaleCountdown`, `cardBadge`, `ConditionTag`;
+  - `ProductGallery` + lightbox, `ShopInfoDetails`.
+
+A new feature goes into the model or a shared block, so every template gets it.
+
+## Scope
+
+- Templates rebuild **only the shop page and the product page**.
+- Ignore everything else in the reference: About, Contact, Blog / Journal / News, FAQ, Testimonials, Newsletter, Instagram feeds, Lookbooks, Store locator, Login / account, Wishlist, Compare, Cart, Checkout, Payment, Search results pages, Policies, and any extra page.
+  - Create no routes, menu items or data for them.
+- Contact and About information comes from Shop settings ("About and contact").
+- Header and footer links to ignored pages are removed. Keep only what Vano supports: logo, shop name, WhatsApp, social links, share, categories, search.
+- Vano is WhatsApp-first:
+  - No cart, checkout or payment.
+  - The main product button is always Order on WhatsApp.
+  - Leave room in the header for a future order list, but don't build it.
+- Never invent data: no ratings, reviews, brands, "in stock", shipping or warranty claims. A seller-written equivalent (like highlights) is fine.
+
+## Fallbacks
+
+- A template with a slider hero shows its items in one order: the live event banner, the seller's slides, then the shop's own banner when it has something to show (a photo, an artwork or text; a bare gradient isn't added). 2 or more slide together; one alone is still; none gives a plain band in the accent colour (Metro: `heroItems`; the covered banner is `ResolvedLook.coveredBanner`). Previews follow the editor's "Banner: Event / Normal" choice.
+- A "sale" slide button opens all products while no sale runs.
+- Empty sections are hidden (`buildShopSections`), and so are blocks without data:
+  - highlights, category tiles (under two categories with a photo), the offer spotlight (no running sale), the featured spotlight (no featured product), footer columns with nothing filled.
+- No placeholders for missing optional data.
+
+## Switching and plans
+
+- Switching template (`withTemplate`) changes the draft only and deletes nothing.
+  - Settings the new template doesn't use are kept but hidden, and come back on switch back.
+  - Slide photos stay claimed: `lookImageIds` includes them.
+- The editor shows a preview of the shop in the new template before confirming (`TemplatesSection`).
+- **Plans:**
+  - Classic is on every plan (`FREE_TEMPLATE`).
+  - The other templates, with their slides and highlights, need the `allTemplates` plan feature (Pro and Business by default, editable on the admin Plans & features page).
+  - `shopLooks.publish` refuses one without it (`PLAN_FEATURE_LOCKED`). Drafts save on every plan.
+  - Visitors see Classic while the plan lacks it (`shownLook`, `templateEntitled`). The saved template comes back after an upgrade, and the downgrade dialog lists it with the look.
+- Existing shops have no `template`, so they are Classic and see no change.
+- Onboarding: after the shop is created, `/onboarding/template` offers the picker with a live preview.
+  - Continue saves and publishes; a template the plan lacks is saved as a draft.
+  - Skip keeps Classic.
+
+## Tech stack
+
+- Next.js App Router, TypeScript strict, Tailwind v4 and our components only.
+  - No raw HTML pages, external CSS or JS libraries, jQuery, Bootstrap or copied stylesheets.
+  - No inline styles except design tokens and data (a seller's focal point, a colour swatch).
+- Sliders and menus are small custom code (scroll-snap, `<details>`) or existing components.
+- Motion only under `motion-safe:` or after checking `prefers-reduced-motion`.
+- Autoplay pauses on hover / focus and has a pause button.
+- Fonts come from `next/font/google` (open licence), `preload: false`, scoped to the template's root as CSS variables (Metro's `fonts.ts`). After adding a font, restart `next dev`: Turbopack only registers new `next/font` files at start.
+- Images are the seller's own (Convex storage).
+
+## Language
+
+- Template pages and all template-related text are **English only for now**:
+  - template names, descriptions, the picker, the editor options, the onboarding step and template page words.
+- They live in `messages/en.json` under `ShopTemplates.*` and `TemplateShop.*`, listed in `ENGLISH_FIRST_NAMESPACES` (`src/i18n/fallback.ts`).
+- `loadMessages("fr")` merges French over English, so French falls back to English for any key it lacks.
+- To translate later, add the keys to `messages/fr.json`. The i18n test checks that French only adds known keys.
+- Shared words that already exist in both languages (`Public.*`: badges, order labels, sizes…) keep coming from there, in the shop's language.
+
+## Checklist: adding a template
+
+1. Get the reference template's licence cleared. Never copy its files into the repo.
+2. Audit it: every block, and for each, supported / new seller data / drop or adapt. List every difference from the design and every ignored page.
+3. Add the id:
+   - in `TEMPLATE_IDS` and `templateIdValidator`;
+   - its declaration in `TEMPLATES`.
+4. If it needs new seller data:
+   - a new optional look facet (validator + `clean*` + `resolveLook` branch + tests);
+   - keep it out of other templates (`shownLook` / `resolveLook` only show it for templates that declare it).
+5. Create `src/features/shop-templates/<id>/`:
+   - a shop view and a product view (client components taking `TemplateShopProps` / `TemplateProductProps`);
+   - a card and a `ShopSkin`;
+   - fonts if any (restart `next dev` after adding one).
+   - Wrap the root in `ShopLookScope` with `@container/shop`.
+6. Register it:
+   - in `pages.tsx` (`Shop`, `Product`, `usesCatalog`);
+   - in `views.tsx` (`Shop`, `Card`).
+7. Add the English texts:
+   - `ShopTemplates.names.<id>`, `ShopTemplates.descriptions.<id>`;
+   - `TemplateShop.<id>.*`;
+   - a thumbnail drawing in `TemplateThumb`.
+8. Tests:
+   - the declaration tests and the contrast test run for every id;
+   - add tests for any new rule (pure) and Convex tests for anything stored.
+9. Check by hand:
+   - phone (360px) and desktop; 0, 1 and max slides; a live sale; a discount code; filters (bar and sidebar);
+   - a sold-out product; a live event banner; a downgrade to Free (Classic shows) and back;
+   - reduced motion, keyboard and focus.
+10. Update this doc's notes and `CLAUDE.md` if a rule changes.
+
+## Template notes
+
+### Classic (`classic`)
+
+- Today's page, the default for every shop.
+- Profile avatar, the look's banner, every look option.
+- Product cards and product page as in `CLAUDE.md` ("Public pages", "Shop looks").
+
+### Metro (`metro`)
+
+A duplicate of the **original** Orebi home page (the owner allowed its design, code and
+UI assets; its name, logo, demo photos and demo text are never used). It was rebuilt in
+our stack from its source (upstream commit `10dcd068`, read only) and its artwork's
+measurements, and compared side by side with Playwright at 375 / 768 / 1280 / 1440px.
+
+- **Tokens**:
+  - ink = the look's accent (`--primary`, default `#262626`);
+  - the original's fixed neutrals in `globals.css` (`--metro-soft` #F5F5F3, `--metro-soft-2` #F3F3F3, `--metro-grey` #767676, `--metro-light` #6D6D6D, `--metro-placeholder` #C4C4C4);
+  - Poppins titles, DM Sans text, a 1440px column;
+  - its breakpoints as container sizes (`@metro-md/shop:` = 667px …, carousel steps 481 / 770 / 1026px).
+- **Header**:
+  - Top bar (80px, sticky, white): logo + shop name, Share.
+  - Second bar (#F5F5F3, 96px from 960px): "Shop by Category" (ink menu → the category filter); the search bar with its live result list (tap to open, no results page); "Chat on WhatsApp".
+- **Hero** (`heroItems`): the live event banner, the slides and the shop's banner slide together in one 1920×597 frame; a banner alone is still; nothing gives a plain accent band. On banner items the counter sits on a light backing.
+  - Slides are drawn like the original 1920×597 artwork: text at 15.4% left; "Up to X%" only when the button leads to the running sale; the photo on the right; the vertical 01/02/03 counter at 7%.
+  - Autoplay every 3s only when motion is allowed, pausing on hover or focus, with a pause button.
+- **Strip**: the seller's highlights (title only; the line is screen-reader text), spread `justify-between`, `shadow-sm` → `hover:shadow-md`.
+- **Sections**, in the seller's order:
+  - Promo tiles: live Offers first with "Up to X%" (`offerTiles`, the sale's name as the title, "Special offer" when empty), then categories without a percentage. 3 tiles = the original mosaic; 2 or 1 = wide tiles.
+  - New Arrivals: the carousel, 4 / 3 / 2 / 1 per view, round arrows that wrap.
+  - Featured: the original's "Our Bestsellers" grid, titled Featured.
+  - Spotlight: the original "Product of the year" band. The seller picks the product (`spotlight` facet); the product's own description; opens the product.
+  - Special Offers: the `sale` section.
+  - All products, with the filters (sidebar on wide screens).
+  - Promo tiles and Spotlight are template-only section entries (`sectionIds`). Classic never shows or draws them, and they stay saved, hidden, while another template is used.
+- **Card**:
+  - a square tile with the photo filling it, the ink 92×35 badge (every Vano badge in that style);
+  - the white panel sliding up on hover (0.7s), with Order on WhatsApp / View Details / Share;
+  - name (Poppins text-lg bold) and price (#767676, 14px; sale price + crossed-out price), colours line;
+  - touch screens: an Order + share row under the price.
+- **Footer** (#F5F5F3): "More about {shop}" + description + round ink social icons, "Shop" categories, "Contact" (WhatsApp, city), copyright line.
+- **Editor options**: Colours (accent), Buttons (order wording), Banner (fallback), Slides, Highlights, Spotlight, Profile (logo tips), Event banners, Sections.
+
+**Recorded exceptions** (decided by the product owner):
+- **Photos fill** the cards, promo tiles, spotlight and search rows (cropped to cover). The product page gallery and lightbox still show whole photos.
+- **Template shadows**: the strip's `shadow-sm` / `hover:shadow-md` and the search list's `shadow-2xl`.
+
+**Differences from the original**, for Vano's data, features and accessibility:
+- **Removed**:
+  - cart, account menu, wishlist and compare: replaced by Order on WhatsApp, Share and Chat on WhatsApp;
+  - nav links, the newsletter, payment logos, "Your account" and the credit line.
+- **Real data only**:
+  - "Our Bestsellers" is Featured and "Product of the year" is the seller's Spotlight; no bestseller claims.
+  - Promo tiles come from real Offers and categories.
+- **Phones**: slide and tile text, buttons (44px) and heights stop shrinking at readable minimums. The original images shrank until unreadable.
+- **Search** shows "No products match" instead of an empty box.
+- **Extra on the page**:
+  - a hidden page title (h1);
+  - All products (with filters) after the home sections;
+  - the Promo bar above the header;
+  - a pause button on the slider.
