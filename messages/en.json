@@ -1245,6 +1245,7 @@
     "navLabel": "Main",
     "navFeatures": "Features",
     "navPricing": "Pricing",
+    "navTemplates": "Templates",
     "navDemo": "Demo shop",
     "navHelp": "Help",
     "login": "Log in",
@@ -4046,5 +4047,25 @@
       "chars": "{count}/{max}",
       "publishHint": "Fill all 3 hero cards to publish."
     }
+  },
+  "TemplatesPage": {
+    "metaTitle": "Shop templates · Vano",
+    "metaDescription": "See every Vano shop template with sample products: home, shop, product, about and contact pages.",
+    "eyebrow": "Templates",
+    "title": "Choose how your shop looks",
+    "subtitle": "Open a template to see all its pages with sample products. Your own products, offers and settings work in every one.",
+    "descriptions": {
+      "classic": "Your banner and profile photo on top, then your products in soft cards, in the colours you like.",
+      "metro": "A big-store layout with a photo slider, category menu and search, promo tiles and product carousels.",
+      "aura": "A bright, rounded layout with three large cards up top, a category ribbon and soft grey product tiles."
+    },
+    "onEveryPlan": "On every plan",
+    "fromPlan": "From the {plan} plan",
+    "preview": "Preview {name}",
+    "note": "Previews use sample products and prices. Nothing in them is for sale.",
+    "back": "All templates",
+    "create": "Create your shop",
+    "previewNote": "Preview of the {name} template, with a sample shop. Nothing here is for sale.",
+    "pictureLabel": "The {name} template's home page"
   }
 }

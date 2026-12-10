@@ -6,6 +6,7 @@ import type { Currency } from "../../../../convex/lib/money"
 import type { ResolvedLook } from "../../../../convex/lib/looks/resolve"
 import type { SocialNetwork } from "../../../../convex/lib/shopInfo"
 import { NO_FILTERS } from "@/features/public/filters/shop-filters"
+import type { GridColumns } from "@/features/public/product-layout"
 import { PromoBar } from "@/features/public/promo-bar"
 import type { HeaderShop } from "@/features/public/shop-header-view"
 import { ShopInfo } from "@/features/public/shop-info"
@@ -55,7 +56,7 @@ export function PreviewBody({
   products: PreviewProduct[]
   /** The filter row customers would see; missing = none. */
   filters?: FilterAccess
-  columns: "phone" | "responsive"
+  columns: GridColumns
 }) {
   return (
     <>

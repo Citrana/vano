@@ -1,0 +1,246 @@
+import type { StaticImageData } from "next/image"
+import type { Id } from "../../../../convex/_generated/dataModel"
+import type { Audience, Category, Condition } from "../../../../convex/lib/catalog"
+import type { Currency } from "../../../../convex/lib/money"
+import { resolveLook, type ResolvedLook } from "../../../../convex/lib/looks/resolve"
+import type { StoredLook } from "../../../../convex/lib/looks/validators"
+import { TEMPLATES, type TemplateId } from "../../../../convex/lib/templates/registry"
+import type { PublicOffer } from "../../../../convex/lib/sales/offers"
+import headphonesModel from "@/assets/images/photos/templates/aura/headphones-model.webp"
+import smartSpeaker from "@/assets/images/photos/templates/aura/smart-speaker.webp"
+import stylusPen from "@/assets/images/photos/templates/aura/stylus-pen.webp"
+import tableLamp from "@/assets/images/photos/templates/aura/table-lamp.webp"
+import whiteHeadphones from "@/assets/images/photos/templates/aura/white-headphones.webp"
+import { DEMO_PRODUCTS, DEMO_SECTIONS, demoProduct, type DemoProductId } from "@/features/marketing/demo/demo-shop"
+import en from "../../../../messages/en.json"
+
+/**
+ * The sample shops behind the public template previews (`/templates/<id>`).
+ * Static data: no Convex, no stats, no real shop, no phone number and no
+ * social handle (they could belong to someone). English, like the template
+ * texts. Classic and Metro use the demo shop's photos; Aura uses the
+ * unbranded photos of its original template beside a few of ours.
+ */
+
+export type SampleProduct = {
+  id: string
+  name: string
+  description: string
+  category: Category
+  /** Minor units (CLAUDE.md "Money"). */
+  price: number
+  sizes: string[]
+  colors: string[]
+  photos: string[]
+  soldOut?: boolean
+  featured?: boolean
+  fewLeft?: boolean
+  backInStock?: boolean
+  isNew?: boolean
+  condition?: Condition
+  audience?: Audience
+  /** A running sample sale, percent off. */
+  salePercent?: number
+}
+
+export type SampleShop = {
+  name: string
+  description: string
+  currency: Currency
+  city: string
+  country: string
+  openingHours: string
+  deliveryAreas: string
+  categories: Category[]
+  look: ResolvedLook<string>
+  /** Newest first. */
+  products: SampleProduct[]
+  spotlight: string | null
+  offers: PublicOffer[]
+}
+
+const photo = (image: StaticImageData) => image.src
+/** Resolving only copies photo references through, so a sample look holds URLs where a shop's holds storage ids. */
+const photoId = (image: StaticImageData) => image.src as Id<"_storage">
+
+function demo(id: DemoProductId, extra: Partial<SampleProduct> = {}): SampleProduct {
+  const product = demoProduct(id)!
+  return { ...product, ...en.Demo.products[id], photos: product.photos.map(photo), ...extra }
+}
+
+const COMMON = {
+  city: "Nairobi",
+  country: "KE",
+  openingHours: "Mon – Sat, 9:00 – 18:00",
+  deliveryAreas: "Delivery around town",
+}
+
+const CLASSIC: SampleShop = {
+  ...COMMON,
+  name: "Amani Style",
+  description: "Clothes, shoes and accessories for every day.",
+  currency: "KES",
+  categories: ["clothes", "shoes", "accessories"],
+  look: resolveLook({ v: 1, preset: "blush", overrides: { sections: DEMO_SECTIONS } }),
+  products: DEMO_PRODUCTS.map((p) => demo(p.id, p.id === "printed-top" || p.id === "blue-heels" ? { salePercent: 20 } : {})),
+  spotlight: null,
+  offers: [],
+}
+
+const metroLook: StoredLook = {
+  v: 1,
+  preset: "classic",
+  template: "metro",
+  overrides: {
+    slides: [
+      {
+        imageId: photoId(demoProduct("kente-crop-top")!.photos[0]),
+        focusX: 50,
+        focusY: 30,
+        tag: "New in",
+        title: "Fresh prints for the season",
+        subtitle: "Bright pieces, just arrived.",
+        button: { target: { kind: "all" } },
+      },
+      {
+        imageId: photoId(demoProduct("slip-dress")!.photos[0]),
+        focusX: 50,
+        focusY: 30,
+        title: "Dress up, simply",
+        button: { target: { kind: "category", category: "clothes" } },
+      },
+      {
+        imageId: photoId(demoProduct("blue-heels")!.photos[0]),
+        focusX: 50,
+        focusY: 55,
+        tag: "20% off",
+        title: "Heels on offer",
+        button: { target: { kind: "sale" } },
+      },
+    ],
+    highlights: [
+      { icon: "truck", title: "Delivery", text: "Around town" },
+      { icon: "returns", title: "Exchanges", text: "Within 7 days" },
+      { icon: "chat", title: "Order on WhatsApp", text: "Quick replies" },
+    ],
+    spotlight: { productId: "wide-brim-hat" as Id<"products">, title: "Spotlight" },
+    sections: TEMPLATES.metro.defaultSections,
+  },
+}
+
+const METRO: SampleShop = {
+  ...COMMON,
+  name: "Amani Style",
+  description: "Clothes, shoes and accessories for every day.",
+  currency: "KES",
+  categories: ["clothes", "shoes", "accessories"],
+  look: resolveLook(metroLook),
+  products: [
+    demo("slip-dress"),
+    demo("printed-top", { salePercent: 20 }),
+    demo("white-sunglasses"),
+    demo("kente-shirt"),
+    demo("blue-heels", { salePercent: 20 }),
+    demo("wide-brim-hat"),
+    demo("kente-crop-top"),
+    demo("wax-print-shirt"),
+    demo("leather-boots"),
+  ],
+  spotlight: "wide-brim-hat",
+  offers: [{ name: "Weekend offer", percent: 20, coverUrl: photo(demoProduct("blue-heels")!.photos[0]), link: { kind: "sale" } }],
+}
+
+const AURA_TECH: SampleProduct[] = [
+  {
+    id: "white-headphones",
+    name: "Wireless headphones",
+    description: "Soft ear cushions and a light frame, comfortable all day.",
+    category: "accessories",
+    price: 4900,
+    sizes: [],
+    colors: ["White", "Black"],
+    photos: [photo(whiteHeadphones)],
+    featured: true,
+    isNew: true,
+  },
+  {
+    id: "smart-speaker",
+    name: "Round smart speaker",
+    description: "A small speaker with a warm sound for any room.",
+    category: "accessories",
+    price: 3500,
+    sizes: [],
+    colors: ["Grey"],
+    photos: [photo(smartSpeaker)],
+    featured: true,
+    isNew: true,
+    salePercent: 20,
+  },
+  {
+    id: "table-lamp",
+    name: "Bedside table lamp",
+    description: "A cream shade on a slim metal stand.",
+    category: "accessories",
+    price: 2900,
+    sizes: [],
+    colors: [],
+    photos: [photo(tableLamp)],
+    featured: true,
+  },
+  {
+    id: "stylus-pen",
+    name: "Stylus pen",
+    description: "A slim pen for writing and drawing on touch screens.",
+    category: "accessories",
+    price: 1900,
+    sizes: [],
+    colors: ["White"],
+    photos: [photo(stylusPen)],
+    fewLeft: true,
+  },
+]
+
+const auraLook: StoredLook = {
+  v: 1,
+  preset: "classic",
+  template: "aura",
+  overrides: {
+    heroCards: {
+      large: {
+        imageId: photoId(headphonesModel),
+        badge: "New arrivals every week",
+        title: "Gadgets you'll love.",
+        buttonLabel: "Shop now",
+        target: { kind: "all" },
+      },
+      top: { imageId: photoId(whiteHeadphones), title: "Best picks", target: { kind: "category", category: "accessories" } },
+      bottom: { imageId: photoId(tableLamp), title: "20% off", target: { kind: "sale" } },
+    },
+    highlights: [
+      { icon: "truck", title: "Delivery", text: "We bring your order to you around town." },
+      { icon: "returns", title: "Exchanges", text: "Changed your mind? Exchange within 7 days." },
+      { icon: "chat", title: "Help on WhatsApp", text: "Send us a message before or after you order." },
+    ],
+    sections: TEMPLATES.aura.defaultSections,
+  },
+}
+
+const AURA: SampleShop = {
+  ...COMMON,
+  name: "Nova Corner",
+  description: "Handy gadgets and everyday accessories.",
+  currency: "USD",
+  categories: ["accessories", "clothes", "shoes"],
+  look: resolveLook(auraLook),
+  products: [
+    ...AURA_TECH,
+    demo("white-sunglasses", { price: 1500, featured: true }),
+    demo("blue-heels", { price: 3900 }),
+    demo("wide-brim-hat", { price: 1800 }),
+    demo("kente-shirt", { price: 2600 }),
+  ],
+  spotlight: null,
+  offers: [],
+}
+
+export const SAMPLE_SHOPS: Record<TemplateId, SampleShop> = { classic: CLASSIC, metro: METRO, aura: AURA }
