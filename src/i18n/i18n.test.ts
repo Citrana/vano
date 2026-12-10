@@ -6,6 +6,7 @@ import { DEFAULT_PLAN_CONFIG } from "../../convex/lib/planDefaults";
 import en from "../../messages/en.json";
 import fr from "../../messages/fr.json";
 import { localeFromAcceptLanguage, resolveLocale } from "./locale";
+import { ENGLISH_FIRST_NAMESPACES, withFallback } from "./fallback";
 
 function keys(obj: object, prefix = ""): string[] {
   return Object.entries(obj).flatMap(([k, v]) =>
@@ -14,8 +15,24 @@ function keys(obj: object, prefix = ""): string[] {
 }
 
 describe("messages", () => {
-  test("en and fr have exactly the same keys", () => {
-    expect(keys(fr).sort()).toEqual(keys(en).sort());
+  // English-first namespaces (shop templates) may be missing in French: French falls back to English.
+  const englishFirst = (key: string) => ENGLISH_FIRST_NAMESPACES.some((ns) => key.startsWith(`${ns}.`));
+
+  test("en and fr have exactly the same keys (English-first namespaces aside)", () => {
+    expect(keys(fr).filter((k) => !englishFirst(k)).sort()).toEqual(keys(en).filter((k) => !englishFirst(k)).sort());
+  });
+
+  test("English-first namespaces: every English key exists, French only adds known keys", () => {
+    for (const ns of ENGLISH_FIRST_NAMESPACES) expect(en).toHaveProperty(ns);
+    const enKeys = new Set(keys(en));
+    for (const key of keys(fr).filter(englishFirst)) expect(enKeys.has(key), key).toBe(true);
+  });
+
+  test("French falls back to English for missing keys", () => {
+    const merged = withFallback(en, fr);
+    expect(keys(merged).sort()).toEqual(keys(en).sort());
+    expect(merged.Common).toEqual(fr.Common);
+    expect(withFallback({ a: { b: "en", c: "en" } }, { a: { b: "fr" } })).toEqual({ a: { b: "fr", c: "en" } });
   });
 
   test("no empty translations", () => {
