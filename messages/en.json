@@ -3826,7 +3826,7 @@
       "byAudience": "Shop For",
       "byOffer": "Offers",
       "continueShopping": "Continue Shopping",
-      "getInTouch": "Get in touch"
+      "contactLine": "Reach {shop} on WhatsApp or find us on the map."
     }
   },
   "ShopTemplates": {

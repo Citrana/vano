@@ -1,15 +1,23 @@
 "use client"
 
+import { ChevronRightIcon, ClockIcon, TruckIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import Image, { type StaticImageData } from "next/image"
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { cn } from "cn"
-import { SOCIAL_NETWORKS, socialUrl } from "../../../../convex/lib/shopInfo"
+import { SOCIAL_NETWORKS, socialUrl, type SocialNetwork } from "../../../../convex/lib/shopInfo"
+import facebookIcon from "@/assets/images/icons/facebook.png"
+import instagramIcon from "@/assets/images/icons/instagram.png"
+import locationIcon from "@/assets/images/icons/location.png"
+import tiktokIcon from "@/assets/images/icons/tiktok.png"
+import { WhatsAppIcon } from "@/features/public/whatsapp-icon"
 import { countryName } from "@/features/shop/countries"
 import { waChatLink } from "@/lib/whatsapp"
 import type { TemplateInfoProps } from "../types"
 import { METRO_TITLE } from "./fonts"
 import { MetroPageFrame } from "./metro-page"
+import { mapLink } from "./metro-rules"
 
 /**
  * Metro's About page (the original template's): the shop's name and
@@ -55,60 +63,106 @@ export function MetroAbout({ shop, look, currency, products }: TemplateInfoProps
   )
 }
 
-/** One row, in the original contact form's style: a bold label over a line with a bottom border. */
-function Row({ label, children }: { label: string; children: ReactNode }) {
+/** The social platforms' icons (assets README, "Licensing"). */
+const SOCIAL_IMAGE: Record<SocialNetwork, StaticImageData> = { instagram: instagramIcon, tiktok: tiktokIcon, facebook: facebookIcon }
+
+/** A colour icon in a row's square; decorative, the row's label names it. */
+function RowImage({ src }: { src: StaticImageData }) {
+  return <Image src={src} alt="" width={28} height={28} className="size-7 object-contain" />
+}
+
+/** One contact row's layout: icon, label and value, then an arrow when it opens something. */
+const ROW = "flex min-h-16 w-full items-center gap-4 p-4"
+
+/**
+ * One row of the contact list: the icon in a small tinted square, the label
+ * and its value. With `href` the whole row is a link (a new tab) with an
+ * arrow; without, it is plain information.
+ */
+function ContactRow({ icon, label, href, children }: { icon: ReactNode; label: string; href?: string; children: ReactNode }) {
+  const ta = useTranslations("Public.about")
+  const body = (
+    <>
+      <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-metro-soft text-primary [&_svg]:size-5">
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-sm text-metro-light">{label}</span>
+        <span className="text-base font-medium break-words whitespace-pre-line text-primary">{children}</span>
+      </span>
+    </>
+  )
+  if (!href) return <li className={ROW}>{body}</li>
   return (
-    <div>
-      <dt className={cn(METRO_TITLE, "px-2 text-base font-semibold")}>{label}</dt>
-      <dd className="w-full border-b-2 px-2 py-1 text-base font-medium break-words">{children}</dd>
-    </div>
+    <li>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        className={cn(ROW, "group duration-300 hover:bg-metro-soft/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring")}
+      >
+        {body}
+        <ChevronRightIcon className="size-5 shrink-0 text-metro-grey motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden />
+        <span className="sr-only"> {ta("opensNewTab")}</span>
+      </a>
+    </li>
   )
 }
 
-const LINK = "inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
-
 /**
- * Metro's Contact page (the original template's, with the shop's social
- * media and contact details where its form was): WhatsApp, Instagram,
- * TikTok, Facebook, the city, opening hours and delivery areas, only what
- * is filled. Social links, hours and delivery follow the About switch.
+ * Metro's Contact page: one simple column. The title, a short paragraph
+ * (the shop's description), then the contact details as rows: opening
+ * hours first, then WhatsApp, the place on Google Maps, delivery areas and
+ * social media, only what is filled. No form, no picture. Social links, hours and
+ * delivery follow the About switch.
  */
 export function MetroContact({ shop, look, currency, products }: TemplateInfoProps) {
   const t = useTranslations("TemplateShop.metro")
   const ta = useTranslations("Public.about")
   const about = look.sections.about
-  const place = shop.city && shop.country ? `${shop.city}, ${countryName(shop.country, shop.language)}` : null
+  const country = shop.country ? countryName(shop.country, shop.language) : null
+  const socials = about ? SOCIAL_NETWORKS.flatMap((network) => (shop.socials?.[network] ? [{ network, handle: shop.socials[network] as string }] : [])) : []
 
   return (
-    <MetroPageFrame shop={shop} look={look} currency={currency} products={products} mode="live" current="contact" title={t("nav.contact")} crumb={t("nav.contact")}>
-      <div className="pb-20">
-        <h2 className={cn(METRO_TITLE, "text-3xl font-semibold")}>{t("getInTouch")}</h2>
-        <dl className="flex w-full max-w-[500px] flex-col gap-6 py-6">
-          {shop.whatsappNumber ? (
-            <Row label="WhatsApp">
-              <a href={waChatLink(shop.whatsappNumber, "")} target="_blank" rel="noopener noreferrer" className={LINK}>
-                {t("chat")}
-              </a>
-            </Row>
-          ) : null}
-          {about
-            ? SOCIAL_NETWORKS.map((network) => {
-                const handle = shop.socials?.[network]
-                return handle ? (
-                  <Row key={network} label={ta(`networks.${network}`)}>
-                    <a href={socialUrl(network, handle)} target="_blank" rel="noopener noreferrer nofollow" className={LINK}>
-                      @{handle}
-                      <span className="sr-only"> {ta("opensNewTab")}</span>
-                    </a>
-                  </Row>
-                ) : null
-              })
-            : null}
-          {place ? <Row label={ta("location")}>{place}</Row> : null}
-          {about && shop.openingHours ? <Row label={ta("hours")}>{shop.openingHours}</Row> : null}
-          {about && shop.deliveryAreas ? <Row label={ta("delivery")}>{shop.deliveryAreas}</Row> : null}
-        </dl>
-      </div>
+    <MetroPageFrame
+      shop={shop}
+      look={look}
+      currency={currency}
+      products={products}
+      mode="live"
+      current="contact"
+      title={t("nav.contact")}
+      crumb={t("nav.contact")}
+      subtitle={shop.description || t("contactLine", { shop: shop.name })}
+    >
+      <ul className="mb-20 w-full max-w-[640px] divide-y divide-gray-100 overflow-hidden rounded-xl border border-gray-200">
+        {/* Opening hours always come first when the shop has them. */}
+        {about && shop.openingHours ? (
+          <ContactRow icon={<ClockIcon />} label={ta("hours")}>
+            {shop.openingHours}
+          </ContactRow>
+        ) : null}
+        {shop.whatsappNumber ? (
+          <ContactRow icon={<WhatsAppIcon className="size-7" />} label="WhatsApp" href={waChatLink(shop.whatsappNumber, "")}>
+            {t("chat")}
+          </ContactRow>
+        ) : null}
+        {shop.city && country ? (
+          <ContactRow icon={<RowImage src={locationIcon} />} label={ta("location")} href={mapLink(shop.city, country)}>
+            {shop.city}, {country}
+          </ContactRow>
+        ) : null}
+        {about && shop.deliveryAreas ? (
+          <ContactRow icon={<TruckIcon />} label={ta("delivery")}>
+            {shop.deliveryAreas}
+          </ContactRow>
+        ) : null}
+        {socials.map(({ network, handle }) => (
+          <ContactRow key={network} icon={<RowImage src={SOCIAL_IMAGE[network]} />} label={ta(`networks.${network}`)} href={socialUrl(network, handle)}>
+            @{handle}
+          </ContactRow>
+        ))}
+      </ul>
     </MetroPageFrame>
   )
 }

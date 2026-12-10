@@ -32,8 +32,11 @@ export function MetroPageFrame({
   title,
   crumb,
   sale = null,
+  subtitle,
   children,
 }: {
+  /** A short line under a smaller title, instead of the "Home › Page" trail. */
+  subtitle?: string
   shop: TemplateShop
   look: ResolvedLook<string>
   currency: Currency
@@ -55,23 +58,27 @@ export function MetroPageFrame({
         <PromoBar bar={look.announcement} sale={sale} slug={shop.slug} saleHref={`/${shop.slug}/shop?sale=1#products`} />
         <MetroHeader shop={shop} mode={mode} categories={categories} products={products} currency={currency} current={current} />
         <main className={cn(METRO_COLUMN, "flex-1")}>
-          <div className="flex flex-col gap-3 py-10">
-            <h1 className={cn(METRO_TITLE, "text-5xl font-bold text-primary")}>{title}</h1>
-            <nav aria-label={t("breadcrumb")}>
-              <ol className="flex items-center text-sm text-metro-light">
-                <li>
-                  <Link href={`/${shop.slug}`} className="hover:text-primary hover:underline">
-                    {t("nav.home")}
-                  </Link>
-                </li>
-                <li aria-hidden className="px-1">
-                  <ChevronRightIcon className="size-4" />
-                </li>
-                <li aria-current="page" className="font-semibold text-primary">
-                  {crumb}
-                </li>
-              </ol>
-            </nav>
+          <div className={cn("flex flex-col py-10", subtitle ? "gap-2" : "gap-3")}>
+            <h1 className={cn(METRO_TITLE, "font-bold text-primary", subtitle ? "text-3xl @metro-md/shop:text-4xl" : "text-5xl")}>{title}</h1>
+            {subtitle ? (
+              <p className="max-w-[600px] text-base text-pretty text-metro-light">{subtitle}</p>
+            ) : (
+              <nav aria-label={t("breadcrumb")}>
+                <ol className="flex items-center text-sm text-metro-light">
+                  <li>
+                    <Link href={`/${shop.slug}`} className="hover:text-primary hover:underline">
+                      {t("nav.home")}
+                    </Link>
+                  </li>
+                  <li aria-hidden className="px-1">
+                    <ChevronRightIcon className="size-4" />
+                  </li>
+                  <li aria-current="page" className="font-semibold text-primary">
+                    {crumb}
+                  </li>
+                </ol>
+              </nav>
+            )}
           </div>
           {children}
         </main>

@@ -101,3 +101,8 @@ export function promoTiles(
 export function homeSections(facet: SectionsFacet): SectionsFacet {
   return { ...facet, order: facet.order.map((entry) => (entry.id === "all" ? { ...entry, on: false } : entry)) }
 }
+
+/** Google Maps on the shop's place (Vano stores a city and country, no street address). */
+export function mapLink(city: string, country: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${city}, ${country}`)}`
+}

@@ -1,6 +1,6 @@
 import { buildShopSections, DEFAULT_SECTIONS } from "../../../../convex/lib/looks/sections"
 import { describe, expect, test } from "vitest"
-import { categoryTiles, heroItems, offerSpotlight, homeSections, promoTiles } from "./metro-rules"
+import { categoryTiles, heroItems, offerSpotlight, homeSections, mapLink, promoTiles } from "./metro-rules"
 
 describe("Metro category tiles", () => {
   test("biggest categories first, newest photo, at most three, only with a photo", () => {
@@ -98,5 +98,11 @@ describe("Metro home sections", () => {
   })
   test("but shows when nothing else would", () => {
     expect(buildShopSections(homeSections(facet), [product(false)]).map((s) => s.id)).toEqual(["all"])
+  })
+})
+
+describe("Metro contact page", () => {
+  test("the map link searches the city and country", () => {
+    expect(mapLink("Nairobi", "Kenya")).toBe("https://www.google.com/maps/search/?api=1&query=Nairobi%2C%20Kenya")
   })
 })
