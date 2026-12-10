@@ -3786,7 +3786,7 @@
       "breadcrumb": "Breadcrumb",
       "onSale": "On sale",
       "share": "Share",
-      "headerLabel": "Shop",
+      "headerLabel": "Menu",
       "searchEmpty": "No products match.",
       "searchResults": "Matching products",
       "priceLabel": "Price:",
@@ -3800,7 +3800,33 @@
       "spotlight": "Spotlight",
       "newArrivals": "New Arrivals",
       "featured": "Featured",
-      "specialOffers": "Special Offers"
+      "specialOffers": "Special Offers",
+      "nav": {
+        "home": "Home",
+        "shop": "Shop",
+        "about": "About",
+        "contact": "Contact"
+      },
+      "openMenu": "Open the menu",
+      "productsTitle": "Products",
+      "view": {
+        "grid": "Grid view",
+        "list": "List view"
+      },
+      "sortBy": "Sort by:",
+      "show": "Show:",
+      "pagination": "Pages",
+      "pageNumber": "Page {page}",
+      "range": "Products from {from} to {to} of {total}",
+      "byCategory": "Shop by Category",
+      "byColor": "Shop by Color",
+      "bySize": "Shop by Size",
+      "byPrice": "Shop by Price",
+      "byCondition": "Shop by Condition",
+      "byAudience": "Shop For",
+      "byOffer": "Offers",
+      "continueShopping": "Continue Shopping",
+      "getInTouch": "Get in touch"
     }
   },
   "ShopTemplates": {
@@ -3921,7 +3947,8 @@
       "promoTiles": "Promo tiles",
       "promoTilesHint": "Your running offers first (with their discount), then your biggest categories. Hidden when there's nothing to show.",
       "spotlight": "Spotlight",
-      "spotlightHint": "One product you pick, with its description. Choose it in the Spotlight tab."
+      "spotlightHint": "One product you pick, with its description. Choose it in the Spotlight tab.",
+      "allHint": "Shown on your Shop page. It also shows on the home page if nothing else would."
     },
     "spotlight": {
       "intro": "Put one product forward in a wide band on your shop page. The text is the product's own description; the button opens it.",

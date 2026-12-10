@@ -140,7 +140,8 @@ export function SectionsSection({
       case "category":
         return t("hints.category")
       case "all":
-        return t("hints.all")
+        // A template with a Shop page lists every product there.
+        return templateDeclaration(editor.draft).pages.includes("shop") ? tt("allHint") : t("hints.all")
       case "promoTiles":
       case "spotlight":
         return tt(`${entry.id}Hint`)

@@ -1,8 +1,9 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
+import { catalogPath, TEMPLATES } from "../../../../convex/lib/templates/registry"
 import { getShopPage } from "@/features/public/data"
-import { parseShopFilters } from "@/features/public/filters/shop-filters"
+import { isFiltering, parseShopFilters, shopFiltersToQuery } from "@/features/public/filters/shop-filters"
 import { buildShopModel } from "@/features/shop-templates/page-model"
 import { TEMPLATE_PAGES } from "@/features/shop-templates/pages"
 import { ShopLocaleProvider } from "@/features/public/shop-locale-provider"
@@ -41,6 +42,10 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
   if (!page) notFound()
   // Layouts and pages render in parallel, so this page handles it too.
   if (page.suspended) return <ShopUnavailable name={page.name} language={page.language} />
+  // A template with a Shop page applies filter links there (old and shared links keep working).
+  if (isFiltering(linkFilters) && TEMPLATES[page.shop.look.template].pages.includes("shop")) {
+    redirect(`${catalogPath(page.shop.look.template, page.shop.slug)}${shopFiltersToQuery(linkFilters)}`)
+  }
   // CLAUDE.md "Shop templates": one model, drawn by the shop's template.
   const model = buildShopModel(page, linkFilters)
   const { Shop } = TEMPLATE_PAGES[model.look.template]
