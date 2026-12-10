@@ -46,6 +46,9 @@ export const EDITOR_OPTIONS = [
 ] as const;
 export type EditorOption = (typeof EDITOR_OPTIONS)[number];
 
+export const TEMPLATE_PAGE_IDS = ["shop", "about", "contact"] as const;
+export type TemplatePage = (typeof TEMPLATE_PAGE_IDS)[number];
+
 export type TemplateDeclaration = {
   id: TemplateId;
   /**
@@ -79,6 +82,11 @@ export type TemplateDeclaration = {
    * spotlight), ordered and switched with the others in the Sections tab.
    */
   sectionIds: readonly TemplateSectionId[];
+  /**
+   * Pages it has besides the home and product pages (its menu). A template
+   * without one sends that address to the shop's home.
+   */
+  pages: readonly TemplatePage[];
 };
 
 export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
@@ -94,6 +102,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
     editable: ["looks", "colors", "buttons", "banner", "profile", "events", "sections"],
     defaultSections: DEFAULT_SECTIONS,
     sectionIds: [],
+    pages: [],
   },
   metro: {
     id: "metro",
@@ -122,6 +131,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
       about: true,
     },
     sectionIds: ["promoTiles", "spotlight"],
+    pages: ["shop", "about", "contact"],
   },
 };
 
@@ -141,6 +151,14 @@ export function templateDeclaration(look: { template?: TemplateId }): TemplateDe
 /** Whether publishing this look needs the `allTemplates` plan feature. */
 export function needsTemplatePlan(look: { template?: TemplateId }): boolean {
   return templateOf(look) !== FREE_TEMPLATE;
+}
+
+/**
+ * Where a template lists every product and applies filter links (`?cat=…`,
+ * `?sale=1`): its Shop page, else the shop's home.
+ */
+export function catalogPath(template: TemplateId, slug: string): string {
+  return TEMPLATES[template].pages.includes("shop") ? `/${slug}/shop` : `/${slug}`;
 }
 
 /** Whether a template shows an editor option. */

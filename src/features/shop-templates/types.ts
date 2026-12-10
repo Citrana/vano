@@ -9,6 +9,7 @@ import type { HeaderShop } from "@/features/public/shop-header-view"
 import type { SocialNetwork } from "../../../convex/lib/shopInfo"
 import type { PublicOffer } from "../../../convex/lib/sales/offers"
 import type { PublicSale } from "../../../convex/lib/sales/active"
+import type { Paging } from "./listing"
 
 /** The spotlight band's product (the look's `spotlight`, when visitors can see it). */
 export type SpotlightProduct = {
@@ -61,4 +62,16 @@ export type TemplateShopProps = {
   spotlight?: SpotlightProduct | null
   /** Live Offers as tiles (`offerTiles`). */
   offers?: readonly PublicOffer[]
+}
+
+/** A template's Shop page: the shop model (every product, the link's filters) and the link's paging. */
+export type TemplateListingProps = TemplateShopProps & { paging: Paging }
+
+/** A template's About and Contact pages. */
+export type TemplateInfoProps = {
+  shop: TemplateShop
+  look: ResolvedLook<string>
+  currency: Currency
+  /** Visible products (the header's search and category menu). */
+  products: GridItem[]
 }

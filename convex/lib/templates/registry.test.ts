@@ -91,9 +91,9 @@ describe("slides and highlights rules", () => {
   });
 
   test("slide buttons stay inside the shop", () => {
-    expect(slideHref("amani", { kind: "all" })).toBe("/amani#products");
-    expect(slideHref("amani", { kind: "sale" })).toBe("/amani?sale=1#products");
-    expect(slideHref("amani", { kind: "category", category: "shoes" })).toBe("/amani?cat=shoes#products");
+    expect(slideHref("/amani", { kind: "all" })).toBe("/amani#products");
+    expect(slideHref("/amani/shop", { kind: "sale" })).toBe("/amani/shop?sale=1#products");
+    expect(slideHref("/amani", { kind: "category", category: "shoes" })).toBe("/amani?cat=shoes#products");
   });
 
   test("highlights: a title is required, limits enforced", () => {
@@ -188,6 +188,15 @@ describe("the banner under an event banner", () => {
     expect(resolveLook(metro({ banner })).coveredBanner).toBeNull()
   })
 })
+
+describe("template pages", () => {
+  test("Metro lists products on its Shop page; Classic on the home page", async () => {
+    const { catalogPath } = await import("./registry");
+    expect(catalogPath("metro", "amani")).toBe("/amani/shop");
+    expect(catalogPath("classic", "amani")).toBe("/amani");
+    expect(TEMPLATES.classic.pages).toEqual([]);
+  });
+});
 
 describe("template-only sections", () => {
   test("Metro draws promo tiles and the spotlight; Classic never offers or builds them", async () => {

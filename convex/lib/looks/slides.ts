@@ -94,14 +94,17 @@ export function cleanSlides(slides: SlidesFacet): SlidesFacet | null {
   return cleaned;
 }
 
-/** The link a slide's button opens, inside the shop (`#products` = the product list). */
-export function slideHref(slug: string, target: SlideTarget): string {
+/**
+ * The link a slide's button opens, inside the shop: `base` is where the
+ * template lists products (`catalogPath`), `#products` its product list.
+ */
+export function slideHref(base: string, target: SlideTarget): string {
   switch (target.kind) {
     case "all":
-      return `/${slug}#products`;
+      return `${base}#products`;
     case "sale":
-      return `/${slug}?sale=1#products`;
+      return `${base}?sale=1#products`;
     case "category":
-      return `/${slug}?cat=${encodeURIComponent(target.category)}#products`;
+      return `${base}?cat=${encodeURIComponent(target.category)}#products`;
   }
 }

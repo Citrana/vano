@@ -2,6 +2,7 @@ import { promoSaleSummary } from "../../../convex/lib/looks/announcement"
 import { filterOptions, limitShopFilters, type ShopFilters } from "@/features/public/filters/shop-filters"
 import { withNewBadges, type ProductPage, type ShopPage } from "@/features/public/data"
 import type { Category } from "../../../convex/lib/catalog"
+import type { FilterAccess } from "../../../convex/lib/looks/filters"
 import type { TemplateProductProps } from "./product-types"
 import type { TemplateShopProps } from "./types"
 
@@ -13,12 +14,12 @@ import type { TemplateShopProps } from "./types"
  * Promo bar carries the countdown. Every template gets the same model, so
  * a feature is added here once.
  */
-export function buildShopModel(page: ShopPage, linkFilters: ShopFilters): Omit<TemplateShopProps, "mode"> {
+export function buildShopModel(page: ShopPage, linkFilters: ShopFilters, access: FilterAccess = page.filters): Omit<TemplateShopProps, "mode"> {
   const { shop } = page
   const products = withNewBadges(page.products)
   // CLAUDE.md "Shop looks": only the filters the server says this shop
   // offers (setting, product count, plan) are kept from the link.
-  const filters = limitShopFilters(linkFilters, page.filters, filterOptions(products))
+  const filters = limitShopFilters(linkFilters, access, filterOptions(products))
   // CLAUDE.md "Sales": the "Sale" filter, the Promo bar's sale and the
   // event banner's link only exist while a sale is running.
   const sale = promoSaleSummary(products)
@@ -31,7 +32,7 @@ export function buildShopModel(page: ShopPage, linkFilters: ShopFilters): Omit<T
     currency: shop.currency,
     products,
     filters,
-    access: page.filters,
+    access,
     sale,
     bannerLinksToSale,
     barCountdown,
