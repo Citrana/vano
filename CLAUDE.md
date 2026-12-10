@@ -636,9 +636,15 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   highlights) need `allTemplates` (`shopLooks.publish` →
   `PLAN_FEATURE_LOCKED`); visitors see Classic without it (`shownLook`
   `templateEntitled`), the saved template comes back on upgrade.
-- Scope: only the shop and product pages. No cart, checkout, accounts,
-  wishlist, blog, about / contact pages or other routes from a reference
-  template; never invented data (ratings, stock or shipping claims).
+- Scope: the home (`/[slug]`) and product pages, plus only the pages a
+  template declares in `pages` (the owner's decision: Metro has `/shop`,
+  `/about`, `/contact`; routes share `shop-templates/menu-page.tsx`, and a
+  template without the page redirects to the shop's home). With a Shop
+  page, filter links go there (`catalogPath`) and the home page leaves
+  "All products" to it. Contact shows social media and contact details,
+  never a form. No cart, checkout, accounts, wishlist, blog / journal or
+  other routes from a reference template; never invented data (ratings,
+  stock or shipping claims).
 - Language: template texts are **English only for now**
   (`ShopTemplates.*`, `TemplateShop.*`, `ENGLISH_FIRST_NAMESPACES` in
   `src/i18n/fallback.ts`); French falls back to English key by key

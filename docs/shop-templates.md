@@ -58,6 +58,7 @@ Every template has one entry in `TEMPLATES` (`convex/lib/templates/registry.ts`)
 | `layouts` | The product layouts the seller can pick. Empty means the template's own grid, and the layout option is hidden. |
 | `editable` | The editor options it shows: `looks`, `colors`, `buttons`, `banner`, `slides`, `highlights`, `profile`, `events`, `sections`, `spotlight`. "Template" and "Promo bar" always show. |
 | `defaultSections` | The sections a seller starts from when switching to this template without arranging their own. The template's design is the default starting point. |
+| `pages` | Menu pages beyond home and product: `shop`, `about`, `contact` (routes `/[slug]/<page>`). A template without one sends that address to the shop's home. With a Shop page, filter links go there (`catalogPath`). |
 | `sectionIds` | Template-only sections it draws (`promoTiles`, `spotlight`): rows in the Sections tab, skipped by `buildShopSections`, drawn by the template through `ShopSections`' `blocks`. Other templates keep them saved, hidden (`withHiddenRows`). |
 
 The editor reads the declaration:
@@ -114,10 +115,10 @@ A new feature goes into the model or a shared block, so every template gets it.
 
 ## Scope
 
-- Templates rebuild **only the shop page and the product page**.
+- Templates rebuild the shop's **home page and product page**, plus the pages their declaration lists in `pages` (only by the product owner's decision: Metro has Shop, About and Contact).
 - Ignore everything else in the reference: About, Contact, Blog / Journal / News, FAQ, Testimonials, Newsletter, Instagram feeds, Lookbooks, Store locator, Login / account, Wishlist, Compare, Cart, Checkout, Payment, Search results pages, Policies, and any extra page.
   - Create no routes, menu items or data for them.
-- Contact and About information comes from Shop settings ("About and contact").
+- Contact and About information comes from Shop settings ("About and contact"): no new fields, and no contact form (social media and contact details instead).
 - Header and footer links to ignored pages are removed. Keep only what Vano supports: logo, shop name, WhatsApp, social links, share, categories, search.
 - Vano is WhatsApp-first:
   - No cart, checkout or payment.
@@ -221,8 +222,13 @@ measurements, and compared side by side with Playwright at 375 / 768 / 1280 / 14
   - Poppins titles, DM Sans text, a 1440px column;
   - its breakpoints as container sizes (`@metro-md/shop:` = 667px …, carousel steps 481 / 770 / 1026px).
 - **Header**:
-  - Top bar (80px, sticky, white): logo + shop name, Share.
-  - Second bar (#F5F5F3, 96px from 960px): "Shop by Category" (ink menu → the category filter); the search bar with its live result list (tap to open, no results page); "Chat on WhatsApp".
+  - Top bar (80px, sticky, white): logo + shop name, then Home / Shop / About / Contact (the current one bold and underlined). Under 667px: a menu button and the original's dark drawer.
+  - Second bar (#F5F5F3, 96px from 960px): "Shop by Category" (ink menu → the Shop page filtered); the search bar with its live result list (tap to open, no results page); "Chat on WhatsApp" and Share.
+- **Pages** (the original's "Home › Page" title block):
+  - **Shop** (`/shop`): sidebar (category, colour, size, price, plus condition / for / sale / new when used; a "Filters" sheet on phones), grid or list view, Sort, Show 12 / 24 / 36 / 48, numbered pages, all in the link. Filters show whatever the product count unless the seller turned them off (`listingAccess`).
+  - **About** (`/about`): name and description, opening hours, delivery areas, "Continue Shopping".
+  - **Contact** (`/contact`): WhatsApp, social links, city, hours, delivery areas.
+  - The home page leaves "All products" to the Shop page, and shows it only when nothing else would (`homeSections`).
 - **Hero** (`heroItems`): the live event banner, the slides and the shop's banner slide together in one 1920×597 frame; a banner alone is still; nothing gives a plain accent band. On banner items the counter sits on a light backing.
   - Slides are drawn like the original 1920×597 artwork: text at 15.4% left; "Up to X%" only when the button leads to the running sale; the photo on the right; the vertical 01/02/03 counter at 7%.
   - Autoplay every 3s only when motion is allowed, pausing on hover or focus, with a pause button.
@@ -233,7 +239,6 @@ measurements, and compared side by side with Playwright at 375 / 768 / 1280 / 14
   - Featured: the original's "Our Bestsellers" grid, titled Featured.
   - Spotlight: the original "Product of the year" band. The seller picks the product (`spotlight` facet); the product's own description; opens the product.
   - Special Offers: the `sale` section.
-  - All products, with the filters (sidebar on wide screens).
   - Promo tiles and Spotlight are template-only section entries (`sectionIds`). Classic never shows or draws them, and they stay saved, hidden, while another template is used.
 - **Card**:
   - a square tile with the photo filling it, the ink 92×35 badge (every Vano badge in that style);
@@ -250,7 +255,7 @@ measurements, and compared side by side with Playwright at 375 / 768 / 1280 / 14
 **Differences from the original**, for Vano's data, features and accessibility:
 - **Removed**:
   - cart, account menu, wishlist and compare: replaced by Order on WhatsApp, Share and Chat on WhatsApp;
-  - nav links, the newsletter, payment logos, "Your account" and the credit line.
+  - the Journal link and page, the contact form, "Shop by Brand" (Size takes its place), the "Best Sellers" sort, the newsletter, payment logos, "Your account" and the credit line.
 - **Real data only**:
   - "Our Bestsellers" is Featured and "Product of the year" is the seller's Spotlight; no bestseller claims.
   - Promo tiles come from real Offers and categories.
@@ -258,6 +263,5 @@ measurements, and compared side by side with Playwright at 375 / 768 / 1280 / 14
 - **Search** shows "No products match" instead of an empty box.
 - **Extra on the page**:
   - a hidden page title (h1);
-  - All products (with filters) after the home sections;
   - the Promo bar above the header;
   - a pause button on the slider.
