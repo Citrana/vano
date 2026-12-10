@@ -2652,6 +2652,10 @@
       "name": "All shop looks",
       "description": "Every look preset, colors, buttons, banner and profile photo styles. Without it a shop can publish the free look only."
     },
+    "allTemplates": {
+      "name": "All shop templates",
+      "description": "Every shop template (page layout and design). Without it a shop shows the Classic template; a saved template comes back after an upgrade."
+    },
     "colorsLogoBanner": {
       "name": "Colors, logo and banner",
       "description": "Shown on the pricing page; the check is All shop looks."
@@ -3757,6 +3761,178 @@
         "removed": "removed {target} from the team",
         "left": "left the team"
       }
+    }
+  },
+  "TemplateShop": {
+    "rowPrevious": "Previous products",
+    "rowNext": "Next products",
+    "metro": {
+      "viewDetails": "View Details",
+      "shareShop": "Share",
+      "shopByCategory": "Shop by Category",
+      "searchLabel": "Search this shop",
+      "searchPlaceholder": "Search your products here",
+      "chat": "Chat on WhatsApp",
+      "contact": "Contact",
+      "copyright": "Copyright {year} | {shop} | All Rights Reserved",
+      "heroLabel": "Featured",
+      "slideOf": "Slide {index} of {total}",
+      "shopNow": "Shop Now",
+      "goToSlide": "Go to slide {index}",
+      "pause": "Pause the slides",
+      "play": "Play the slides",
+      "highlightsLabel": "Why shop with us",
+      "details": "Details",
+      "breadcrumb": "Breadcrumb",
+      "onSale": "On sale",
+      "share": "Share",
+      "headerLabel": "Shop",
+      "searchEmpty": "No products match.",
+      "searchResults": "Matching products",
+      "priceLabel": "Price:",
+      "moreAbout": "More about {shop}",
+      "shop": "Shop",
+      "upTo": "Up to",
+      "percent": "{percent}%",
+      "off": "off",
+      "promoLabel": "Offers and categories",
+      "specialOffer": "Special offer",
+      "spotlight": "Spotlight",
+      "newArrivals": "New Arrivals",
+      "featured": "Featured",
+      "specialOffers": "Special Offers"
+    }
+  },
+  "ShopTemplates": {
+    "pickerLabel": "Templates",
+    "current": "Current",
+    "names": {
+      "classic": "Classic",
+      "metro": "Metro"
+    },
+    "descriptions": {
+      "classic": "Your banner and profile photo on top, then your products in soft cards. Every look and colour.",
+      "metro": "A big-store layout: photo slider with a numbered counter, category menu and search, promo tiles, carousels and a light footer."
+    },
+    "intro": "A template sets how your shop page and product pages are laid out. Your products, offers, sections and settings work in every template.",
+    "keepsSettings": "Switching never deletes anything. Options a template doesn't use are kept and come back when you switch back.",
+    "switchTitle": "Switch to {name}?",
+    "switchBody": "Here is your shop in this template. It changes your draft only: customers see it after you publish.",
+    "previewLabel": "Your shop in the {name} template",
+    "cancel": "Cancel",
+    "switchConfirm": "Use {name}",
+    "hiddenByPlan": "Your shop's template isn't in your plan, so customers see the Classic template. Your template and its settings are saved and come back when you upgrade.",
+    "publishLocked": "This template isn't in your plan. Pick Classic or upgrade to publish.",
+    "sectionLabels": {
+      "templates": "Template",
+      "templatesHint": "The layout of your shop page and product pages.",
+      "slides": "Slides",
+      "slidesHint": "The big photos at the top of your shop.",
+      "highlights": "Highlights",
+      "highlightsHint": "Short reasons to buy from you, under the slides.",
+      "spotlight": "Spotlight",
+      "spotlightHint": "One product in a wide band, with its own description."
+    },
+    "logo": {
+      "intro": "This template shows your shop image as a logo: the whole image, no circle or frame. Without one, your shop's name is shown.",
+      "current": "{shop} logo",
+      "none": "No shop image yet",
+      "tipsTitle": "For a sharp logo",
+      "tipTransparent": "A PNG with a transparent background works best.",
+      "tipWide": "Wide logos look better than square photos here.",
+      "tipSize": "Use at least 400 px wide, with little empty space around it.",
+      "tipNoImage": "No logo? Your shop's name is shown in the template's font.",
+      "change": "Change shop image",
+      "add": "Add a shop image"
+    },
+    "slides": {
+      "intro": "Add up to {max} photos. Each can have a short tag, a title, a line of text and a button. One slide shows as a still banner.",
+      "empty": "No slides yet: your banner shows instead.",
+      "tooBig": "This photo is too big (over {mb} MB). Pick a smaller one.",
+      "notAnImage": "This file isn't a photo.",
+      "uploadFailed": "Couldn't upload the photo. Try again.",
+      "uploading": "Uploading…",
+      "add": "Add a slide",
+      "full": "You have {max} slides, the most this template shows.",
+      "photoTip": "Wide photos (landscape) work best. Your text sits on the left, on a dark shade.",
+      "slide": "Slide {index}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove slide",
+      "focusX": "Keep in view: left to right",
+      "focusY": "Keep in view: top to bottom",
+      "tag": "Tag",
+      "tagHint": "A few words above the title, like “New season”",
+      "title": "Title",
+      "subtitle": "Text",
+      "button": "Button",
+      "targets": {
+        "none": "No button",
+        "all": "All products",
+        "sale": "Items on sale"
+      },
+      "saleHint": "While no sale runs, the button opens all products.",
+      "buttonLabel": "Button text",
+      "buttonLabelHint": "Empty = “Shop now”",
+      "chars": "{count} / {max}"
+    },
+    "highlights": {
+      "intro": "Up to four short tiles under the slides: delivery, returns, how to order… Only write what's true for your shop.",
+      "empty": "No highlights yet: the strip stays hidden.",
+      "add": "Add a highlight",
+      "full": "You have {max} highlights, the most this template shows.",
+      "tile": "Highlight {index}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "remove": "Remove highlight",
+      "icon": "Icon",
+      "icons": {
+        "truck": "Delivery",
+        "shield": "Guarantee",
+        "returns": "Returns",
+        "chat": "Chat",
+        "clock": "Hours",
+        "pin": "Place",
+        "tag": "Price",
+        "sparkle": "New",
+        "heart": "Care",
+        "gift": "Gift",
+        "star": "Quality",
+        "ruler": "Sizes"
+      },
+      "title": "Title",
+      "titlePlaceholder": "Delivery in Goma",
+      "titleNeeded": "Add a title to show this highlight.",
+      "text": "Text",
+      "textPlaceholder": "Same day, before 4 pm"
+    },
+    "onboarding": {
+      "title": "Choose a template",
+      "subtitle": "Pick how your shop page looks. You can change it any time in Shop look.",
+      "continue": "Continue",
+      "saving": "Saving…",
+      "skip": "Skip for now",
+      "previewLabel": "Your shop in this template",
+      "sampleNote": "Sample products until you add your own.",
+      "lockedNote": "This template isn't in your plan yet: we'll save it, and you can publish it after you upgrade.",
+      "later": "Your products, offers and settings work in every template."
+    },
+    "sectionNames": {
+      "promoTiles": "Promo tiles",
+      "promoTilesHint": "Your running offers first (with their discount), then your biggest categories. Hidden when there's nothing to show.",
+      "spotlight": "Spotlight",
+      "spotlightHint": "One product you pick, with its description. Choose it in the Spotlight tab."
+    },
+    "spotlight": {
+      "intro": "Put one product forward in a wide band on your shop page. The text is the product's own description; the button opens it.",
+      "product": "Product",
+      "none": "No spotlight",
+      "noProducts": "Add a product first.",
+      "notVisible": "This product isn't visible in your shop (hidden, deleted or over your plan's limit), so the band is hidden.",
+      "title": "Title",
+      "titlePlaceholder": "Spotlight",
+      "titleHint": "Up to {max} characters. Empty = “Spotlight”.",
+      "textHint": "Its place on the page is set in Sections."
     }
   }
 }
