@@ -227,7 +227,7 @@ measurements, and compared side by side with Playwright at 375 / 768 / 1280 / 14
 - **Pages** (the original's "Home › Page" title block):
   - **Shop** (`/shop`): sidebar (category, colour, size, price, plus condition / for / sale / new when used; a "Filters" sheet on phones), grid or list view, Sort, Show 12 / 24 / 36 / 48, numbered pages, all in the link. Filters show whatever the product count unless the seller turned them off (`listingAccess`).
   - **About** (`/about`): name and description, opening hours, delivery areas, "Continue Shopping".
-  - **Contact** (`/contact`): WhatsApp, social links, city, hours, delivery areas.
+  - **Contact** (`/contact`): one column. A smaller title and the shop's description (no breadcrumb), then a soft-bordered list of rows with tinted icons: opening hours first, WhatsApp, the city on Google Maps (`mapLink`: there is no street address), delivery areas, social links (hours and delivery areas have nothing to open). Only what's filled; no form or picture.
   - The home page leaves "All products" to the Shop page, and shows it only when nothing else would (`homeSections`).
 - **Hero** (`heroItems`): the live event banner, the slides and the shop's banner slide together in one 1920×597 frame; a banner alone is still; nothing gives a plain accent band. On banner items the counter sits on a light backing.
   - Slides are drawn like the original 1920×597 artwork: text at 15.4% left; "Up to X%" only when the button leads to the running sale; the photo on the right; the vertical 01/02/03 counter at 7%.
