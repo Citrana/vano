@@ -32,6 +32,7 @@ short version of the rules.
 | Slides rules (validator, limits, `cleanSlides`, `slideHref`) | `convex/lib/looks/slides.ts` |
 | Highlights rules | `convex/lib/looks/highlights.ts` |
 | Spotlight rules (one product + title) | `convex/lib/looks/spotlight.ts` |
+| Hero card rules (`cleanHeroCards`, complete, "Starts from") | `convex/lib/looks/heroCards.ts` |
 | Offers as tiles (public) | `convex/lib/sales/offers.ts` (`offerTiles`, in `public.shopBySlug`) |
 | What visitors see (plan fallback to Classic) | `shownLook` in `convex/lib/looks/clean.ts` |
 | Resolving (template palette, slides, highlights) | `resolveLook` in `convex/lib/looks/resolve.ts` |
@@ -40,6 +41,8 @@ short version of the rules.
 | Client views per template (previews, card) | `src/features/shop-templates/views.tsx` |
 | A template's code | `src/features/shop-templates/<id>/` |
 | Shared skin (card, grid, headings, rows, filters) | `src/features/public/shop-skin.tsx` |
+| Blocks templates share between them (home sections, contact rows, social icons, chat link) | `src/features/shop-templates/{page-rules,contact-list,social-icons,chat-link}.ts(x)` |
+| Public previews (`/templates`) | `src/features/marketing/templates/`, `src/app/templates/` |
 | Template picker, editor panels, onboarding step | `src/features/shop-templates/{picker,editor,onboarding}/` |
 | English texts | `messages/en.json`: `ShopTemplates.*` (editor, picker, onboarding), `TemplateShop.*` (shop pages) |
 
@@ -50,13 +53,13 @@ Every template has one entry in `TEMPLATES` (`convex/lib/templates/registry.ts`)
 | Field | Meaning |
 | --- | --- |
 | `profile` | `"avatar"`: the profile photo, with shape, border, size and decorations. `"logo"`: the shop image uncropped, no frame, sized by the template; the shop name when there's no image. |
-| `hero` | `"banner"`: the look's banner. `"slider"`: up to `maxSlides` slides; with none, the look's banner shows. |
-| `maxSlides` | At most `SLIDES_MAX` (3). Must be 0 when the hero is `"banner"`. |
+| `hero` | `"banner"`: the look's banner. `"slider"`: up to `maxSlides` slides; with none, the look's banner shows. `"cards"`: three cards the seller fills (`heroCards`); until all three are filled, the look's banner shows. |
+| `maxSlides` | At most `SLIDES_MAX` (3). Must be 0 unless the hero is `"slider"`. |
 | `highlights` | The template has a trust strip under the hero. |
 | `colors` | `"full"`: accent and background. `"accent"`: accent only; the template keeps its own background. |
 | `base` | The template's own palette and button style (accent, background, card, radius, button shape), used instead of the preset's. `null` means the preset's, as in Classic. |
 | `layouts` | The product layouts the seller can pick. Empty means the template's own grid, and the layout option is hidden. |
-| `editable` | The editor options it shows: `looks`, `colors`, `buttons`, `banner`, `slides`, `highlights`, `profile`, `events`, `sections`, `spotlight`. "Template" and "Promo bar" always show. |
+| `editable` | The editor options it shows: `looks`, `colors`, `buttons`, `banner`, `slides`, `heroCards`, `highlights`, `profile`, `events`, `sections`, `spotlight`. "Template" and "Promo bar" always show. |
 | `defaultSections` | The sections a seller starts from when switching to this template without arranging their own. The template's design is the default starting point. |
 | `pages` | Menu pages beyond home and product: `shop`, `about`, `contact` (routes `/[slug]/<page>`). A template without one sends that address to the shop's home. With a Shop page, filter links go there (`catalogPath`). |
 | `sectionIds` | Template-only sections it draws (`promoTiles`, `spotlight`): rows in the Sections tab, skipped by `buildShopSections`, drawn by the template through `ShopSections`' `blocks`. Other templates keep them saved, hidden (`withHiddenRows`). |
@@ -76,7 +79,7 @@ The editor reads the declaration:
 - Differ only where Vano's data or features require it, and write those differences down (the PR and this doc's per-template notes).
 - Rebuild with our components, Tailwind and the look tokens. Never paste the template's code, stylesheets, scripts, trackers or assets.
 - Text colours come from the look tokens (`--foreground`, `--primary`, `--muted`…), so the contrast check covers the template. Every template's own design must pass `lookProblems` with zero warnings (tested in `registry.test.ts`).
-- Product photos are whole (`object-contain` on a `bg-muted` tile), never cropped. Hero slide photos fill the slide around the seller's focal point.
+- Product photos are whole (`object-contain` on a tinted tile), never cropped. Hero slide photos fill the slide around the seller's focal point; hero card photos are whole and keep their transparency (`keepTransparency`).
 - No shadows on surfaces. Borders only; `shadow-float` only for floating menus.
 - Lay a template out with container queries on its root: `@container/shop` and the `@3xl/shop:` … variants, not viewport `md:`. The same component then draws correctly on the page, in the phone preview and in the wide preview.
 
@@ -115,7 +118,7 @@ A new feature goes into the model or a shared block, so every template gets it.
 
 ## Scope
 
-- Templates rebuild the shop's **home page and product page**, plus the pages their declaration lists in `pages` (only by the product owner's decision: Metro has Shop, About and Contact).
+- Templates rebuild the shop's **home page and product page**, plus the pages their declaration lists in `pages` (only by the product owner's decision: Metro and Aura have Shop, About and Contact).
 - Ignore everything else in the reference: About, Contact, Blog / Journal / News, FAQ, Testimonials, Newsletter, Instagram feeds, Lookbooks, Store locator, Login / account, Wishlist, Compare, Cart, Checkout, Payment, Search results pages, Policies, and any extra page.
   - Create no routes, menu items or data for them.
 - Contact and About information comes from Shop settings ("About and contact"): no new fields, and no contact form (social media and contact details instead).
@@ -129,10 +132,23 @@ A new feature goes into the model or a shared block, so every template gets it.
 ## Fallbacks
 
 - A template with a slider hero shows its items in one order: the live event banner, the seller's slides, then the shop's own banner when it has something to show (a photo, an artwork or text; a bare gradient isn't added). 2 or more slide together; one alone is still; none gives a plain band in the accent colour (Metro: `heroItems`; the covered banner is `ResolvedLook.coveredBanner`). Previews follow the editor's "Banner: Event / Normal" choice.
-- A "sale" slide button opens all products while no sale runs.
+- A "sale" slide button or hero card opens all products while no sale runs.
+- Hero cards are all or nothing: with fewer than three filled (a draft, a preview, a missing photo) the shop's own banner shows, never a demo card. A live event banner takes the large card's place. "Starts from" is the lowest price of what the large card opens (`startingPrice`), hidden when there is none.
+- `shopLooks.publish` refuses a card-hero template until all three cards have a photo and a title (`HERO_CARDS_REQUIRED`). Onboarding saves it as a draft and says so.
 - Empty sections are hidden (`buildShopSections`), and so are blocks without data:
   - highlights, category tiles (under two categories with a photo), the offer spotlight (no running sale), the featured spotlight (no featured product), footer columns with nothing filled.
 - No placeholders for missing optional data.
+
+## Public previews
+
+`/templates` (linked in the marketing menu and footer, no login) lists every template; `/templates/<id>` and its pages show it on a sample shop.
+
+- The previews draw the **real** template pages (`TEMPLATE_PAGES`) with the real models (`buildShopModel`, `buildProductModel`) in `demo` mode: no Convex read of a shop, no stats.
+- A sample shop's slug is `templates/<id>`, so every template link stays inside the preview. A template must build its links from `shop.slug` for this to work.
+- Sample shops have no phone number and no social handle (they could belong to someone). Chat and order links open WhatsApp's contact picker (`shopChatLink`, `orderHref` with `demo`).
+- Each card on `/templates` pictures the template's own home page on its sample shop (desktop layout, scaled to the card, drawn live: `TemplateCardPreview`), never a saved screenshot. Its Preview button opens a new tab.
+- Preview pages are labelled "Preview", carry "Create your shop", are always in English and are kept out of search engines. `templates` is a reserved shop link.
+- A new template appears in the list automatically; it needs a sample shop and a description (checklist).
 
 ## Switching and plans
 
@@ -159,7 +175,7 @@ A new feature goes into the model or a shared block, so every template gets it.
 - Motion only under `motion-safe:` or after checking `prefers-reduced-motion`.
 - Autoplay pauses on hover / focus and has a pause button.
 - Fonts come from `next/font/google` (open licence), `preload: false`, scoped to the template's root as CSS variables (Metro's `fonts.ts`). After adding a font, restart `next dev`: Turbopack only registers new `next/font` files at start.
-- Images are the seller's own (Convex storage).
+- Images are the seller's own (Convex storage). The only exception is the sample shops of the public previews.
 
 ## Language
 
@@ -195,11 +211,12 @@ A new feature goes into the model or a shared block, so every template gets it.
 8. Tests:
    - the declaration tests and the contrast test run for every id;
    - add tests for any new rule (pure) and Convex tests for anything stored.
-9. Check by hand:
+9. Add its sample shop to `SAMPLE_SHOPS` (`marketing/templates/samples.ts`) and its description to `TemplatesPage.descriptions.<id>` (English and French).
+10. Check by hand:
    - phone (360px) and desktop; 0, 1 and max slides; a live sale; a discount code; filters (bar and sidebar);
    - a sold-out product; a live event banner; a downgrade to Free (Classic shows) and back;
    - reduced motion, keyboard and focus.
-10. Update this doc's notes and `CLAUDE.md` if a rule changes.
+11. Update this doc's notes and `CLAUDE.md` if a rule changes.
 
 ## Template notes
 
@@ -265,3 +282,27 @@ measurements, and compared side by side with Playwright at 375 / 768 / 1280 / 14
   - a hidden page title (h1);
   - the Promo bar above the header;
   - a pause button on the slider.
+
+### Aura (`aura`)
+
+Rebuilt from an MIT-licensed Next.js template ("Copyright (c) 2025 GreatStackDev"); its
+name, logo, demo text and branded product photos are never used. It was compared side by
+side with the original running locally, at 375 and 1440px.
+
+- **Tokens**:
+  - the look's accent (`--primary`, default `#4f46e5`) on the WhatsApp pill and badges;
+  - the original's fixed colours (green, orange and blue card tints, `--aura-tile`, `--aura-spec-1/2/3`);
+  - Outfit, a `max-w-7xl` column, `rounded-3xl` hero cards.
+- **Header**: shop mark (logo, else name), Home / Shop / About / Contact, search pill (from 1280px; opens `/shop?q=`), Share, WhatsApp pill. On phones a menu sheet.
+- **Home**: Promo bar; the three hero cards; the category ribbon (hidden under two categories; a still, wrapped row with reduced motion); the seller's sections as "Latest Products" (4), "Featured" (8), "Special Offers" and "Back in Stock", each with "Showing X of Y products" and "View more"; "Our Specifications" (the highlights); footer.
+- **Card**: a grey tile with the photo inset and whole, zooming on hover; name, price, colour dots; one badge; Order on WhatsApp + share over the tile on hover (mouse) or under the card (touch).
+- **Shop** (`/shop`): "All Products" with the shop's own filter row.
+- **Product**: breadcrumb, thumbnails beside the photo, price in dark slate, `OrderPanel`, Description / Shop info tabs, "Product by {shop}".
+- **About** and **Contact** (the contact rows shared with Metro, `ContactList`).
+- **Editor options**: Colours (accent), Buttons (order wording), Banner (shown until the cards are filled), Hero cards, Highlights, Profile (logo tips), Event banners, Sections.
+
+**Differences from the original**:
+- **Removed**: cart, login, newsletter, add to cart and quantity, star ratings and reviews, the "free shipping / secure payment" lines.
+- **Replaced**: its offer bar by the Promo bar; "Best Selling" by Featured (Vano doesn't rank sales); its fixed specifications by the seller's highlights; Twitter and LinkedIn by Instagram, TikTok, Facebook and WhatsApp.
+- **Added**, in its style (it had none): Offers and Back in stock sections, filters, About and Contact pages, card badges.
+- **Readability**: the accent is one step darker than its indigo, and pale-on-pale texts are darkened to be read.
