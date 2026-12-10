@@ -1,5 +1,6 @@
+import { buildShopSections, DEFAULT_SECTIONS } from "../../../../convex/lib/looks/sections"
 import { describe, expect, test } from "vitest"
-import { categoryTiles, heroItems, offerSpotlight, promoTiles } from "./metro-rules"
+import { categoryTiles, heroItems, offerSpotlight, homeSections, promoTiles } from "./metro-rules"
 
 describe("Metro category tiles", () => {
   test("biggest categories first, newest photo, at most three, only with a photo", () => {
@@ -75,7 +76,7 @@ describe("Metro promo tiles", () => {
     { category: "clothes" as const, coverUrl: "c1" },
   ]
   test("offers first (with their discount), then categories not already offered, at most 3", () => {
-    const tiles = promoTiles("amani", [{ name: "Shoes week", percent: 30, coverUrl: "s1", link: { kind: "category", category: "shoes" } }], products)
+    const tiles = promoTiles("/amani", [{ name: "Shoes week", percent: 30, coverUrl: "s1", link: { kind: "category", category: "shoes" } }], products)
     expect(tiles.map((t) => [t.kind, t.href])).toEqual([
       ["offer", "/amani?cat=shoes#products"],
       ["category", "/amani?cat=bags#products"],
@@ -84,7 +85,18 @@ describe("Metro promo tiles", () => {
     expect(tiles[0]).toMatchObject({ percent: 30, name: "Shoes week" })
   })
   test("a shop-wide offer links to the sale; no offers and no photos = no tiles", () => {
-    expect(promoTiles("amani", [{ name: "", percent: 20, coverUrl: null, link: { kind: "sale" } }], [])[0].href).toBe("/amani?sale=1#products")
-    expect(promoTiles("amani", [], [{ category: "shoes", coverUrl: null }])).toEqual([])
+    expect(promoTiles("/amani", [{ name: "", percent: 20, coverUrl: null, link: { kind: "sale" } }], [])[0].href).toBe("/amani?sale=1#products")
+    expect(promoTiles("/amani", [], [{ category: "shoes", coverUrl: null }])).toEqual([])
+  })
+})
+
+describe("Metro home sections", () => {
+  const product = (featured: boolean) => ({ category: "clothes" as const, soldOut: false, featured })
+  const facet = { ...DEFAULT_SECTIONS, order: DEFAULT_SECTIONS.order.map((e) => ({ ...e, on: e.id === "all" || e.id === "featured" })) }
+  test("'All products' is left to the Shop page", () => {
+    expect(buildShopSections(homeSections(facet), [product(true), product(false)]).map((s) => s.id)).toEqual(["featured"])
+  })
+  test("but shows when nothing else would", () => {
+    expect(buildShopSections(homeSections(facet), [product(false)]).map((s) => s.id)).toEqual(["all"])
   })
 })

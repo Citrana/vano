@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { cn } from "cn"
 import type { Category } from "../../../../convex/lib/catalog"
-import { shopFiltersToQuery } from "@/features/public/filters/shop-filters"
+import { catalogPath } from "../../../../convex/lib/templates/registry"
 import { ShopOrderProvider, type ShopOrder } from "@/features/public/order-context"
 import { PromoBar } from "@/features/public/promo-bar"
 import { ShopSections } from "@/features/public/shop-sections"
@@ -17,7 +17,7 @@ import { METRO_FONTS } from "./fonts"
 import { MetroPromoTiles, MetroSpotlight, MetroStrip } from "./metro-blocks"
 import { METRO_COLUMN, MetroFooter, MetroHeader } from "./metro-chrome"
 import { MetroHero } from "./metro-hero"
-import { heroItems, promoTiles } from "./metro-rules"
+import { heroItems, homeSections, promoTiles } from "./metro-rules"
 import { metroSkin } from "./metro-skin"
 
 /** The categories that have visible products, in the shop's order. */
@@ -34,8 +34,8 @@ export function usedCategories(shopCategories: readonly Category[] | undefined, 
  * - the hero (`heroItems`: the live event banner, the seller's slides and
  *   their banner sliding together; else a plain band), then the highlights strip;
  * - in the 1440px column, the sections in the seller's order: promo tiles,
- *   New Arrivals (carousel), Featured, the Spotlight band, Special Offers,
- *   then All products with the filters;
+ *   New Arrivals (carousel), Featured, the Spotlight band, Special Offers
+ *   (every product and the filters are on the Shop page);
  * - the footer.
  * Every block hides when it has no data. Layout follows the page's width
  * through `@container/shop`, so the editor previews draw the same thing.
@@ -45,8 +45,6 @@ export function MetroShop({
   look,
   currency,
   products,
-  filters,
-  access,
   sale,
   bannerLinksToSale,
   barCountdown,
@@ -59,6 +57,7 @@ export function MetroShop({
   const tm = useTranslations("TemplateShop.metro")
   const categories = usedCategories(shop.categories, products)
   const preview = mode === "preview"
+  const catalog = catalogPath("metro", shop.slug)
   const order: ShopOrder = {
     slug: shop.slug,
     currency,
@@ -78,9 +77,9 @@ export function MetroShop({
     items.length === 0 ? (
       <div aria-hidden className="h-40 w-full bg-primary @3xl/shop:h-56" />
     ) : !alone ? (
-      <MetroHero items={items} slug={shop.slug} salePercent={sale?.percent ?? null} bannerLinksToSale={bannerLinksToSale} preview={preview} />
+      <MetroHero items={items} base={catalog} salePercent={sale?.percent ?? null} bannerLinksToSale={bannerLinksToSale} preview={preview} />
     ) : alone.kind === "event" && bannerLinksToSale && !preview ? (
-      <Link href={`/${shop.slug}?sale=1#products`} aria-label={t("seeSaleItems")} className="block focus-ring">
+      <Link href={`${catalog}?sale=1#products`} aria-label={t("seeSaleItems")} className="block focus-ring">
         {stillBanner}
       </Link>
     ) : (
@@ -91,8 +90,8 @@ export function MetroShop({
     <ShopSkinProvider skin={skin}>
       <ShopOrderProvider order={order}>
         <ShopLookScope look={look} className={cn("@container/shop flex min-h-full flex-1 flex-col bg-white text-primary", METRO_FONTS)}>
-          <PromoBar bar={look.announcement} sale={sale} slug={shop.slug} preview={preview} />
-          <MetroHeader shop={shop} mode={mode} categories={categories} products={products} currency={currency} />
+          <PromoBar bar={look.announcement} sale={sale} slug={shop.slug} saleHref={`${catalog}?sale=1#products`} preview={preview} />
+          <MetroHeader shop={shop} mode={mode} categories={categories} products={products} currency={currency} current="home" />
           <main className="flex w-full flex-1 flex-col">
             <h1 className="sr-only">{shop.name}</h1>
             {hero}
@@ -100,19 +99,15 @@ export function MetroShop({
             {/* The original's promo mosaic always opened with 80px under the strip: the column keeps that space whatever comes first. */}
             <div id="products" className={cn(METRO_COLUMN, "scroll-mt-24 pt-20")}>
               <ShopSections
-                // A link to other filters (the category menu, "View sale") starts over from them.
-                key={shopFiltersToQuery(filters)}
-                sections={look.sections}
+                // "All products" and the filters are on the Shop page.
+                sections={homeSections(look.sections)}
                 slug={shop.slug}
                 currency={currency}
                 products={products}
-                filters={filters}
-                access={access}
-                syncUrl={mode === "live"}
                 maxPerSection={maxPerSection}
                 saleEndsAt={barCountdown ? null : (sale?.endsAt ?? null)}
                 blocks={{
-                  promoTiles: <MetroPromoTiles tiles={promoTiles(shop.slug, offers, products)} mode={mode} />,
+                  promoTiles: <MetroPromoTiles tiles={promoTiles(catalog, offers, products)} mode={mode} />,
                   spotlight: <MetroSpotlight slug={shop.slug} title={look.spotlight?.title ?? null} product={spotlight} mode={mode} />,
                 }}
               />

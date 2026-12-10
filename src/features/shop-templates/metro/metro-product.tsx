@@ -4,6 +4,7 @@ import { ChevronRightIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { cn } from "cn"
+import { catalogPath } from "../../../../convex/lib/templates/registry"
 import { ConditionTag } from "@/features/public/condition-tag"
 import { ShopOrderProvider, type ShopOrder } from "@/features/public/order-context"
 import { OrderPanel } from "@/features/public/order-panel"
@@ -57,7 +58,7 @@ export function MetroProduct({ shop, look, product, onSale, categories, products
                   <ChevronRightIcon className="size-4" />
                 </li>
                 <li>
-                  <Link href={`/${shop.slug}?cat=${product.category}#products`} className="font-semibold text-foreground hover:underline focus-ring">
+                  <Link href={`${catalogPath("metro", shop.slug)}?cat=${product.category}#products`} className="font-semibold text-foreground hover:underline focus-ring">
                     {tc(product.category)}
                   </Link>
                 </li>

@@ -49,13 +49,14 @@ export type MetroHeroItem = HeroItem<ResolvedSlide<string>, ResolvedBanner<strin
  */
 export function MetroHero({
   items,
-  slug,
+  base,
   salePercent,
   bannerLinksToSale,
   preview = false,
 }: {
   items: MetroHeroItem[]
-  slug: string
+  /** Where the slides' buttons and the sale link go (`catalogPath`). */
+  base: string
   /** The running sale's biggest discount (null = no sale). */
   salePercent: number | null
   /** The event banner links to the sale. */
@@ -114,9 +115,9 @@ export function MetroHero({
             className="w-full shrink-0 snap-center"
           >
             {item.kind === "slide" ? (
-              <Slide slide={item.slide} slug={slug} salePercent={salePercent} preview={preview} priority={i === 0} />
+              <Slide slide={item.slide} base={base} salePercent={salePercent} preview={preview} priority={i === 0} />
             ) : (
-              <BannerSlide item={item} slug={slug} linksToSale={bannerLinksToSale} preview={preview} priority={i === 0} />
+              <BannerSlide item={item} base={base} linksToSale={bannerLinksToSale} preview={preview} priority={i === 0} />
             )}
           </div>
         ))}
@@ -172,13 +173,13 @@ const FRAME = "relative aspect-[1920/597] min-h-[240px] w-full overflow-hidden"
 /** The event banner or the shop's banner as a slide, filling the frame. */
 function BannerSlide({
   item,
-  slug,
+  base,
   linksToSale,
   preview,
   priority,
 }: {
   item: Extract<MetroHeroItem, { kind: "event" | "banner" }>
-  slug: string
+  base: string
   linksToSale: boolean
   preview: boolean
   priority: boolean
@@ -200,7 +201,7 @@ function BannerSlide({
   )
   if (item.kind !== "event" || !linksToSale || preview) return body
   return (
-    <Link href={`/${slug}?sale=1#products`} aria-label={tp("seeSaleItems")} className="block focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring">
+    <Link href={`${base}?sale=1#products`} aria-label={tp("seeSaleItems")} className="block focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring">
       {body}
     </Link>
   )
@@ -209,13 +210,13 @@ function BannerSlide({
 /** One slide, drawn like the original artwork; sizes in % of the slide's width (`cqw`), with readable minimums. */
 function Slide({
   slide,
-  slug,
+  base,
   salePercent,
   preview,
   priority,
 }: {
   slide: ResolvedSlide<string>
-  slug: string
+  base: string
   salePercent: number | null
   preview: boolean
   priority: boolean
@@ -223,7 +224,7 @@ function Slide({
   const t = useTranslations("TemplateShop.metro")
   // A sale button while no sale runs opens every product instead.
   const target = slide.button?.target.kind === "sale" && salePercent === null ? ({ kind: "all" } as const) : slide.button?.target
-  const href = target ? slideHref(slug, target) : null
+  const href = target ? slideHref(base, target) : null
   const upTo = slide.button?.target.kind === "sale" && salePercent !== null
 
   const body: ReactNode = (

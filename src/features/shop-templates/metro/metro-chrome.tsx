@@ -8,6 +8,8 @@ import { cn } from "cn"
 import type { Category } from "../../../../convex/lib/catalog"
 import { formatMoney, type Currency } from "../../../../convex/lib/money"
 import { SOCIAL_NETWORKS, socialUrl } from "../../../../convex/lib/shopInfo"
+import { catalogPath } from "../../../../convex/lib/templates/registry"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 import { searchKey, SEARCH_MAX } from "@/features/public/filters/shop-filters"
 import type { GridItem } from "@/features/public/product-grid"
 import { useShare } from "@/features/public/use-share"
@@ -26,14 +28,33 @@ export const METRO_COLUMN = "mx-auto w-full max-w-[1440px] px-4"
 const MENU_ROW =
   "block border-b border-b-gray-400 px-4 py-1 text-gray-400 duration-300 hover:border-b-white hover:text-white focus-visible:text-white focus-visible:outline-none"
 
+/** Metro's menu pages, in the original's order. */
+const METRO_PAGES = ["home", "shop", "about", "contact"] as const
+export type MetroPage = (typeof METRO_PAGES)[number]
+
 /** At most this many search results (the original lists every match in a 384px scroll box). */
 const SEARCH_RESULTS_MAX = 20
 
 /** A link inside the shop: inert in previews. */
-function ShopLink({ href, mode, className, children, onClick }: { href: string; mode: TemplateMode; className?: string; children: ReactNode; onClick?: () => void }) {
+function ShopLink({
+  href,
+  mode,
+  className,
+  children,
+  onClick,
+  current,
+}: {
+  href: string
+  mode: TemplateMode
+  className?: string
+  children: ReactNode
+  onClick?: () => void
+  /** This is the page being shown. */
+  current?: boolean
+}) {
   if (mode === "preview") return <span className={className}>{children}</span>
   return (
-    <Link href={href} className={className} onClick={onClick}>
+    <Link href={href} className={className} onClick={onClick} aria-current={current ? "page" : undefined}>
       {children}
     </Link>
   )
@@ -75,7 +96,10 @@ export function MetroHeader({
   categories,
   products,
   currency,
+  current = null,
 }: {
+  /** The menu page being shown (bold and underlined); null on a product page. */
+  current?: MetroPage | null
   shop: TemplateShop
   mode: TemplateMode
   /** Categories with visible products (two or more to show the menu). */
@@ -88,49 +112,112 @@ export function MetroHeader({
   const share = useShare()
   const inert = mode === "preview"
   const chat = shop.whatsappNumber ? waChatLink(shop.whatsappNumber, "") : null
+  const links = METRO_PAGES.map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
+  const root = useRef<HTMLDivElement>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
 
   return (
-    <>
-      <header className="sticky top-0 z-50 h-20 w-full border-b border-b-gray-200 bg-white">
-        <nav aria-label={t("headerLabel")} className="relative mx-auto h-full max-w-[1440px] px-4">
+    // `contents`: the sticky header sticks to the page, and the drawer mounts here, inside the look's colours.
+    <div ref={root} className="contents">
+      <header className="sticky top-0 z-40 h-20 w-full border-b border-b-gray-200 bg-white">
+        <div className="relative mx-auto h-full max-w-[1440px] px-4">
           <div className="flex h-full items-center justify-between gap-4">
             <ShopLink href={`/${shop.slug}`} mode={mode} className="min-w-0 focus-visible:outline-2 focus-visible:outline-ring">
               <MetroShopMark shop={shop} />
             </ShopLink>
+            {/* The original's menu: grey links between dividers; the current page bold and underlined. */}
+            <nav aria-label={t("headerLabel")} className="hidden @metro-md/shop:block">
+              <ul className="flex items-center gap-2">
+                {links.map(({ page, href, label }) => (
+                  <li key={page} className="border-r-2 border-r-gray-300 last:border-r-0">
+                    <ShopLink
+                      href={href}
+                      mode={mode}
+                      current={page === current}
+                      className={cn(
+                        "flex h-6 min-w-20 items-center justify-center px-4 text-base decoration-1 underline-offset-4 duration-300 hover:font-bold hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring @metro-lg/shop:px-8",
+                        page === current ? "font-semibold text-black underline" : "font-normal text-metro-grey",
+                      )}
+                    >
+                      {label}
+                    </ShopLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
             <button
               type="button"
               tabIndex={inert ? -1 : undefined}
-              onClick={() => (inert ? undefined : void share({ title: shop.name, url: mode === "demo" ? window.location.href : shopUrl(shop.slug) }))}
-              className="flex min-h-11 items-center gap-2 px-2 text-base font-normal text-metro-grey decoration-1 underline-offset-4 duration-300 hover:font-bold hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+              onClick={() => (inert ? undefined : setMenuOpen(true))}
+              aria-label={t("openMenu")}
+              aria-expanded={menuOpen}
+              className="flex size-11 shrink-0 items-center justify-center text-primary focus-visible:outline-2 focus-visible:outline-ring @metro-md/shop:hidden"
             >
-              <Share2Icon className="size-4" aria-hidden />
-              {t("shareShop")}
+              <MenuLinesIcon className="size-7" />
             </button>
           </div>
-        </nav>
+        </div>
       </header>
+
+      {/* Phones: the original's dark slide-in menu. */}
+      <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+        <SheetContent side="left" container={root} className="w-[80%] max-w-sm border-0 bg-primary p-6 text-gray-200 [&_[data-slot=button]]:text-gray-200">
+          <SheetTitle className="text-gray-200">
+            <span className={cn(METRO_TITLE, "block truncate text-xl font-bold")}>{shop.name}</span>
+          </SheetTitle>
+          <nav aria-label={t("headerLabel")}>
+            <ul className="flex flex-col gap-1">
+              {links.map(({ page, href, label }) => (
+                <li key={page}>
+                  <ShopLink
+                    href={href}
+                    mode={mode}
+                    current={page === current}
+                    onClick={() => setMenuOpen(false)}
+                    className={cn("flex min-h-11 items-center text-lg underline-offset-4 duration-300 hover:text-white hover:underline", page === current ? "font-bold text-white underline" : "text-gray-200")}
+                  >
+                    {label}
+                  </ShopLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </SheetContent>
+      </Sheet>
 
       <div className="relative w-full bg-metro-soft">
         <div className="relative mx-auto max-w-[1440px]">
           <div className="flex h-full w-full flex-col items-start justify-between px-4 pb-4 @metro-lg/shop:h-24 @metro-lg/shop:flex-row @metro-lg/shop:items-center @metro-lg/shop:pb-0">
             {categories.length > 1 ? <CategoryMenu categories={categories} slug={shop.slug} mode={mode} /> : <span className="h-14" />}
             {products.length > 1 ? <SearchBar products={products} slug={shop.slug} currency={currency} inert={inert} /> : null}
-            {chat ? (
-              <a
-                href={inert ? undefined : chat}
-                target="_blank"
-                rel="noopener noreferrer"
+            {/* Where the original had its account and cart icons. */}
+            <div className="mt-2 flex flex-wrap items-center gap-x-5 pr-6 @metro-lg/shop:mt-0">
+              {chat ? (
+                <a
+                  href={inert ? undefined : chat}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  tabIndex={inert ? -1 : undefined}
+                  className="flex min-h-11 items-center gap-2 text-[14px] text-primary focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                  <WhatsAppIcon className="size-4" />
+                  {t("chat")}
+                </a>
+              ) : null}
+              <button
+                type="button"
                 tabIndex={inert ? -1 : undefined}
-                className="mt-2 flex min-h-11 items-center gap-2 pr-6 text-[14px] text-primary focus-visible:outline-2 focus-visible:outline-ring @metro-lg/shop:mt-0"
+                onClick={() => (inert ? undefined : void share({ title: shop.name, url: mode === "demo" ? window.location.href : shopUrl(shop.slug) }))}
+                className="flex min-h-11 items-center gap-2 text-[14px] text-primary focus-visible:outline-2 focus-visible:outline-ring"
               >
-                <WhatsAppIcon className="size-4" />
-                {t("chat")}
-              </a>
-            ) : null}
+                <Share2Icon className="size-4" aria-hidden />
+                {t("shareShop")}
+              </button>
+            </div>
           </div>
         </div>
       </div>
-    </>
+    </div>
   )
 }
 
@@ -175,7 +262,7 @@ function CategoryMenu({ categories, slug, mode }: { categories: readonly Categor
         <ul id={id} className="absolute top-36 left-4 z-50 h-auto w-auto bg-primary p-4 pb-6 text-metro-grey motion-safe:animate-metro-rise">
           {categories.map((category) => (
             <li key={category}>
-              <ShopLink href={`/${slug}?cat=${category}#products`} mode={mode} className={MENU_ROW} onClick={() => setOpen(false)}>
+              <ShopLink href={`${catalogPath("metro", slug)}?cat=${category}#products`} mode={mode} className={MENU_ROW} onClick={() => setOpen(false)}>
                 {tc(category)}
               </ShopLink>
             </li>
@@ -343,7 +430,7 @@ export function MetroFooter({
               <ul className="flex flex-col gap-2">
                 {categories.map((category) => (
                   <li key={category}>
-                    <ShopLink href={`/${shop.slug}?cat=${category}#products`} mode={mode} className={LINK}>
+                    <ShopLink href={`${catalogPath("metro", shop.slug)}?cat=${category}#products`} mode={mode} className={LINK}>
                       {tc(category)}
                     </ShopLink>
                   </li>

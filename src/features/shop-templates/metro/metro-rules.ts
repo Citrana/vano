@@ -1,4 +1,5 @@
 import type { Category } from "../../../../convex/lib/catalog"
+import type { SectionsFacet } from "../../../../convex/lib/looks/sections"
 
 /**
  * Metro's data rules (pure, tested): which categories get a tile and which
@@ -70,7 +71,8 @@ export const PROMO_TILES_MAX = 3
  * "Up to X%" is only ever drawn for offer tiles. Empty = no section.
  */
 export function promoTiles(
-  slug: string,
+  /** Where filter links go (`catalogPath`). */
+  base: string,
   offers: readonly { name: string; percent: number; coverUrl: string | null; link: { kind: "sale" } | { kind: "category"; category: Category } }[],
   products: readonly { category: Category; coverUrl: string | null }[],
 ): PromoTile[] {
@@ -80,13 +82,22 @@ export function promoTiles(
     name: offer.name,
     percent: offer.percent,
     coverUrl: offer.coverUrl,
-    href: offer.link.kind === "category" ? `/${slug}?cat=${offer.link.category}#products` : `/${slug}?sale=1#products`,
+    href: offer.link.kind === "category" ? `${base}?cat=${offer.link.category}#products` : `${base}?sale=1#products`,
   }))
   const used = new Set(offers.flatMap((o) => (o.link.kind === "category" ? [o.link.category] : [])))
   for (const tile of categoryTiles(products)) {
     if (tiles.length >= PROMO_TILES_MAX) break
     if (used.has(tile.category)) continue
-    tiles.push({ kind: "category", key: `category-${tile.category}`, category: tile.category, coverUrl: tile.coverUrl, href: `/${slug}?cat=${tile.category}#products` })
+    tiles.push({ kind: "category", key: `category-${tile.category}`, category: tile.category, coverUrl: tile.coverUrl, href: `${base}?cat=${tile.category}#products` })
   }
   return tiles
+}
+
+/**
+ * Metro's home page sections: "All products" is on the Shop page, so it's
+ * switched off here. `buildShopSections` still shows it when nothing else
+ * would, so the home page is never without products.
+ */
+export function homeSections(facet: SectionsFacet): SectionsFacet {
+  return { ...facet, order: facet.order.map((entry) => (entry.id === "all" ? { ...entry, on: false } : entry)) }
 }
