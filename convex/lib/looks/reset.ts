@@ -4,7 +4,7 @@ import type { StoredLook } from "./validators";
 /**
  * Admin look reset (CLAUDE.md "Shop looks"): "banner" removes the banner
  * photo, any banner text, the event & promo banner, the announcement
- * bar and a template's hero slides and highlights (colours, buttons and
+ * bar and a template's hero slides, hero cards and highlights (colours, buttons and
  * the template stay); "profile" puts the profile photo options
  * and decoration back to the default; "all" goes back to the free look
  * (default sections and layout, no announcement bar). Pure;
@@ -34,6 +34,7 @@ export function resetLook(look: StoredLook, scope: ResetScope): StoredLook {
   delete overrides.slides;
   delete overrides.highlights;
   delete overrides.spotlight;
+  delete overrides.heroCards;
   const banner = overrides.banner;
   if (banner && banner.kind !== "none") {
     overrides.banner = banner.kind === "photo" ? { kind: "none" } : { ...banner, text: undefined };
