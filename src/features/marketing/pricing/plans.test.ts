@@ -19,6 +19,7 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
       "Your Vano link",
       "WhatsApp orders",
       "1 basic shop look",
+      "1 basic shop template",
     ])
   })
   test("Pro adds to Free (no 'Everything in Free'), leading with sales", () => {
@@ -29,6 +30,7 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
       "Up to 50 products",
       "Up to 6 photos per product",
       "All shop looks, colors, profile photo styles, and banner",
+      "All shop templates",
       "Categories, sizes, and colors",
       "Shop stats (views, WhatsApp clicks, best-viewed products)",
       "Priority support",

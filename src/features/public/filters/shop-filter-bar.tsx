@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { useId, useRef, useState, type ReactNode, type RefObject } from "react"
 import type { FilterAccess } from "../../../../convex/lib/looks/filters"
 import type { Currency } from "../../../../convex/lib/money"
+import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { Drawer, DrawerBody, DrawerClose, DrawerContent, DrawerHandle, DrawerTitle } from "@/components/ui/drawer"
 import { NativeSelect } from "@/components/ui/native-select"
@@ -41,6 +42,7 @@ export function ShopFilterBar({
   currency,
   resultCount,
   onChange,
+  panelButtonClassName,
 }: {
   filters: ShopFilters
   options: FilterOptions
@@ -48,6 +50,8 @@ export function ShopFilterBar({
   currency: Currency
   resultCount: number
   onChange: (patch: Partial<ShopFilters>) => void
+  /** Extra classes for the "Filters" button (a template with a filter sidebar hides it on wide screens). */
+  panelButtonClassName?: string
 }) {
   const t = useTranslations("Public.filters")
   const tp = useTranslations("Public")
@@ -107,6 +111,7 @@ export function ShopFilterBar({
         </NativeSelect>
         {access.panel ? (
           <FilterPanelButton
+            className={panelButtonClassName}
             count={panelCount}
             container={root}
             resultCount={resultCount}
@@ -198,7 +203,9 @@ function FilterPanelButton({
   canClear,
   onClear,
   children,
+  className,
 }: {
+  className?: string
   count: number
   container: RefObject<HTMLDivElement | null>
   resultCount: number
@@ -225,7 +232,7 @@ function FilterPanelButton({
       <Button
         type="button"
         variant="outline"
-        className="min-h-11 shrink-0 gap-1.5 rounded-sm px-3 text-sm md:min-h-9"
+        className={cn("min-h-11 shrink-0 gap-1.5 rounded-sm px-3 text-sm md:min-h-9", className)}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={label}

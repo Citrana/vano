@@ -9,6 +9,7 @@ import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
 import { formatMoney, type Currency } from "../../../convex/lib/money"
 import type { PublicSale } from "../../../convex/lib/sales/active"
+import type { OrderLabel } from "../../../convex/lib/looks/buttonDesigns"
 import { buttonVariants } from "@/components/ui/button"
 import { productUrl } from "@/lib/site"
 import { orderHref } from "@/lib/whatsapp"
@@ -195,7 +196,7 @@ export function ProductCard({
         // Order takes the width; share is a square icon button beside it.
         <div className="relative z-10 mt-auto flex gap-2 pt-3">
           <div className="min-w-0 flex-1">
-            <OrderButton productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} />
+            <CardOrderButton productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} />
           </div>
           <CardShareButton productId={productId} name={name} />
         </div>
@@ -221,8 +222,12 @@ function BadgePill({ badge }: { badge: Exclude<CardBadge, { kind: "salePercent" 
   }
 }
 
-/** Shares the product's link (next to Order), on shop pages (`ShopOrderProvider`). */
-function CardShareButton({ productId, name }: { productId: string; name: string }) {
+/**
+ * Shares the product's link (next to Order), on shop pages
+ * (`ShopOrderProvider`). Exported for the templates' cards (CLAUDE.md
+ * "Shop templates"), which only change its classes.
+ */
+export function CardShareButton({ productId, name, className }: { productId: string; name: string; className?: string }) {
   const order = useShopOrder()
   if (!order) return null
   return (
@@ -231,7 +236,7 @@ function CardShareButton({ productId, name }: { productId: string; name: string 
       preview={order.preview}
       url={() => (order.demo ? `${window.location.origin}/demo/${productId}` : productUrl(order.slug, productId))}
       // The Order button's 10px corners, 44px on phones.
-      className="size-11 rounded-[0.625rem] md:size-10"
+      className={className ?? "size-11 rounded-[0.625rem] md:size-10"}
     />
   )
 }
@@ -239,8 +244,78 @@ function CardShareButton({ productId, name }: { productId: string; name: string 
 /** The compact Order button's 10px corners: the look's button rules (and designs) read this variable. */
 const COMPACT_RADIUS = { "--shop-btn-radius": "0.625rem" } as CSSProperties
 
-/** The compact "Order on WhatsApp" button, on shop pages (`ShopOrderProvider`). */
-function OrderButton({
+/**
+ * The compact "Order on WhatsApp" button, on shop pages
+ * (`ShopOrderProvider`): the live price at tap time, Sold out while it
+ * lasts, the click counted. Exported for the templates' cards (CLAUDE.md
+ * "Shop templates"); `className` adds to its classes, `radius` sets its corners.
+ */
+export function CardOrderButton({
+  productId,
+  name,
+  price,
+  sale,
+  soldOut,
+  productCode,
+  className,
+  radius = COMPACT_RADIUS,
+}: {
+  productId: string
+  name: string
+  price: number
+  sale: PublicSale | null
+  soldOut: boolean
+  productCode: string | null
+  className?: string
+  radius?: CSSProperties
+}) {
+  const t = useTranslations("Public")
+  const order = useCardOrder({ productId, name, price, sale, soldOut, productCode })
+  if (!order) return null
+
+  const orderClass = buttonVariants({
+    variant: "whatsapp",
+    size: "sm",
+    className: cn("shop-btn shop-action min-h-11 w-full px-3 text-sm md:min-h-10", className),
+  })
+  const label = (
+    <>
+      <WhatsAppIcon className="size-4" />
+      <span className="@[15rem]:hidden">{t("orderShort")}</span>
+      <span className="hidden truncate @[15rem]:inline">{t(`orderLabels.${order.label}`)}</span>
+    </>
+  )
+
+  if (order.state === "soldOut") {
+    return (
+      <span
+        style={radius}
+        aria-disabled
+        className={buttonVariants({
+          variant: "secondary",
+          size: "sm",
+          className: cn("shop-btn min-h-11 w-full cursor-not-allowed text-sm opacity-70 md:min-h-10", className),
+        })}
+      >
+        {t("orderSoldOut")}
+      </span>
+    )
+  }
+  if (order.state === "preview") return <span style={radius} className={orderClass}>{label}</span>
+  return (
+    <a href={order.href} target="_blank" rel="noopener noreferrer" aria-label={order.ariaLabel} onClick={order.onClick} style={radius} className={orderClass}>
+      {label}
+    </a>
+  )
+}
+
+/**
+ * A card's WhatsApp order, ready to draw (CLAUDE.md "Shop looks"): the
+ * live price at tap time, Sold out while it lasts, the click counted.
+ * Null outside a shop page (`ShopOrderProvider`). Shared by every
+ * template's card, so the order rules live in one place.
+ */
+export function useCardOrder({
   productId,
   name,
   price,
@@ -254,71 +329,39 @@ function OrderButton({
   sale: PublicSale | null
   soldOut: boolean
   productCode: string | null
-}) {
+}):
+  | null
+  | { state: "soldOut"; label: OrderLabel }
+  | { state: "preview"; label: OrderLabel }
+  | { state: "ready"; label: OrderLabel; href: string; ariaLabel: string; onClick: () => void } {
   const t = useTranslations("Public")
   const locale = useLocale()
   const order = useShopOrder()
   const recordClick = useMutation(api.stats.recordWhatsappClick)
   if (!order) return null
-
-  const orderClass = buttonVariants({
-    variant: "whatsapp",
-    size: "sm",
-    className: "shop-btn shop-action min-h-11 w-full px-3 text-sm md:min-h-10",
-  })
-  const label = (
-    <>
-      <WhatsAppIcon className="size-4" />
-      <span className="@[15rem]:hidden">{t("orderShort")}</span>
-      <span className="hidden truncate @[15rem]:inline">{t(`orderLabels.${order.label}`)}</span>
-    </>
-  )
-
   // Live: the last piece may sell while the page is open.
-  if (soldOut || (!order.preview && order.livePrice(productId)?.soldOut)) {
-    return (
-      <span
-        style={COMPACT_RADIUS}
-        aria-disabled
-        className={buttonVariants({
-          variant: "secondary",
-          size: "sm",
-          className: "shop-btn min-h-11 w-full cursor-not-allowed text-sm opacity-70 md:min-h-10",
-        })}
-      >
-        {t("orderSoldOut")}
-      </span>
-    )
-  }
-  if (order.preview) return <span style={COMPACT_RADIUS} className={orderClass}>{label}</span>
-
+  if (soldOut || (!order.preview && order.livePrice(productId)?.soldOut)) return { state: "soldOut", label: order.label }
+  if (order.preview) return { state: "preview", label: order.label }
   // The live price when it's there, so the message has the price at tap time.
   const live = order.livePrice(productId)
   const normal = live?.price ?? price
   const current = live ? live.sale : sale
-  const whatsappHref = orderHref(t, {
-    product: name,
-    productCode,
-    price: formatMoney(current ? current.price : normal, order.currency, locale),
-    normalPrice: current ? formatMoney(current.original, order.currency, locale) : undefined,
-    url: productUrl(order.slug, productId),
-    whatsappNumber: order.whatsappNumber,
-    demo: order.demo,
-    demoNote: t("demoOrderNote"),
-  })
-  return (
-    <a
-      href={whatsappHref}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`${t(`orderLabels.${order.label}`)}: ${name}`}
-      onClick={() => {
-        if (!order.demo) recordClick({ productId }).catch(() => {})
-      }}
-      style={COMPACT_RADIUS}
-      className={orderClass}
-    >
-      {label}
-    </a>
-  )
+  return {
+    state: "ready",
+    label: order.label,
+    href: orderHref(t, {
+      product: name,
+      productCode,
+      price: formatMoney(current ? current.price : normal, order.currency, locale),
+      normalPrice: current ? formatMoney(current.original, order.currency, locale) : undefined,
+      url: productUrl(order.slug, productId),
+      whatsappNumber: order.whatsappNumber,
+      demo: order.demo,
+      demoNote: t("demoOrderNote"),
+    }),
+    ariaLabel: `${t(`orderLabels.${order.label}`)}: ${name}`,
+    onClick: () => {
+      if (!order.demo) recordClick({ productId }).catch(() => {})
+    },
+  }
 }

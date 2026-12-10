@@ -4,8 +4,9 @@ import type { Audience, Category, Condition } from "../../../convex/lib/catalog"
 import type { Currency } from "../../../convex/lib/money"
 import type { ProductLayout } from "../../../convex/lib/looks/sections"
 import type { PublicSale } from "../../../convex/lib/sales/active"
-import { ProductCard } from "./product-card"
-import { productListClasses, type GridColumns } from "./product-layout"
+import type { GridColumns } from "./product-layout"
+import { ProductRow } from "./product-row"
+import { useShopSkin } from "./shop-skin"
 
 export type GridItem = {
   _id: string
@@ -32,7 +33,8 @@ export type GridItem = {
 
 /**
  * A list of product cards in the shop's layout: every section and the
- * filtered results draw with it (filters: `ShopFilterBar`).
+ * filtered results draw with it (filters: `ShopFilterBar`). The card and
+ * the grid come from the template (`useShopSkin`; Classic by default).
  */
 export function ProductList({
   slug,
@@ -41,6 +43,7 @@ export function ProductList({
   layout = "grid2",
   columns = "responsive",
   highlight = null,
+  row = false,
 }: {
   slug: string
   currency: Currency
@@ -49,31 +52,39 @@ export function ProductList({
   columns?: GridColumns
   /** A label every card shows (e.g. "Back in stock" in that section). */
   highlight?: string | null
+  /** One sideways row (a carousel) instead of a grid: the template's choice (`ShopSkin.rowSections`). */
+  row?: boolean
 }) {
-  const classes = productListClasses(layout, columns)
+  const { Card, listClasses, Row = ProductRow } = useShopSkin()
+  const classes = listClasses(layout, columns)
+  const cards = products.map((p) => ({
+    id: p._id,
+    card: (
+      <Card
+        productId={p._id}
+        href={`/${slug}/${p._id}`}
+        name={p.name}
+        price={p.price}
+        currency={currency}
+        soldOut={p.soldOut}
+        coverUrl={p.coverUrl}
+        sale={p.sale}
+        fewLeft={p.fewLeft}
+        colors={p.colors ?? []}
+        sizes={p.sizes ?? []}
+        isNew={p.isNew ?? false}
+        condition={p.condition ?? null}
+        productCode={p.code ?? null}
+        highlight={highlight}
+        size={classes.size}
+      />
+    ),
+  }))
+  if (row) return <Row items={cards} />
   return (
     <ul className={classes.list}>
-      {products.map((p) => (
-        <li key={p._id}>
-          <ProductCard
-            productId={p._id}
-            href={`/${slug}/${p._id}`}
-            name={p.name}
-            price={p.price}
-            currency={currency}
-            soldOut={p.soldOut}
-            coverUrl={p.coverUrl}
-            sale={p.sale}
-            fewLeft={p.fewLeft}
-            colors={p.colors ?? []}
-            sizes={p.sizes ?? []}
-            isNew={p.isNew ?? false}
-            condition={p.condition ?? null}
-            productCode={p.code ?? null}
-            highlight={highlight}
-            size={classes.size}
-          />
-        </li>
+      {cards.map(({ id, card }) => (
+        <li key={id}>{card}</li>
       ))}
     </ul>
   )
