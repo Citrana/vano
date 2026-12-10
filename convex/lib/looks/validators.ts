@@ -4,6 +4,10 @@ import { eventFontIdValidator, eventPaletteIdValidator, eventTemplateIdValidator
 import { announcementFacetValidator } from "./announcement";
 import { profileFacetValidator } from "./profile";
 import { sectionsFacetValidator } from "./sections";
+import { slidesFacetValidator } from "./slides";
+import { highlightsFacetValidator } from "./highlights";
+import { spotlightFacetValidator } from "./spotlight";
+import { templateIdValidator } from "../templates/registry";
 
 /**
  * How a shop look is stored (CLAUDE.md "Shop looks"): a preset plus
@@ -154,6 +158,12 @@ export const lookOverridesValidator = v.object({
   sections: v.optional(sectionsFacetValidator),
   /** One short line at the top of the shop, with optional dates (announcement.ts). */
   announcement: v.optional(announcementFacetValidator),
+  /** Hero slides, for templates with a slider (slides.ts; CLAUDE.md "Shop templates"). */
+  slides: v.optional(slidesFacetValidator),
+  /** The trust strip under the hero, for templates that have one (highlights.ts). */
+  highlights: v.optional(highlightsFacetValidator),
+  /** The product a template's spotlight band shows, with its title (spotlight.ts). */
+  spotlight: v.optional(spotlightFacetValidator),
 });
 export type LookOverrides = Infer<typeof lookOverridesValidator>;
 
@@ -161,6 +171,8 @@ export const storedLookValidator = v.object({
   /** Shape version, for future migrations. */
   v: v.literal(1),
   preset: presetIdValidator,
+  /** The page's template (templates/registry.ts); missing = "classic", today's page. */
+  template: v.optional(templateIdValidator),
   overrides: lookOverridesValidator,
 });
 export type StoredLook = Infer<typeof storedLookValidator>;

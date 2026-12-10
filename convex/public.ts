@@ -8,6 +8,7 @@ import { publicLookFor } from "./lib/looks/store";
 import { readSettings } from "./lib/settings";
 import { bestSaleFor, publicSale } from "./lib/sales/active";
 import { liveSalesFor, saleForProduct } from "./lib/sales/store";
+import { offerTiles } from "./lib/sales/offers";
 import { codeFieldFor, evaluateCode, isWrongAttempt } from "./lib/discountCodes/active";
 import { codeTextProblem, normalizeCode } from "./lib/discountCodes/code";
 import { cleanVisitorId } from "./lib/discountCodes/rules";
@@ -111,6 +112,11 @@ export const shopBySlug = query({
     const sales = await liveSalesFor(ctx, shop);
     const publicInfo = await publicShop(ctx, shop);
     const shown = products.filter((p) => visible.has(p._id));
+    const covers = await Promise.all(shown.map((p) => urlOf(ctx, p.imageIds[0])));
+    const applied = shown.map((p) => bestSaleFor(p, sales, shop.currency));
+    // CLAUDE.md "Shop templates": a template's spotlight band, only for a product visitors see.
+    const spotlightIndex = publicInfo.look.spotlight ? shown.findIndex((p) => p._id === publicInfo.look.spotlight?.productId) : -1;
+    const spotlightProduct = spotlightIndex >= 0 ? shown[spotlightIndex] : null;
     return {
       suspended: false as const,
       shop: publicInfo,
@@ -125,8 +131,25 @@ export const shopBySlug = query({
         entitled: await hasFeature(ctx, shop, "shopFilters"),
         productCount: shown.length,
       }),
+      /** The spotlight band's product (the look's `spotlight`, Metro), with its description; null = none shown. */
+      spotlight: spotlightProduct
+        ? {
+            _id: spotlightProduct._id,
+            name: spotlightProduct.name,
+            description: spotlightProduct.description ?? null,
+            price: spotlightProduct.price,
+            coverUrl: covers[spotlightIndex],
+            soldOut: spotlightProduct.soldOut,
+            sale: publicSale(applied[spotlightIndex]),
+          }
+        : null,
+      /** Live Offers as tiles (a template's promo tiles): name, biggest discount, a photo, where it leads. */
+      offers: offerTiles(
+        sales,
+        shown.map((_, i) => ({ coverUrl: covers[i], applied: applied[i] })),
+      ),
       products: await Promise.all(
-        shown.map(async (p) => ({
+        shown.map(async (p, i) => ({
           _id: p._id,
           name: p.name,
           price: p.price,
@@ -146,8 +169,8 @@ export const shopBySlug = query({
           code: p.code ?? null,
           /** When it was added (the page shows "New" for NEW_BADGE_DAYS). */
           createdAt: p._creationTime,
-          coverUrl: await urlOf(ctx, p.imageIds[0]),
-          sale: publicSale(bestSaleFor(p, sales, shop.currency)),
+          coverUrl: covers[i],
+          sale: publicSale(applied[i]),
         })),
       ),
     };

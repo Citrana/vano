@@ -94,6 +94,13 @@ const FEATURES: Record<FeatureKey, Seed> = {
       offLabel: { en: "1 basic shop look", fr: "1 style de boutique de base" },
     },
   },
+  allTemplates: {
+    values: PRO,
+    pricing: {
+      ...both(65, "All shop templates", "Tous les modèles de boutique"),
+      offLabel: { en: "1 basic shop template", fr: "1 modèle de boutique de base" },
+    },
+  },
   categoriesSizesColors: { values: PRO, pricing: both(70, "Categories, sizes, and colors", "Catégories, tailles et couleurs") },
   shopStats: {
     values: PRO,

@@ -38,6 +38,7 @@ export const FEATURES = {
   // Shop look
   shopLink: { kind: "flag", area: "shopLook", enforced: false },
   allLooks: { kind: "flag", area: "shopLook", enforced: true },
+  allTemplates: { kind: "flag", area: "shopLook", enforced: true },
   colorsLogoBanner: { kind: "flag", area: "shopLook", enforced: false },
   featuredSections: { kind: "flag", area: "shopLook", enforced: true },
   announcementBar: { kind: "flag", area: "shopLook", enforced: true },

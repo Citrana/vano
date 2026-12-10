@@ -25,9 +25,9 @@ export async function lookRow(ctx: QueryCtx, shopId: Id<"shops">): Promise<Doc<"
 /** Resolves a stored look and swaps its banner photo for a URL. */
 export async function resolveWithUrl(ctx: QueryCtx, look: StoredLook): Promise<PublicLook> {
   const resolved = resolveLook(look);
-  const [imageId] = lookImageIds(look);
-  const url = imageId ? await ctx.storage.getUrl(imageId) : null;
-  return mapBannerImage(resolved, () => url);
+  const urls = new Map<string, string | null>();
+  for (const id of new Set(lookImageIds(look))) urls.set(id, await ctx.storage.getUrl(id));
+  return mapBannerImage(resolved, (id) => urls.get(id) ?? null);
 }
 
 /**
@@ -39,6 +39,7 @@ export async function resolveWithUrl(ctx: QueryCtx, look: StoredLook): Promise<P
  * decoration only while live (`decorationLive`). Sections and layout
  * need `featuredSections` (else the Free ones); the announcement bar shows
  * only while live (`announcementLive`) and the plan includes `announcementBar`.
+ * A template other than Classic needs `allTemplates` (else Classic shows).
  */
 export async function visibleLook(ctx: QueryCtx, shop: Doc<"shops">): Promise<StoredLook> {
   const row = await lookRow(ctx, shop._id);
@@ -48,6 +49,7 @@ export async function visibleLook(ctx: QueryCtx, shop: Doc<"shops">): Promise<St
     decorationShown: row?.decorationLive === true,
     sectionsEntitled: await hasFeature(ctx, shop, "featuredSections"),
     announcementShown: row?.announcementLive === true && (await hasFeature(ctx, shop, "announcementBar")),
+    templateEntitled: await hasFeature(ctx, shop, "allTemplates"),
   });
 }
 

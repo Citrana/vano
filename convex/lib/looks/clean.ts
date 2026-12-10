@@ -3,11 +3,16 @@ import { normalizeHex } from "./color";
 import { BANNER_TEXT_MAX, FOCUS_MAX, FOCUS_MIN, ZOOM_MAX, ZOOM_MIN } from "./banners";
 import { EVENT_TEMPLATES, PROMO_HEADLINE_MAX, PROMO_STICKERS_MAX, PROMO_SUBLINE_MAX } from "./events";
 import { FREE_LOOK } from "./presets";
+import { FREE_TEMPLATE } from "../templates/registry";
 import { ANNOUNCEMENT_TEXT_MAX, cleanAnnouncementUrl, PROMO_TITLE_MAX, type AnnouncementFacet } from "./announcement";
 import { cleanProfile, freeProfileOf } from "./profile";
 import { scheduleShapeProblem } from "./schedule";
 import { cleanSections, freeSectionsOf } from "./sections";
 import type { BannerFacet, BannerText, PromoFacet, StoredLook } from "./validators";
+import { cleanLine } from "./text";
+import { cleanHighlights } from "./highlights";
+import { cleanSlides } from "./slides";
+import { cleanSpotlight } from "./spotlight";
 
 /**
  * Value checks the validators can't express (CLAUDE.md "Shop looks").
@@ -15,10 +20,7 @@ import type { BannerFacet, BannerText, PromoFacet, StoredLook } from "./validato
  * Returns the cleaned look, or null when a value is out of range.
  */
 
-/** One line of text: control characters dropped, whitespace collapsed, trimmed. */
-export function cleanLine(value: string): string {
-  return value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim();
-}
+export { cleanLine } from "./text";
 
 /** Trims, collapses whitespace and drops control characters. Empty → undefined. */
 export function cleanBannerText(text: BannerText | undefined): BannerText | undefined | null {
@@ -106,7 +108,7 @@ function cleanBanner(banner: BannerFacet): BannerFacet | null {
 }
 
 export function cleanLook(look: StoredLook): StoredLook | null {
-  const { colors, buttons, banner, promo, profile, sections, announcement } = look.overrides;
+  const { colors, buttons, banner, promo, profile, sections, announcement, slides, highlights, spotlight } = look.overrides;
   const overrides: StoredLook["overrides"] = {};
   if (colors) {
     const accent = normalizeHex(colors.accent);
@@ -145,13 +147,34 @@ export function cleanLook(look: StoredLook): StoredLook | null {
     if (!cleaned) return null;
     overrides.announcement = cleaned;
   }
-  return { v: 1, preset: look.preset, overrides };
+  if (slides) {
+    const cleaned = cleanSlides(slides);
+    if (!cleaned) return null;
+    if (cleaned.length > 0) overrides.slides = cleaned;
+  }
+  if (highlights) {
+    const cleaned = cleanHighlights(highlights);
+    if (!cleaned) return null;
+    if (cleaned.length > 0) overrides.highlights = cleaned;
+  }
+  if (spotlight) {
+    const cleaned = cleanSpotlight(spotlight);
+    if (!cleaned) return null;
+    overrides.spotlight = cleaned;
+  }
+  // Classic is the default: not stored, so today's looks stay as they are.
+  const template = look.template && look.template !== FREE_TEMPLATE ? { template: look.template } : {};
+  return { v: 1, preset: look.preset, ...template, overrides };
 }
 
-/** The banner photo a look uses, if any. */
+/**
+ * The photos a look uses: its banner photo and its hero slides' photos
+ * (kept even while the template doesn't show slides, so switching back
+ * brings them back).
+ */
 export function lookImageIds(look: StoredLook | undefined | null) {
   const banner = look?.overrides.banner;
-  return banner?.kind === "photo" ? [banner.imageId] : [];
+  return [...(banner?.kind === "photo" ? [banner.imageId] : []), ...(look?.overrides.slides ?? []).map((s) => s.imageId)];
 }
 
 function canonical(value: unknown): unknown {
@@ -224,6 +247,8 @@ export type ShownFlags = {
   sectionsEntitled: boolean;
   /** The announcement bar is live and the plan includes `announcementBar`. */
   announcementShown: boolean;
+  /** `allTemplates`: a template other than Classic (with its slides and highlights). Missing = false. */
+  templateEntitled?: boolean;
 };
 
 /**
@@ -249,7 +274,20 @@ export function shownLook(published: StoredLook | null | undefined, flags: Shown
   const { sections, announcement } = published.overrides;
   if (sections) overrides.sections = flags.sectionsEntitled ? sections : freeSectionsOf(sections);
   if (announcement && flags.announcementShown) overrides.announcement = announcement;
-  return { ...look, overrides };
+  // CLAUDE.md "Shop templates": a template other than Classic, with its own
+  // parts (slides, highlights, spotlight), only while the plan includes `allTemplates`;
+  // otherwise Classic, and nothing saved is lost.
+  delete overrides.slides;
+  delete overrides.highlights;
+  delete overrides.spotlight;
+  const result: StoredLook = { v: 1, preset: look.preset, overrides };
+  if (flags.templateEntitled && published.template && published.template !== FREE_TEMPLATE) {
+    result.template = published.template;
+    if (published.overrides.slides) overrides.slides = published.overrides.slides;
+    if (published.overrides.highlights) overrides.highlights = published.overrides.highlights;
+    if (published.overrides.spotlight) overrides.spotlight = published.overrides.spotlight;
+  }
+  return result;
 }
 
 /** Same look, whatever the key order (stored docs don't keep it). */

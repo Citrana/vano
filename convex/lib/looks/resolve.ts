@@ -18,7 +18,10 @@ import {
   type ProfileShape,
   type ProfileSize,
 } from "./profile";
-import type { ButtonShape, ButtonsFacet, PresetId, StoredLook } from "./validators";
+import type { BannerFacet, ButtonShape, ButtonsFacet, PresetId, StoredLook } from "./validators";
+import type { Highlight } from "./highlights";
+import type { SlideTarget } from "./slides";
+import { TEMPLATES, templateOf, type TemplateId } from "../templates/registry";
 
 /**
  * Turns a stored look into what the page applies (CLAUDE.md "Shop looks"):
@@ -162,7 +165,31 @@ export type ResolvedAnnouncement = {
   gradientTo: Hex | null;
 };
 
+/** A hero slide, ready to draw (slides.ts). `Img` is the storage id on the server, a URL once public. */
+export type ResolvedSlide<Img> = {
+  image: Img;
+  focusX: number;
+  focusY: number;
+  tag: string | null;
+  title: string | null;
+  subtitle: string | null;
+  button: { target: SlideTarget; label: string | null } | null;
+};
+
 export type ResolvedLook<Img> = {
+  /** The page's template (CLAUDE.md "Shop templates"); "classic" = today's page. */
+  template: TemplateId;
+  /** Hero slides, only for a template with a slider (at most its `maxSlides`); else empty. */
+  slides: ResolvedSlide<Img>[];
+  /** The trust strip, only for a template that has one; else empty. */
+  highlights: Highlight[];
+  /**
+   * The normal banner a live event banner covers, only for a template with a
+   * slider (it can show both, CLAUDE.md "Shop templates"); else null.
+   */
+  coveredBanner: ResolvedBanner<Img> | null;
+  /** The spotlight band's product and title, only for a template that has one; else null. */
+  spotlight: { productId: string; title: string | null } | null;
   preset: PresetId;
   dark: boolean;
   colors: ResolvedColors;
@@ -261,20 +288,42 @@ function readableOn(from: Hex, to: Hex, surfaces: readonly Hex[], target: number
   return to;
 }
 
-export function resolveColors(look: StoredLook): ResolvedColors {
-  const preset = PRESETS[look.preset];
+/**
+ * The base a look's colours start from: the preset's, or the template's own
+ * palette (`TemplateDeclaration.base`). A template with `colors: "accent"`
+ * keeps its background whatever the seller saved for another template.
+ */
+function colorBase(look: StoredLook): { accent: Hex; background: Hex; card: Hex | undefined; badge: Hex | undefined } {
+  const template = TEMPLATES[templateOf(look)];
   const custom = look.overrides.colors;
-  const accent = (custom?.accent ?? preset.colors.accent) as Hex;
-  const background = (custom?.background ?? preset.colors.background) as Hex;
+  if (template.base) {
+    return {
+      accent: (custom?.accent ?? template.base.accent) as Hex,
+      background: (template.colors === "full" ? (custom?.background ?? template.base.background) : template.base.background) as Hex,
+      card: template.base.card,
+      badge: undefined,
+    };
+  }
+  const preset = PRESETS[look.preset];
+  return {
+    accent: (custom?.accent ?? preset.colors.accent) as Hex,
+    background: (custom?.background ?? preset.colors.background) as Hex,
+    card: custom ? undefined : (preset.colors.card as Hex | undefined),
+    badge: custom ? undefined : (preset.colors.badge as Hex | undefined),
+  };
+}
+
+export function resolveColors(look: StoredLook): ResolvedColors {
+  const { accent, background, card: baseCard, badge } = colorBase(look);
   const dark = isDark(background);
   const foreground = bestOn(background, [INK, CREAM]);
 
-  const card = custom ? (dark ? mix(background, WHITE, 0.07) : WHITE) : (preset.colors.card ?? (dark ? mix(background, WHITE, 0.07) : WHITE));
+  const card = baseCard ?? (dark ? mix(background, WHITE, 0.07) : WHITE);
   const muted = mix(background, foreground, dark ? 0.12 : 0.05);
   const border = mix(background, foreground, dark ? 0.18 : 0.12);
   const input = mix(background, foreground, dark ? 0.24 : 0.16);
   const mutedForeground = readableOn(mix(background, foreground, 0.6), foreground, [background, card, muted], 4.5);
-  const chip = custom ? accent : ((preset.colors.badge ?? accent) as Hex);
+  const chip = badge ?? accent;
   const chipSoft = mix(background, chip, dark ? 0.24 : 0.12);
 
   return {
@@ -299,6 +348,34 @@ function cleanText(text: { value: string; align: BannerAlign } | undefined): Res
   return text && text.value.length > 0 ? { value: text.value, align: text.align } : null;
 }
 
+/** The normal banner facet, ready to draw. */
+function resolveBanner(banner: BannerFacet): ResolvedBanner<string> {
+  switch (banner.kind) {
+    case "none":
+      return { kind: "none" };
+    case "photo":
+      return {
+        kind: "photo",
+        image: banner.imageId,
+        focusX: banner.focusX,
+        focusY: banner.focusY,
+        zoom: banner.zoom,
+        height: banner.height,
+        text: cleanText(banner.text),
+      };
+    case "gradient":
+      return {
+        kind: "gradient",
+        css: gradientCss(banner.gradientId),
+        textColor: GRADIENTS[banner.gradientId].text,
+        height: banner.height,
+        text: cleanText(banner.text),
+      };
+    case "artwork":
+      return { kind: "artwork", artworkId: banner.artworkId, height: banner.height, text: cleanText(banner.text) };
+  }
+}
+
 /**
  * A look's event & promo banner (`overrides.promo`) wins over its normal
  * banner. Callers strip the promo (`withoutPromo`) when it isn't live or
@@ -309,6 +386,7 @@ export function resolveLook(look: StoredLook): ResolvedLook<string> {
   const colors = resolveColors(look);
   const banner = look.overrides.banner ?? preset.banner;
   const promo = look.overrides.promo;
+  const template = TEMPLATES[templateOf(look)];
   let resolvedBanner: ResolvedBanner<string>;
   if (promo) {
     resolvedBanner = {
@@ -323,53 +401,63 @@ export function resolveLook(look: StoredLook): ResolvedLook<string> {
       height: promo.height,
       link: promo.link,
     };
-  } else switch (banner.kind) {
-    case "none":
-      resolvedBanner = { kind: "none" };
-      break;
-    case "photo":
-      resolvedBanner = {
-        kind: "photo",
-        image: banner.imageId,
-        focusX: banner.focusX,
-        focusY: banner.focusY,
-        zoom: banner.zoom,
-        height: banner.height,
-        text: cleanText(banner.text),
-      };
-      break;
-    case "gradient":
-      resolvedBanner = {
-        kind: "gradient",
-        css: gradientCss(banner.gradientId),
-        textColor: GRADIENTS[banner.gradientId].text,
-        height: banner.height,
-        text: cleanText(banner.text),
-      };
-      break;
-    case "artwork":
-      resolvedBanner = { kind: "artwork", artworkId: banner.artworkId, height: banner.height, text: cleanText(banner.text) };
-      break;
-  }
+  } else resolvedBanner = resolveBanner(banner);
+  // A template with its own button style keeps only the seller's order wording.
+  const buttons = template.base
+    ? resolveButtons({
+        shape: template.base.buttonShape,
+        fill: "solid",
+        weight: "bold",
+        label: look.overrides.buttons?.label,
+      })
+    : resolveButtons(look.overrides.buttons ?? preset.buttons);
   return {
+    template: template.id,
+    slides:
+      template.hero === "slider"
+        ? (look.overrides.slides ?? []).slice(0, template.maxSlides).map((slide) => ({
+            image: slide.imageId,
+            focusX: slide.focusX,
+            focusY: slide.focusY,
+            tag: slide.tag ?? null,
+            title: slide.title ?? null,
+            subtitle: slide.subtitle ?? null,
+            button: slide.button ? { target: slide.button.target, label: slide.button.label ?? null } : null,
+          }))
+        : [],
+    highlights: template.highlights ? (look.overrides.highlights ?? []) : [],
+    spotlight:
+      template.sectionIds.includes("spotlight") && look.overrides.spotlight
+        ? { productId: look.overrides.spotlight.productId, title: look.overrides.spotlight.title ?? null }
+        : null,
     preset: look.preset,
     dark: isDark(colors.background),
     colors,
-    buttons: resolveButtons(look.overrides.buttons ?? preset.buttons),
-    radius: preset.radius,
+    buttons,
+    radius: template.base?.radius ?? preset.radius,
     banner: resolvedBanner,
+    coveredBanner: promo && template.hero === "slider" ? resolveBanner(banner) : null,
     profile: resolveProfile(look.overrides.profile, colors),
     sections: sectionsOf(look.overrides.sections),
     announcement: resolveAnnouncement(look.overrides.announcement, colors),
   };
 }
 
-/** Swaps the banner photo reference (storage id → URL). A missing URL hides the banner. */
+/**
+ * Swaps the photo references (storage id → URL): the banner photos and the
+ * hero slides. A missing URL hides the banner / drops the slide.
+ */
 export function mapBannerImage<A, B>(look: ResolvedLook<A>, toB: (a: A) => B | null): ResolvedLook<B> {
-  const { banner } = look;
-  if (banner.kind !== "photo") return { ...look, banner };
-  const image = toB(banner.image);
-  return { ...look, banner: image === null ? { kind: "none" } : { ...banner, image } };
+  const slides = look.slides.flatMap((slide) => {
+    const image = toB(slide.image);
+    return image === null ? [] : [{ ...slide, image }];
+  });
+  const mapBanner = (banner: ResolvedBanner<A>): ResolvedBanner<B> => {
+    if (banner.kind !== "photo") return banner;
+    const image = toB(banner.image);
+    return image === null ? { kind: "none" } : { ...banner, image };
+  };
+  return { ...look, slides, banner: mapBanner(look.banner), coveredBanner: look.coveredBanner && mapBanner(look.coveredBanner) };
 }
 
 /** The CSS variables a look scope sets (semantic shadcn tokens + button radius). */
