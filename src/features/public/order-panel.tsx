@@ -237,7 +237,7 @@ export function OrderPanel({
     }
   }
 
-  const shareUrl = () => (demo ? `${window.location.origin}/demo/${product._id}` : productUrl(slug, product._id))
+  const shareUrl = () => (demo ? `${window.location.origin}/${slug}/${product._id}` : productUrl(slug, product._id))
 
   return (
     <div className="flex flex-col gap-6">

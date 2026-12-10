@@ -182,7 +182,7 @@ function ShareRow({ productId, name }: { productId: string; name: string }) {
     <button
       type="button"
       aria-label={t("shareProduct", { product: name })}
-      onClick={() => void share({ title: name, url: order.demo ? `${window.location.origin}/demo/${productId}` : productUrl(order.slug, productId) })}
+      onClick={() => void share({ title: name, url: order.demo ? `${window.location.origin}/${order.slug}/${productId}` : productUrl(order.slug, productId) })}
       className={PANEL_ROW}
     >
       {content}

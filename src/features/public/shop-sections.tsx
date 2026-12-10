@@ -144,10 +144,16 @@ export function ShopSections({
 
   // The sections in the seller's order; template-only sections (`blocks`) where they're placed.
   const atAll = skin.filtersAt === "all"
+  const capped = (section: BuiltSection<GridItem>) => {
+    const max = Math.min(maxPerSection ?? Infinity, skin.limit?.(section.id) ?? Infinity)
+    return max < section.products.length ? { ...section, products: section.products.slice(0, max) } : section
+  }
   const renderSection = (section: BuiltSection<GridItem>) => (
     <ShopSection
       key={section.key}
-      section={maxPerSection ? { ...section, products: section.products.slice(0, maxPerSection) } : section}
+      section={capped(section)}
+      total={section.products.length}
+      all={products.length}
       heading={headings}
       layout={sections.layout}
       slug={slug}
@@ -188,7 +194,11 @@ function ShopSection({
   columns,
   saleEndsAt,
   wrap,
+  total,
+  all,
 }: {
+  total: number
+  all: number
   section: BuiltSection<GridItem>
   heading: boolean
   layout: SectionsFacet["layout"]
@@ -220,7 +230,9 @@ function ShopSection({
 
   return (
     <section aria-labelledby={heading ? id : undefined} className={skin.section(section.id)}>
-      {heading ? (
+      {!heading ? null : skin.Heading ? (
+        <skin.Heading id={section.id} headingId={id} title={title} shown={section.products.length} total={total} all={all} saleEndsAt={section.id === "sale" ? saleEndsAt : null} />
+      ) : (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <h2 id={id} className={`flex items-center gap-2 ${skin.heading}`}>
             {section.id === "sale" ? <TagIcon className="size-4 text-[var(--shop-price,currentColor)]" aria-hidden /> : null}
@@ -228,7 +240,7 @@ function ShopSection({
           </h2>
           {section.id === "sale" && saleEndsAt !== null ? <SaleCountdown endsAt={saleEndsAt} /> : null}
         </div>
-      ) : null}
+      )}
       {wrap ? wrap(list) : list}
     </section>
   )

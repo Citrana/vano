@@ -74,4 +74,8 @@ export type TemplateInfoProps = {
   currency: Currency
   /** Visible products (the header's search and category menu). */
   products: GridItem[]
+  /** The shop offers search (`FilterAccess.panel`). */
+  filtersSearch?: boolean
+  /** Missing = "live". */
+  mode?: TemplateMode
 }

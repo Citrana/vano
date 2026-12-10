@@ -1,5 +1,4 @@
 import type { Category } from "../../../../convex/lib/catalog"
-import type { SectionsFacet } from "../../../../convex/lib/looks/sections"
 
 /**
  * Metro's data rules (pure, tested): which categories get a tile and which
@@ -93,16 +92,4 @@ export function promoTiles(
   return tiles
 }
 
-/**
- * Metro's home page sections: "All products" is on the Shop page, so it's
- * switched off here. `buildShopSections` still shows it when nothing else
- * would, so the home page is never without products.
- */
-export function homeSections(facet: SectionsFacet): SectionsFacet {
-  return { ...facet, order: facet.order.map((entry) => (entry.id === "all" ? { ...entry, on: false } : entry)) }
-}
-
-/** Google Maps on the shop's place (Vano stores a city and country, no street address). */
-export function mapLink(city: string, country: string): string {
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${city}, ${country}`)}`
-}
+export { homeSections, mapLink } from "../page-rules"

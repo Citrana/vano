@@ -234,7 +234,7 @@ export function CardShareButton({ productId, name, className }: { productId: str
     <ShareButton
       name={name}
       preview={order.preview}
-      url={() => (order.demo ? `${window.location.origin}/demo/${productId}` : productUrl(order.slug, productId))}
+      url={() => (order.demo ? `${window.location.origin}/${order.slug}/${productId}` : productUrl(order.slug, productId))}
       // The Order button's 10px corners, 44px on phones.
       className={className ?? "size-11 rounded-[0.625rem] md:size-10"}
     />

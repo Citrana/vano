@@ -16,7 +16,7 @@ import type { TemplateProductProps } from "../product-types"
  * (category, name, Sold out / Few left, `OrderPanel`, Description and
  * Shop info sections).
  */
-export async function ClassicProduct({ shop, look, product }: TemplateProductProps) {
+export async function ClassicProduct({ shop, look, product, mode }: TemplateProductProps) {
   const t = await getTranslations({ locale: shop.language, namespace: "Public" })
   const tc = await getTranslations({ locale: shop.language, namespace: "Categories" })
   // Shop info follows the look's About switch, like the shop page, and shows only when filled.
@@ -59,6 +59,7 @@ export async function ClassicProduct({ shop, look, product }: TemplateProductPro
             ) : null}
           </div>
           <OrderPanel
+            demo={mode === "demo"}
             slug={shop.slug}
             whatsappNumber={shop.whatsappNumber}
             currency={shop.currency}

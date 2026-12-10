@@ -35,7 +35,9 @@ export async function checkMenuPage(slug: string, page: TemplatePage): Promise<v
 export async function menuPageMetadata(slug: string, page: TemplatePage): Promise<Metadata> {
   const basics = await getShopBasics(slug)
   if (!basics || basics.suspended) return {}
-  const t = await getTranslations({ locale: basics.language, namespace: "TemplateShop.metro" })
+  // Only templates with menu pages get here (`checkMenuPage`); their names are `TemplateShop.<id>.nav.*`.
+  const template = basics.look.template === "classic" ? "metro" : basics.look.template
+  const t = await getTranslations({ locale: basics.language, namespace: `TemplateShop.${template}` })
   const title = `${t(`nav.${page}`)} – ${basics.name}`
   return {
     title: { absolute: title },
@@ -53,7 +55,7 @@ export async function MenuPage({ slug, page, params = {} }: { slug: string; page
   const model = buildShopModel(data, parseShopFilters(params), listingAccess(data.filters))
   const views = TEMPLATE_PAGES[model.look.template]
   const { Listing, About, Contact } = views
-  const info = { shop: model.shop, look: model.look, currency: model.currency, products: model.products }
+  const info = { shop: model.shop, look: model.look, currency: model.currency, products: model.products, filtersSearch: model.access.panel }
 
   return (
     <ShopLocaleProvider language={model.shop.language}>
