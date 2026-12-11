@@ -4,6 +4,9 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Volt: styles for a pointer that can hover (cards drop their actions out below on hover; touch screens show them). */
+@custom-variant volt-hover (@media (hover: hover));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -63,6 +66,14 @@
   --color-ember-line: var(--ember-line);
   --color-ember-grey: var(--ember-grey);
   --color-ember-ink: var(--ember-ink);
+  /* Volt template (docs/shop-templates.md): the original design's fixed neutrals and its red. */
+  --color-volt-soft: var(--volt-soft);
+  --color-volt-line: var(--volt-line);
+  --color-volt-grey: var(--volt-grey);
+  --color-volt-ink: var(--volt-ink);
+  --color-volt-hot: var(--volt-hot);
+  --color-volt-hot-foreground: var(--volt-hot-foreground);
+  --color-volt-mute: var(--volt-mute);
   /*
    * One radius scale (12px base): sm 6px tags/badges, md 10px buttons and
    * inputs, lg 12px tiles and inner panels, xl 16px cards. 2xl/3xl are
@@ -94,6 +105,12 @@
   --container-metro-row3: 770px;
   --container-metro-row4: 1026px;
   --container-metro-dots: 577px;
+  /* Volt's breakpoints (the original's Bootstrap sizes), as container sizes for `@container/shop`. */
+  --container-volt-sm: 576px;
+  --container-volt-md: 768px;
+  --container-volt-lg: 992px;
+  --container-volt-xl: 1200px;
+  --container-volt-xxl: 1400px;
   --animate-card-in: card-in 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-float: float 6s ease-in-out infinite;
   --animate-pulse-ring: pulse-ring 4s ease-out infinite;
@@ -108,6 +125,20 @@
   @keyframes aura-marquee {
     to {
       translate: -50% 0;
+    }
+  }
+
+  /* Volt's slide texts come in from the right like the original (`motion-safe:` only). */
+  --animate-volt-in: volt-in 0.8s ease-out both;
+
+  @keyframes volt-in {
+    from {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 
@@ -206,6 +237,19 @@
   --ember-line: #f1f1f1;
   --ember-grey: #6f6f6f;
   --ember-ink: #333333;
+  /*
+   * Volt's fixed neutrals (the original design's #F5F5F5 and #484848; its #919191
+   * body grey is one step darker to read, 5.3:1 on white). Its red #F92400 is
+   * #D92000 here so white text on it passes (5:1); --volt-mute is the light grey
+   * of text on the dark footer.
+   */
+  --volt-soft: #f5f5f5;
+  --volt-line: #dee2e6;
+  --volt-grey: #6b6b6b;
+  --volt-ink: #484848;
+  --volt-hot: #d92000;
+  --volt-hot-foreground: #ffffff;
+  --volt-mute: #d6d6d6;
   --aura-tile: #f5f5f5;
   --aura-spec-1: #05df72;
   --aura-spec-2: #ff8904;

@@ -4021,6 +4021,129 @@
         "all": "All products",
         "sale": "On sale"
       }
+    },
+    "volt": {
+      "nav": {
+        "home": "Home",
+        "shop": "Shop",
+        "about": "About",
+        "contact": "Contact"
+      },
+      "chat": "Chat on WhatsApp",
+      "shareShop": "Share this shop",
+      "openMenu": "Open the menu",
+      "headerLabel": "Shop header",
+      "topLinks": "Shop links",
+      "categories": "Categories",
+      "allCategories": "All categories",
+      "searchLabel": "Search the shop",
+      "searchPlaceholder": "Search for products",
+      "searchCategory": "Search in",
+      "searchEmpty": "No product matches your search.",
+      "searchResults": "Search results",
+      "aboutShop": "About {shop}",
+      "pages": "Pages",
+      "followUs": "Follow us",
+      "copyright": "Copyright {year} © {shop} All Right Reserved.",
+      "boxes": {
+        "place": "Find us",
+        "chat": "Message us",
+        "hours": "Opening hours"
+      },
+      "heroLabel": "Featured offers",
+      "slideOf": "Slide {index} of {total}",
+      "play": "Play the slides",
+      "pause": "Pause the slides",
+      "previousSlide": "Previous slide",
+      "nextSlide": "Next slide",
+      "shopNow": "Shop Now",
+      "specialOffer": "Special offer",
+      "save": "Save {amount}",
+      "was": "Was",
+      "now": "Now",
+      "viewProduct": "View product",
+      "view": "View {product}",
+      "highlightsLabel": "Why shop with us",
+      "offersLabel": "Offers",
+      "nowOnSale": "Now on sale",
+      "browse": "Browse",
+      "upTo": "Up to",
+      "percent": "{percent}%",
+      "off": "off",
+      "kickers": {
+        "newArrivals": "New in",
+        "featured": "Our picks",
+        "sale": "Offers",
+        "backInStock": "Back again"
+      },
+      "titles": {
+        "newArrivals": "New Arrivals",
+        "featured": "Featured Products",
+        "sale": "On Sale",
+        "backInStock": "Back in Stock",
+        "all": "All Products"
+      },
+      "ourProducts": "Our Products",
+      "productTabs": "Product tabs",
+      "tabs": {
+        "all": "All Products",
+        "new": "New Arrivals",
+        "featured": "Featured",
+        "sale": "On Sale",
+        "description": "Description",
+        "info": "Shop info"
+      },
+      "viewAll": "View all",
+      "bannersLabel": "Special offers",
+      "saleWord": "Sale",
+      "getUpTo": "Get up to {percent}% off",
+      "targets": {
+        "all": "All products",
+        "sale": "On sale"
+      },
+      "previousProducts": "Previous products",
+      "nextProducts": "Next products",
+      "featuredProducts": "Featured Products",
+      "shopTitle": "Shop",
+      "productTitle": "Product details",
+      "sidebarLabel": "Filters and picks",
+      "related": "Related Products",
+      "breadcrumb": "Breadcrumb",
+      "found": "{count, plural, one {# product found} other {# products found}}",
+      "sortBy": "Sort by",
+      "show": "Show",
+      "layout": {
+        "grid": "Grid view",
+        "list": "List view"
+      },
+      "pagination": "Pages",
+      "pageNumber": "Page {page}",
+      "nextPage": "Next page",
+      "min": "Min",
+      "max": "Max",
+      "applyPrice": "Apply",
+      "groups": {
+        "category": "Categories",
+        "price": "Price",
+        "color": "Colour",
+        "size": "Size",
+        "condition": "Condition",
+        "audience": "For",
+        "offer": "Offers"
+      },
+      "welcome": "Welcome to {shop}",
+      "getInTouch": "Get in touch",
+      "contactLine": "Reach {shop} on WhatsApp or find us on the map.",
+      "soldOut": "Sold out",
+      "fewLeft": "Few left",
+      "newBadge": "New",
+      "saleBadge": "-{percent}%",
+      "saleLabel": "Sale",
+      "normalPriceLabel": "Normal price",
+      "salePriceLabel": "Sale price",
+      "conditions": {
+        "thrift": "Thrift"
+      }
     }
   },
   "ShopTemplates": {
@@ -4030,13 +4153,15 @@
       "classic": "Classic",
       "metro": "Metro",
       "aura": "Aura",
-      "ember": "Ember"
+      "ember": "Ember",
+      "volt": "Volt"
     },
     "descriptions": {
       "classic": "Your banner and profile photo on top, then your products in soft cards. Every look and colour.",
       "metro": "A big-store layout: photo slider with a numbered counter, category menu and search, promo tiles, carousels and a light footer.",
       "aura": "A bright, rounded layout: three hero cards you fill, a category ribbon, soft grey product tiles and an airy footer.",
-      "ember": "A fashion-magazine layout: full-width photo slider, category tiles, your own banners, product shelves and a dark footer."
+      "ember": "A fashion-magazine layout: full-width photo slider, category tiles, your own banners, product shelves and a dark footer.",
+      "volt": "An electronics-store layout: orange menu bar with category menu and search, photo slider beside an offer card, product tabs and a dark footer."
     },
     "intro": "A template sets how your shop page and product pages are laid out. Your products, offers, sections and settings work in every template.",
     "keepsSettings": "Switching never deletes anything. Options a template doesn't use are kept and come back when you switch back.",
@@ -4157,7 +4282,9 @@
       "banners": "Cards block",
       "bannersHint": "A big card, two small ones and a wide one. Add photos in the Home cards tab.",
       "productColumns": "Short lists",
-      "productColumnsHint": "On Offer, Just In and Last Pieces, filled from your products."
+      "productColumnsHint": "On Offer, Just In and Last Pieces, filled from your products.",
+      "productTabs": "Product tabs",
+      "productTabsHint": "Tabs over one grid: All, New Arrivals, Featured and On Sale. Empty tabs are hidden."
     },
     "spotlight": {
       "intro": "Put one product forward in a wide band on your shop page. The text is the product's own description; the button opens it.",
@@ -4168,7 +4295,8 @@
       "title": "Title",
       "titlePlaceholder": "Spotlight",
       "titleHint": "Up to {max} characters. Empty = “Spotlight”.",
-      "textHint": "Its place on the page is set in Sections."
+      "textHint": "Its place on the page is set in Sections.",
+      "introCard": "Put one product forward in the card beside your slider. Without one, your biggest saving shows there."
     },
     "heroCards": {
       "intro": "One large card and two small ones open your shop. Fill all three to publish this template.",
@@ -4226,7 +4354,9 @@
         "square": "Big card (left)",
         "card1": "Small card 1",
         "card2": "Small card 2",
-        "wide": "Wide card (bottom right)"
+        "wide": "Wide card (bottom right)",
+        "bannerLeft": "Left banner",
+        "bannerRight": "Right banner"
       },
       "tooBig": "This photo is too large. Choose one under {mb} MB.",
       "notAnImage": "Choose a photo.",
@@ -4249,7 +4379,9 @@
         "tiles": "Top tiles",
         "tilesHint": "Anything you leave empty is filled from your products.",
         "mosaic": "Middle block",
-        "mosaicHint": "Shown once one of these four has a photo. A small card without a photo shows a product."
+        "mosaicHint": "Shown once one of these four has a photo. A small card without a photo shows a product.",
+        "pair": "Two banners",
+        "pairHint": "Two wide banners under the product tabs. The right one shows your running sale if you leave it empty."
       },
       "status": {
         "custom": "Yours",
@@ -4271,7 +4403,8 @@
       "classic": "Your banner and profile photo on top, then your products in soft cards, in the colours you like.",
       "metro": "A big-store layout with a photo slider, category menu and search, promo tiles and product carousels.",
       "aura": "A bright, rounded layout with three large cards up top, a category ribbon and soft grey product tiles.",
-      "ember": "A fashion-magazine layout with a full-width photo slider, category tiles, your own banners and product shelves."
+      "ember": "A fashion-magazine layout with a full-width photo slider, category tiles, your own banners and product shelves.",
+      "volt": "An electronics-store layout with an orange menu bar, a photo slider beside an offer card, product tabs and your own banners."
     },
     "onEveryPlan": "On every plan",
     "fromPlan": "From the {plan} plan",
