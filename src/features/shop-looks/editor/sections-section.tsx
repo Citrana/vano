@@ -147,6 +147,7 @@ export function SectionsSection({
       case "categoryTiles":
       case "banners":
       case "productColumns":
+      case "productTabs":
         return tt(`${entry.id}Hint`)
     }
   }
