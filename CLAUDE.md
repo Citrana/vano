@@ -615,14 +615,18 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   template. Layouts use `@container/shop` queries so previews match.
 - Template-only facets: `slides` (`convex/lib/looks/slides.ts`, ≤ 3,
   buttons only inside the shop), `highlights` (`highlights.ts`, ≤ 4,
-  seller-written) and `spotlight` (`spotlight.ts`: one of the shop's
+  seller-written), `promoBanners` (`promoBanners.ts`: home cards, i.e.
+  three category tiles whose empty parts stay automatic, two banners and
+  two small cards that fall back to products; links inside the shop) and
+  `spotlight` (`spotlight.ts`: one of the shop's
   products, checked by `saveDraft`, shown only while visible, with its
   own description). Template-only sections (`promoTiles`, `spotlight`,
+  `categoryTiles`, `banners`, `productColumns`,
   `TEMPLATE_SECTION_IDS`) are declared per template (`sectionIds`), drawn
   through `ShopSections` `blocks`, kept hidden for other templates
   (`withHiddenRows`). Slide photos are look photos (`lookImageIds`,
   `claimImages` / `deleteFilesNotIn`). An admin "banner" reset removes
-  slides, highlights and the spotlight. `public.shopBySlug` returns
+  slides, highlights, promo banners and the spotlight. `public.shopBySlug` returns
   `spotlight` and `offers` (`offerTiles`: live sales' names, biggest
   discount, a photo) for the templates.
 - Card heroes use the `heroCards` facet (`heroCards.ts`: one large and two
@@ -631,6 +635,10 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   Card photos are look photos and keep transparency.
 - Aura is rebuilt from an MIT template (docs/shop-templates.md "Aura";
   never its name, logo or branded photos).
+- Ember is rebuilt from an MIT template (docs/shop-templates.md "Ember";
+  never its name, logo, text or photos). Its cards show a description
+  snippet (`cardSummary` in the declaration; `public.shopBySlug` sends
+  `summary` only then) and it keeps the original's soft shadows.
 - **Public previews**: `/templates` and `/templates/<id>/…` (no login) draw
   the real template pages on static sample shops
   (`src/features/marketing/templates/`) in `demo` mode, with the slug
@@ -657,8 +665,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `PLAN_FEATURE_LOCKED`); visitors see Classic without it (`shownLook`
   `templateEntitled`), the saved template comes back on upgrade.
 - Scope: the home (`/[slug]`) and product pages, plus only the pages a
-  template declares in `pages` (the owner's decision: Metro and Aura have
-  `/shop`, `/about`, `/contact`; routes share `shop-templates/menu-page.tsx`, and a
+  template declares in `pages` (the owner's decision: Metro, Aura and
+  Ember have `/shop`, `/about`, `/contact`; routes share `shop-templates/menu-page.tsx`, and a
   template without the page redirects to the shop's home). With a Shop
   page, filter links go there (`catalogPath`) and the home page leaves
   "All products" to it. Contact shows social media and contact details,
@@ -672,7 +680,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 - The product page and card rules in "Public pages" and "Shop looks" are
   **Classic's**; other templates follow their reference design within
   the same data rules (whole product photos, no surface shadows, order
-  through `orderHref`), except where an exception is recorded (Metro's).
+  through `orderHref`), except where an exception is recorded (Metro's,
+  Ember's shadows).
 
 ## Sales
 
