@@ -53,6 +53,7 @@ export function previewShopPage(template: TemplateId, now: number = Date.now()):
     price: p.price,
     category: p.category,
     soldOut: p.soldOut === true,
+    summary: p.description,
     featured: p.featured === true,
     fewLeft: p.fewLeft === true,
     backInStock: p.backInStock === true,

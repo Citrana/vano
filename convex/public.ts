@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { TEMPLATES } from "./lib/templates/registry";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { getEntitlements, hasFeature, hiddenFromShop, shopProducts, visibleProductIds } from "./lib/entitlements";
@@ -60,6 +61,14 @@ async function publicShop(ctx: QueryCtx, shop: Doc<"shops">) {
     /** The published look, or the free look when the plan doesn't include it. Never the draft. */
     look: await publicLookFor(ctx, shop),
   };
+}
+
+/** The first line or so of a product's description for its card; null when it has none. */
+const SUMMARY_MAX = 90;
+function summaryOf(description: string | undefined): string | null {
+  const line = (description ?? "").replace(/\s+/g, " ").trim();
+  if (!line) return null;
+  return line.length > SUMMARY_MAX ? `${line.slice(0, SUMMARY_MAX).trimEnd()}…` : line;
 }
 
 async function shopFromSlug(ctx: QueryCtx, slug: string) {
@@ -155,11 +164,13 @@ export const shopBySlug = query({
           price: p.price,
           category: p.category,
           soldOut: p.soldOut,
+          /** The start of the description, for a template whose cards show a line of it. */
+          summary: TEMPLATES[publicInfo.look.template].cardSummary ? summaryOf(p.description) : null,
           /** Section and label flags (CLAUDE.md "Shop looks"). */
           featured: p.featured === true,
           fewLeft: p.fewLeft === true && !p.soldOut,
           backInStock: p.backInStock === true && !p.soldOut,
-          /** Every colour and size: the shop's filters need them; the card shows CARD_TAGS_MAX (the description is on the product page). */
+          /** Every colour and size: the shop's filters need them; the card shows CARD_TAGS_MAX (the full description is on the product page). */
           colors: p.colors,
           sizes: p.sizes,
           /** Optional details: a badge and shop filters. Never the cost price. */

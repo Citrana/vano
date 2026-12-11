@@ -6,6 +6,10 @@ import { AuraProduct } from "./aura/aura-product"
 import { AuraShop } from "./aura/aura-shop"
 import { ClassicProduct } from "./classic/classic-product"
 import { ClassicShop } from "./classic/classic-shop"
+import { EmberAbout, EmberContact } from "./ember/ember-info-pages"
+import { EmberListing } from "./ember/ember-listing"
+import { EmberProduct } from "./ember/ember-product"
+import { EmberShop } from "./ember/ember-shop"
 import { MetroAbout, MetroContact } from "./metro/metro-info-pages"
 import { MetroListing } from "./metro/metro-listing"
 import { MetroProduct } from "./metro/metro-product"
@@ -36,4 +40,5 @@ export const TEMPLATE_PAGES: Record<
   classic: { Shop: ClassicShop, Product: ClassicProduct, usesCatalog: false },
   metro: { Shop: MetroShop, Product: MetroProduct, usesCatalog: true, Listing: MetroListing, About: MetroAbout, Contact: MetroContact },
   aura: { Shop: AuraShop, Product: AuraProduct, usesCatalog: true, Listing: AuraListing, About: AuraAbout, Contact: AuraContact },
+  ember: { Shop: EmberShop, Product: EmberProduct, usesCatalog: true, Listing: EmberListing, About: EmberAbout, Contact: EmberContact },
 }
