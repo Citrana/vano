@@ -12,7 +12,6 @@ import stylusPen from "@/assets/images/photos/templates/aura/stylus-pen.webp"
 import tableLamp from "@/assets/images/photos/templates/aura/table-lamp.webp"
 import whiteHeadphones from "@/assets/images/photos/templates/aura/white-headphones.webp"
 import { DEMO_PRODUCTS, DEMO_SECTIONS, demoProduct, type DemoProductId } from "@/features/marketing/demo/demo-shop"
-import en from "../../../../messages/en.json"
 
 /**
  * The sample shops behind the public template previews (`/templates/<id>`).
@@ -63,9 +62,22 @@ const photo = (image: StaticImageData) => image.src
 /** Resolving only copies photo references through, so a sample look holds URLs where a shop's holds storage ids. */
 const photoId = (image: StaticImageData) => image.src as Id<"_storage">
 
+/** The demo products' English names. Written here: this file also runs in the browser, without the message files. */
+const DEMO_TEXT: Record<DemoProductId, { name: string; description: string }> = {
+  "slip-dress": { name: "Black slip dress", description: "Soft stretch fabric with thin straps. Easy to dress up or down." },
+  "kente-shirt": { name: "Kente print shirt", description: "Bold woven-pattern shirt with a relaxed fit." },
+  "printed-top": { name: "Printed off-shoulder top", description: "Lightweight printed top with an off-shoulder neckline." },
+  "blue-heels": { name: "Blue block heels", description: "Comfortable block heels in a bright blue satin finish." },
+  "wax-print-shirt": { name: "Wax print shirt", description: "Short-sleeve shirt in a colourful wax print." },
+  "wide-brim-hat": { name: "Wide-brim black hat", description: "A statement hat that finishes any outfit." },
+  "kente-crop-top": { name: "Kente crop top", description: "Vibrant kente-pattern top, great with denim." },
+  "leather-boots": { name: "Leather boots", description: "Classic black leather boots with a low heel." },
+  "white-sunglasses": { name: "White retro sunglasses", description: "Oversized frames with a retro feel." },
+}
+
 function demo(id: DemoProductId, extra: Partial<SampleProduct> = {}): SampleProduct {
   const product = demoProduct(id)!
-  return { ...product, ...en.Demo.products[id], photos: product.photos.map(photo), ...extra }
+  return { ...product, ...DEMO_TEXT[id], photos: product.photos.map(photo), ...extra }
 }
 
 const COMMON = {

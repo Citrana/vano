@@ -1,6 +1,7 @@
 import { promoSaleSummary } from "../../../convex/lib/looks/announcement"
 import { filterOptions, limitShopFilters, type ShopFilters } from "@/features/public/filters/shop-filters"
-import { withNewBadges, type ProductPage, type ShopPage } from "@/features/public/data"
+import type { ProductPage, ShopPage } from "@/features/public/data"
+import { withNewBadges } from "@/features/public/new-badges"
 import type { Category } from "../../../convex/lib/catalog"
 import type { FilterAccess } from "../../../convex/lib/looks/filters"
 import type { TemplateProductProps } from "./product-types"
