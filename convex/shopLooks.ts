@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
-import type { MutationCtx } from "./_generated/server";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 import { hasFeature, requireCan } from "./lib/entitlements";
 import { fail } from "./lib/errors";
 import { announcementFacetValidator } from "./lib/looks/announcement";
@@ -17,7 +17,9 @@ import { liveSaleSummary, liveSalesFor } from "./lib/sales/store";
 import { storedLookValidator, type StoredLook } from "./lib/looks/validators";
 import { claimImages, deleteFilesNotIn, requireOwnProduct, requireOwnShop, sellerMutation, sellerQuery } from "./lib/seller";
 import { logShopActivity } from "./lib/shopActivity";
-import { needsTemplatePlan, templateDeclaration } from "./lib/templates/registry";
+import { needsTemplatePlan, TEMPLATE_NAMES, templateDeclaration, templateOf } from "./lib/templates/registry";
+import { needsTemplateReview, withLiveTemplate, type TemplateReview } from "./lib/templates/requests";
+import { afterDirectSwitch, liveTemplate, templateReview } from "./lib/templates/requestStore";
 
 /**
  * The seller's "Shop look" editor (CLAUDE.md "Shop looks"). Edits are
@@ -36,7 +38,10 @@ import { needsTemplatePlan, templateDeclaration } from "./lib/templates/registry
  * Sections other than "All products" and layouts other than 2 columns
  * need `featuredSections`. A template other than Classic (with its
  * slides, hero cards and highlights) needs `allTemplates` (CLAUDE.md "Shop
- * templates"). A template with hero cards also needs all three filled.
+ * templates"). A template with hero cards also needs all three filled to be
+ * switched to. Switching a live shop's template is a request an admin
+ * approves (`templateRequests.ts`): until then `saveDraft` and `publish`
+ * keep the live one.
  *
  * The Promo bar (`overrides.announcement`) is edited on the Sales page and
  * saved straight away by `savePromoBar` (published and draft); the Look
@@ -44,6 +49,41 @@ import { needsTemplatePlan, templateDeclaration } from "./lib/templates/registry
  * (`withPublishedBar`). It needs `announcementBar` and, like the promo, is
  * live only between its dates (`announcementLive`).
  */
+
+/** The look on the live template when switching to its own would need a review. */
+function pinned(look: StoredLook, row: Doc<"shopLooks"> | null, review: TemplateReview): StoredLook {
+  const live = liveTemplate(row);
+  return needsTemplateReview(review, live, templateOf(look)) ? withLiveTemplate(look, live) : look;
+}
+
+/** What the editor shows about switching templates. Queries read no clock: `revertUntil` is cleared by a job. */
+async function templateSwitch(ctx: QueryCtx, shop: Doc<"shops">, row: Doc<"shopLooks"> | null, review: TemplateReview) {
+  const recent = await ctx.db
+    .query("templateRequests")
+    .withIndex("by_shopId", (q) => q.eq("shopId", shop._id))
+    .order("desc")
+    .take(10);
+  const latest = recent.at(0);
+  const live = liveTemplate(row);
+  const revertible = recent.find((r) => r.status === "approved" && r.revertUntil !== undefined && r.toTemplate === live);
+  return {
+    ...review,
+    live,
+    pending:
+      latest?.status === "pending"
+        ? { requestId: latest._id, template: latest.toTemplate, requestedAt: latest._creationTime }
+        : null,
+    /** The latest request was refused (shown until another request or switch). */
+    rejected:
+      latest?.status === "rejected" && latest.toTemplate !== live
+        ? { template: latest.toTemplate, reason: latest.decisionReason ?? "" }
+        : null,
+    revert:
+      revertible?.revertUntil !== undefined
+        ? { requestId: revertible._id, template: revertible.fromTemplate, until: revertible.revertUntil }
+        : null,
+  };
+}
 
 /** Whether the published promo / decoration / announcement are live, and schedules the next changes. */
 export async function syncLookSchedules(
@@ -73,7 +113,8 @@ export const mine = sellerQuery({
     const filtersEntitled = await hasFeature(ctx, shop, "shopFilters");
     const templatesEntitled = await hasFeature(ctx, shop, "allTemplates");
     const published = row?.published ?? null;
-    const draft = row?.draft ?? null;
+    const review = await templateReview(ctx, shop);
+    const draft = row?.draft ? pinned(row.draft, row, review) : null;
     return {
       slug: shop.slug,
       /** Default event banner texts are written in the shop's language. */
@@ -100,6 +141,8 @@ export const mine = sellerQuery({
       announcementEntitled,
       /** `allTemplates`: templates other than Classic (CLAUDE.md "Shop templates"). */
       templatesEntitled,
+      /** Switching templates: whether it's reviewed, the request and the revert. */
+      templateSwitch: await templateSwitch(ctx, shop, row, review),
       /** The published template is saved but the plan shows Classic instead. */
       templateHiddenByPlan: !templatesEntitled && published !== null && needsTemplatePlan(published),
       /** `shopFilters`: the full customer filters (Free: category chips and sort). */
@@ -131,7 +174,7 @@ export const saveDraft = sellerMutation({
     if (spotlightId) await requireOwnProduct(ctx, spotlightId);
     const row = await lookRow(ctx, shop._id);
     // The Promo bar is saved from the Sales page: keep the published one.
-    const look = withPublishedBar(cleaned, row?.published);
+    const look = pinned(withPublishedBar(cleaned, row?.published), row, await templateReview(ctx, shop));
 
     const used = lookImageIds(look);
     await claimImages(ctx, shop, used);
@@ -155,16 +198,22 @@ export const publish = sellerMutation({
     const shop = await requireOwnShop(ctx);
     const row = await lookRow(ctx, shop._id);
     if (!row?.draft) fail("LOOK_NO_DRAFT");
-    // The Promo bar is never changed by a publish (`savePromoBar` owns it).
-    const draft = withPublishedBar(row.draft, row.published);
+    // The Promo bar is never changed by a publish (`savePromoBar` owns it),
+    // and a template switch that needs a review is never published here.
+    const draft = pinned(withPublishedBar(row.draft, row.published), row, await templateReview(ctx, shop));
+    const switched = templateOf(draft) !== liveTemplate(row);
     const now = Date.now();
     // Checks the normal banner and, if any, the event banner's text.
     if (hasBlockingProblem(lookProblems(resolveLook(draft)))) fail("LOOK_CONTRAST");
     if (!isFreeLook(withoutPromo(draft))) await requireCan(ctx, shop, { kind: "feature", feature: "allLooks" });
     // CLAUDE.md "Shop templates": Classic is free, the others need `allTemplates`.
     if (needsTemplatePlan(draft)) await requireCan(ctx, shop, { kind: "feature", feature: "allTemplates" });
-    // A template with hero cards is published only once all three are filled.
-    if (templateDeclaration(draft).hero === "cards" && !heroCardsComplete(draft.overrides.heroCards)) fail("HERO_CARDS_REQUIRED");
+    // A template with hero cards is switched to only once all three are filled.
+    // A shop already live without them (an approved switch) can still publish.
+    const liveWithoutCards = !switched && !heroCardsComplete(row.published?.overrides.heroCards);
+    if (templateDeclaration(draft).hero === "cards" && !heroCardsComplete(draft.overrides.heroCards) && !liveWithoutCards) {
+      fail("HERO_CARDS_REQUIRED");
+    }
     const promo = draft.overrides.promo;
     if (promo) {
       await requireCan(ctx, shop, { kind: "feature", feature: "salesPromotions" });
@@ -186,6 +235,12 @@ export const publish = sellerMutation({
       ...(await syncLookSchedules(ctx, row, draft, now)),
     });
     await logShopActivity(ctx, shop, { actor: ctx.user, kind: "look.published", targetLabel: shop.name });
+    if (shop.firstTemplateOpen) await ctx.db.patch("shops", shop._id, { firstTemplateOpen: undefined });
+    if (switched) {
+      await afterDirectSwitch(ctx, shop._id);
+      const targetLabel = TEMPLATE_NAMES[templateOf(draft)];
+      await logShopActivity(ctx, shop, { actor: ctx.user, kind: "template.switched", targetLabel });
+    }
     return null;
   },
 });

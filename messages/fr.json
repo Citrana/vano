@@ -142,7 +142,11 @@
     "COST_PRICE_INVALID": "Entrez un prix d’achat valide (0 ou plus).",
     "PRODUCT_CODE_INVALID": "Utilisez 2 à 16 lettres, chiffres ou tirets pour le code produit.",
     "PRODUCT_CODE_TAKEN": "Un autre produit utilise déjà ce code.",
-    "HERO_CARDS_REQUIRED": "Remplissez les 3 cartes d’en-tête (une photo et un titre chacune) avant de publier ce modèle."
+    "HERO_CARDS_REQUIRED": "Remplissez les 3 cartes d’en-tête (une photo et un titre chacune) avant de publier ce modèle.",
+    "TEMPLATE_REQUEST_PENDING": "Un changement de modèle attend déjà d’être examiné.",
+    "TEMPLATE_REQUEST_SAME": "Votre boutique utilise déjà ce modèle.",
+    "TEMPLATE_REVIEW_NOT_NEEDED": "Ce changement n’a pas besoin d’examen : publiez-le depuis l’éditeur.",
+    "TEMPLATE_REVERT_UNAVAILABLE": "Vous ne pouvez plus revenir au modèle précédent de cette façon."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -675,7 +679,8 @@
       "subscriptions": "Abonnements",
       "payments": "Paiements",
       "changeRequests": "Demandes de modification",
-      "plans": "Formules et fonctionnalités"
+      "plans": "Formules et fonctionnalités",
+      "templateRequests": "Demandes de modèle"
     },
     "attention": {
       "title": "À traiter",
@@ -684,7 +689,8 @@
       "failedPayments": "Paiements échoués (7 jours)",
       "endingSoon": "Essais et forfaits qui finissent dans 7 jours",
       "allClear": "Rien à faire",
-      "badge": "{count} à traiter"
+      "badge": "{count} à traiter",
+      "pendingTemplateRequests": "Demandes de modèle en attente"
     }
   },
   "Roles": {
@@ -846,6 +852,11 @@
     "ownActivity": {
       "title": "Son historique",
       "view": "Voir l'historique d'activité de sa boutique"
+    },
+    "templateRequests": {
+      "title": "Demandes de modèle",
+      "view": "Voir les demandes de changement de modèle",
+      "decide": "Accepter ou refuser les changements de modèle"
     }
   },
   "AdminRoles": {
@@ -1134,6 +1145,13 @@
     },
     "salesRecord": {
       "customersViewed": "A consulté les coordonnées des clients d'une boutique"
+    },
+    "templateRequest": {
+      "created": "Demande de changement de modèle",
+      "cancelled": "Demande de modèle annulée",
+      "approved": "Changement de modèle accepté",
+      "rejected": "Changement de modèle refusé",
+      "reverted": "Retour au modèle précédent"
     }
   },
   "AuditDetails": {
@@ -1174,7 +1192,8 @@
     "lowered": "Fonctionnalités retirées",
     "sale": "Promotion",
     "code": "Code",
-    "records": "Ventes affichées"
+    "records": "Ventes affichées",
+    "templateApproval": "Examen des modèles"
   },
   "AdminActivity": {
     "title": "Historique d'activité",
@@ -1215,7 +1234,10 @@
     "testEmailLog": "Aucune clé e-mail n'est définie : les e-mails sont écrits dans les logs Convex au lieu d'être envoyés.",
     "testEmailButton": "Envoyer un e-mail de test",
     "testEmailSent": "E-mail de test envoyé à {to}. Il peut mettre une minute à arriver.",
-    "testEmailLogged": "E-mail de test écrit dans les logs Convex (mode log)."
+    "testEmailLogged": "E-mail de test écrit dans les logs Convex (mode log).",
+    "templatesTitle": "Modèles de boutique",
+    "templatesLabel": "Examiner les changements de modèle",
+    "templatesHelp": "Le changement de modèle d’une boutique en ligne attend l’accord d’un administrateur. Le premier modèle d’une nouvelle boutique est toujours immédiat."
   },
   "Announcement": {
     "label": "Annonce de Vano"
@@ -2291,6 +2313,11 @@
         "suspended": "Votre accès à {shop} a été suspendu.",
         "reactivated": "Votre accès à {shop} est rétabli.",
         "removed": "Vous avez été retiré de l'équipe de {shop}."
+      },
+      "templateRequest": {
+        "submitted": "{shopName} demande à passer à {template}",
+        "approved": "Votre boutique utilise maintenant le modèle {template}",
+        "rejected": "Votre passage à {template} n’a pas été accepté : {reason}"
       }
     },
     "actions": {
@@ -3541,6 +3568,24 @@
       "button": "Garder mon forfait",
       "changedMind": "Vous avez changé d'avis ? Appuyez sur Garder mon forfait avant le {date} et rien ne change.",
       "timeZone": "Les dates sont à l'heure de Nairobi (EAT)."
+    },
+    "templateDecision": {
+      "approved": {
+        "subject": "{template} est en ligne sur {shop}",
+        "preheader": "Votre nouveau modèle est en ligne.",
+        "heading": "Votre nouveau modèle est en ligne",
+        "body": "Nous avons accepté votre demande : {shop} utilise maintenant le modèle {template}. Tout ce que vous avez enregistré est toujours là.",
+        "note": "Vous pouvez revenir à votre modèle précédent pendant {days} jours, depuis l’apparence de la boutique."
+      },
+      "rejected": {
+        "subject": "Votre demande de modèle pour {shop}",
+        "preheader": "Votre boutique garde son apparence actuelle.",
+        "heading": "Nous n’avons pas accepté le changement",
+        "body": "Nous n’avons pas accepté le passage de {shop} au modèle {template}. Votre boutique garde son apparence actuelle.",
+        "note": "Vous pouvez envoyer une nouvelle demande depuis l’apparence de la boutique."
+      },
+      "reason": "Motif : {reason}",
+      "button": "Ouvrir l’apparence"
     }
   },
   "TeamRoles": {
@@ -3762,6 +3807,13 @@
         "reactivated": "a réactivé {target}",
         "removed": "a retiré {target} de l'équipe",
         "left": "a quitté l'équipe"
+      },
+      "template": {
+        "requested": "a demandé à changer de modèle",
+        "requestCancelled": "a annulé la demande de modèle",
+        "switched": "a changé de modèle",
+        "requestRejected": "a eu une demande de modèle refusée",
+        "reverted": "est revenu au modèle précédent"
       }
     }
   },
@@ -3784,5 +3836,68 @@
     "create": "Créer ma boutique",
     "previewNote": "Aperçu du modèle {name}, avec une boutique d’exemple. Rien ici n’est à vendre.",
     "pictureLabel": "La page d’accueil du modèle {name}"
+  },
+  "TemplateRequests": {
+    "switchBody": "Vano examine les changements de modèle. Votre boutique garde son apparence actuelle jusqu’à l’approbation.",
+    "submit": "Envoyer pour examen",
+    "submitted": "Envoyé à Vano pour examen.",
+    "notAllowed": "Seul le propriétaire ou un gérant peut demander à changer de modèle.",
+    "onePending": "Un changement attend déjà d’être examiné. Annulez-le pour en demander un autre.",
+    "needsPlan": "Votre formule n’inclut pas ce modèle.",
+    "pendingTitle": "En attente d’examen",
+    "pendingBody": "Vous avez demandé à passer à {name} le {date}. Votre boutique garde son apparence actuelle en attendant.",
+    "cancel": "Annuler la demande",
+    "cancelled": "Demande annulée.",
+    "rejectedTitle": "Le passage à {name} n’a pas été accepté",
+    "rejectedReason": "Motif : {reason}",
+    "revertBody": "Votre nouveau modèle est en ligne. Vous pouvez revenir à {name} jusqu’au {date}.",
+    "revert": "Revenir à {name}",
+    "revertTitle": "Revenir à {name} ?",
+    "revertConfirm": "Votre boutique revient tout de suite en arrière. Tout ce que vous avez enregistré est conservé. Changer à nouveau demandera un nouvel examen.",
+    "reverted": "Votre modèle précédent est de retour."
+  },
+  "AdminTemplateRequests": {
+    "title": "Demandes de modèle",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts",
+    "askedOn": "Demandé le",
+    "search": "Rechercher des demandes de modèle",
+    "searchPlaceholder": "Nom ou lien de la boutique",
+    "detailsTitle": "Demande de modèle",
+    "shop": "Boutique",
+    "change": "Changement",
+    "emptyTitle": "Aucune demande de modèle",
+    "emptyBody": "Les demandes de changement de modèle des boutiques en ligne apparaissent ici.",
+    "notFoundTitle": "Demande introuvable",
+    "notFoundBody": "Elle a peut-être été supprimée avec sa boutique.",
+    "asked": "Demandé le",
+    "askedBy": "Demandé par",
+    "decided": "Décidé le",
+    "decidedBy": "Décidé par",
+    "rejectReason": "Motif du refus",
+    "reverted": "Annulé par la boutique",
+    "planMissing": "La formule de la boutique n’inclut plus ce modèle : impossible d’approuver.",
+    "suspended": "Cette boutique est suspendue : impossible d’approuver.",
+    "ownShop": "Vous ne pouvez pas décider d’une demande pour votre propre boutique.",
+    "preview": "Aperçu",
+    "previewBody": "Ce que les visiteurs verront après approbation. Les emplacements non remplis affichent les contenus de repli du modèle.",
+    "previewSample": "Des produits d’exemple complètent l’aperçu : cette boutique en a moins de deux visibles.",
+    "previewLabel": "Aperçu avec {name}",
+    "liveShop": "Boutique en ligne",
+    "owner": "Propriétaire",
+    "openShop": "Ouvrir la fiche boutique",
+    "pastRequests": "Demandes précédentes",
+    "noPastRequests": "Aucune autre demande.",
+    "approve": "Approuver",
+    "approving": "Approbation…",
+    "approved": "Approuvé. Le modèle est en ligne.",
+    "approveTitle": "Approuver ce changement ?",
+    "approveBody": "La boutique passe tout de suite au nouveau modèle. Le vendeur peut revenir en arrière pendant 7 jours.",
+    "reject": "Refuser",
+    "rejecting": "Refus…",
+    "rejected": "Demande refusée.",
+    "rejectTitle": "Refuser ce changement ?",
+    "rejectBody": "La boutique garde son apparence actuelle. Le vendeur lit votre motif.",
+    "rejectPlaceholder": "Dites au vendeur quoi changer"
   }
 }

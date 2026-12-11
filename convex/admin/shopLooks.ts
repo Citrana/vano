@@ -17,6 +17,7 @@ import type { StoredLook } from "../lib/looks/validators";
 import { notify } from "../lib/notify";
 import { deleteFilesNotIn } from "../lib/seller";
 
+import { closeReverts } from "../lib/templates/requestStore";
 /**
  * Admin view of a shop's look and the safe reset (CLAUDE.md "Shop looks"):
  * if a banner photo or text is inappropriate, an admin with
@@ -128,6 +129,9 @@ export const reset = adminMutation({
       announcementLive: scope === "profile" ? row.announcementLive : false,
       decorationLive: scope === "banner" ? row.decorationLive : false,
     });
+
+    // A reset to the free look also ends any revert of an approved template.
+    if (scope === "all") await closeReverts(ctx, shopId);
 
     await logAdminAction(ctx, {
       actor: ctx.user,

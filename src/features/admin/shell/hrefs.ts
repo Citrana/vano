@@ -9,6 +9,7 @@ export const adminHref = {
   shop: openIn("/admin/shops"),
   role: openIn("/admin/roles"),
   changeRequest: openIn("/admin/change-requests"),
+  templateRequest: openIn("/admin/template-requests"),
   product: openIn("/admin/products"),
   payment: openIn("/admin/payments"),
 }

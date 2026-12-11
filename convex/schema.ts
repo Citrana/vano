@@ -2,6 +2,7 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { socialsValidator } from "./lib/shopInfo";
+import { templateIdValidator } from "./lib/templates/registry";
 import { auditActionValidator, auditDetailsValidator, auditTargetTypeValidator } from "./lib/audit";
 import { audienceValidator, categoryValidator, conditionValidator, languageValidator } from "./lib/catalog";
 import {
@@ -138,6 +139,8 @@ export default defineSchema({
     .index("by_actorId_and_action", ["actorId", "action"]),
 
   shops: defineTable({
+    /** Set on creation, cleared by the first publish: that template needs no review. */
+    firstTemplateOpen: v.optional(v.boolean()),
     ownerId: v.id("users"),
     name: v.string(),
     slug: v.string(),
@@ -422,9 +425,36 @@ export default defineSchema({
     .index("by_shopId_and_at", ["shopId", "at"])
     .index("by_at", ["at"]),
 
+  /**
+   * Template switches of live shops, approved by Vano admins (CLAUDE.md
+   * "Shop templates"). One pending per shop. `revertUntil` is set on approval
+   * and cleared when the window ends (templateRequests.endRevert).
+   */
+  templateRequests: defineTable({
+    shopId: v.id("shops"),
+    requesterId: v.id("users"),
+    fromTemplate: templateIdValidator,
+    toTemplate: templateIdValidator,
+    status: changeStatusValidator,
+    decidedById: v.optional(v.id("users")),
+    decidedAt: v.optional(v.number()),
+    decisionReason: v.optional(v.string()),
+    addedSections: v.optional(v.boolean()),
+    revertUntil: v.optional(v.number()),
+    revertedAt: v.optional(v.number()),
+    shopName: v.string(),
+    searchText: v.string(),
+  })
+    .index("by_shopId", ["shopId"])
+    .index("by_shopId_and_status", ["shopId", "status"])
+    .index("by_status", ["status"])
+    .searchIndex("search_text", { searchField: "searchText", filterFields: ["status"] }),
+
   /** Platform settings: a single document (see convex/lib/settings.ts). */
   platformSettings: defineTable({
     signupEnabled: v.boolean(),
+    /** Template switches need an admin's approval (missing = on). */
+    templateApproval: v.optional(v.boolean()),
     announcement: v.optional(v.object({ en: v.string(), fr: v.string() })),
   }),
 

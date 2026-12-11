@@ -27,6 +27,7 @@ describe("admin.settings", () => {
       signupEnabled: true,
       announcementEn: "",
       announcementFr: "",
+      templateApproval: true,
     });
   });
 
@@ -43,6 +44,7 @@ describe("admin.settings", () => {
       signupEnabled: false,
       announcementEn: "",
       announcementFr: "",
+      templateApproval: true,
     });
     expect((await audit(t)).map((a) => a.details)).toEqual([
       { signupEnabled: true, announcement: "set" },

@@ -9,6 +9,7 @@ export function settingsSchema(tv: TV) {
   return z
     .object({
       signupEnabled: z.boolean(),
+      templateApproval: z.boolean(),
       announcementEn: z.string().max(ANNOUNCEMENT_MAX, tv("tooLong", { max: ANNOUNCEMENT_MAX })),
       announcementFr: z.string().max(ANNOUNCEMENT_MAX, tv("tooLong", { max: ANNOUNCEMENT_MAX })),
     })

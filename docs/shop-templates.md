@@ -155,7 +155,7 @@ A new feature goes into the model or a shared block, so every template gets it.
 - The picker's tiles show each template's home page on its sample shop (`TemplateCardPreview`), not the seller's.
 - The switch preview and onboarding show the seller's shop, with **examples in the hero places not filled yet** (`withExampleHero`): hero cards titled "Your … card", one example slide for a slider. A note says so. They're never saved or shown to customers; the editor's main preview shows only what's real. Both link to the full preview (`/templates/<id>`, new tab).
 
-- Switching template (`withTemplate`) changes the draft only and deletes nothing.
+- Switching template (`withTemplate`) deletes nothing. Without a review it changes the draft only.
   - Settings the new template doesn't use are kept but hidden, and come back on switch back.
   - Slide photos stay claimed: `lookImageIds` includes them.
 - The editor shows a preview of the shop in the new template before confirming (`TemplatesSection`).
@@ -168,6 +168,21 @@ A new feature goes into the model or a shared block, so every template gets it.
 - Onboarding: after the shop is created, `/onboarding/template` offers the picker with a live preview.
   - Continue saves and publishes; a template the plan lacks is saved as a draft.
   - Skip keeps Classic.
+
+## Review of switches
+
+Switching the template of a live shop is a request a Vano admin approves (`convex/templateRequests.ts`, `convex/admin/templateRequests.ts`, `/admin/template-requests`).
+
+- **Instant** (rule: `needsTemplateReview`):
+  - a new shop until its first publish (`shops.firstTemplateOpen`, set by `shops.create`; shops from before have none);
+  - while the admin setting "Review template switches" is off (`platformSettings.templateApproval`, on by default);
+  - going to Classic without `allTemplates`, since visitors already see Classic.
+- **Request:** from the editor's switch preview. The shop is unchanged and shows "Pending review". One pending per shop, cancellable. Only the owner and Managers (`ownShop.manage`). Meanwhile `saveDraft` and `publish` keep the live template; other edits publish as usual.
+- **Approve:** the published look and the draft switch at once. Refused for your own shop, a suspended shop or a plan without the template.
+- **Reject:** a reason is required and shown to the seller.
+- **Revert:** the shop can go back for `TEMPLATE_REVERT_DAYS` (7) while the approved template is still live. Sections the switch added are removed unless the seller arranged them since. An admin "reset all" ends the window.
+- **Template content** (slides, hero cards, highlights, spotlight) is filled after approval and isn't reviewed; the fallbacks show until then. A shop live without hero cards can still publish other changes.
+- The owner and Managers get a notification, the owner an email; every step is in the shop's activity history and the admin audit log.
 
 ## Tech stack
 

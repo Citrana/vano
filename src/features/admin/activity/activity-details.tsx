@@ -17,7 +17,7 @@ export type ActivityEntry = NonNullable<FunctionReturnType<typeof api.admin.audi
 /** Detail keys written by the audit log (see AuditDetails in messages). */
 const DETAIL_KEYS = [
   "permissions", "added", "removed", "renamedFrom", "from", "to", "owner", "products", "force",
-  "plan", "previousPlan", "days", "reason", "periodEnd", "previousEnd", "amount", "provider", "reference", "shop",
+  "plan", "previousPlan", "days", "reason", "templateApproval", "periodEnd", "previousEnd", "amount", "provider", "reference", "shop",
   "requestId", "field", "newValue", "flags", "cooldownOverridden", "scope", "bannerText", "bannerPhoto", "promoHeadline", "decoration",
   "feature", "value", "endsAt", "fromVersion", "toVersion", "lowered", "sale", "code", "records",
 ] as const

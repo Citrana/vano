@@ -1,3 +1,4 @@
+import { templateIdValidator } from "../lib/templates/registry";
 import { v, type Infer } from "convex/values";
 import { protectedFieldValidator } from "../lib/changeRequests";
 import type { Permission } from "../lib/permissions";
@@ -57,6 +58,25 @@ const paymentFailed = v.object({
   type: v.literal("payment.failed"),
   paymentId: v.id("payments"),
   plan: planIdValidator,
+});
+
+/** Template switch requests (CLAUDE.md "Shop templates"): to admins, then the decision to the shop. */
+const templateRequestSubmitted = v.object({
+  type: v.literal("templateRequest.submitted"),
+  requestId: v.id("templateRequests"),
+  shopName: v.string(),
+  template: templateIdValidator,
+});
+const templateRequestApproved = v.object({
+  type: v.literal("templateRequest.approved"),
+  requestId: v.id("templateRequests"),
+  template: templateIdValidator,
+});
+const templateRequestRejected = v.object({
+  type: v.literal("templateRequest.rejected"),
+  requestId: v.id("templateRequests"),
+  template: templateIdValidator,
+  reason: v.string(),
 });
 
 /** To billing admins. `amount` is a display label ("299.00 KES"). */
@@ -175,6 +195,9 @@ export const notificationDataValidator = v.union(
   changeRequestFlagged,
   changeRequestApproved,
   changeRequestRejected,
+  templateRequestSubmitted,
+  templateRequestApproved,
+  templateRequestRejected,
   paymentFailed,
   adminPaymentFailed,
   planActivated,
@@ -217,6 +240,9 @@ export const NOTIFICATION_TYPES: Record<NotificationType, TypeInfo> = {
   "changeRequest.flagged": { category: "changeRequests", audience: "changeRequests.view" },
   "changeRequest.approved": { category: "changeRequests", audience: "user" },
   "changeRequest.rejected": { category: "changeRequests", audience: "user" },
+  "templateRequest.submitted": { category: "changeRequests", audience: "templateRequests.view" },
+  "templateRequest.approved": { category: "changeRequests", audience: "user", shopPermission: "ownShop.manage" },
+  "templateRequest.rejected": { category: "changeRequests", audience: "user", shopPermission: "ownShop.manage" },
   "payment.failed": { category: "billing", audience: "user" },
   "admin.paymentFailed": { category: "billing", audience: "billing.view" },
   "plan.activated": { category: "billing", audience: "user" },
@@ -251,6 +277,11 @@ export function notificationHref(data: NotificationData): string {
     case "changeRequest.approved":
     case "changeRequest.rejected":
       return "/dashboard/settings";
+    case "templateRequest.submitted":
+      return `/admin/template-requests?${new URLSearchParams({ open: data.requestId })}`;
+    case "templateRequest.approved":
+    case "templateRequest.rejected":
+      return "/dashboard/look?section=templates";
     case "admin.paymentFailed":
       return `/admin/payments?${new URLSearchParams({ status: "failed", search: data.shopName, open: data.paymentId })}`;
     case "admin.endingSoon":

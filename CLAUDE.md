@@ -642,6 +642,15 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   list keep the template's shadows.
 - Switching (`withTemplate`) never deletes data: unused settings are kept
   and come back; the editor previews the new template before confirming.
+- **Switching a live shop is a request an admin approves**
+  (docs/shop-templates.md "Review of switches"; `templateRequests.ts`,
+  `admin/templateRequests.ts`, permission `templateRequests.view` /
+  `.decide`, never on your own shop). One rule, `needsTemplateReview`
+  (`lib/templates/requests.ts`): instant for a new shop's first publish
+  (`shops.firstTemplateOpen`), with the admin setting off, or to Classic
+  without `allTemplates`. Only `ownShop.manage` submits, cancels or
+  reverts (7 days). `saveDraft` / `publish` keep the live template while a
+  switch needs review: never write a published template any other way.
   Onboarding has a "Choose a template" step (`/onboarding/template`).
 - Plans: Classic on every plan; the others (with their slides and
   highlights) need `allTemplates` (`shopLooks.publish` →

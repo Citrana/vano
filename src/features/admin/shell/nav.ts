@@ -3,6 +3,7 @@ import {
   FilePenLineIcon,
   HistoryIcon,
   LayoutDashboardIcon,
+  LayoutTemplateIcon,
   ListChecksIcon,
   PackageIcon,
   ReceiptIcon,
@@ -27,6 +28,7 @@ export type AdminNavKey =
   | "users"
   | "shops"
   | "changeRequests"
+  | "templateRequests"
   | "products"
   | "subscriptions"
   | "payments"
@@ -36,7 +38,7 @@ export type AdminNavKey =
   | "settings"
 
 /** Live counts that can badge a sidebar item (`admin.attention.counts`). */
-export type AdminNavAttention = "pendingChangeRequests" | "failedPayments"
+export type AdminNavAttention = "pendingChangeRequests" | "pendingTemplateRequests" | "failedPayments"
 
 export type AdminNavItem = NavItem<AdminNavKey, never, AdminNavAttention> & { permission: Permission }
 
@@ -48,6 +50,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { key: "users", href: "/admin/users", icon: UsersIcon, permission: "users.view", ready: true },
   { key: "shops", href: "/admin/shops", icon: StoreIcon, permission: "shops.view", ready: true },
   { key: "changeRequests", href: "/admin/change-requests", icon: FilePenLineIcon, permission: "changeRequests.view", ready: true, badge: "pendingChangeRequests" },
+  { key: "templateRequests", href: "/admin/template-requests", icon: LayoutTemplateIcon, permission: "templateRequests.view", ready: true, badge: "pendingTemplateRequests" },
   { key: "products", href: "/admin/products", icon: PackageIcon, permission: "products.view", ready: true },
   { key: "subscriptions", href: "/admin/subscriptions", icon: CreditCardIcon, permission: "billing.view", ready: true },
   { key: "payments", href: "/admin/payments", icon: ReceiptIcon, permission: "billing.view", ready: true, badge: "failedPayments" },

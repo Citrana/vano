@@ -182,7 +182,12 @@ export const create = accountMutation({
     if (await findShopByOwner(ctx, ctx.user._id)) fail("SHOP_EXISTS");
     const input = cleanShopInput(args);
     if ((await slugHolder(ctx, input.slug)) !== null) fail("SLUG_TAKEN");
-    const shopId = await ctx.db.insert("shops", { ...input, ownerId: ctx.user._id });
+    const shopId = await ctx.db.insert("shops", {
+      ...input,
+      ownerId: ctx.user._id,
+      // Its first template needs no review (CLAUDE.md "Shop templates").
+      firstTemplateOpen: true,
+    });
     const shop = (await ctx.db.get("shops", shopId))!;
     if (input.logoId) await claimImages(ctx, shop, [input.logoId]);
     // The seller screens switch to the new shop.
