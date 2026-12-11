@@ -32,6 +32,7 @@ short version of the rules.
 | Slides rules (validator, limits, `cleanSlides`, `slideHref`) | `convex/lib/looks/slides.ts` |
 | Highlights rules | `convex/lib/looks/highlights.ts` |
 | Spotlight rules (one product + title) | `convex/lib/looks/spotlight.ts` |
+| Home card rules (`promoBanners`: tiles, banners, small cards) | `convex/lib/looks/promoBanners.ts` |
 | Hero card rules (`cleanHeroCards`, complete, "Starts from") | `convex/lib/looks/heroCards.ts` |
 | Offers as tiles (public) | `convex/lib/sales/offers.ts` (`offerTiles`, in `public.shopBySlug`) |
 | What visitors see (plan fallback to Classic) | `shownLook` in `convex/lib/looks/clean.ts` |
@@ -56,6 +57,7 @@ Every template has one entry in `TEMPLATES` (`convex/lib/templates/registry.ts`)
 | `hero` | `"banner"`: the look's banner. `"slider"`: up to `maxSlides` slides; with none, the look's banner shows. `"cards"`: three cards the seller fills (`heroCards`); until all three are filled, the look's banner shows. |
 | `maxSlides` | At most `SLIDES_MAX` (3). Must be 0 unless the hero is `"slider"`. |
 | `highlights` | The template has a trust strip under the hero. |
+| `cardSummary` | Optional: the cards show the start of the description; `public.shopBySlug` sends it (`summary`) only then. |
 | `colors` | `"full"`: accent and background. `"accent"`: accent only; the template keeps its own background. |
 | `base` | The template's own palette and button style (accent, background, card, radius, button shape), used instead of the preset's. `null` means the preset's, as in Classic. |
 | `layouts` | The product layouts the seller can pick. Empty means the template's own grid, and the layout option is hidden. |
@@ -118,7 +120,7 @@ A new feature goes into the model or a shared block, so every template gets it.
 
 ## Scope
 
-- Templates rebuild the shop's **home page and product page**, plus the pages their declaration lists in `pages` (only by the product owner's decision: Metro and Aura have Shop, About and Contact).
+- Templates rebuild the shop's **home page and product page**, plus the pages their declaration lists in `pages` (only by the product owner's decision: Metro, Aura and Ember have Shop, About and Contact).
 - Ignore everything else in the reference: About, Contact, Blog / Journal / News, FAQ, Testimonials, Newsletter, Instagram feeds, Lookbooks, Store locator, Login / account, Wishlist, Compare, Cart, Checkout, Payment, Search results pages, Policies, and any extra page.
   - Create no routes, menu items or data for them.
 - Contact and About information comes from Shop settings ("About and contact"): no new fields, and no contact form (social media and contact details instead).
@@ -324,3 +326,63 @@ side with the original running locally, at 375 and 1440px.
 - **Replaced**: its offer bar by the Promo bar; "Best Selling" by Featured (Vano doesn't rank sales); its fixed specifications by the seller's highlights; Twitter and LinkedIn by Instagram, TikTok, Facebook and WhatsApp.
 - **Added**, in its style (it had none): Offers and Back in stock sections, filters, About and Contact pages, card badges.
 - **Readability**: the accent is one step darker than its indigo, and pale-on-pale texts are darkened to be read.
+
+### Ember (`ember`)
+
+Rebuilt from an MIT-licensed HTML template (its third home page, side-filter shop page,
+product, about and contact pages). Its name, logo, demo text, photos and code are never
+used. Compared with the original in headless Chrome at 375, 768, 1280 and 1440px.
+
+- **Tokens**: the look's accent (`--primary`, default `#d33a00`, the original's
+  `#ff4500` one step darker so white text passes contrast); the original's neutrals in
+  `globals.css` (`--ember-soft`, `-faint`, `-line`, `-grey`, `-ink`); Open Sans; a
+  1140px column; 30px gutters.
+- **Header**: shop mark (logo, else name), round search with live results, WhatsApp and
+  Share; then the square menu button (side sheet: pages and categories), the uppercase
+  menu and the home icon. White over the slider when every item is a seller's slide;
+  otherwise solid.
+- **Home**, in the seller's order (the Shop page keeps "All products"):
+  - Slider (`heroItems`): slides with tag, title, line, "Starting At" (the real lowest
+    price of what the button opens) and button; upright bar dots; autoplay with a pause
+    button, off with reduced motion. No items = a plain accent band.
+  - `categoryTiles`: three tiles. Untouched, the biggest categories with a photo (hidden
+    under two). The seller may set each tile's photo, title and link; what's left empty
+    stays automatic, and automatic tiles skip categories already linked (`emberTiles`).
+  - `banners`: the square banner beside two small cards and the wide banner. The small
+    cards are the seller's (photo, title, link), else products (Featured, then newest).
+    Hidden until one of the four has a photo (`emberCards`).
+  - Home cards are the `promoBanners` facet, edited in the "Home cards" tab. Any number may
+    open the same category; a "sale" link opens all products while no sale runs.
+  - "Recent Products" (`newArrivals`), "Featured Products" (`featured`, category tabs and
+    "Load More"), "Special Offers" (`sale`), "Back in Stock" (off by default), category
+    sections as small cards (4).
+  - `productColumns`: On Offer / Just In / Last Pieces; an empty column is hidden.
+  - Black footer: contact and social, Shop pages, categories, About the shop, copyright.
+- **Shop** (`/shop`): boxed, collapsible filters (category, price min / max, colour, size,
+  and condition / for / sale / new when used; a "Filters" sheet on phones), results box
+  with removable filters, Grid / List, Show, sort, round page numbers.
+- **Product**: breadcrumb, gallery with thumbnails below, name, `OrderPanel` (labels and
+  short text under the price, its `afterPrice` slot), Description / Shop info tabs,
+  "You may also like" (same category, 4).
+- **About**: one card, "Welcome to {shop}", description, hours and delivery, "Shop Now".
+- **Contact**: boxes for WhatsApp, the city on Google Maps and opening hours, then
+  delivery areas and social links. Only what's filled; no map frame or form.
+- **Editor options**: Colours (accent), Buttons (order wording), Banner, Slides, Home cards,
+  Profile (logo tips), Event banners, Sections. No highlights or spotlight.
+
+**Photos**: product photos stay whole on a grey tile; slides, category tiles and the
+banners are cropped to fill (the seller picks the focus point).
+
+**Exceptions kept to match the original** (to be confirmed by the product owner):
+the soft shadows on cards, filter boxes, the results box and the inner-page boxes.
+
+**Differences from the original**:
+- **Removed**: cart, quantity, wishlist, quick view, price-drop email, accounts, language
+  and currency menus, ratings and reviews, tags, stock counts, product policy, shipping
+  and manufacturer filters, best-selling and rating sorts, brand slider, team,
+  testimonials, map, contact form, newsletter, payment icons, countdown to a fixed date.
+- **Real data only**: "Best Selling" is Featured; "Special / Weekly / Flash" are
+  On Offer / Just In / Last Pieces; the second category row is the seller's category
+  sections.
+- **Added**: Offers and Back in stock sections, card badges, the Promo bar, a dark shade
+  behind the slide text, a pause button, a hidden page title.

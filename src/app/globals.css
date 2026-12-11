@@ -57,6 +57,12 @@
   --color-aura-spec-1: var(--aura-spec-1);
   --color-aura-spec-2: var(--aura-spec-2);
   --color-aura-spec-3: var(--aura-spec-3);
+  /* Ember template (docs/shop-templates.md): the original design's fixed neutrals. */
+  --color-ember-soft: var(--ember-soft);
+  --color-ember-faint: var(--ember-faint);
+  --color-ember-line: var(--ember-line);
+  --color-ember-grey: var(--ember-grey);
+  --color-ember-ink: var(--ember-ink);
   /*
    * One radius scale (12px base): sm 6px tags/badges, md 10px buttons and
    * inputs, lg 12px tiles and inner panels, xl 16px cards. 2xl/3xl are
@@ -102,6 +108,20 @@
   @keyframes aura-marquee {
     to {
       translate: -50% 0;
+    }
+  }
+
+  /* Ember's slide texts come in from the left (docs/shop-templates.md "Ember"); `motion-safe:` only. */
+  --animate-ember-in: ember-in 0.8s ease-out both;
+
+  @keyframes ember-in {
+    from {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
     }
   }
 
@@ -180,6 +200,12 @@
   --metro-light: #6d6d6d;
   --metro-placeholder: #c4c4c4;
   /* Aura's fixed neutrals and accents (the original template's). */
+  /* Ember's fixed neutrals (the original design's; the greys one step darker to read). */
+  --ember-soft: #f5f5f5;
+  --ember-faint: #fbfbfb;
+  --ember-line: #f1f1f1;
+  --ember-grey: #6f6f6f;
+  --ember-ink: #333333;
   --aura-tile: #f5f5f5;
   --aura-spec-1: #05df72;
   --aura-spec-2: #ff8904;

@@ -2,6 +2,8 @@
 
 import { createContext, useContext, type ComponentProps, type ComponentType, type ReactNode } from "react"
 import type { ProductLayout, SectionId } from "../../../convex/lib/looks/sections"
+import type { Currency } from "../../../convex/lib/money"
+import type { GridItem } from "./product-grid"
 import { ProductCard } from "./product-card"
 import { productListClasses, type GridColumns } from "./product-layout"
 
@@ -38,7 +40,11 @@ export type ShopSkin = {
   limit?: (id: SectionId) => number | undefined
   /** The template's own section heading; missing = the title with `heading`'s classes. */
   Heading?: ComponentType<SectionHeadingProps>
+  /** Sections the template lists its own way (tabs, small cards); missing = `ProductList`. */
+  lists?: Partial<Record<SectionId, ComponentType<SectionListProps>>>
 }
+
+export type SectionListProps = { products: GridItem[]; slug: string; currency: Currency }
 
 export type SectionHeadingProps = {
   id: SectionId

@@ -7,6 +7,7 @@ import Link from "next/link"
 import type { CSSProperties } from "react"
 import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
+import type { Category } from "../../../convex/lib/catalog"
 import { formatMoney, type Currency } from "../../../convex/lib/money"
 import type { PublicSale } from "../../../convex/lib/sales/active"
 import type { OrderLabel } from "../../../convex/lib/looks/buttonDesigns"
@@ -86,6 +87,9 @@ export function ProductCard({
   condition?: "new" | "thrift" | null
   /** The seller's product code, only for the WhatsApp message. */
   productCode?: string | null
+  /** The product's category and the start of its description: some templates' cards show them. */
+  category?: Category
+  summary?: string | null
 }) {
   const t = useTranslations("Public")
   const locale = useLocale()

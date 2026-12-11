@@ -144,6 +144,9 @@ export function SectionsSection({
         return templateDeclaration(editor.draft).pages.includes("shop") ? tt("allHint") : t("hints.all")
       case "promoTiles":
       case "spotlight":
+      case "categoryTiles":
+      case "banners":
+      case "productColumns":
         return tt(`${entry.id}Hint`)
     }
   }

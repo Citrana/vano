@@ -22,6 +22,7 @@ import type { BannerFacet, ButtonShape, ButtonsFacet, PresetId, StoredLook } fro
 import type { Highlight } from "./highlights";
 import type { SlideTarget } from "./slides";
 import { HERO_CARD_SLOTS, heroCardsComplete, type HeroCardSlot, type HeroCardsFacet } from "./heroCards";
+import { isTileSlot, PROMO_BANNER_SLOTS, type PromoBannerSlot } from "./promoBanners";
 import { TEMPLATES, templateOf, type TemplateId } from "../templates/registry";
 
 /**
@@ -187,6 +188,16 @@ export type ResolvedHeroCard<Img> = {
   target: SlideTarget;
 };
 
+/** A home card, ready to draw (promoBanners.ts). `Img` as in `ResolvedSlide`; a tile may leave the photo and link automatic. */
+export type ResolvedPromoBanner<Img> = {
+  slot: PromoBannerSlot;
+  image: Img | null;
+  focusX: number;
+  focusY: number;
+  title: string | null;
+  target: SlideTarget | null;
+};
+
 export type ResolvedLook<Img> = {
   /** The page's template (CLAUDE.md "Shop templates"); "classic" = today's page. */
   template: TemplateId;
@@ -194,6 +205,8 @@ export type ResolvedLook<Img> = {
   slides: ResolvedSlide<Img>[];
   /** The three hero cards, only for a template that has them and once all are filled; else empty. */
   heroCards: ResolvedHeroCard<Img>[];
+  /** The seller's home cards, only for a template with a `banners` section; else empty. */
+  promoBanners: ResolvedPromoBanner<Img>[];
   /** The trust strip, only for a template that has one; else empty. */
   highlights: Highlight[];
   /**
@@ -455,6 +468,14 @@ export function resolveLook(look: StoredLook): ResolvedLook<string> {
           }))
         : [],
     heroCards: template.hero === "cards" ? resolveHeroCards(look.overrides.heroCards) : [],
+    promoBanners: template.sectionIds.includes("banners")
+      ? PROMO_BANNER_SLOTS.flatMap((slot) => {
+          const banner = look.overrides.promoBanners?.[slot];
+          return banner
+            ? [{ slot, image: (banner.imageId as string | undefined) ?? null, focusX: banner.focusX, focusY: banner.focusY, title: banner.title ?? null, target: banner.target ?? null }]
+            : [];
+        })
+      : [],
     highlights: template.highlights ? (look.overrides.highlights ?? []) : [],
     spotlight:
       template.sectionIds.includes("spotlight") && look.overrides.spotlight
@@ -475,7 +496,7 @@ export function resolveLook(look: StoredLook): ResolvedLook<string> {
 
 /**
  * Swaps the photo references (storage id → URL): the banner photos, the hero
- * slides and the hero cards. A missing URL hides the banner / drops the slide
+ * slides, the hero cards and the promo banners. A missing URL hides the banner / drops the slide
  * (or, for cards, the whole card hero).
  */
 export function mapBannerImage<A, B>(look: ResolvedLook<A>, toB: (a: A) => B | null): ResolvedLook<B> {
@@ -488,12 +509,17 @@ export function mapBannerImage<A, B>(look: ResolvedLook<A>, toB: (a: A) => B | n
     const image = toB(card.image);
     return image === null ? [] : [{ ...card, image }];
   });
+  // A tile without its photo falls back to an automatic one; other cards need theirs.
+  const promoBanners = look.promoBanners.flatMap((banner) => {
+    const image = banner.image === null ? null : toB(banner.image);
+    return image === null && !isTileSlot(banner.slot) ? [] : [{ ...banner, image }];
+  });
   const mapBanner = (banner: ResolvedBanner<A>): ResolvedBanner<B> => {
     if (banner.kind !== "photo") return banner;
     const image = toB(banner.image);
     return image === null ? { kind: "none" } : { ...banner, image };
   };
-  return { ...look, slides, heroCards: heroCards.length === look.heroCards.length ? heroCards : [], banner: mapBanner(look.banner), coveredBanner: look.coveredBanner && mapBanner(look.coveredBanner) };
+  return { ...look, slides, promoBanners, heroCards: heroCards.length === look.heroCards.length ? heroCards : [], banner: mapBanner(look.banner), coveredBanner: look.coveredBanner && mapBanner(look.coveredBanner) };
 }
 
 /** The CSS variables a look scope sets (semantic shadcn tokens + button radius). */

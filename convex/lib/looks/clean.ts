@@ -14,6 +14,7 @@ import { cleanHighlights } from "./highlights";
 import { cleanSlides } from "./slides";
 import { cleanSpotlight } from "./spotlight";
 import { cleanHeroCards, HERO_CARD_SLOTS } from "./heroCards";
+import { cleanPromoBanners, PROMO_BANNER_SLOTS } from "./promoBanners";
 
 /**
  * Value checks the validators can't express (CLAUDE.md "Shop looks").
@@ -109,7 +110,7 @@ function cleanBanner(banner: BannerFacet): BannerFacet | null {
 }
 
 export function cleanLook(look: StoredLook): StoredLook | null {
-  const { colors, buttons, banner, promo, profile, sections, announcement, slides, highlights, spotlight, heroCards } = look.overrides;
+  const { colors, buttons, banner, promo, profile, sections, announcement, slides, highlights, spotlight, heroCards, promoBanners } = look.overrides;
   const overrides: StoredLook["overrides"] = {};
   if (colors) {
     const accent = normalizeHex(colors.accent);
@@ -168,20 +169,26 @@ export function cleanLook(look: StoredLook): StoredLook | null {
     if (!cleaned) return null;
     if (Object.keys(cleaned).length > 0) overrides.heroCards = cleaned;
   }
+  if (promoBanners) {
+    const cleaned = cleanPromoBanners(promoBanners);
+    if (!cleaned) return null;
+    if (Object.keys(cleaned).length > 0) overrides.promoBanners = cleaned;
+  }
   // Classic is the default: not stored, so today's looks stay as they are.
   const template = look.template && look.template !== FREE_TEMPLATE ? { template: look.template } : {};
   return { v: 1, preset: look.preset, ...template, overrides };
 }
 
 /**
- * The photos a look uses: its banner photo, its hero slides' and hero
- * cards' photos (kept even while the template doesn't show them, so
+ * The photos a look uses: its banner photo, its hero slides', hero cards'
+ * and promo banners' photos (kept even while the template doesn't show them, so
  * switching back brings them back).
  */
 export function lookImageIds(look: StoredLook | undefined | null) {
   const banner = look?.overrides.banner;
   const cards = HERO_CARD_SLOTS.flatMap((slot) => look?.overrides.heroCards?.[slot]?.imageId ?? []);
-  return [...(banner?.kind === "photo" ? [banner.imageId] : []), ...(look?.overrides.slides ?? []).map((s) => s.imageId), ...cards];
+  const banners = PROMO_BANNER_SLOTS.flatMap((slot) => look?.overrides.promoBanners?.[slot]?.imageId ?? []);
+  return [...(banner?.kind === "photo" ? [banner.imageId] : []), ...(look?.overrides.slides ?? []).map((s) => s.imageId), ...cards, ...banners];
 }
 
 function canonical(value: unknown): unknown {
@@ -282,12 +289,13 @@ export function shownLook(published: StoredLook | null | undefined, flags: Shown
   if (sections) overrides.sections = flags.sectionsEntitled ? sections : freeSectionsOf(sections);
   if (announcement && flags.announcementShown) overrides.announcement = announcement;
   // CLAUDE.md "Shop templates": a template other than Classic, with its own
-  // parts (slides, highlights, spotlight, hero cards), only while the plan includes `allTemplates`;
+  // parts (slides, highlights, spotlight, hero cards, promo banners), only while the plan includes `allTemplates`;
   // otherwise Classic, and nothing saved is lost.
   delete overrides.slides;
   delete overrides.highlights;
   delete overrides.spotlight;
   delete overrides.heroCards;
+  delete overrides.promoBanners;
   const result: StoredLook = { v: 1, preset: look.preset, overrides };
   if (flags.templateEntitled && published.template && published.template !== FREE_TEMPLATE) {
     result.template = published.template;
@@ -295,6 +303,7 @@ export function shownLook(published: StoredLook | null | undefined, flags: Shown
     if (published.overrides.highlights) overrides.highlights = published.overrides.highlights;
     if (published.overrides.spotlight) overrides.spotlight = published.overrides.spotlight;
     if (published.overrides.heroCards) overrides.heroCards = published.overrides.heroCards;
+    if (published.overrides.promoBanners) overrides.promoBanners = published.overrides.promoBanners;
   }
   return result;
 }

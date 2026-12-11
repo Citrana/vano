@@ -29,6 +29,8 @@ export type GridItem = {
   audience?: Audience | null
   /** The seller's product code, only for the WhatsApp message. */
   code?: string | null
+  /** The start of the description, for templates whose cards show a line of it. */
+  summary?: string | null
 }
 
 /**
@@ -75,6 +77,8 @@ export function ProductList({
         isNew={p.isNew ?? false}
         condition={p.condition ?? null}
         productCode={p.code ?? null}
+        category={p.category}
+        summary={p.summary ?? null}
         highlight={highlight}
         size={classes.size}
       />

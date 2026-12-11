@@ -255,4 +255,65 @@ const AURA: SampleShop = {
   offers: [],
 }
 
-export const SAMPLE_SHOPS: Record<TemplateId, SampleShop> = { classic: CLASSIC, metro: METRO, aura: AURA }
+const emberLook: StoredLook = {
+  v: 1,
+  preset: "classic",
+  template: "ember",
+  overrides: {
+    slides: [
+      {
+        imageId: photoId(demoProduct("wax-print-shirt")!.photos[0]),
+        focusX: 50,
+        focusY: 30,
+        tag: "Update your wardrobe",
+        title: "20% off selected styles",
+        subtitle: "Find fresh pieces at friendly prices.",
+        button: { target: { kind: "sale" } },
+      },
+      {
+        imageId: photoId(demoProduct("kente-crop-top")!.photos[0]),
+        focusX: 50,
+        focusY: 30,
+        tag: "New in",
+        title: "Bold prints for the season",
+        button: { target: { kind: "category", category: "clothes" } },
+      },
+      {
+        imageId: photoId(demoProduct("leather-boots")!.photos[0]),
+        focusX: 50,
+        focusY: 55,
+        title: "Step out in style",
+        button: { target: { kind: "category", category: "shoes" } },
+      },
+    ],
+    promoBanners: {
+      square: { imageId: photoId(demoProduct("slip-dress")!.photos[0]), focusX: 50, focusY: 30, title: "Dresses and tops", target: { kind: "category", category: "clothes" } },
+      wide: { imageId: photoId(demoProduct("wide-brim-hat")!.photos[0]), focusX: 50, focusY: 25, title: "Finishing touches", target: { kind: "category", category: "accessories" } },
+    },
+    sections: TEMPLATES.ember.defaultSections,
+  },
+}
+
+const EMBER: SampleShop = {
+  ...COMMON,
+  name: "Zuri Wear",
+  description: "Everyday clothes, shoes and accessories, picked with care. Order on WhatsApp and we bring them to you.",
+  currency: "KES",
+  categories: ["clothes", "shoes", "accessories"],
+  look: resolveLook(emberLook),
+  products: [
+    demo("slip-dress", { featured: true, isNew: true }),
+    demo("printed-top", { salePercent: 20, featured: true, isNew: true }),
+    demo("white-sunglasses", { featured: true }),
+    demo("kente-shirt", { featured: true }),
+    demo("blue-heels", { salePercent: 20, featured: true }),
+    demo("wide-brim-hat", { fewLeft: true }),
+    demo("kente-crop-top", { featured: true }),
+    demo("wax-print-shirt", { featured: true }),
+    demo("leather-boots", { fewLeft: true, featured: true }),
+  ],
+  spotlight: null,
+  offers: [],
+}
+
+export const SAMPLE_SHOPS: Record<TemplateId, SampleShop> = { classic: CLASSIC, metro: METRO, aura: AURA, ember: EMBER }

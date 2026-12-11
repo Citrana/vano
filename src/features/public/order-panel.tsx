@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery } from "convex/react"
 import { useLocale, useTranslations } from "next-intl"
-import { useState, type CSSProperties } from "react"
+import { useState, type CSSProperties, type ReactNode } from "react"
 import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
 import type { Id } from "../../../convex/_generated/dataModel"
@@ -152,8 +152,11 @@ export function OrderPanel({
   product,
   label = "order",
   demo = false,
+  afterPrice,
 }: {
   slug: string
+  /** A template's own lines between the price and the size / colour choice. */
+  afterPrice?: ReactNode
   whatsappNumber?: string
   demo?: boolean
   /** The order button's wording, from the shop look (`Public.orderLabels.*`). */
@@ -246,6 +249,7 @@ export function OrderPanel({
         {applied ? null : <SaleTags sale={sale} />}
         {!applied && sale?.countdown ? <SaleCountdown endsAt={sale.endsAt} /> : null}
       </div>
+      {afterPrice}
       <SizeChips label={t("sizes")} options={product.sizes} value={size} onChange={setSize} />
       <ColorDots label={t("colors")} options={product.colors} value={color} onChange={setColor} />
       {codeField && !soldOut ? (

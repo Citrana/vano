@@ -3828,7 +3828,8 @@
     "descriptions": {
       "classic": "Votre bannière et votre photo de profil en haut, puis vos produits sur des cartes douces, aux couleurs de votre choix.",
       "metro": "Une mise en page de grand magasin : photos défilantes, menu des catégories et recherche, tuiles d’offres et carrousels de produits.",
-      "aura": "Une mise en page claire et arrondie : trois grandes cartes en haut, un ruban de catégories et des tuiles de produits gris clair."
+      "aura": "Une mise en page claire et arrondie : trois grandes cartes en haut, un ruban de catégories et des tuiles de produits gris clair.",
+      "ember": "Une mise en page de magazine de mode : grandes photos défilantes, tuiles de catégories, vos bannières et des rayons de produits."
     },
     "onEveryPlan": "Avec toutes les formules",
     "fromPlan": "À partir de la formule {plan}",

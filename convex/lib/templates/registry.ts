@@ -19,13 +19,13 @@ import { DEFAULT_SECTIONS, type ProductLayout, type SectionsFacet, type Template
  * template doesn't use are kept and come back when the seller switches back.
  */
 
-export const TEMPLATE_IDS = ["classic", "metro", "aura"] as const;
+export const TEMPLATE_IDS = ["classic", "metro", "aura", "ember"] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
-export const templateIdValidator = v.union(v.literal("classic"), v.literal("metro"), v.literal("aura"));
+export const templateIdValidator = v.union(v.literal("classic"), v.literal("metro"), v.literal("aura"), v.literal("ember"));
 export type TemplateIdValue = Infer<typeof templateIdValidator>;
 
 /** Brand-like names for server-written texts (emails, activity); the app uses `ShopTemplates.names`. */
-export const TEMPLATE_NAMES: Record<TemplateId, string> = { classic: "Classic", metro: "Metro", aura: "Aura" };
+export const TEMPLATE_NAMES: Record<TemplateId, string> = { classic: "Classic", metro: "Metro", aura: "Aura", ember: "Ember" };
 
 /** The template every plan has (Free); the others need the `allTemplates` plan feature. */
 export const FREE_TEMPLATE: TemplateId = "classic";
@@ -47,6 +47,7 @@ export const EDITOR_OPTIONS = [
   "events",
   "sections",
   "spotlight",
+  "promoBanners",
 ] as const;
 export type EditorOption = (typeof EDITOR_OPTIONS)[number];
 
@@ -95,6 +96,8 @@ export type TemplateDeclaration = {
    * without one sends that address to the shop's home.
    */
   pages: readonly TemplatePage[];
+  /** Its cards show the start of the description (the public product list carries it only then). */
+  cardSummary?: boolean;
 };
 
 export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
@@ -168,6 +171,39 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
     },
     sectionIds: [],
     pages: ["shop", "about", "contact"],
+  },
+  ember: {
+    id: "ember",
+    profile: "logo",
+    hero: "slider",
+    maxSlides: 3,
+    highlights: false,
+    colors: "accent",
+    // The original's orange-red (#ff4500), one step darker so white text on it reads (4.5:1).
+    base: { accent: "#d33a00", background: "#ffffff", card: "#ffffff", radius: "0.3125rem", buttonShape: "rounded" },
+    layouts: [],
+    // "buttons" shows only the order wording (the template keeps its own button style).
+    editable: ["colors", "buttons", "banner", "slides", "promoBanners", "profile", "events", "sections"],
+    // The original home page's order: category tiles, the two banners with two
+    // products, Recent Products, the tabbed shelf (Featured: no sales ranking
+    // exists), the product columns; offers and the seller's categories between.
+    defaultSections: {
+      order: [
+        { id: "categoryTiles", on: true },
+        { id: "banners", on: true },
+        { id: "newArrivals", on: true },
+        { id: "featured", on: true },
+        { id: "sale", on: true },
+        { id: "backInStock", on: false },
+        { id: "productColumns", on: true },
+        { id: "all", on: true },
+      ],
+      layout: "grid2",
+      about: true,
+    },
+    sectionIds: ["categoryTiles", "banners", "productColumns"],
+    pages: ["shop", "about", "contact"],
+    cardSummary: true,
   },
 };
 

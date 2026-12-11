@@ -23,6 +23,7 @@ import type { FeatureFlag } from "../../../../convex/lib/planFeatures"
 import { templateDeclaration, templateOf, type EditorOption } from "../../../../convex/lib/templates/registry"
 import { HeroCardsSection } from "@/features/shop-templates/editor/hero-cards-section"
 import { HighlightsSection } from "@/features/shop-templates/editor/highlights-section"
+import { PromoBannersSection } from "@/features/shop-templates/editor/promo-banners-section"
 import { SlidesSection } from "@/features/shop-templates/editor/slides-section"
 import { SpotlightSection, type SpotlightChoice } from "@/features/shop-templates/editor/spotlight-section"
 import { TemplatesSection, type TemplatePreviewData } from "@/features/shop-templates/editor/templates-section"
@@ -149,6 +150,15 @@ export const LOOK_SECTIONS = [
     locked: (mine) => !mine.templatesEntitled,
     lockedBy: "allTemplates",
     previewBanner: "normal",
+  },
+  {
+    key: "promoBanners",
+    option: "promoBanners",
+    icon: PanelsTopLeftIcon,
+    Panel: ({ editor, mine, disabled }) => <PromoBannersSection editor={editor} categories={mine.categories} disabled={disabled} />,
+    changed: facetChanged("promoBanners"),
+    locked: (mine) => !mine.templatesEntitled,
+    lockedBy: "allTemplates",
   },
   {
     key: "highlights",
