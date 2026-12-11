@@ -26,11 +26,11 @@ import { planDowngradeEmail, planReceiptEmail } from "./templates/planEmails";
  * the plan change always goes through.
  */
 
-function siteUrl(): string | null {
+export function siteUrl(): string | null {
   return process.env.SITE_URL?.replace(/\/+$/, "") || null;
 }
 
-async function ownerAddress(ctx: MutationCtx, shop: Doc<"shops">): Promise<string | null> {
+export async function ownerAddress(ctx: MutationCtx, shop: Doc<"shops">): Promise<string | null> {
   const owner = await ctx.db.get("users", shop.ownerId);
   return owner ? normalizeEmail(owner.email) : null;
 }

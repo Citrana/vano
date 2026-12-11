@@ -24,6 +24,9 @@ export type TemplateId = (typeof TEMPLATE_IDS)[number];
 export const templateIdValidator = v.union(v.literal("classic"), v.literal("metro"), v.literal("aura"));
 export type TemplateIdValue = Infer<typeof templateIdValidator>;
 
+/** Brand-like names for server-written texts (emails, activity); the app uses `ShopTemplates.names`. */
+export const TEMPLATE_NAMES: Record<TemplateId, string> = { classic: "Classic", metro: "Metro", aura: "Aura" };
+
 /** The template every plan has (Free); the others need the `allTemplates` plan feature. */
 export const FREE_TEMPLATE: TemplateId = "classic";
 

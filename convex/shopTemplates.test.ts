@@ -24,6 +24,9 @@ const metroLook = (slideIds: Id<"_storage">[] = []): StoredLook => ({
 const rowOf = (t: T, shopId: Id<"shops">) =>
   t.run((ctx) => ctx.db.query("shopLooks").withIndex("by_shopId", (q) => q.eq("shopId", shopId)).unique());
 
+/** Switching templates on a published shop is reviewed (templateRequests.test.ts); these tests switch directly. */
+const reviewOff = (t: T) => t.run((ctx) => ctx.db.insert("platformSettings", { signupEnabled: true, templateApproval: false }));
+
 describe("shop templates", () => {
   test("a new shop uses Classic: nothing stored, nothing to publish", async () => {
     const t = newTest();
@@ -107,6 +110,7 @@ describe("shop templates", () => {
 
   test("switching back to Classic keeps the slides (and their photos) for later", async () => {
     const t = newTest();
+    await reviewOff(t);
     const { userId, shopId } = await sellerWithShop(t);
     const slug = SLUG;
     const seller = as(t, userId);
@@ -171,6 +175,7 @@ describe("Metro spotlight and offers (public data)", () => {
 
   test("the spotlight shows the picked product with its description; hidden or Classic = none", async () => {
     const t = newTest();
+    await reviewOff(t);
     const { userId } = await sellerWithShop(t);
     const seller = as(t, userId);
     const productId = await seller.mutation(api.products.create, await productArgs(t, { name: "Robe wax", description: "Pagne cousu main" }));

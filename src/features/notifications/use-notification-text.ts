@@ -17,6 +17,7 @@ export function useNotificationText(): (data: NotificationData, now: number) => 
   const role = useRoleName()
   const planName = usePlanName()
   const format = useFormatter()
+  const templates = useTranslations("ShopTemplates")
   const field = (f: ProtectedField) => t(`field.${f}`)
   const value = (f: ProtectedField, v: string) => (f === "slug" ? displayShopUrl(v) : v)
 
@@ -39,6 +40,12 @@ export function useNotificationText(): (data: NotificationData, now: number) => 
           value: value(data.field, data.value),
           reason: data.reason,
         })
+      case "templateRequest.submitted":
+        return t("types.templateRequest.submitted", { shopName: data.shopName, template: templates(`names.${data.template}`) })
+      case "templateRequest.approved":
+        return t("types.templateRequest.approved", { template: templates(`names.${data.template}`) })
+      case "templateRequest.rejected":
+        return t("types.templateRequest.rejected", { template: templates(`names.${data.template}`), reason: data.reason })
       case "payment.failed":
         return t("types.payment.failed", { plan: planName(data.plan) })
       case "admin.paymentFailed":

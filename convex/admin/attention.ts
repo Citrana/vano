@@ -31,16 +31,19 @@ export const counts = adminQuery({
   returns: v.object({
     pendingChangeRequests: nullable,
     flaggedChangeRequests: nullable,
+    pendingTemplateRequests: nullable,
     failedPayments: nullable,
     endingSoon: nullable,
   }),
   handler: async (ctx, { now }) => {
     const canChanges = hasPermission(ctx.access, "changeRequests.view");
+    const canTemplates = hasPermission(ctx.access, "templateRequests.view");
     const canBilling = hasPermission(ctx.access, "billing.view");
     const changes = canChanges ? await changeRequestCounts(ctx) : null;
     return {
       pendingChangeRequests: changes?.pending ?? null,
       flaggedChangeRequests: changes?.flagged ?? null,
+      pendingTemplateRequests: canTemplates ? await templateRequestCount(ctx) : null,
       failedPayments: canBilling ? await unresolvedFailedPayments(ctx, now) : null,
       endingSoon: canBilling ? await endingSoonCount(ctx, now) : null,
     };
@@ -55,6 +58,14 @@ async function changeRequestCounts(ctx: QueryCtx): Promise<{ pending: Count; fla
   const full = pending.length === PENDING_SCAN;
   const flagged = pending.filter((r) => r.flags.includes("brand")).length;
   return { pending: capped(pending.length, full), flagged: capped(flagged, full) };
+}
+
+async function templateRequestCount(ctx: QueryCtx): Promise<Count> {
+  const pending = await ctx.db
+    .query("templateRequests")
+    .withIndex("by_status", (q) => q.eq("status", "pending"))
+    .take(PENDING_SCAN);
+  return capped(pending.length, pending.length === PENDING_SCAN);
 }
 
 /** Failed payments in the window whose shop hasn't paid successfully since. */

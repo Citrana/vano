@@ -368,6 +368,7 @@ describe("admin.attention.counts", () => {
     expect(await as(t, w.boss).query(api.admin.attention.counts, { now: NOW + 2000 })).toEqual({
       pendingChangeRequests: { count: 2, capped: false },
       flaggedChangeRequests: one,
+      pendingTemplateRequests: { count: 0, capped: false },
       failedPayments: one,
       endingSoon: one,
     });

@@ -43,7 +43,17 @@ export async function resolveWithUrl(ctx: QueryCtx, look: StoredLook): Promise<P
  */
 export async function visibleLook(ctx: QueryCtx, shop: Doc<"shops">): Promise<StoredLook> {
   const row = await lookRow(ctx, shop._id);
-  return shownLook(row?.published, {
+  return await shownFor(ctx, shop, row, row?.published);
+}
+
+/** `shownLook` with this shop's plan and live flags, for the published look or one about to be. */
+export async function shownFor(
+  ctx: QueryCtx,
+  shop: Doc<"shops">,
+  row: Doc<"shopLooks"> | null,
+  published: StoredLook | undefined,
+): Promise<StoredLook> {
+  return shownLook(published, {
     entitled: await hasFeature(ctx, shop, "allLooks"),
     promoShown: row?.promoLive === true && (await hasFeature(ctx, shop, "salesPromotions")),
     decorationShown: row?.decorationLive === true,

@@ -142,7 +142,11 @@
     "COST_PRICE_INVALID": "Enter a valid cost price (0 or more).",
     "PRODUCT_CODE_INVALID": "Use 2 to 16 letters, numbers or dashes for the product code.",
     "PRODUCT_CODE_TAKEN": "Another product already uses this code.",
-    "HERO_CARDS_REQUIRED": "Fill all 3 hero cards (a photo and a title each) before publishing this template."
+    "HERO_CARDS_REQUIRED": "Fill all 3 hero cards (a photo and a title each) before publishing this template.",
+    "TEMPLATE_REQUEST_PENDING": "A template change is already waiting for review.",
+    "TEMPLATE_REQUEST_SAME": "Your shop already uses this template.",
+    "TEMPLATE_REVIEW_NOT_NEEDED": "This change needs no review: publish it from the editor.",
+    "TEMPLATE_REVERT_UNAVAILABLE": "You can no longer go back to the previous template this way."
   },
   "Validation": {
     "required": "This field is required.",
@@ -675,7 +679,8 @@
       "subscriptions": "Subscriptions",
       "payments": "Payments",
       "changeRequests": "Change requests",
-      "plans": "Plans & features"
+      "plans": "Plans & features",
+      "templateRequests": "Template requests"
     },
     "attention": {
       "title": "Needs attention",
@@ -684,7 +689,8 @@
       "failedPayments": "Failed payments (7 days)",
       "endingSoon": "Trials and plans ending in 7 days",
       "allClear": "Nothing to do",
-      "badge": "{count} need attention"
+      "badge": "{count} need attention",
+      "pendingTemplateRequests": "Pending template requests"
     }
   },
   "Roles": {
@@ -846,6 +852,11 @@
     "ownActivity": {
       "title": "Own activity",
       "view": "View their shop's activity history"
+    },
+    "templateRequests": {
+      "title": "Template requests",
+      "view": "View template switch requests",
+      "decide": "Approve or reject template switches"
     }
   },
   "AdminRoles": {
@@ -1134,6 +1145,13 @@
     },
     "salesRecord": {
       "customersViewed": "Viewed a shop's customer details"
+    },
+    "templateRequest": {
+      "created": "Requested a template switch",
+      "cancelled": "Cancelled a template request",
+      "approved": "Approved a template switch",
+      "rejected": "Rejected a template switch",
+      "reverted": "Reverted a template switch"
     }
   },
   "AuditDetails": {
@@ -1174,7 +1192,8 @@
     "lowered": "Features taken away",
     "sale": "Sale",
     "code": "Code",
-    "records": "Sales shown"
+    "records": "Sales shown",
+    "templateApproval": "Template review"
   },
   "AdminActivity": {
     "title": "Activity history",
@@ -1215,7 +1234,10 @@
     "testEmailLog": "No email key is set: emails are written to the Convex logs instead of being sent.",
     "testEmailButton": "Send test email",
     "testEmailSent": "Test email sent to {to}. It can take a minute to arrive.",
-    "testEmailLogged": "Test email written to the Convex logs (log mode)."
+    "testEmailLogged": "Test email written to the Convex logs (log mode).",
+    "templatesTitle": "Shop templates",
+    "templatesLabel": "Review template switches",
+    "templatesHelp": "A live shop’s template change waits for an admin’s approval. A new shop’s first template is always instant."
   },
   "Announcement": {
     "label": "Announcement from Vano"
@@ -2291,6 +2313,11 @@
         "suspended": "Your access to {shop} was suspended.",
         "reactivated": "Your access to {shop} is back.",
         "removed": "You were removed from {shop}'s team."
+      },
+      "templateRequest": {
+        "submitted": "{shopName} asked to switch to {template}",
+        "approved": "Your shop now uses the {template} template",
+        "rejected": "Your switch to {template} wasn’t approved: {reason}"
       }
     },
     "actions": {
@@ -3541,6 +3568,24 @@
       "button": "Keep my plan",
       "changedMind": "Changed your mind? Tap Keep my plan before {date} and nothing changes.",
       "timeZone": "Dates are in Nairobi time (EAT)."
+    },
+    "templateDecision": {
+      "approved": {
+        "subject": "{template} is now live on {shop}",
+        "preheader": "Your new template is live.",
+        "heading": "Your new template is live",
+        "body": "We approved your request: {shop} now uses the {template} template. Everything you saved is still there.",
+        "note": "You can go back to your previous template for {days} days, from Shop look."
+      },
+      "rejected": {
+        "subject": "Your template request for {shop}",
+        "preheader": "Your shop keeps its current look.",
+        "heading": "We didn’t approve the change",
+        "body": "We didn’t approve the switch of {shop} to the {template} template. Your shop keeps its current look.",
+        "note": "You can send a new request from Shop look."
+      },
+      "reason": "Reason: {reason}",
+      "button": "Open Shop look"
     }
   },
   "TeamRoles": {
@@ -3762,6 +3807,13 @@
         "reactivated": "reactivated {target}",
         "removed": "removed {target} from the team",
         "left": "left the team"
+      },
+      "template": {
+        "requested": "asked to switch the template",
+        "requestCancelled": "cancelled the template request",
+        "switched": "switched the template",
+        "requestRejected": "had a template request refused",
+        "reverted": "went back to the previous template"
       }
     }
   },
@@ -4078,5 +4130,68 @@
     "create": "Create your shop",
     "previewNote": "Preview of the {name} template, with a sample shop. Nothing here is for sale.",
     "pictureLabel": "The {name} template's home page"
+  },
+  "TemplateRequests": {
+    "switchBody": "Vano reviews template changes. Your shop keeps its current look until the change is approved.",
+    "submit": "Submit for review",
+    "submitted": "Sent to Vano for review.",
+    "notAllowed": "Only the shop owner or a Manager can ask to change the template.",
+    "onePending": "A change is already waiting for review. Cancel it to ask for another.",
+    "needsPlan": "Your plan doesn’t include this template.",
+    "pendingTitle": "Pending review",
+    "pendingBody": "You asked to switch to {name} on {date}. Your shop keeps its current look meanwhile.",
+    "cancel": "Cancel request",
+    "cancelled": "Request cancelled.",
+    "rejectedTitle": "The switch to {name} wasn’t approved",
+    "rejectedReason": "Reason: {reason}",
+    "revertBody": "Your new template is live. You can go back to {name} until {date}.",
+    "revert": "Go back to {name}",
+    "revertTitle": "Go back to {name}?",
+    "revertConfirm": "Your shop switches back at once. Everything you saved is kept. Switching again will need a new review.",
+    "reverted": "Your previous template is back."
+  },
+  "AdminTemplateRequests": {
+    "title": "Template requests",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "askedOn": "Asked on",
+    "search": "Search template requests",
+    "searchPlaceholder": "Shop name or link",
+    "detailsTitle": "Template request",
+    "shop": "Shop",
+    "change": "Change",
+    "emptyTitle": "No template requests",
+    "emptyBody": "Requests to switch a live shop’s template appear here.",
+    "notFoundTitle": "Request not found",
+    "notFoundBody": "It may have been removed with its shop.",
+    "asked": "Asked on",
+    "askedBy": "Asked by",
+    "decided": "Decided on",
+    "decidedBy": "Decided by",
+    "rejectReason": "Reason for refusing",
+    "reverted": "Reverted by the shop",
+    "planMissing": "The shop’s plan no longer includes this template, so it can’t be approved.",
+    "suspended": "This shop is suspended, so the switch can’t be approved.",
+    "ownShop": "You can’t decide a request for your own shop.",
+    "preview": "Preview",
+    "previewBody": "What visitors will see after approval. Places the seller hasn’t filled show the template’s fallbacks.",
+    "previewSample": "Sample products fill the preview: this shop has fewer than two visible ones.",
+    "previewLabel": "Preview in {name}",
+    "liveShop": "Live shop",
+    "owner": "Owner",
+    "openShop": "Open shop details",
+    "pastRequests": "Past requests",
+    "noPastRequests": "No other requests.",
+    "approve": "Approve",
+    "approving": "Approving…",
+    "approved": "Approved. The template is live.",
+    "approveTitle": "Approve this switch?",
+    "approveBody": "The shop switches to the new template at once. The seller can go back for 7 days.",
+    "reject": "Reject",
+    "rejecting": "Rejecting…",
+    "rejected": "Request rejected.",
+    "rejectTitle": "Reject this switch?",
+    "rejectBody": "The shop keeps its current look. The seller reads your reason.",
+    "rejectPlaceholder": "Tell the seller what to change"
   }
 }

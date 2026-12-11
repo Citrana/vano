@@ -30,6 +30,8 @@ export const PERMISSION_GROUPS = {
   plans: ["manage"],
   /** Requests to change a shop's name, link or WhatsApp: see them; approve or reject. */
   changeRequests: ["view", "decide"],
+  /** Requests to switch a live shop's template: see them; approve or reject. */
+  templateRequests: ["view", "decide"],
   /**
    * The seller's own shop — always combined with the ownership checks.
    * view: open the dashboard of the current shop (every team role);

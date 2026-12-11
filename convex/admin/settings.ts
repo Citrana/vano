@@ -5,14 +5,16 @@ import { fail } from "../lib/errors";
 import { announcementProblem, readSettings, settingsDoc } from "../lib/settings";
 
 /**
- * Admin settings (CLAUDE.md "Roles & permissions"): public sign-up on/off
- * and the seller announcement (English + French).
+ * Admin settings (CLAUDE.md "Roles & permissions"): public sign-up on/off,
+ * the seller announcement (English + French) and whether template switches
+ * are reviewed.
  */
 
 const settingsFields = {
   signupEnabled: v.boolean(),
   announcementEn: v.string(),
   announcementFr: v.string(),
+  templateApproval: v.boolean(),
 };
 
 export const get = adminQuery({
@@ -25,6 +27,7 @@ export const get = adminQuery({
       signupEnabled: settings.signupEnabled,
       announcementEn: settings.announcement?.en ?? "",
       announcementFr: settings.announcement?.fr ?? "",
+      templateApproval: settings.templateApproval,
     };
   },
 });
@@ -32,7 +35,8 @@ export const get = adminQuery({
 /** Saves the settings (logged). No-op if nothing changes. */
 export const update = adminMutation({
   permission: "settings.manage",
-  args: settingsFields,
+  // Optional: a settings page still open from before keeps the current value.
+  args: { ...settingsFields, templateApproval: v.optional(v.boolean()) },
   returns: v.null(),
   handler: async (ctx, args) => {
     const en = args.announcementEn.trim();
@@ -50,10 +54,12 @@ export const update = adminMutation({
         : before.announcement.en === en && before.announcement.fr === fr
           ? "unchanged"
           : "changed";
-    if (before.signupEnabled === args.signupEnabled && announcementChange === "unchanged") return null;
+    const templateApproval = args.templateApproval ?? before.templateApproval;
+    const approvalChanged = templateApproval !== before.templateApproval;
+    if (before.signupEnabled === args.signupEnabled && announcementChange === "unchanged" && !approvalChanged) return null;
 
     const doc = await settingsDoc(ctx);
-    const next = { signupEnabled: args.signupEnabled, announcement };
+    const next = { signupEnabled: args.signupEnabled, announcement, templateApproval };
     if (doc) await ctx.db.replace("platformSettings", doc._id, next);
     else await ctx.db.insert("platformSettings", next);
 
@@ -63,7 +69,11 @@ export const update = adminMutation({
       targetType: "settings",
       targetId: "platform",
       targetLabel: "Platform settings",
-      details: { signupEnabled: args.signupEnabled, announcement: announcementChange },
+      details: {
+        signupEnabled: args.signupEnabled,
+        announcement: announcementChange,
+        ...(approvalChanged ? { templateApproval } : {}),
+      },
     });
     return null;
   },
