@@ -386,3 +386,59 @@ the soft shadows on cards, filter boxes, the results box and the inner-page boxe
   sections.
 - **Added**: Offers and Back in stock sections, card badges, the Promo bar, a dark shade
   behind the slide text, a pause button, a hidden page title.
+
+### Volt (`volt`)
+
+An electronics-store layout rebuilt from an HTML template (home, shop and contact pages
+only; the download has no product or about page). Its name, logo, demo text, photos and
+code are never used; nothing is copied, everything is redrawn in our stack. Compared with
+the original in headless Chrome at 375, 768, 1280 and 1440px.
+
+- **Licence (release blocker)**: the original is CC BY 4.0 and its terms ask to keep the
+  author credit unless a credit-removal licence is bought. **Status: licence pending.**
+  Volt is built with no credit; buy the credit-removal licence before it goes live.
+- **Tokens**: the look's accent (`--primary`, default `#da7d00`, the original's `#f28b00`
+  one step darker so chips and the logo border reach 3:1 on white; text on it is derived,
+  ink); the original's neutrals in `globals.css` (`--volt-soft`, `-line`, `-grey`, `-ink`,
+  `-hot`, `-mute`); Open Sans for text, Roboto for headings and the menu; a 1320px column
+  with 12px gutters; photos 5:4 on cards, banners 3:2; breakpoints `@volt-md/lg/xl` on the
+  shop container.
+- **Header**: top bar (shop links, WhatsApp, Share), logo or name with a search that lists
+  live results (with a category choice), then the accent menu bar with "All categories"
+  (counts) and Home / Shop / About / Contact. A side sheet on phones.
+- **Home**, in the seller's order: slider (`heroItems`, max 3 slides, autoplay with a pause
+  button, off with reduced motion) with the **spotlight** product as the card beside it
+  (else the biggest saving; none = the slider goes full width); highlights strip
+  (max 4); `promoTiles` (live offers, then categories); `productTabs` ("Our Products":
+  All / New Arrivals / Featured / On sale, empty tabs hidden, max 8 per tab); `banners`
+  (two wide banners, the `bannerLeft` / `bannerRight` slots of `promoBanners`, the right one
+  defaulting to the running sale; hidden until one has a photo); then the shared sections
+  (New Arrivals carousel, Featured, Offers, Back in stock off by default, categories, All).
+- **Shop** (`/shop`): title band, side column (categories with counts, price, colour,
+  size and condition / for / offer when used, a featured list, a sale banner), search,
+  sort, Grid / List, Show, page numbers.
+- **Product** (derived from the preview picture and the stylesheet, so close, not exact):
+  title band, side column, whole-photo gallery, `OrderPanel` (stock labels and a short
+  description in `afterPrice`), Description / Shop info tabs, related products (same
+  category, 4); a fixed order bar on phones.
+- **About / Contact**: the original's contact-page style: About card with description,
+  hours, delivery and "Shop Now"; Contact boxes for WhatsApp, the city on Google Maps, hours,
+  delivery and socials. Only what's filled; no form, no map frame.
+- **Editor options**: Colours (accent), Buttons, Banner, Slides, Highlights, Spotlight (the
+  card beside the slider), Home cards (two banners), Profile (logo tips), Event banners,
+  Sections. Pro / Business (`allTemplates`), English only.
+
+**Fashion-only fields on an electronics shop**: all three are optional and unchanged.
+*Size* is free text ("128 GB"): the choice and filter show only when filled, labelled
+"Size". *For* (audience) shows nothing and has no filter when empty (it stays under "More
+details" in the product form). *Condition*: only Thrift gets a badge, which reads oddly
+for refurbished devices. Colour works as is. There is no specs or warranty field: sellers
+write them in the description. Categories `phones`, `computers`, `audio`, `cameras` and
+`tv` were added for every shop.
+
+**Differences from the original**: no sticky menu, no back-to-top button, no photo in the
+title band (a plain ink band); the product gallery is the shared one (small square
+thumbnails). **Removed**: cart, checkout, quantity, wishlist, compare, accounts, currency
+and language menus, newsletter, ratings, reviews, comment form, contact form, map frame,
+"Top Selling" (replaced by On sale), popularity and rating sorts, tags, the
+additional-products list, shipping / returns / payment claims, loading spinner.
