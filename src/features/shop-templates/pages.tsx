@@ -15,6 +15,10 @@ import { MetroListing } from "./metro/metro-listing"
 import { MetroProduct } from "./metro/metro-product"
 import { MetroShop } from "./metro/metro-shop"
 import type { TemplateProductProps } from "./product-types"
+import { VoltAbout, VoltContact } from "./volt/volt-info-pages"
+import { VoltListing } from "./volt/volt-listing"
+import { VoltProduct } from "./volt/volt-product"
+import { VoltShop } from "./volt/volt-shop"
 import type { TemplateInfoProps, TemplateListingProps, TemplateShopProps } from "./types"
 
 type Page<P> = (props: P) => ReactNode | Promise<ReactNode>
@@ -41,4 +45,5 @@ export const TEMPLATE_PAGES: Record<
   metro: { Shop: MetroShop, Product: MetroProduct, usesCatalog: true, Listing: MetroListing, About: MetroAbout, Contact: MetroContact },
   aura: { Shop: AuraShop, Product: AuraProduct, usesCatalog: true, Listing: AuraListing, About: AuraAbout, Contact: AuraContact },
   ember: { Shop: EmberShop, Product: EmberProduct, usesCatalog: true, Listing: EmberListing, About: EmberAbout, Contact: EmberContact },
+  volt: { Shop: VoltShop, Product: VoltProduct, usesCatalog: true, Listing: VoltListing, About: VoltAbout, Contact: VoltContact },
 }

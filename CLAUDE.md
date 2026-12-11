@@ -633,6 +633,12 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   small cards, links inside the shop). Publishing needs all three (photo +
   title, `HERO_CARDS_REQUIRED`); until then the shop's banner shows.
   Card photos are look photos and keep transparency.
+- Volt (electronics) is rebuilt from a CC BY 4.0 HTML template (docs/shop-templates.md
+  "Volt"; never its name, logo, text or photos; credit-removal licence pending before
+  release). It adds the `productTabs` section, the `bannerLeft` / `bannerRight` slots
+  (`homeCards: ["pair"]` in the declaration), and reuses the spotlight facet as the card
+  beside its slider (`resolveLook` gates it on `editable`). Electronics categories
+  (`phones`, `computers`, `audio`, `cameras`, `tv`) are shop categories for everyone.
 - Aura is rebuilt from an MIT template (docs/shop-templates.md "Aura";
   never its name, logo or branded photos).
 - Ember is rebuilt from an MIT template (docs/shop-templates.md "Ember";
@@ -667,7 +673,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `PLAN_FEATURE_LOCKED`); visitors see Classic without it (`shownLook`
   `templateEntitled`), the saved template comes back on upgrade.
 - Scope: the home (`/[slug]`) and product pages, plus only the pages a
-  template declares in `pages` (the owner's decision: Metro, Aura and
+  template declares in `pages` (the owner's decision: Metro, Aura, Volt and
   Ember have `/shop`, `/about`, `/contact`; routes share `shop-templates/menu-page.tsx`, and a
   template without the page redirects to the shop's home). With a Shop
   page, filter links go there (`catalogPath`) and the home page leaves

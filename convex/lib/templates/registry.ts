@@ -19,13 +19,13 @@ import { DEFAULT_SECTIONS, type ProductLayout, type SectionsFacet, type Template
  * template doesn't use are kept and come back when the seller switches back.
  */
 
-export const TEMPLATE_IDS = ["classic", "metro", "aura", "ember"] as const;
+export const TEMPLATE_IDS = ["classic", "metro", "aura", "ember", "volt"] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
-export const templateIdValidator = v.union(v.literal("classic"), v.literal("metro"), v.literal("aura"), v.literal("ember"));
+export const templateIdValidator = v.union(v.literal("classic"), v.literal("metro"), v.literal("aura"), v.literal("ember"), v.literal("volt"));
 export type TemplateIdValue = Infer<typeof templateIdValidator>;
 
 /** Brand-like names for server-written texts (emails, activity); the app uses `ShopTemplates.names`. */
-export const TEMPLATE_NAMES: Record<TemplateId, string> = { classic: "Classic", metro: "Metro", aura: "Aura", ember: "Ember" };
+export const TEMPLATE_NAMES: Record<TemplateId, string> = { classic: "Classic", metro: "Metro", aura: "Aura", ember: "Ember", volt: "Volt" };
 
 /** The template every plan has (Free); the others need the `allTemplates` plan feature. */
 export const FREE_TEMPLATE: TemplateId = "classic";
@@ -50,6 +50,9 @@ export const EDITOR_OPTIONS = [
   "promoBanners",
 ] as const;
 export type EditorOption = (typeof EDITOR_OPTIONS)[number];
+
+/** The groups of home cards a template draws in its "Home cards" panel (`PROMO_BANNER_SLOTS`). */
+export type HomeCardGroup = "tiles" | "mosaic" | "pair";
 
 export const TEMPLATE_PAGE_IDS = ["shop", "about", "contact"] as const;
 export type TemplatePage = (typeof TEMPLATE_PAGE_IDS)[number];
@@ -96,6 +99,8 @@ export type TemplateDeclaration = {
    * without one sends that address to the shop's home.
    */
   pages: readonly TemplatePage[];
+  /** The "Home cards" groups it draws (needs `promoBanners` in `editable`). */
+  homeCards?: readonly HomeCardGroup[];
   /** Its cards show the start of the description (the public product list carries it only then). */
   cardSummary?: boolean;
 };
@@ -204,6 +209,40 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
     sectionIds: ["categoryTiles", "banners", "productColumns"],
     pages: ["shop", "about", "contact"],
     cardSummary: true,
+    homeCards: ["tiles", "mosaic"],
+  },
+  volt: {
+    id: "volt",
+    profile: "logo",
+    hero: "slider",
+    maxSlides: 3,
+    highlights: true,
+    colors: "accent",
+    // The original orange (#f28b00) is a touch too light: chips and the logo border need 3:1 on white (the contrast check), so this is the nearest orange that passes. Text on it is derived (ink), since white does not read.
+    base: { accent: "#da7d00", background: "#ffffff", card: "#ffffff", radius: "0.625rem", buttonShape: "pill" },
+    layouts: [],
+    // "buttons" shows only the order wording (the template keeps its own button style).
+    // "spotlight" is the card beside the slider.
+    editable: ["colors", "buttons", "banner", "slides", "highlights", "spotlight", "promoBanners", "profile", "events", "sections"],
+    // The original home page's order: offer cards, the tabbed products, the two
+    // banners, the product carousel (New Arrivals), the second shelf (Featured).
+    defaultSections: {
+      order: [
+        { id: "promoTiles", on: true },
+        { id: "productTabs", on: true },
+        { id: "banners", on: true },
+        { id: "newArrivals", on: true },
+        { id: "featured", on: true },
+        { id: "sale", on: true },
+        { id: "backInStock", on: false },
+        { id: "all", on: true },
+      ],
+      layout: "grid2",
+      about: true,
+    },
+    sectionIds: ["promoTiles", "productTabs", "banners"],
+    pages: ["shop", "about", "contact"],
+    homeCards: ["pair"],
   },
 };
 

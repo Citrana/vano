@@ -181,6 +181,11 @@
     "bags": "Sacs",
     "underwear": "Sous-vêtements",
     "accessories": "Accessoires",
+    "phones": "Téléphones et tablettes",
+    "computers": "Ordinateurs",
+    "audio": "Audio",
+    "cameras": "Appareils photo",
+    "tv": "TV et jeux",
     "other": "Autre"
   },
   "Currencies": {
@@ -3829,7 +3834,8 @@
       "classic": "Votre bannière et votre photo de profil en haut, puis vos produits sur des cartes douces, aux couleurs de votre choix.",
       "metro": "Une mise en page de grand magasin : photos défilantes, menu des catégories et recherche, tuiles d’offres et carrousels de produits.",
       "aura": "Une mise en page claire et arrondie : trois grandes cartes en haut, un ruban de catégories et des tuiles de produits gris clair.",
-      "ember": "Une mise en page de magazine de mode : grandes photos défilantes, tuiles de catégories, vos bannières et des rayons de produits."
+      "ember": "Une mise en page de magazine de mode : grandes photos défilantes, tuiles de catégories, vos bannières et des rayons de produits.",
+      "volt": "Une mise en page de boutique d'électronique : barre de menu orange, diaporama photo à côté d'une carte d'offre, onglets de produits et vos propres bannières."
     },
     "onEveryPlan": "Avec toutes les formules",
     "fromPlan": "À partir de la formule {plan}",

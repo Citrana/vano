@@ -12,6 +12,11 @@ export const CATEGORY_KEYS = [
   "bags",
   "underwear",
   "accessories",
+  "phones",
+  "computers",
+  "audio",
+  "cameras",
+  "tv",
   "other",
 ] as const;
 
@@ -21,6 +26,11 @@ export const categoryValidator = v.union(
   v.literal("bags"),
   v.literal("underwear"),
   v.literal("accessories"),
+  v.literal("phones"),
+  v.literal("computers"),
+  v.literal("audio"),
+  v.literal("cameras"),
+  v.literal("tv"),
   v.literal("other"),
 );
 export type Category = Infer<typeof categoryValidator>;

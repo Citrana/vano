@@ -11,6 +11,8 @@ import { EmberShop } from "./ember/ember-shop"
 import { MetroCard } from "./metro/metro-card"
 import { MetroShop } from "./metro/metro-shop"
 import type { TemplateShopProps } from "./types"
+import { VoltCard } from "./volt/volt-card"
+import { VoltShop } from "./volt/volt-shop"
 
 /**
  * Each template's client views (CLAUDE.md "Shop templates"): its shop
@@ -23,4 +25,5 @@ export const TEMPLATE_VIEWS: Record<TemplateId, { Shop: ComponentType<TemplateSh
   metro: { Shop: MetroShop, Card: MetroCard },
   aura: { Shop: AuraShop, Card: AuraCard },
   ember: { Shop: EmberShop, Card: EmberCard },
+  volt: { Shop: VoltShop, Card: VoltCard },
 }
