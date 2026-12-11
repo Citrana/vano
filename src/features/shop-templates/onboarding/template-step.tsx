@@ -17,7 +17,10 @@ import { LookPreview } from "@/features/shop-looks/editor/look-preview"
 import { PREVIEW_SECTIONS_MAX, previewProducts } from "@/features/shop-looks/editor/section-state"
 import { useSampleProducts } from "@/features/shop-looks/editor/use-sample-products"
 import { useErrorMessage } from "@/lib/use-error-message"
+import { FullPreviewLink } from "../editor/full-preview-link"
+import { withExampleHero } from "../example-hero"
 import { TemplatePicker } from "../picker/template-picker"
+import { useHeroExamples } from "../use-hero-examples"
 
 /**
  * Onboarding's "Choose a template" step (CLAUDE.md "Shop templates"),
@@ -28,6 +31,7 @@ import { TemplatePicker } from "../picker/template-picker"
  */
 export function TemplateStep({ next }: { next: string }) {
   const t = useTranslations("ShopTemplates.onboarding")
+  const tt = useTranslations("ShopTemplates")
   const errorMessage = useErrorMessage()
   const router = useRouter()
   const mine = useQuery(api.shopLooks.mine, {})
@@ -36,17 +40,22 @@ export function TemplateStep({ next }: { next: string }) {
   const saveDraft = useMutation(api.shopLooks.saveDraft)
   const publish = useMutation(api.shopLooks.publish)
   const samples = useSampleProducts()
+  const examples = useHeroExamples()
   const [picked, setPicked] = useState<TemplateId | null>(null)
   const [busy, setBusy] = useState(false)
 
   const base = mine?.editing
   const choice = picked ?? (base ? templateOf(base) : FREE_TEMPLATE)
-  const look = useMemo(() => {
+  // The shop in the picked template, with examples in the hero places not filled yet.
+  const shown = useMemo(() => {
     if (!base || !mine) return null
-    return mapBannerImage(resolveLook(withTemplate(base, choice)), (id) => mine.bannerUrls[id] ?? null)
-  }, [base, mine, choice])
+    const urlOf = (id: string) => mine.bannerUrls[id] ?? null
+    const look = mapBannerImage(resolveLook(withTemplate(base, choice)), urlOf)
+    return withExampleHero(look, base.overrides.heroCards, urlOf, examples)
+  }, [base, mine, choice, examples])
 
-  if (!mine || !shop || !products || !look || !base) return <LoadingState className="min-h-[60vh]" />
+  if (!mine || !shop || !products || !shown || !base) return <LoadingState className="min-h-[60vh]" />
+  const { look, example } = shown
 
   const own = products.filter((p) => !p.hidden && !p.overLimit)
   const preview = previewProducts(own, samples, PREVIEW_SECTIONS_MAX)
@@ -106,6 +115,8 @@ export function TemplateStep({ next }: { next: string }) {
             label={t("previewLabel")}
           />
           {preview.sample ? <p className="text-center text-xs text-muted-foreground">{t("sampleNote")}</p> : null}
+          {example ? <p className="max-w-[300px] text-center text-xs text-muted-foreground">{tt(`examples.${example}Note`)}</p> : null}
+          <FullPreviewLink template={choice} />
         </div>
       </div>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

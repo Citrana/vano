@@ -4047,7 +4047,17 @@
       "chars": "{count}/{max}",
       "publishHint": "Fill all 3 hero cards to publish."
     },
-    "sampleTiles": "Pictures show a sample shop."
+    "sampleTiles": "Pictures show a sample shop.",
+    "fullPreview": "Full preview",
+    "examples": {
+      "mainCard": "Your main card",
+      "secondCard": "Your second card",
+      "thirdCard": "Your third card",
+      "badge": "Your short message",
+      "slideTitle": "Your title",
+      "cardsNote": "Cards titled “Your … card” are examples. Add your own in Hero cards. Customers never see examples.",
+      "slideNote": "The slide titled “Your title” is an example. Add your own in Slides. Customers never see it."
+    }
   },
   "TemplatesPage": {
     "metaTitle": "Shop templates · Vano",

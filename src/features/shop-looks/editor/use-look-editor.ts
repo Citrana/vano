@@ -195,6 +195,7 @@ export function useLookEditor(mine: MineLook) {
     (look: StoredLook): ResolvedLook<string> => mapBannerImage(resolveLook(look), (id) => urls[id] ?? null),
     [urls],
   )
+  const photoUrl = useCallback((id: string) => urls[id] ?? null, [urls])
   /** Any look as the previews draw it (saved Promo bar, photo URLs; the event banner with `event`): the template switch preview. */
   const previewOf = useCallback(
     (look: StoredLook, { event = false }: { event?: boolean } = {}) => {
@@ -258,6 +259,8 @@ export function useLookEditor(mine: MineLook) {
     applyFix,
     switchTemplate,
     previewOf,
+    /** A saved or just-uploaded photo's URL. */
+    photoUrl,
     flush,
     publish,
     discard,
