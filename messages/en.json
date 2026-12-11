@@ -4046,7 +4046,8 @@
       "priceHint": "“Starts from” shows the lowest price of what this card opens.",
       "chars": "{count}/{max}",
       "publishHint": "Fill all 3 hero cards to publish."
-    }
+    },
+    "sampleTiles": "Pictures show a sample shop."
   },
   "TemplatesPage": {
     "metaTitle": "Shop templates · Vano",
