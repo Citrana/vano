@@ -21,10 +21,11 @@ const AUTOSAVE_MS = 800
 
 /**
  * The parts a preset never replaces: event banner, profile photo,
- * sections, announcement bar, and a template's slides and highlights.
+ * sections, announcement bar, and a template's slides, hero cards, highlights
+ * and spotlight.
  */
 function ownParts(look: StoredLook): LookOverrides {
-  const { promo, profile, sections, announcement, slides, highlights } = look.overrides
+  const { promo, profile, sections, announcement, slides, highlights, spotlight, heroCards } = look.overrides
   return {
     ...(promo ? { promo } : {}),
     ...(profile ? { profile } : {}),
@@ -32,6 +33,8 @@ function ownParts(look: StoredLook): LookOverrides {
     ...(announcement ? { announcement } : {}),
     ...(slides ? { slides } : {}),
     ...(highlights ? { highlights } : {}),
+    ...(spotlight ? { spotlight } : {}),
+    ...(heroCards ? { heroCards } : {}),
   }
 }
 
@@ -192,6 +195,7 @@ export function useLookEditor(mine: MineLook) {
     (look: StoredLook): ResolvedLook<string> => mapBannerImage(resolveLook(look), (id) => urls[id] ?? null),
     [urls],
   )
+  const photoUrl = useCallback((id: string) => urls[id] ?? null, [urls])
   /** Any look as the previews draw it (saved Promo bar, photo URLs; the event banner with `event`): the template switch preview. */
   const previewOf = useCallback(
     (look: StoredLook, { event = false }: { event?: boolean } = {}) => {
@@ -255,6 +259,8 @@ export function useLookEditor(mine: MineLook) {
     applyFix,
     switchTemplate,
     previewOf,
+    /** A saved or just-uploaded photo's URL. */
+    photoUrl,
     flush,
     publish,
     discard,

@@ -5,6 +5,7 @@ import type { MutationCtx } from "./_generated/server";
 import { hasFeature, requireCan } from "./lib/entitlements";
 import { fail } from "./lib/errors";
 import { announcementFacetValidator } from "./lib/looks/announcement";
+import { heroCardsComplete } from "./lib/looks/heroCards";
 import { cleanAnnouncement, cleanLook, lookImageIds, sameLook, withoutPromo, withPublishedBar } from "./lib/looks/clean";
 import { hasBlockingProblem, lookProblems } from "./lib/looks/contrast";
 import { FREE_LOOK, isFreeLook } from "./lib/looks/presets";
@@ -16,7 +17,7 @@ import { liveSaleSummary, liveSalesFor } from "./lib/sales/store";
 import { storedLookValidator, type StoredLook } from "./lib/looks/validators";
 import { claimImages, deleteFilesNotIn, requireOwnProduct, requireOwnShop, sellerMutation, sellerQuery } from "./lib/seller";
 import { logShopActivity } from "./lib/shopActivity";
-import { needsTemplatePlan } from "./lib/templates/registry";
+import { needsTemplatePlan, templateDeclaration } from "./lib/templates/registry";
 
 /**
  * The seller's "Shop look" editor (CLAUDE.md "Shop looks"). Edits are
@@ -34,7 +35,8 @@ import { needsTemplatePlan } from "./lib/templates/registry";
  *
  * Sections other than "All products" and layouts other than 2 columns
  * need `featuredSections`. A template other than Classic (with its
- * slides and highlights) needs `allTemplates` (CLAUDE.md "Shop templates").
+ * slides, hero cards and highlights) needs `allTemplates` (CLAUDE.md "Shop
+ * templates"). A template with hero cards also needs all three filled.
  *
  * The Promo bar (`overrides.announcement`) is edited on the Sales page and
  * saved straight away by `savePromoBar` (published and draft); the Look
@@ -161,6 +163,8 @@ export const publish = sellerMutation({
     if (!isFreeLook(withoutPromo(draft))) await requireCan(ctx, shop, { kind: "feature", feature: "allLooks" });
     // CLAUDE.md "Shop templates": Classic is free, the others need `allTemplates`.
     if (needsTemplatePlan(draft)) await requireCan(ctx, shop, { kind: "feature", feature: "allTemplates" });
+    // A template with hero cards is published only once all three are filled.
+    if (templateDeclaration(draft).hero === "cards" && !heroCardsComplete(draft.overrides.heroCards)) fail("HERO_CARDS_REQUIRED");
     const promo = draft.overrides.promo;
     if (promo) {
       await requireCan(ctx, shop, { kind: "feature", feature: "salesPromotions" });

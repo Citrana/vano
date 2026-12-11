@@ -15,6 +15,15 @@ describe("productListClasses", () => {
     expect(productListClasses("grid3", "phone").list).toContain("grid-cols-2")
     expect(productListClasses("large", "responsive").size).toBe("large")
   })
+
+  test("desktop (1280px pictures): the computer layout, whatever the screen", () => {
+    expect(productListClasses("grid2", "desktop").list).toContain("grid-cols-4")
+    expect(productListClasses("grid3", "desktop").list).toContain("grid-cols-3")
+    expect(productListClasses("large", "desktop")).toMatchObject({ size: "large" })
+    for (const layout of ["grid2", "grid3", "large"] as const) {
+      expect(productListClasses(layout, "desktop").list).not.toMatch(/(sm|md|lg):/)
+    }
+  })
 })
 
 describe("orderHref", () => {

@@ -23,6 +23,7 @@ file is a build error. Use `public/` only for files that need a fixed URL
 | `illustrations/errors/` | 404, error page, shop suspended / unavailable |
 | `illustrations/marketing/` | Landing page spot art, coming-soon teasers |
 | `photos/products/` | Sample product photos (`demo/`: the built-in demo shop and Home phone) |
+| `photos/templates/<id>/` | Sample photos for the public template previews (`/templates`) |
 | `photos/lifestyle/` | Sellers and people for marketing pages |
 | `patterns/` | Background shapes and textures (`banners/`: the ready-made shop banners, ids in `convex/lib/looks/banners.ts`) |
 | `icons/` | Custom SVG icons that `lucide-react` doesn't have |
@@ -70,3 +71,12 @@ file is a build error. Use `public/` only for files that need a fixed URL
 | `photos/products/demo/leather-jacket.webp` | https://unsplash.com/photos/PbiYceITwt0 | Unsplash License |
 | `photos/products/demo/kente-crop-top.webp` | https://unsplash.com/photos/ZrprnquSplY | Unsplash License |
 | `photos/products/demo/kente-crop-top-2.webp` | https://unsplash.com/photos/_VYEcLzGJYk | Unsplash License |
+| `photos/templates/aura/headphones-model.webp` | The MIT template Aura is rebuilt from (see below) | MIT |
+| `photos/templates/aura/white-headphones.webp` | The MIT template Aura is rebuilt from (see below) | MIT |
+| `photos/templates/aura/smart-speaker.webp` | The MIT template Aura is rebuilt from (see below) | MIT |
+| `photos/templates/aura/table-lamp.webp` | The MIT template Aura is rebuilt from (see below) | MIT |
+| `photos/templates/aura/stylus-pen.webp` | The MIT template Aura is rebuilt from (see below) | MIT |
+
+**MIT notice** for `photos/templates/aura/` and the Aura shop template's design:
+
+> MIT License, Copyright (c) 2025 GreatStackDev. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

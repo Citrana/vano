@@ -34,6 +34,23 @@ export type ShopSkin = {
   title: (id: SectionId) => string | null
   /** The template's sideways row (carousel); missing = `ProductRow`. */
   Row?: ComponentType<{ items: { id: string; card: ReactNode }[] }>
+  /** At most this many products in a section on the home page; missing = all of them. */
+  limit?: (id: SectionId) => number | undefined
+  /** The template's own section heading; missing = the title with `heading`'s classes. */
+  Heading?: ComponentType<SectionHeadingProps>
+}
+
+export type SectionHeadingProps = {
+  id: SectionId
+  /** The heading element's id (the section is labelled by it). */
+  headingId: string
+  title: string
+  /** How many cards the section shows, how many it has, and how many products the shop shows. */
+  shown: number
+  total: number
+  all: number
+  /** The running sale's end, for the Sale section's countdown. */
+  saleEndsAt: number | null
 }
 
 export const CLASSIC_SKIN: ShopSkin = {

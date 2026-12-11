@@ -12,10 +12,10 @@ import { PromoBar } from "@/features/public/promo-bar"
 import type { GridItem } from "@/features/public/product-grid"
 import { ShopLookScope } from "@/features/shop-looks/look-scope"
 import type { PromoSaleSummary } from "../../../../convex/lib/looks/announcement"
+import { usedCategories } from "../page-rules"
 import type { TemplateMode, TemplateShop } from "../types"
 import { METRO_FONTS, METRO_TITLE } from "./fonts"
 import { METRO_COLUMN, MetroFooter, MetroHeader, type MetroPage } from "./metro-chrome"
-import { usedCategories } from "./metro-shop"
 
 /**
  * The frame of Metro's menu pages (Shop, About, Contact), as the original

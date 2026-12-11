@@ -21,6 +21,7 @@ import {
 import type { BannerFacet, ButtonShape, ButtonsFacet, PresetId, StoredLook } from "./validators";
 import type { Highlight } from "./highlights";
 import type { SlideTarget } from "./slides";
+import { HERO_CARD_SLOTS, heroCardsComplete, type HeroCardSlot, type HeroCardsFacet } from "./heroCards";
 import { TEMPLATES, templateOf, type TemplateId } from "../templates/registry";
 
 /**
@@ -176,16 +177,28 @@ export type ResolvedSlide<Img> = {
   button: { target: SlideTarget; label: string | null } | null;
 };
 
+/** A hero card, ready to draw (heroCards.ts). `Img` as in `ResolvedSlide`. */
+export type ResolvedHeroCard<Img> = {
+  slot: HeroCardSlot;
+  image: Img;
+  title: string;
+  badge: string | null;
+  buttonLabel: string | null;
+  target: SlideTarget;
+};
+
 export type ResolvedLook<Img> = {
   /** The page's template (CLAUDE.md "Shop templates"); "classic" = today's page. */
   template: TemplateId;
   /** Hero slides, only for a template with a slider (at most its `maxSlides`); else empty. */
   slides: ResolvedSlide<Img>[];
+  /** The three hero cards, only for a template that has them and once all are filled; else empty. */
+  heroCards: ResolvedHeroCard<Img>[];
   /** The trust strip, only for a template that has one; else empty. */
   highlights: Highlight[];
   /**
-   * The normal banner a live event banner covers, only for a template with a
-   * slider (it can show both, CLAUDE.md "Shop templates"); else null.
+   * The normal banner a live event banner covers, only for a template whose
+   * hero is a slider or cards (it needs both, CLAUDE.md "Shop templates"); else null.
    */
   coveredBanner: ResolvedBanner<Img> | null;
   /** The spotlight band's product and title, only for a template that has one; else null. */
@@ -344,6 +357,22 @@ export function resolveColors(look: StoredLook): ResolvedColors {
   };
 }
 
+/** All three cards, or none: a half-filled hero is never drawn. */
+function resolveHeroCards(cards: HeroCardsFacet | undefined): ResolvedHeroCard<string>[] {
+  if (!heroCardsComplete(cards)) return [];
+  return HERO_CARD_SLOTS.map((slot) => {
+    const card = cards![slot]!;
+    return {
+      slot,
+      image: card.imageId!,
+      title: card.title!,
+      badge: card.badge ?? null,
+      buttonLabel: card.buttonLabel ?? null,
+      target: card.target,
+    };
+  });
+}
+
 function cleanText(text: { value: string; align: BannerAlign } | undefined): ResolvedBannerText | null {
   return text && text.value.length > 0 ? { value: text.value, align: text.align } : null;
 }
@@ -425,6 +454,7 @@ export function resolveLook(look: StoredLook): ResolvedLook<string> {
             button: slide.button ? { target: slide.button.target, label: slide.button.label ?? null } : null,
           }))
         : [],
+    heroCards: template.hero === "cards" ? resolveHeroCards(look.overrides.heroCards) : [],
     highlights: template.highlights ? (look.overrides.highlights ?? []) : [],
     spotlight:
       template.sectionIds.includes("spotlight") && look.overrides.spotlight
@@ -436,7 +466,7 @@ export function resolveLook(look: StoredLook): ResolvedLook<string> {
     buttons,
     radius: template.base?.radius ?? preset.radius,
     banner: resolvedBanner,
-    coveredBanner: promo && template.hero === "slider" ? resolveBanner(banner) : null,
+    coveredBanner: promo && template.hero !== "banner" ? resolveBanner(banner) : null,
     profile: resolveProfile(look.overrides.profile, colors),
     sections: sectionsOf(look.overrides.sections),
     announcement: resolveAnnouncement(look.overrides.announcement, colors),
@@ -444,20 +474,26 @@ export function resolveLook(look: StoredLook): ResolvedLook<string> {
 }
 
 /**
- * Swaps the photo references (storage id → URL): the banner photos and the
- * hero slides. A missing URL hides the banner / drops the slide.
+ * Swaps the photo references (storage id → URL): the banner photos, the hero
+ * slides and the hero cards. A missing URL hides the banner / drops the slide
+ * (or, for cards, the whole card hero).
  */
 export function mapBannerImage<A, B>(look: ResolvedLook<A>, toB: (a: A) => B | null): ResolvedLook<B> {
   const slides = look.slides.flatMap((slide) => {
     const image = toB(slide.image);
     return image === null ? [] : [{ ...slide, image }];
   });
+  // A missing photo drops the whole hero: cards only show complete.
+  const heroCards = look.heroCards.flatMap((card) => {
+    const image = toB(card.image);
+    return image === null ? [] : [{ ...card, image }];
+  });
   const mapBanner = (banner: ResolvedBanner<A>): ResolvedBanner<B> => {
     if (banner.kind !== "photo") return banner;
     const image = toB(banner.image);
     return image === null ? { kind: "none" } : { ...banner, image };
   };
-  return { ...look, slides, banner: mapBanner(look.banner), coveredBanner: look.coveredBanner && mapBanner(look.coveredBanner) };
+  return { ...look, slides, heroCards: heroCards.length === look.heroCards.length ? heroCards : [], banner: mapBanner(look.banner), coveredBanner: look.coveredBanner && mapBanner(look.coveredBanner) };
 }
 
 /** The CSS variables a look scope sets (semantic shadcn tokens + button radius). */

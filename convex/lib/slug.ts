@@ -38,6 +38,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "help",
   "features",
   "demo",
+  // The public template previews.
+  "templates",
   "support",
   "contact",
   "terms",

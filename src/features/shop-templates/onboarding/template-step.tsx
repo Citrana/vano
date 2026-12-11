@@ -8,7 +8,8 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { api } from "../../../../convex/_generated/api"
 import { mapBannerImage, resolveLook } from "../../../../convex/lib/looks/resolve"
-import { FREE_TEMPLATE, templateOf, withTemplate, type TemplateId } from "../../../../convex/lib/templates/registry"
+import { heroCardsComplete } from "../../../../convex/lib/looks/heroCards"
+import { FREE_TEMPLATE, templateDeclaration, templateOf, withTemplate, type TemplateId } from "../../../../convex/lib/templates/registry"
 import { LoadingState } from "@/components/states/states"
 import { Button } from "@/components/ui/button"
 import { DEMO_CURRENCY } from "@/features/marketing/demo/demo-shop"
@@ -16,7 +17,10 @@ import { LookPreview } from "@/features/shop-looks/editor/look-preview"
 import { PREVIEW_SECTIONS_MAX, previewProducts } from "@/features/shop-looks/editor/section-state"
 import { useSampleProducts } from "@/features/shop-looks/editor/use-sample-products"
 import { useErrorMessage } from "@/lib/use-error-message"
+import { FullPreviewLink } from "../editor/full-preview-link"
+import { withExampleHero } from "../example-hero"
 import { TemplatePicker } from "../picker/template-picker"
+import { useHeroExamples } from "../use-hero-examples"
 
 /**
  * Onboarding's "Choose a template" step (CLAUDE.md "Shop templates"),
@@ -27,6 +31,7 @@ import { TemplatePicker } from "../picker/template-picker"
  */
 export function TemplateStep({ next }: { next: string }) {
   const t = useTranslations("ShopTemplates.onboarding")
+  const tt = useTranslations("ShopTemplates")
   const errorMessage = useErrorMessage()
   const router = useRouter()
   const mine = useQuery(api.shopLooks.mine, {})
@@ -35,21 +40,29 @@ export function TemplateStep({ next }: { next: string }) {
   const saveDraft = useMutation(api.shopLooks.saveDraft)
   const publish = useMutation(api.shopLooks.publish)
   const samples = useSampleProducts()
+  const examples = useHeroExamples()
   const [picked, setPicked] = useState<TemplateId | null>(null)
   const [busy, setBusy] = useState(false)
 
   const base = mine?.editing
   const choice = picked ?? (base ? templateOf(base) : FREE_TEMPLATE)
-  const look = useMemo(() => {
+  // The shop in the picked template, with examples in the hero places not filled yet.
+  const shown = useMemo(() => {
     if (!base || !mine) return null
-    return mapBannerImage(resolveLook(withTemplate(base, choice)), (id) => mine.bannerUrls[id] ?? null)
-  }, [base, mine, choice])
+    const urlOf = (id: string) => mine.bannerUrls[id] ?? null
+    const look = mapBannerImage(resolveLook(withTemplate(base, choice)), urlOf)
+    return withExampleHero(look, base.overrides.heroCards, urlOf, examples)
+  }, [base, mine, choice, examples])
 
-  if (!mine || !shop || !products || !look || !base) return <LoadingState className="min-h-[60vh]" />
+  if (!mine || !shop || !products || !shown || !base) return <LoadingState className="min-h-[60vh]" />
+  const { look, example } = shown
 
   const own = products.filter((p) => !p.hidden && !p.overLimit)
   const preview = previewProducts(own, samples, PREVIEW_SECTIONS_MAX)
   const entitled = mine.templatesEntitled || choice === FREE_TEMPLATE
+
+  // A card hero can't go live before its three cards are filled (in Shop look).
+  const needsCards = look.template !== "classic" && templateDeclaration({ template: choice }).hero === "cards" && !heroCardsComplete(base.overrides.heroCards)
 
   async function onContinue() {
     if (!base) return
@@ -58,7 +71,7 @@ export function TemplateStep({ next }: { next: string }) {
       if (choice !== templateOf(base)) {
         await saveDraft({ look: withTemplate(base, choice) })
         // Not in the plan: kept as a draft, published from Shop look after an upgrade.
-        if (entitled) await publish({})
+        if (entitled && !needsCards) await publish({})
       }
       router.replace(next)
     } catch (error) {
@@ -77,6 +90,7 @@ export function TemplateStep({ next }: { next: string }) {
         <div className="flex flex-col gap-4">
           <TemplatePicker value={choice} entitled={mine.templatesEntitled} disabled={busy} onSelect={setPicked} />
           {!entitled ? <p className="text-sm text-muted-foreground">{t("lockedNote")}</p> : null}
+          {needsCards ? <p className="text-sm text-muted-foreground">{t("cardsNote")}</p> : null}
           <p className="text-xs text-muted-foreground">{t("later")}</p>
         </div>
         <div className="flex flex-col items-center gap-2 md:sticky md:top-6">
@@ -101,6 +115,8 @@ export function TemplateStep({ next }: { next: string }) {
             label={t("previewLabel")}
           />
           {preview.sample ? <p className="text-center text-xs text-muted-foreground">{t("sampleNote")}</p> : null}
+          {example ? <p className="max-w-[300px] text-center text-xs text-muted-foreground">{tt(`examples.${example}Note`)}</p> : null}
+          <FullPreviewLink template={choice} />
         </div>
       </div>
       <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">

@@ -4,7 +4,6 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { cn } from "cn"
-import type { Category } from "../../../../convex/lib/catalog"
 import { catalogPath } from "../../../../convex/lib/templates/registry"
 import { ShopOrderProvider, type ShopOrder } from "@/features/public/order-context"
 import { PromoBar } from "@/features/public/promo-bar"
@@ -12,6 +11,7 @@ import { ShopSections } from "@/features/public/shop-sections"
 import { ShopSkinProvider } from "@/features/public/shop-skin"
 import { ShopLookScope } from "@/features/shop-looks/look-scope"
 import { ShopBanner } from "@/features/shop-looks/shop-banner"
+import { usedCategories } from "../page-rules"
 import type { TemplateShopProps } from "../types"
 import { METRO_FONTS } from "./fonts"
 import { MetroPromoTiles, MetroSpotlight, MetroStrip } from "./metro-blocks"
@@ -19,13 +19,6 @@ import { METRO_COLUMN, MetroFooter, MetroHeader } from "./metro-chrome"
 import { MetroHero } from "./metro-hero"
 import { heroItems, homeSections, promoTiles } from "./metro-rules"
 import { metroSkin } from "./metro-skin"
-
-/** The categories that have visible products, in the shop's order. */
-export function usedCategories(shopCategories: readonly Category[] | undefined, products: readonly { category: Category }[]): Category[] {
-  const used = new Set(products.map((p) => p.category))
-  const ordered = (shopCategories ?? []).filter((c) => used.has(c))
-  return [...ordered, ...[...used].filter((c) => !ordered.includes(c))]
-}
 
 /**
  * The Metro template's shop page (CLAUDE.md "Shop templates",

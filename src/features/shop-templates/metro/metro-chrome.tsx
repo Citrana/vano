@@ -16,7 +16,7 @@ import { useShare } from "@/features/public/use-share"
 import { WhatsAppIcon } from "@/features/public/whatsapp-icon"
 import { countryName } from "@/features/shop/countries"
 import { shopUrl } from "@/lib/site"
-import { waChatLink } from "@/lib/whatsapp"
+import { shopChatLink } from "../chat-link"
 import type { TemplateMode, TemplateShop } from "../types"
 import { METRO_TITLE } from "./fonts"
 import { MenuLinesIcon, SOCIAL_ICON } from "./metro-icons"
@@ -111,7 +111,7 @@ export function MetroHeader({
   const t = useTranslations("TemplateShop.metro")
   const share = useShare()
   const inert = mode === "preview"
-  const chat = shop.whatsappNumber ? waChatLink(shop.whatsappNumber, "") : null
+  const chat = shopChatLink(shop.whatsappNumber, mode)
   const links = METRO_PAGES.map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
   const root = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -387,6 +387,7 @@ export function MetroFooter({
   const ta = useTranslations("Public.about")
   const tc = useTranslations("Categories")
   const inert = mode === "preview"
+  const chat = shopChatLink(shop.whatsappNumber, mode)
   const socials = about ? SOCIAL_NETWORKS.flatMap((n) => (shop.socials?.[n] ? [{ network: n, handle: shop.socials[n] as string }] : [])) : []
   const place = shop.city && shop.country ? `${shop.city}, ${countryName(shop.country, shop.language)}` : null
   const LINK = "font-[family-name:var(--font-metro-title)] text-base text-metro-light decoration-gray-500 decoration-1 underline-offset-2 duration-300 hover:text-black hover:underline"
@@ -438,13 +439,13 @@ export function MetroFooter({
               </ul>
             </nav>
           ) : null}
-          {shop.whatsappNumber || place ? (
+          {chat || place ? (
             <div>
               <h2 className="mb-6 text-xl font-semibold">{t("contact")}</h2>
               <ul className="flex flex-col gap-2">
-                {shop.whatsappNumber ? (
+                {chat ? (
                   <li>
-                    <a href={inert ? undefined : waChatLink(shop.whatsappNumber, "")} target="_blank" rel="noopener noreferrer" tabIndex={inert ? -1 : undefined} className={LINK}>
+                    <a href={inert ? undefined : chat} target="_blank" rel="noopener noreferrer" tabIndex={inert ? -1 : undefined} className={LINK}>
                       {t("chat")}
                     </a>
                   </li>

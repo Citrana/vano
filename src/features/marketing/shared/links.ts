@@ -2,6 +2,7 @@
 export const MARKETING_LINKS = [
   { href: "/features", key: "navFeatures" },
   { href: "/pricing", key: "navPricing" },
+  { href: "/templates", key: "navTemplates" },
   { href: "/demo", key: "navDemo" },
   { href: "/help", key: "navHelp" },
 ] as const

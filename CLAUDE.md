@@ -272,7 +272,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 ## Marketing site
 
 - Pages live in the `src/app/(marketing)/` group (Home, Features, Pricing,
-  Demo, Help, Terms, Privacy). The group layout adds the announcement
+  Templates, Demo, Help, Terms, Privacy). The group layout adds the announcement
   banner, `MarketingNav` and `MarketingFooter`; code is organised by page in
   `src/features/marketing/{shared,home,features,pricing,demo,help}`.
 - Plan names, prices, limits, features, the trial length and the
@@ -601,7 +601,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   (`StoredLook.template`, missing = `classic`, today's page, so existing
   shops never change), drafted and published with it.
 - Ids and declarations live **only** in `convex/lib/templates/registry.ts`
-  (`TEMPLATES`: profile `avatar | logo`, hero `banner | slider`, slides,
+  (`TEMPLATES`: profile `avatar | logo`, hero `banner | slider | cards`, slides,
   highlights, colours, own palette `base`, layouts, `editable` options,
   `defaultSections`). The editor shows only declared options
   (`sectionsFor`); never special-case a template by name elsewhere.
@@ -625,6 +625,17 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   slides, highlights and the spotlight. `public.shopBySlug` returns
   `spotlight` and `offers` (`offerTiles`: live sales' names, biggest
   discount, a photo) for the templates.
+- Card heroes use the `heroCards` facet (`heroCards.ts`: one large and two
+  small cards, links inside the shop). Publishing needs all three (photo +
+  title, `HERO_CARDS_REQUIRED`); until then the shop's banner shows.
+  Card photos are look photos and keep transparency.
+- Aura is rebuilt from an MIT template (docs/shop-templates.md "Aura";
+  never its name, logo or branded photos).
+- **Public previews**: `/templates` and `/templates/<id>/…` (no login) draw
+  the real template pages on static sample shops
+  (`src/features/marketing/templates/`) in `demo` mode, with the slug
+  `templates/<id>`: no Convex, no stats, no phone number or social handle.
+  Every template needs a sample shop there.
 - Metro duplicates the original Orebi home page (docs/shop-templates.md
   "Metro"), with two recorded exceptions: product photos fill its tiles
   (cropped; the product page gallery stays whole) and its strip / search
@@ -637,8 +648,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `PLAN_FEATURE_LOCKED`); visitors see Classic without it (`shownLook`
   `templateEntitled`), the saved template comes back on upgrade.
 - Scope: the home (`/[slug]`) and product pages, plus only the pages a
-  template declares in `pages` (the owner's decision: Metro has `/shop`,
-  `/about`, `/contact`; routes share `shop-templates/menu-page.tsx`, and a
+  template declares in `pages` (the owner's decision: Metro and Aura have
+  `/shop`, `/about`, `/contact`; routes share `shop-templates/menu-page.tsx`, and a
   template without the page redirects to the shop's home). With a Shop
   page, filter links go there (`catalogPath`) and the home page leaves
   "All products" to it. Contact shows social media and contact details,

@@ -4,6 +4,7 @@ import {
   BadgeCheckIcon,
   CircleUserRoundIcon,
   GalleryHorizontalIcon,
+  LayoutDashboardIcon,
   PanelsTopLeftIcon,
   StarIcon,
   ImageIcon,
@@ -20,6 +21,7 @@ import type { StaticImageData } from "next/image"
 import type { LookOverrides, StoredLook } from "../../../../convex/lib/looks/validators"
 import type { FeatureFlag } from "../../../../convex/lib/planFeatures"
 import { templateDeclaration, templateOf, type EditorOption } from "../../../../convex/lib/templates/registry"
+import { HeroCardsSection } from "@/features/shop-templates/editor/hero-cards-section"
 import { HighlightsSection } from "@/features/shop-templates/editor/highlights-section"
 import { SlidesSection } from "@/features/shop-templates/editor/slides-section"
 import { SpotlightSection, type SpotlightChoice } from "@/features/shop-templates/editor/spotlight-section"
@@ -134,6 +136,16 @@ export const LOOK_SECTIONS = [
     icon: GalleryHorizontalIcon,
     Panel: ({ editor, mine, disabled }) => <SlidesSection editor={editor} categories={mine.categories} disabled={disabled} />,
     changed: facetChanged("slides"),
+    locked: (mine) => !mine.templatesEntitled,
+    lockedBy: "allTemplates",
+    previewBanner: "normal",
+  },
+  {
+    key: "heroCards",
+    option: "heroCards",
+    icon: LayoutDashboardIcon,
+    Panel: ({ editor, mine, disabled }) => <HeroCardsSection editor={editor} categories={mine.categories} disabled={disabled} />,
+    changed: facetChanged("heroCards"),
     locked: (mine) => !mine.templatesEntitled,
     lockedBy: "allTemplates",
     previewBanner: "normal",

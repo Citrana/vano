@@ -10,8 +10,11 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { LookPreview, type PreviewProduct } from "@/features/shop-looks/editor/look-preview"
 import { ProNote } from "@/features/shop-looks/editor/pro-note"
 import type { LookEditorState, MineLook } from "@/features/shop-looks/editor/use-look-editor"
+import { withExampleHero } from "../example-hero"
 import { TemplatePicker } from "../picker/template-picker"
 import type { TemplateShop } from "../types"
+import { useHeroExamples } from "../use-hero-examples"
+import { FullPreviewLink } from "./full-preview-link"
 
 /** What the previews draw (the editor's preview data). */
 export type TemplatePreviewData = {
@@ -26,7 +29,7 @@ export type TemplatePreviewData = {
 /**
  * The look editor's "Template" panel (CLAUDE.md "Shop templates"): the
  * tiles, and before switching a short preview of the shop in the new
- * template. Switching changes the draft only (publish as usual) and keeps
+ * template, with examples in the hero places not filled yet. Switching changes the draft only (publish as usual) and keeps
  * every saved setting; the editor then shows the new template's options.
  */
 export function TemplatesSection({
@@ -44,6 +47,15 @@ export function TemplatesSection({
   const current = templateOf(editor.draft)
   const [pending, setPending] = useState<TemplateId | null>(null)
   const needsPlan = !mine.templatesEntitled && current !== FREE_TEMPLATE
+  const examples = useHeroExamples()
+  const next = pending
+    ? withExampleHero(
+        editor.previewOf(withTemplate(editor.draft, pending), { event: preview.banner === "event" }),
+        editor.draft.overrides.heroCards,
+        editor.photoUrl,
+        examples,
+      )
+    : null
 
   return (
     <div className="flex flex-col gap-4">
@@ -53,22 +65,26 @@ export function TemplatesSection({
       {needsPlan ? <ProNote feature="allTemplates" /> : null}
 
       <Dialog open={pending !== null} onOpenChange={(open) => !open && setPending(null)}>
-        <DialogContent className="max-h-[92dvh] overflow-y-auto sm:max-w-md">
+        {/* The title and buttons stay in view; only the preview scrolls. */}
+        <DialogContent className="flex max-h-[92dvh] flex-col sm:max-w-md">
           <DialogTitle>{pending ? t("switchTitle", { name: t(`names.${pending}`) }) : null}</DialogTitle>
           <DialogDescription>{t("switchBody")}</DialogDescription>
-          {pending ? (
-            <div className="flex justify-center">
+          {pending && next ? (
+            <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto">
+              {next.example ? <p className="text-center text-xs text-muted-foreground">{t(`examples.${next.example}Note`)}</p> : null}
+              <FullPreviewLink template={pending} />
+              {!mine.templatesEntitled && pending !== FREE_TEMPLATE ? <ProNote feature="allTemplates" /> : null}
               <LookPreview
-                look={editor.previewOf(withTemplate(editor.draft, pending), { event: preview.banner === "event" })}
+                look={next.look}
                 shop={preview.shop}
                 currency={preview.currency}
                 products={preview.products}
                 filters={preview.filters}
                 label={t("previewLabel", { name: t(`names.${pending}`) })}
+                className="shrink-0"
               />
             </div>
           ) : null}
-          {pending && !mine.templatesEntitled && pending !== FREE_TEMPLATE ? <ProNote feature="allTemplates" /> : null}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>{t("cancel")}</DialogClose>
             <Button

@@ -1,5 +1,9 @@
 import type { ReactNode } from "react"
 import type { TemplateId } from "../../../convex/lib/templates/registry"
+import { AuraAbout, AuraContact } from "./aura/aura-info-pages"
+import { AuraListing } from "./aura/aura-listing"
+import { AuraProduct } from "./aura/aura-product"
+import { AuraShop } from "./aura/aura-shop"
 import { ClassicProduct } from "./classic/classic-product"
 import { ClassicShop } from "./classic/classic-shop"
 import { MetroAbout, MetroContact } from "./metro/metro-info-pages"
@@ -31,4 +35,5 @@ export const TEMPLATE_PAGES: Record<
 > = {
   classic: { Shop: ClassicShop, Product: ClassicProduct, usesCatalog: false },
   metro: { Shop: MetroShop, Product: MetroProduct, usesCatalog: true, Listing: MetroListing, About: MetroAbout, Contact: MetroContact },
+  aura: { Shop: AuraShop, Product: AuraProduct, usesCatalog: true, Listing: AuraListing, About: AuraAbout, Contact: AuraContact },
 }

@@ -250,3 +250,49 @@ describe("Metro hero: the banner under a live event banner", () => {
     expect(JSON.stringify(page)).not.toContain(photo);
   });
 });
+
+describe("Aura's hero cards", () => {
+  const auraLook = (ids: Id<"_storage">[]): StoredLook => {
+    const [large, top, bottom] = ids.map((imageId, i) => ({ imageId, title: `Card ${i + 1}`, target: { kind: "all" as const } }));
+    return { v: 1, preset: "classic", template: "aura", overrides: { heroCards: { large, top, bottom } } };
+  };
+
+  test("publishing needs all three cards; a half-filled draft saves", async () => {
+    const t = newTest();
+    const { userId, shopId } = await sellerWithShop(t);
+    const seller = as(t, userId);
+    const photo = await storeFile(t);
+    await seller.mutation(api.shopLooks.saveDraft, { look: auraLook([photo]) });
+    await expect(seller.mutation(api.shopLooks.publish, {})).rejects.toThrow(/HERO_CARDS_REQUIRED/);
+    expect((await rowOf(t, shopId))?.draft?.overrides.heroCards?.large?.imageId).toBe(photo);
+  });
+
+  test("published cards reach visitors as URLs; a replaced photo is deleted", async () => {
+    const t = newTest();
+    const { userId } = await sellerWithShop(t);
+    const seller = as(t, userId);
+    const [a, b, c, d] = [await storeFile(t), await storeFile(t), await storeFile(t), await storeFile(t)];
+    await seller.mutation(api.shopLooks.saveDraft, { look: auraLook([a, b, c]) });
+    await seller.mutation(api.shopLooks.publish, {});
+    const page = await t.query(api.public.shopBySlug, { slug: SLUG });
+    if (!page || page.suspended) throw new Error("expected a shop");
+    expect(page.shop.look.template).toBe("aura");
+    expect(page.shop.look.heroCards).toHaveLength(3);
+    expect(page.shop.look.heroCards[0].image).toMatch(/^https?:/);
+    expect(JSON.stringify(page)).not.toContain(a);
+
+    await seller.mutation(api.shopLooks.saveDraft, { look: auraLook([d, b, c]) });
+    await seller.mutation(api.shopLooks.publish, {});
+    expect(await fileExists(t, a)).toBe(false);
+    expect(await fileExists(t, d)).toBe(true);
+  });
+
+  test("another shop's photo can't be put on a card", async () => {
+    const t = newTest();
+    const first = await sellerWithShop(t);
+    const other = await sellerWithShop(t, "other@example.com", { slug: "other-shop" });
+    const photo = await storeFile(t);
+    await as(t, first.userId).mutation(api.shopLooks.saveDraft, { look: auraLook([photo]) });
+    await expect(as(t, other.userId).mutation(api.shopLooks.saveDraft, { look: auraLook([photo]) })).rejects.toThrow();
+  });
+});

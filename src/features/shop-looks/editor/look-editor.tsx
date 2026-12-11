@@ -35,7 +35,8 @@ import { SectionPanel } from "./section-panel"
 import { PREVIEW_SECTIONS_MAX, previewProducts } from "./section-state"
 import { SectionTabs, type SectionFlags } from "./section-tabs"
 import { LOOK_SECTIONS, SECTION_KEYS, sectionsFor, type SectionKey, type SectionProps } from "./sections"
-import { needsTemplatePlan } from "../../../../convex/lib/templates/registry"
+import { needsTemplatePlan, templateDeclaration } from "../../../../convex/lib/templates/registry"
+import { heroCardsComplete } from "../../../../convex/lib/looks/heroCards"
 import { useIsDesktop } from "@/lib/use-is-desktop"
 import { filterAccess } from "../../../../convex/lib/looks/filters"
 import { useLeaveGuard } from "./use-leave-guard"
@@ -141,7 +142,9 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
   const sectionsLocked = !mine.sectionsEntitled && !isFreeSections(editor.draft.overrides.sections)
   const templateLocked = !mine.templatesEntitled && needsTemplatePlan(editor.draft)
   const planLocked = (!mine.entitled && !isFreeLook(withoutPromo(editor.draft))) || promoLocked || sectionsLocked || templateLocked
-  const canPublish = editor.unpublished && !blocking && !planLocked && !suspended && busy === null
+  // CLAUDE.md "Shop templates": a card hero needs all three cards to publish.
+  const cardsMissing = templateDeclaration(editor.draft).hero === "cards" && !heroCardsComplete(editor.draft.overrides.heroCards)
+  const canPublish = editor.unpublished && !blocking && !planLocked && !cardsMissing && !suspended && busy === null
   // "Live now" differs from the draft: unpublished edits, a hidden design, or a saved promo that isn't on.
   const showLiveToggle =
     editor.unpublished ||
@@ -250,7 +253,9 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
         ? t("hints.planLocked")
         : blocking
           ? t("hints.blocking")
-          : null
+          : cardsMissing && editor.unpublished
+            ? tt("heroCards.publishHint")
+            : null
 
   const hasPromo = editor.draft.overrides.promo !== undefined
   const previewLook =

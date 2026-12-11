@@ -19,9 +19,9 @@ import { DEFAULT_SECTIONS, type ProductLayout, type SectionsFacet, type Template
  * template doesn't use are kept and come back when the seller switches back.
  */
 
-export const TEMPLATE_IDS = ["classic", "metro"] as const;
+export const TEMPLATE_IDS = ["classic", "metro", "aura"] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
-export const templateIdValidator = v.union(v.literal("classic"), v.literal("metro"));
+export const templateIdValidator = v.union(v.literal("classic"), v.literal("metro"), v.literal("aura"));
 export type TemplateIdValue = Infer<typeof templateIdValidator>;
 
 /** The template every plan has (Free); the others need the `allTemplates` plan feature. */
@@ -38,6 +38,7 @@ export const EDITOR_OPTIONS = [
   "buttons",
   "banner",
   "slides",
+  "heroCards",
   "highlights",
   "profile",
   "events",
@@ -58,8 +59,12 @@ export type TemplateDeclaration = {
    * (initials / the name when there's none).
    */
   profile: "avatar" | "logo";
-  /** "banner" = the look's banner; "slider" = up to `maxSlides` slides, falling back to the banner. */
-  hero: "banner" | "slider";
+  /**
+   * "banner" = the look's banner; "slider" = up to `maxSlides` slides, falling
+   * back to the banner; "cards" = one large and two small hero cards the seller
+   * fills (all three to publish), the banner until then.
+   */
+  hero: "banner" | "slider" | "cards";
   maxSlides: number;
   /** The trust strip under the hero (`highlights` facet). */
   highlights: boolean;
@@ -131,6 +136,34 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
       about: true,
     },
     sectionIds: ["promoTiles", "spotlight"],
+    pages: ["shop", "about", "contact"],
+  },
+  aura: {
+    id: "aura",
+    profile: "logo",
+    hero: "cards",
+    maxSlides: 0,
+    highlights: true,
+    colors: "accent",
+    // The original's indigo, one step darker so white text on it reads (4.5:1).
+    base: { accent: "#4f46e5", background: "#ffffff", card: "#ffffff", radius: "0.5rem", buttonShape: "rounded" },
+    layouts: [],
+    // "buttons" shows only the order wording (the template keeps its own button style).
+    editable: ["colors", "buttons", "banner", "heroCards", "highlights", "profile", "events", "sections"],
+    // The original's order: latest, then its second shelf (Featured here, no
+    // sales ranking exists), then offers and back in stock when there are any.
+    defaultSections: {
+      order: [
+        { id: "newArrivals", on: true },
+        { id: "featured", on: true },
+        { id: "sale", on: true },
+        { id: "backInStock", on: true },
+        { id: "all", on: true },
+      ],
+      layout: "grid2",
+      about: true,
+    },
+    sectionIds: [],
     pages: ["shop", "about", "contact"],
   },
 };

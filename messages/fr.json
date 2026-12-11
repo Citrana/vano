@@ -141,7 +141,8 @@
     "SHOP_CREATION_CLOSED": "L'ouverture de nouvelles boutiques est fermée pour le moment. Votre compte peut rejoindre la boutique qui vous a invité.",
     "COST_PRICE_INVALID": "Entrez un prix d’achat valide (0 ou plus).",
     "PRODUCT_CODE_INVALID": "Utilisez 2 à 16 lettres, chiffres ou tirets pour le code produit.",
-    "PRODUCT_CODE_TAKEN": "Un autre produit utilise déjà ce code."
+    "PRODUCT_CODE_TAKEN": "Un autre produit utilise déjà ce code.",
+    "HERO_CARDS_REQUIRED": "Remplissez les 3 cartes d’en-tête (une photo et un titre chacune) avant de publier ce modèle."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -1244,6 +1245,7 @@
     "navLabel": "Principal",
     "navFeatures": "Fonctionnalités",
     "navPricing": "Tarifs",
+    "navTemplates": "Modèles",
     "navDemo": "Boutique démo",
     "navHelp": "Aide",
     "login": "Se connecter",
@@ -3762,5 +3764,25 @@
         "left": "a quitté l'équipe"
       }
     }
+  },
+  "TemplatesPage": {
+    "metaTitle": "Modèles de boutique · Vano",
+    "metaDescription": "Découvrez tous les modèles de boutique Vano avec des produits d’exemple : accueil, boutique, produit, à propos et contact.",
+    "eyebrow": "Modèles",
+    "title": "Choisissez l’apparence de votre boutique",
+    "subtitle": "Ouvrez un modèle pour voir toutes ses pages avec des produits d’exemple. Vos produits, offres et réglages fonctionnent avec chacun.",
+    "descriptions": {
+      "classic": "Votre bannière et votre photo de profil en haut, puis vos produits sur des cartes douces, aux couleurs de votre choix.",
+      "metro": "Une mise en page de grand magasin : photos défilantes, menu des catégories et recherche, tuiles d’offres et carrousels de produits.",
+      "aura": "Une mise en page claire et arrondie : trois grandes cartes en haut, un ruban de catégories et des tuiles de produits gris clair."
+    },
+    "onEveryPlan": "Avec toutes les formules",
+    "fromPlan": "À partir de la formule {plan}",
+    "preview": "Voir {name}",
+    "note": "Les aperçus utilisent des produits et des prix d’exemple. Rien n’y est à vendre.",
+    "back": "Tous les modèles",
+    "create": "Créer ma boutique",
+    "previewNote": "Aperçu du modèle {name}, avec une boutique d’exemple. Rien ici n’est à vendre.",
+    "pictureLabel": "La page d’accueil du modèle {name}"
   }
 }
