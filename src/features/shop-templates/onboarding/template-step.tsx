@@ -8,6 +8,7 @@ import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { api } from "../../../../convex/_generated/api"
 import { mapBannerImage, resolveLook } from "../../../../convex/lib/looks/resolve"
+import { needsTemplateReview } from "../../../../convex/lib/templates/requests"
 import { heroCardsComplete } from "../../../../convex/lib/looks/heroCards"
 import { FREE_TEMPLATE, templateDeclaration, templateOf, withTemplate, type TemplateId } from "../../../../convex/lib/templates/registry"
 import { LoadingState } from "@/components/states/states"
@@ -68,6 +69,11 @@ export function TemplateStep({ next }: { next: string }) {
     if (!base) return
     setBusy(true)
     try {
+      // A shop that already published: switching is a request, made in Shop look.
+      if (choice !== templateOf(base) && needsTemplateReview(mine!.templateSwitch, mine!.templateSwitch.live, choice)) {
+        router.replace("/dashboard/look?section=templates")
+        return
+      }
       if (choice !== templateOf(base)) {
         await saveDraft({ look: withTemplate(base, choice) })
         // Not in the plan: kept as a draft, published from Shop look after an upgrade.

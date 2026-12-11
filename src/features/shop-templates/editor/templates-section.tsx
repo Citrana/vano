@@ -1,10 +1,14 @@
 "use client"
 
+import { useMutation, useQuery } from "convex/react"
 import { useTranslations } from "next-intl"
 import { useState } from "react"
+import { toast } from "sonner"
+import { api } from "../../../../convex/_generated/api"
 import type { FilterAccess } from "../../../../convex/lib/looks/filters"
 import type { Currency } from "../../../../convex/lib/money"
 import { FREE_TEMPLATE, templateOf, withTemplate, type TemplateId } from "../../../../convex/lib/templates/registry"
+import { needsTemplateReview } from "../../../../convex/lib/templates/requests"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { LookPreview, type PreviewProduct } from "@/features/shop-looks/editor/look-preview"
@@ -13,6 +17,7 @@ import type { LookEditorState, MineLook } from "@/features/shop-looks/editor/use
 import { withExampleHero } from "../example-hero"
 import { TemplatePicker } from "../picker/template-picker"
 import type { TemplateShop } from "../types"
+import { useErrorMessage } from "@/lib/use-error-message"
 import { useHeroExamples } from "../use-hero-examples"
 import { FullPreviewLink } from "./full-preview-link"
 
@@ -29,8 +34,10 @@ export type TemplatePreviewData = {
 /**
  * The look editor's "Template" panel (CLAUDE.md "Shop templates"): the
  * tiles, and before switching a short preview of the shop in the new
- * template, with examples in the hero places not filled yet. Switching changes the draft only (publish as usual) and keeps
- * every saved setting; the editor then shows the new template's options.
+ * template, with examples in the hero places not filled yet. A switch that
+ * needs no review changes the draft (publish as usual); one that does is
+ * submitted to Vano from the same preview, and the shop stays as it is.
+ * Every saved setting is kept either way.
  */
 export function TemplatesSection({
   editor,
@@ -47,6 +54,44 @@ export function TemplatesSection({
   const current = templateOf(editor.draft)
   const [pending, setPending] = useState<TemplateId | null>(null)
   const needsPlan = !mine.templatesEntitled && current !== FREE_TEMPLATE
+  const tr = useTranslations("TemplateRequests")
+  const errorMessage = useErrorMessage()
+  const viewer = useQuery(api.users.viewer, {})
+  const submit = useMutation(api.templateRequests.submit)
+  const [busy, setBusy] = useState(false)
+  const { templateSwitch } = mine
+  const reviewed = (id: TemplateId) => needsTemplateReview(templateSwitch, templateSwitch.live, id)
+  const canRequest = viewer?.permissions.includes("ownShop.manage") === true
+  const review = pending !== null && reviewed(pending)
+  // A reviewed switch needs the owner or a Manager, a free slot and the template in the plan.
+  const blocked = review
+    ? !canRequest
+      ? tr("notAllowed")
+      : templateSwitch.pending
+        ? tr("onePending")
+        : !mine.templatesEntitled && pending !== FREE_TEMPLATE
+          ? tr("needsPlan")
+          : null
+    : null
+
+  async function onConfirm() {
+    if (!pending) return
+    if (!review) {
+      editor.switchTemplate(pending)
+      setPending(null)
+      return
+    }
+    setBusy(true)
+    try {
+      await submit({ template: pending })
+      toast.success(tr("submitted"))
+      setPending(null)
+    } catch (error) {
+      toast.error(errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
   const examples = useHeroExamples()
   const next = pending
     ? withExampleHero(
@@ -68,7 +113,8 @@ export function TemplatesSection({
         {/* The title and buttons stay in view; only the preview scrolls. */}
         <DialogContent className="flex max-h-[92dvh] flex-col sm:max-w-md">
           <DialogTitle>{pending ? t("switchTitle", { name: t(`names.${pending}`) }) : null}</DialogTitle>
-          <DialogDescription>{t("switchBody")}</DialogDescription>
+          <DialogDescription>{review ? tr("switchBody") : t("switchBody")}</DialogDescription>
+          {blocked ? <p className="text-sm text-muted-foreground">{blocked}</p> : null}
           {pending && next ? (
             <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto">
               {next.example ? <p className="text-center text-xs text-muted-foreground">{t(`examples.${next.example}Note`)}</p> : null}
@@ -87,13 +133,8 @@ export function TemplatesSection({
           ) : null}
           <DialogFooter>
             <DialogClose render={<Button variant="outline" />}>{t("cancel")}</DialogClose>
-            <Button
-              onClick={() => {
-                if (pending) editor.switchTemplate(pending)
-                setPending(null)
-              }}
-            >
-              {pending ? t("switchConfirm", { name: t(`names.${pending}`) }) : null}
+            <Button disabled={busy || blocked !== null} onClick={() => void onConfirm()}>
+              {review ? tr("submit") : pending ? t("switchConfirm", { name: t(`names.${pending}`) }) : null}
             </Button>
           </DialogFooter>
         </DialogContent>

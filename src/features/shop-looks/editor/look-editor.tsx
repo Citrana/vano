@@ -18,7 +18,9 @@ import Link from "next/link"
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { cn } from "cn"
-import type { api } from "../../../../convex/_generated/api"
+import { useQuery } from "convex/react"
+import { api } from "../../../../convex/_generated/api"
+import { TemplateRequestBanner } from "@/features/shop-templates/editor/template-request-banner"
 import { withoutPromo } from "../../../../convex/lib/looks/clean"
 import { hasBlockingProblem } from "../../../../convex/lib/looks/contrast"
 import { FREE_LOOK, isFreeLook } from "../../../../convex/lib/looks/presets"
@@ -35,7 +37,7 @@ import { SectionPanel } from "./section-panel"
 import { PREVIEW_SECTIONS_MAX, previewProducts } from "./section-state"
 import { SectionTabs, type SectionFlags } from "./section-tabs"
 import { LOOK_SECTIONS, SECTION_KEYS, sectionsFor, type SectionKey, type SectionProps } from "./sections"
-import { needsTemplatePlan, templateDeclaration } from "../../../../convex/lib/templates/registry"
+import { needsTemplatePlan, templateDeclaration, templateOf } from "../../../../convex/lib/templates/registry"
 import { heroCardsComplete } from "../../../../convex/lib/looks/heroCards"
 import { useIsDesktop } from "@/lib/use-is-desktop"
 import { filterAccess } from "../../../../convex/lib/looks/filters"
@@ -136,6 +138,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
   }, [isDesktop])
 
   const suspended = shop.status === "suspended"
+  const canManageShop = useQuery(api.users.viewer, {})?.permissions.includes("ownShop.manage") === true
   const blocking = hasBlockingProblem(editor.problems)
   const hasWarnings = editor.problems.some((p) => p.level === "warn")
   const promoLocked = !mine.promoEntitled && editor.draft.overrides.promo !== undefined
@@ -143,7 +146,10 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
   const templateLocked = !mine.templatesEntitled && needsTemplatePlan(editor.draft)
   const planLocked = (!mine.entitled && !isFreeLook(withoutPromo(editor.draft))) || promoLocked || sectionsLocked || templateLocked
   // CLAUDE.md "Shop templates": a card hero needs all three cards to publish.
-  const cardsMissing = templateDeclaration(editor.draft).hero === "cards" && !heroCardsComplete(editor.draft.overrides.heroCards)
+  // A shop already live without them (an approved switch) can still publish other changes.
+  const liveWithoutCards = templateOf(editor.draft) === mine.templateSwitch.live && !heroCardsComplete(mine.published?.overrides.heroCards)
+  const cardsMissing =
+    templateDeclaration(editor.draft).hero === "cards" && !heroCardsComplete(editor.draft.overrides.heroCards) && !liveWithoutCards
   const canPublish = editor.unpublished && !blocking && !planLocked && !cardsMissing && !suspended && busy === null
   // "Live now" differs from the draft: unpublished edits, a hidden design, or a saved promo that isn't on.
   const showLiveToggle =
@@ -335,6 +341,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
 
   const notices = (
     <>
+      <TemplateRequestBanner state={mine.templateSwitch} canManage={canManageShop} suspended={suspended} />
       {mine.hiddenByPlan ? (
         <Notice tone="warn">
           <p>{t("notices.hiddenByPlan")}</p>

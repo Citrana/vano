@@ -53,6 +53,12 @@ export function useLookEditor(mine: MineLook) {
   const discardMutation = useMutation(api.shopLooks.discardDraft)
 
   const [draft, setDraft] = useState<StoredLook>(mine.editing)
+  // The live template can change under the editor (a request approved or undone): start again from the server's.
+  const [seenLive, setSeenLive] = useState(mine.templateSwitch.live)
+  if (seenLive !== mine.templateSwitch.live) {
+    setSeenLive(mine.templateSwitch.live)
+    setDraft(mine.editing)
+  }
   const [saveState, setSaveState] = useState<SaveState>("idle")
   const [saveError, setSaveError] = useState<unknown>(null)
   /** Blob URLs for photos uploaded in this session (until the server URL arrives). */
