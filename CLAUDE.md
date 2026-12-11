@@ -645,7 +645,9 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 - **Switching a live shop is a request an admin approves**
   (docs/shop-templates.md "Review of switches"; `templateRequests.ts`,
   `admin/templateRequests.ts`, permission `templateRequests.view` /
-  `.decide`, never on your own shop). One rule, `needsTemplateReview`
+  `.decide`; your own shop also needs `templateRequests.decideOwn`, held by
+  super admins and logged: the one exception to "never on their own
+  shop"). One rule, `needsTemplateReview`
   (`lib/templates/requests.ts`): instant for a new shop's first publish
   (`shops.firstTemplateOpen`), with the admin setting off, or to Classic
   without `allTemplates`. Only `ownShop.manage` submits, cancels or

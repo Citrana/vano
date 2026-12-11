@@ -856,7 +856,8 @@
     "templateRequests": {
       "title": "Demandes de modèle",
       "view": "Voir les demandes de changement de modèle",
-      "decide": "Accepter ou refuser les changements de modèle"
+      "decide": "Accepter ou refuser les changements de modèle",
+      "decideOwn": "Approuver ou refuser les demandes de sa propre boutique"
     }
   },
   "AdminRoles": {
@@ -1193,7 +1194,8 @@
     "sale": "Promotion",
     "code": "Code",
     "records": "Ventes affichées",
-    "templateApproval": "Examen des modèles"
+    "templateApproval": "Examen des modèles",
+    "ownShop": "Sa propre boutique"
   },
   "AdminActivity": {
     "title": "Historique d'activité",
@@ -3898,6 +3900,7 @@
     "rejected": "Demande refusée.",
     "rejectTitle": "Refuser ce changement ?",
     "rejectBody": "La boutique garde son apparence actuelle. Le vendeur lit votre motif.",
-    "rejectPlaceholder": "Dites au vendeur quoi changer"
+    "rejectPlaceholder": "Dites au vendeur quoi changer",
+    "ownShopNote": "C’est votre propre boutique. Votre décision est enregistrée comme telle."
   }
 }
