@@ -181,6 +181,11 @@
     "bags": "Sacs",
     "underwear": "Sous-vêtements",
     "accessories": "Accessoires",
+    "phones": "Téléphones et tablettes",
+    "computers": "Ordinateurs",
+    "audio": "Audio",
+    "cameras": "Appareils photo",
+    "tv": "TV et jeux",
     "other": "Autre"
   },
   "Currencies": {
