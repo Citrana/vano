@@ -1,6 +1,6 @@
 "use client"
 
-import { AlertTriangleIcon, CheckIcon, ClockIcon, FilePenLineIcon, ShieldAlertIcon, type LucideIcon } from "lucide-react"
+import { AlertTriangleIcon, CheckIcon, ClockIcon, FilePenLineIcon, LayoutTemplateIcon, ShieldAlertIcon, type LucideIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { cn } from "cn"
@@ -12,6 +12,7 @@ import { useAttentionCounts } from "./use-attention-counts"
 const CARDS: readonly { key: AttentionCard; icon: LucideIcon }[] = [
   { key: "pendingChangeRequests", icon: FilePenLineIcon },
   { key: "flaggedChangeRequests", icon: ShieldAlertIcon },
+  { key: "pendingTemplateRequests", icon: LayoutTemplateIcon },
   { key: "failedPayments", icon: AlertTriangleIcon },
   { key: "endingSoon", icon: ClockIcon },
 ]

@@ -89,6 +89,27 @@ function SettingsForm({ initial, canManage }: { initial: SettingsFormValues; can
           </div>
         </Card>
         <Card>
+          <CardTitle>{t("templatesTitle")}</CardTitle>
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col gap-1">
+              <span id="template-approval-label" className="text-sm font-medium">{t("templatesLabel")}</span>
+              <span className="text-xs text-muted-foreground">{t("templatesHelp")}</span>
+            </div>
+            <Controller
+              control={form.control}
+              name="templateApproval"
+              render={({ field }) => (
+                <Switch
+                  aria-labelledby="template-approval-label"
+                  checked={field.value}
+                  onCheckedChange={field.onChange}
+                  disabled={!canManage}
+                />
+              )}
+            />
+          </div>
+        </Card>
+        <Card>
           <div className="flex flex-col gap-1">
             <CardTitle>{t("announcementTitle")}</CardTitle>
             <p className="text-xs text-muted-foreground">{t("announcementHelp")}</p>
