@@ -1,25 +1,10 @@
 import type { Category } from "../../../../convex/lib/catalog"
+import { categoryTiles } from "../page-rules"
 
 /**
  * Metro's data rules (pure, tested): which categories get a tile and which
  * product is the offer's spotlight. Real data only; nothing is invented.
  */
-
-/** Up to three categories with a photo, the biggest first (ties: the order products came in, newest first). */
-export function categoryTiles(products: readonly { category: Category; coverUrl: string | null }[]): { category: Category; coverUrl: string }[] {
-  const byCategory = new Map<Category, { count: number; coverUrl: string | null }>()
-  for (const p of products) {
-    const entry = byCategory.get(p.category) ?? { count: 0, coverUrl: null }
-    entry.count += 1
-    entry.coverUrl ??= p.coverUrl
-    byCategory.set(p.category, entry)
-  }
-  return [...byCategory.entries()]
-    .flatMap(([category, { count, coverUrl }]) => (coverUrl ? [{ category, coverUrl, count }] : []))
-    .sort((a, b) => b.count - a.count)
-    .slice(0, 3)
-    .map(({ category, coverUrl }) => ({ category, coverUrl }))
-}
 
 /** The product on sale with the biggest saving (ties: the first, i.e. newest), never a sold-out one; null if none. */
 export function offerSpotlight<P extends { soldOut: boolean; sale?: { original: number; price: number } | null }>(products: readonly P[]): P | null {
@@ -29,31 +14,6 @@ export function offerSpotlight<P extends { soldOut: boolean; sale?: { original: 
     if (!best?.sale || p.sale.original - p.sale.price > best.sale.original - best.sale.price) best = p
   }
   return best
-}
-
-type HeroBanner = { kind: string; text?: unknown }
-
-/** One thing the hero shows: the live event banner, one of the seller's slides, or the shop's own banner. */
-export type HeroItem<S, B> = { kind: "event"; banner: B } | { kind: "slide"; slide: S } | { kind: "banner"; banner: B }
-
-/** A banner worth a slide of its own: a photo, an artwork or some text, not a bare colour gradient. */
-const hasContent = (banner: HeroBanner) =>
-  banner.kind === "photo" || banner.kind === "artwork" || (banner.kind === "gradient" && Boolean(banner.text))
-
-/**
- * What Metro's hero slides through, in order: the event banner (while live
- * and in the plan: the resolved look only has it then), the seller's
- * slides, then the shop's own banner when it has something to show. A
- * banner that would be the only item shows whatever its kind. Empty = a
- * plain band. The same rule for the page and every preview.
- */
-export function heroItems<S, B extends HeroBanner>(look: { banner: B; coveredBanner: B | null; slides: readonly S[] }): HeroItem<S, B>[] {
-  const event = look.banner.kind === "event"
-  const items: HeroItem<S, B>[] = event ? [{ kind: "event", banner: look.banner }] : []
-  items.push(...look.slides.map((slide) => ({ kind: "slide" as const, slide })))
-  const own = event ? look.coveredBanner : look.banner
-  if (own && own.kind !== "none" && (items.length === 0 || hasContent(own))) items.push({ kind: "banner", banner: own })
-  return items
 }
 
 /** One of Metro's promo tiles: a real Offer (with its discount) or a category (no discount). */
@@ -92,4 +52,4 @@ export function promoTiles(
   return tiles
 }
 
-export { homeSections, mapLink } from "../page-rules"
+export { categoryTiles, heroItems, homeSections, mapLink, type HeroItem } from "../page-rules"

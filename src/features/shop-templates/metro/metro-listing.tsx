@@ -2,31 +2,28 @@
 
 import { ChevronDownIcon, LayoutGridIcon, ListIcon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
+import { useId, useMemo, useRef, type ReactNode } from "react"
 import { cn } from "cn"
 import { colorSwatch } from "../../../../convex/lib/colorSwatches"
 import { NativeSelect } from "@/components/ui/native-select"
 import { FilterPanel, priceRangeLabel } from "@/features/public/filters/filter-panel"
 import { FilterPanelButton } from "@/features/public/filters/shop-filter-bar"
 import {
-  applyShopFilters,
   filterOptions,
   isFiltering,
-  limitShopFilters,
   NO_FILTERS,
   panelFilterCount,
   sameRange,
   sameText,
   SHOP_SORTS,
-  shopFiltersToQuery,
   type ShopFilters,
   type ShopSort,
 } from "@/features/public/filters/shop-filters"
-import { useShopFilters } from "@/features/public/filters/use-shop-filters"
 import { ProductList } from "@/features/public/product-grid"
 import { ShopSkinProvider, type ShopSkin } from "@/features/public/shop-skin"
-import { listingQuery, pageNumbers, paginate, PER_PAGE_OPTIONS, type Paging } from "../listing"
+import { pageNumbers, PER_PAGE_OPTIONS, type Paging } from "../listing"
 import type { TemplateListingProps } from "../types"
+import { useListing } from "../use-listing"
 import { METRO_TITLE } from "./fonts"
 import { MetroPageFrame } from "./metro-page"
 import { metroSkin } from "./metro-skin"
@@ -52,34 +49,13 @@ export function MetroListing({ shop, look, currency, products, filters: linkFilt
   const tf = useTranslations("Public.filters")
   const id = useId()
   const sheet = useRef<HTMLDivElement>(null)
-  // The link is written below, together with the paging.
-  const { filters: chosen, update } = useShopFilters(linkFilters, { syncUrl: false })
-  const [paging, setPaging] = useState<Paging>(linkPaging)
-  const options = useMemo(() => filterOptions(products), [products])
-  const filters = limitShopFilters(chosen, access, options)
-  const results = applyShopFilters(products, filters)
-  const page = paginate(results, paging.page, paging.perPage)
-  const filtering = isFiltering(filters)
-
-  const query = listingQuery(shopFiltersToQuery(filters), { ...paging, page: page.page })
-  useEffect(() => {
-    if (mode !== "live") return
-    const timer = window.setTimeout(() => {
-      const { pathname, search, hash } = window.location
-      if (query !== search) window.history.replaceState(window.history.state, "", `${pathname}${query}${hash}`)
-    }, 300)
-    return () => window.clearTimeout(timer)
-  }, [query, mode])
-
-  // A new filter or sort starts again at page 1.
-  const change = (patch: Partial<ShopFilters>) => {
-    update(patch)
-    setPaging((p) => ({ ...p, page: 1 }))
-  }
-  const goTo = (next: number) => {
-    setPaging((p) => ({ ...p, page: next }))
-    document.getElementById("products")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })
-  }
+  const { filters, options, results, page, paging, setPaging, filtering, change, goTo } = useListing({
+    products,
+    filters: linkFilters,
+    access,
+    paging: linkPaging,
+    mode,
+  })
 
   const skin: ShopSkin = useMemo(() => {
     const base = metroSkin({})
