@@ -152,6 +152,9 @@ A new feature goes into the model or a shared block, so every template gets it.
 
 ## Switching and plans
 
+- The picker's tiles show each template's home page on its sample shop (`TemplateCardPreview`), not the seller's.
+- The switch preview and onboarding show the seller's shop, with **examples in the hero places not filled yet** (`withExampleHero`): hero cards titled "Your … card", one example slide for a slider. A note says so. They're never saved or shown to customers; the editor's main preview shows only what's real. Both link to the full preview (`/templates/<id>`, new tab).
+
 - Switching template (`withTemplate`) changes the draft only and deletes nothing.
   - Settings the new template doesn't use are kept but hidden, and come back on switch back.
   - Slide photos stay claimed: `lookImageIds` includes them.
@@ -207,7 +210,7 @@ A new feature goes into the model or a shared block, so every template gets it.
 7. Add the English texts:
    - `ShopTemplates.names.<id>`, `ShopTemplates.descriptions.<id>`;
    - `TemplateShop.<id>.*`;
-   - a thumbnail drawing in `TemplateThumb`.
+   - (the picker's tiles and `/templates` picture the template from its sample shop; nothing to draw).
 8. Tests:
    - the declaration tests and the contrast test run for every id;
    - add tests for any new rule (pure) and Convex tests for anything stored.
