@@ -178,7 +178,7 @@ Switching the template of a live shop is a request a Vano admin approves (`conve
   - while the admin setting "Review template switches" is off (`platformSettings.templateApproval`, on by default);
   - going to Classic without `allTemplates`, since visitors already see Classic.
 - **Request:** from the editor's switch preview. The shop is unchanged and shows "Pending review". One pending per shop, cancellable. Only the owner and Managers (`ownShop.manage`). Meanwhile `saveDraft` and `publish` keep the live template; other edits publish as usual.
-- **Approve:** the published look and the draft switch at once. Refused for your own shop, a suspended shop or a plan without the template.
+- **Approve:** the published look and the draft switch at once. Refused for a shop you own or belong to unless you have `templateRequests.decideOwn` (super admins; logged with `ownShop`), for a suspended shop or a plan without the template.
 - **Reject:** a reason is required and shown to the seller.
 - **Revert:** the shop can go back for `TEMPLATE_REVERT_DAYS` (7) while the approved template is still live. Sections the switch added are removed unless the seller arranged them since. An admin "reset all" ends the window.
 - **Template content** (slides, hero cards, highlights, spotlight) is filled after approval and isn't reviewed; the fallbacks show until then. A shop live without hero cards can still publish other changes.

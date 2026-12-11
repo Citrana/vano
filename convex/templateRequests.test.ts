@@ -202,7 +202,7 @@ describe("admin decisions", () => {
     expect(await audits(t)).toContain("templateRequest.rejected");
   });
 
-  test("view and decide permissions, never your own shop, plan and suspension", async () => {
+  test("view and decide permissions, plan and suspension", async () => {
     const t = newTest();
     const w = await world(t);
     const requestId = await w.seller.mutation(api.templateRequests.submit, { template: "metro" });
@@ -218,10 +218,40 @@ describe("admin decisions", () => {
     await setSubscription(t, w.shopId, { plan: "free", status: "free" });
     await expect(w.admin.mutation(api.admin.templateRequests.approve, { requestId })).rejects.toThrow(/PLAN_FEATURE_LOCKED/);
 
-    // The admin's own shop.
+  });
+
+  test("a super admin decides their own shop's requests, and it's logged as such", async () => {
+    const t = newTest();
+    const w = await world(t);
     await t.run((ctx) => ctx.db.patch("shops", w.shopId, { ownerId: w.adminId }));
-    await expect(w.admin.mutation(api.admin.templateRequests.approve, { requestId })).rejects.toThrow(/CANNOT_MODIFY_SELF/);
-    await expect(w.admin.mutation(api.admin.templateRequests.reject, { requestId, reason: "No thanks" })).rejects.toThrow(
+    await t.run((ctx) => ctx.db.patch("users", w.adminId, { activeShopId: w.shopId }));
+    const ownDetails = async () =>
+      (await t.run((ctx) => ctx.db.query("auditLogs").collect()))
+        .filter((a) => a.action === "templateRequest.approved" || a.action === "templateRequest.rejected")
+        .map((a) => a.details?.ownShop);
+
+    const first = await w.admin.mutation(api.templateRequests.submit, { template: "metro" });
+    expect((await w.admin.query(api.admin.templateRequests.get, { requestId: first }))?.isOwnShop).toBe(true);
+    await w.admin.mutation(api.admin.templateRequests.reject, { requestId: first, reason: "Not ready yet" });
+    const second = await w.admin.mutation(api.templateRequests.submit, { template: "metro" });
+    await w.admin.mutation(api.admin.templateRequests.approve, { requestId: second });
+
+    expect(await liveOf(t, w.shopId)).toBe("metro");
+    expect(await ownDetails()).toEqual([true, true]);
+  });
+
+  test("deciding your own shop needs decideOwn, as owner or team member", async () => {
+    const t = newTest();
+    const w = await world(t);
+    const roleId = await insertRole(t, "Reviewer", ["templateRequests.view", "templateRequests.decide"]);
+    const reviewerId = await insertUserWithRole(t, "r@vano.app", roleId);
+    const reviewer = as(t, reviewerId);
+    const requestId = await w.seller.mutation(api.templateRequests.submit, { template: "metro" });
+    await t.run((ctx) => ctx.db.insert("shopMembers", { shopId: w.shopId, userId: reviewerId, role: "viewer", status: "active", invitedBy: w.userId, joinedAt: Date.now() }));
+
+    expect((await reviewer.query(api.admin.templateRequests.get, { requestId }))?.isOwnShop).toBe(true);
+    await expect(reviewer.mutation(api.admin.templateRequests.approve, { requestId })).rejects.toThrow(/CANNOT_MODIFY_SELF/);
+    await expect(reviewer.mutation(api.admin.templateRequests.reject, { requestId, reason: "No thanks" })).rejects.toThrow(
       /CANNOT_MODIFY_SELF/,
     );
   });

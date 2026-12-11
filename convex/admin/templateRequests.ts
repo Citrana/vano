@@ -4,7 +4,7 @@ import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import type { QueryCtx } from "../_generated/server";
 import { sendTemplateDecisionEmail } from "../emails/templateEmails";
-import { adminMutation, adminQuery } from "../lib/access";
+import { adminMutation, adminQuery, hasPermission, type Access } from "../lib/access";
 import { logAdminAction } from "../lib/audit";
 import { changeStatusValidator, DECISION_REASON_MAX, DECISION_REASON_MIN, reasonProblem } from "../lib/changeRequests";
 import { getEntitlements, hasFeature, requireCan, visibleProductIds } from "../lib/entitlements";
@@ -14,6 +14,7 @@ import { sortOrderValidator } from "../lib/listOrder";
 import { FREE_LOOK } from "../lib/looks/presets";
 import { lookRow, resolveWithUrl, shownFor } from "../lib/looks/store";
 import { notify } from "../lib/notify";
+import { belongsToShop } from "../lib/shopAccess";
 import { logShopActivity } from "../lib/shopActivity";
 import { FREE_TEMPLATE, TEMPLATE_NAMES, templateIdValidator, withTemplate } from "../lib/templates/registry";
 import { TEMPLATE_REVERT_DAYS } from "../lib/templates/requests";
@@ -23,7 +24,8 @@ import { DAY_MS } from "../lib/plans";
 /**
  * Admin review queue for template switches (CLAUDE.md "Shop templates").
  * Viewing needs `templateRequests.view`; deciding needs
- * `templateRequests.decide`, never on your own shop.
+ * `templateRequests.decide`. On a shop you own or belong to it also needs
+ * `templateRequests.decideOwn` (super admins).
  */
 
 /** Products drawn in the review's preview. */
@@ -170,10 +172,19 @@ export const get = adminQuery({
       planAllows: request.toTemplate === FREE_TEMPLATE || (await hasFeature(ctx, shop, "allTemplates")),
       preview: request.status === "pending" ? await preview(ctx, shop, request) : null,
       history: history.filter((r) => r._id !== request._id).slice(0, 20).map(toRow),
-      isOwnShop: shop.ownerId === ctx.user._id,
+      isOwnShop: await belongsToShop(ctx, ctx.user._id, shop),
     };
   },
 });
+
+/** Refuses the caller's own shop without `decideOwn`; true when they're deciding for their own (logged). */
+async function ownShopDecision(ctx: QueryCtx, access: Access, shop: Doc<"shops">): Promise<boolean> {
+  if (!hasPermission(access, "templateRequests.decideOwn")) {
+    await assertNotOwnShop(ctx, access, shop);
+    return false;
+  }
+  return await belongsToShop(ctx, access.user._id, shop);
+}
 
 async function loadPending(ctx: QueryCtx, requestId: Doc<"templateRequests">["_id"]) {
   const request = await ctx.db.get("templateRequests", requestId);
@@ -191,7 +202,7 @@ export const approve = adminMutation({
   returns: v.null(),
   handler: async (ctx, { requestId }) => {
     const { request, shop } = await loadPending(ctx, requestId);
-    await assertNotOwnShop(ctx, ctx.access, shop);
+    const ownShop = await ownShopDecision(ctx, ctx.access, shop);
     if (shop.status === "suspended") fail("SHOP_SUSPENDED");
     const to = request.toTemplate;
     if (to !== FREE_TEMPLATE) await requireCan(ctx, shop, { kind: "feature", feature: "allTemplates" });
@@ -230,7 +241,7 @@ export const approve = adminMutation({
       targetType: "shop",
       targetId: shop._id,
       targetLabel: shop.name,
-      details: { requestId, from, to },
+      details: { requestId, from, to, ...(ownShop ? { ownShop } : {}) },
     });
     return null;
   },
@@ -244,7 +255,7 @@ export const reject = adminMutation({
   handler: async (ctx, { requestId, reason }) => {
     if (reasonProblem(reason, DECISION_REASON_MIN, DECISION_REASON_MAX) !== null) fail("REASON_INVALID");
     const { request, shop } = await loadPending(ctx, requestId);
-    await assertNotOwnShop(ctx, ctx.access, shop);
+    const ownShop = await ownShopDecision(ctx, ctx.access, shop);
     const cleanReason = reason.trim();
     const to = request.toTemplate;
     await ctx.db.patch("templateRequests", requestId, {
@@ -271,7 +282,7 @@ export const reject = adminMutation({
       targetType: "shop",
       targetId: shop._id,
       targetLabel: shop.name,
-      details: { requestId, to, reason: cleanReason },
+      details: { requestId, to, reason: cleanReason, ...(ownShop ? { ownShop } : {}) },
     });
     return null;
   },

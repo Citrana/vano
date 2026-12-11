@@ -856,7 +856,8 @@
     "templateRequests": {
       "title": "Template requests",
       "view": "View template switch requests",
-      "decide": "Approve or reject template switches"
+      "decide": "Approve or reject template switches",
+      "decideOwn": "Approve or reject requests for your own shop"
     }
   },
   "AdminRoles": {
@@ -1193,7 +1194,8 @@
     "sale": "Sale",
     "code": "Code",
     "records": "Sales shown",
-    "templateApproval": "Template review"
+    "templateApproval": "Template review",
+    "ownShop": "Own shop"
   },
   "AdminActivity": {
     "title": "Activity history",
@@ -4192,6 +4194,7 @@
     "rejected": "Request rejected.",
     "rejectTitle": "Reject this switch?",
     "rejectBody": "The shop keeps its current look. The seller reads your reason.",
-    "rejectPlaceholder": "Tell the seller what to change"
+    "rejectPlaceholder": "Tell the seller what to change",
+    "ownShopNote": "This is your own shop. Your decision is recorded as such."
   }
 }

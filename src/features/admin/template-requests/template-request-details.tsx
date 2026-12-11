@@ -63,12 +63,15 @@ export function TemplateRequestDetails({ requestId }: { requestId: string }) {
         {request.status === "pending" && suspended ? <p className="text-sm text-muted-foreground">{t("suspended")}</p> : null}
 
         {request.status === "pending" && can("templateRequests.decide") ? (
-          data.isOwnShop ? (
+          data.isOwnShop && !can("templateRequests.decideOwn") ? (
             <p className="text-sm text-muted-foreground">{t("ownShop")}</p>
           ) : (
-            <div className="flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end">
-              <RejectDialog requestId={request._id} />
-              <ApproveDialog requestId={request._id} blocked={!data.planAllows || suspended} />
+            <div className="flex flex-col gap-3 border-t pt-4">
+              {data.isOwnShop ? <p className="text-sm text-muted-foreground">{t("ownShopNote")}</p> : null}
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <RejectDialog requestId={request._id} />
+                <ApproveDialog requestId={request._id} blocked={!data.planAllows || suspended} />
+              </div>
             </div>
           )
         ) : null}
