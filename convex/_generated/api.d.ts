@@ -97,6 +97,7 @@ import type * as lib_looks_heroCards from "../lib/looks/heroCards.js";
 import type * as lib_looks_highlights from "../lib/looks/highlights.js";
 import type * as lib_looks_presets from "../lib/looks/presets.js";
 import type * as lib_looks_profile from "../lib/looks/profile.js";
+import type * as lib_looks_promoBanners from "../lib/looks/promoBanners.js";
 import type * as lib_looks_reset from "../lib/looks/reset.js";
 import type * as lib_looks_resolve from "../lib/looks/resolve.js";
 import type * as lib_looks_schedule from "../lib/looks/schedule.js";
@@ -291,6 +292,7 @@ declare const fullApi: ApiFromModules<{
   "lib/looks/highlights": typeof lib_looks_highlights;
   "lib/looks/presets": typeof lib_looks_presets;
   "lib/looks/profile": typeof lib_looks_profile;
+  "lib/looks/promoBanners": typeof lib_looks_promoBanners;
   "lib/looks/reset": typeof lib_looks_reset;
   "lib/looks/resolve": typeof lib_looks_resolve;
   "lib/looks/schedule": typeof lib_looks_schedule;

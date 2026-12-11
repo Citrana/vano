@@ -8,6 +8,7 @@ import { slidesFacetValidator } from "./slides";
 import { highlightsFacetValidator } from "./highlights";
 import { spotlightFacetValidator } from "./spotlight";
 import { heroCardsFacetValidator } from "./heroCards";
+import { promoBannersFacetValidator } from "./promoBanners";
 import { templateIdValidator } from "../templates/registry";
 
 /**
@@ -167,6 +168,8 @@ export const lookOverridesValidator = v.object({
   spotlight: v.optional(spotlightFacetValidator),
   /** The hero's one large and two small cards, for templates that have them (heroCards.ts). */
   heroCards: v.optional(heroCardsFacetValidator),
+  /** One square and one wide photo banner, for templates with a banners section (promoBanners.ts). */
+  promoBanners: v.optional(promoBannersFacetValidator),
 });
 export type LookOverrides = Infer<typeof lookOverridesValidator>;
 

@@ -13,7 +13,7 @@ import { CATEGORY_KEYS, categoryValidator, type Category } from "../catalog";
  * `freeSectionsOf(saved)`; the saved choice is kept.
  */
 
-export const SECTION_IDS = ["sale", "newArrivals", "featured", "backInStock", "category", "all", "promoTiles", "spotlight"] as const;
+export const SECTION_IDS = ["sale", "newArrivals", "featured", "backInStock", "category", "all", "promoTiles", "spotlight", "categoryTiles", "banners", "productColumns"] as const;
 export type SectionId = (typeof SECTION_IDS)[number];
 /**
  * Sections only some templates draw (CLAUDE.md "Shop templates"): a
@@ -21,7 +21,7 @@ export type SectionId = (typeof SECTION_IDS)[number];
  * product list of their own (`buildShopSections` skips them; the template
  * draws them), and stay stored, hidden, while another template is used.
  */
-export const TEMPLATE_SECTION_IDS = ["promoTiles", "spotlight"] as const satisfies readonly SectionId[];
+export const TEMPLATE_SECTION_IDS = ["promoTiles", "spotlight", "categoryTiles", "banners", "productColumns"] as const satisfies readonly SectionId[];
 export type TemplateSectionId = (typeof TEMPLATE_SECTION_IDS)[number];
 export const isTemplateSectionId = (id: SectionId): id is TemplateSectionId => (TEMPLATE_SECTION_IDS as readonly SectionId[]).includes(id);
 /** Sections that appear once (category sections appear once per category). */
@@ -36,6 +36,9 @@ export const sectionIdValidator = v.union(
   v.literal("all"),
   v.literal("promoTiles"),
   v.literal("spotlight"),
+  v.literal("categoryTiles"),
+  v.literal("banners"),
+  v.literal("productColumns"),
 );
 
 export const sectionEntryValidator = v.object({
@@ -173,6 +176,9 @@ function sectionProducts<P extends SectionProduct>(entry: SectionEntry, products
   switch (entry.id) {
     case "promoTiles":
     case "spotlight":
+    case "categoryTiles":
+    case "banners":
+    case "productColumns":
       // Drawn by the template from its own data (TEMPLATE_SECTION_IDS).
       return [];
     case "all":
