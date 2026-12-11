@@ -216,7 +216,10 @@ function ShopSection({
   const title =
     skin.title(section.id) ??
     (section.id === "category" && section.category ? tc(section.category) : t(`sections.${section.id as Exclude<SectionId, TemplateSectionId>}`))
-  const list = (
+  const Custom = skin.lists?.[section.id]
+  const list = Custom ? (
+    <Custom products={section.products} slug={slug} currency={currency} />
+  ) : (
     <ProductList
       slug={slug}
       currency={currency}
