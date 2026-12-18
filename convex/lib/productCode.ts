@@ -23,6 +23,15 @@ export const CODE_PREFIX: Record<Category, string> = {
   audio: "AUD",
   cameras: "CAM",
   tv: "TVG",
+  home: "HOM",
+  beauty: "BEA",
+  jewelry: "JEW",
+  furniture: "FUR",
+  appliances: "APP",
+  kids: "KID",
+  sports: "SPO",
+  food: "FOO",
+  books: "BOO",
   other: "OTH",
 };
 

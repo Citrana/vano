@@ -17,6 +17,15 @@ export const CATEGORY_KEYS = [
   "audio",
   "cameras",
   "tv",
+  "home",
+  "beauty",
+  "jewelry",
+  "furniture",
+  "appliances",
+  "kids",
+  "sports",
+  "food",
+  "books",
   "other",
 ] as const;
 
@@ -31,9 +40,26 @@ export const categoryValidator = v.union(
   v.literal("audio"),
   v.literal("cameras"),
   v.literal("tv"),
+  v.literal("home"),
+  v.literal("beauty"),
+  v.literal("jewelry"),
+  v.literal("furniture"),
+  v.literal("appliances"),
+  v.literal("kids"),
+  v.literal("sports"),
+  v.literal("food"),
+  v.literal("books"),
   v.literal("other"),
 );
 export type Category = Infer<typeof categoryValidator>;
+
+/** How the category picker groups the keys (each key in exactly one group). Headings: `Categories.groups.<key>`. */
+export const CATEGORY_GROUPS: readonly { key: "fashion" | "electronics" | "home" | "more"; categories: readonly Category[] }[] = [
+  { key: "fashion", categories: ["clothes", "shoes", "bags", "underwear", "accessories", "jewelry"] },
+  { key: "electronics", categories: ["phones", "computers", "audio", "cameras", "tv", "appliances"] },
+  { key: "home", categories: ["home", "furniture", "kids", "beauty"] },
+  { key: "more", categories: ["sports", "food", "books", "other"] },
+];
 
 /** A product's condition (optional; shown as a small badge, a shop filter). Labels: `Conditions.<key>`. */
 export const CONDITION_KEYS = ["new", "thrift"] as const;

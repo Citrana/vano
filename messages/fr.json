@@ -186,6 +186,16 @@
     "audio": "Audio",
     "cameras": "Appareils photo",
     "tv": "TV et jeux",
+    "home": "Maison et cuisine",
+    "beauty": "Beauté et cosmétiques",
+    "jewelry": "Bijoux et montres",
+    "furniture": "Meubles et déco",
+    "appliances": "Électroménager",
+    "kids": "Enfants et bébés",
+    "sports": "Sport et plein air",
+    "food": "Alimentation",
+    "books": "Livres et papeterie",
+    "groups": {"fashion": "Mode", "electronics": "Électronique", "home": "Maison et vie", "more": "Autres"},
     "other": "Autre"
   },
   "Currencies": {

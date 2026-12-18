@@ -637,8 +637,9 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   "Volt"; never its name, logo, text or photos; credit-removal licence pending before
   release). It adds the `productTabs` section, the `bannerLeft` / `bannerRight` slots
   (`homeCards: ["pair"]` in the declaration), and reuses the spotlight facet as the card
-  beside its slider (`resolveLook` gates it on `editable`). Electronics categories
-  (`phones`, `computers`, `audio`, `cameras`, `tv`) are shop categories for everyone.
+  beside its slider (`resolveLook` gates it on `editable`). Categories (electronics, home, beauty, jewelry…, `CATEGORY_KEYS` / `CATEGORY_GROUPS` in
+  `convex/lib/catalog.ts`) are shared by every template and shop; a new one needs a key, a
+  group, a `CODE_PREFIX` and EN/FR `Categories.*`, no template code.
 - Aura is rebuilt from an MIT template (docs/shop-templates.md "Aura";
   never its name, logo or branded photos).
 - Ember is rebuilt from an MIT template (docs/shop-templates.md "Ember";

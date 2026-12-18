@@ -434,7 +434,9 @@ the original in headless Chrome at 375, 768, 1280 and 1440px.
 details" in the product form). *Condition*: only Thrift gets a badge, which reads oddly
 for refurbished devices. Colour works as is. There is no specs or warranty field: sellers
 write them in the description. Categories `phones`, `computers`, `audio`, `cameras` and
-`tv` were added for every shop.
+`tv` were added for every shop, with home, beauty, jewelry, furniture, appliances,
+kids, sports, food and books after them. The category list is shared by every template
+(`CATEGORY_KEYS`); a new key needs no template code.
 
 **Differences from the original**: no sticky menu, no back-to-top button, no photo in the
 title band (a plain ink band); the product gallery is the shared one (small square
