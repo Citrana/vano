@@ -11,7 +11,7 @@ import smartSpeaker from "@/assets/images/photos/templates/aura/smart-speaker.we
 import stylusPen from "@/assets/images/photos/templates/aura/stylus-pen.webp"
 import tableLamp from "@/assets/images/photos/templates/aura/table-lamp.webp"
 import whiteHeadphones from "@/assets/images/photos/templates/aura/white-headphones.webp"
-import { DEMO_PRODUCTS, DEMO_SECTIONS, demoProduct, type DemoProductId } from "@/features/marketing/demo/demo-shop"
+import { DEMO_CURRENCY, DEMO_PRODUCTS, DEMO_SECTIONS, demoProduct, type DemoProductId } from "../demo/demo-shop"
 
 /**
  * The sample shops behind the public template previews (`/templates/<id>`).
@@ -251,6 +251,45 @@ const AURA: SampleShop = {
     demo("wide-brim-hat", { price: 1800 }),
     demo("kente-shirt", { price: 2600 }),
   ],
+  spotlight: null,
+  offers: [],
+}
+
+/**
+ * The /demo shop: the demo products (same photos, KES prices and flags) on
+ * the Aura template, with every Aura block filled. Built by the same
+ * builders as the gallery's samples (`sampleShopPage`), so the demo and the
+ * previews never drift apart.
+ */
+export const DEMO_LOOK: StoredLook = {
+  v: 1,
+  preset: "classic",
+  template: "aura",
+  overrides: {
+    heroCards: {
+      large: {
+        imageId: photoId(demoProduct("kente-crop-top")!.photos[0]),
+        badge: "New arrivals every week",
+        title: "Fresh looks for every day.",
+        buttonLabel: "Shop now",
+        target: { kind: "all" },
+      },
+      top: { imageId: photoId(demoProduct("wide-brim-hat")!.photos[0]), title: "Accessories", target: { kind: "category", category: "accessories" } },
+      bottom: { imageId: photoId(demoProduct("blue-heels")!.photos[0]), title: "20% off", target: { kind: "sale" } },
+    },
+    highlights: auraLook.overrides?.highlights,
+    sections: TEMPLATES.aura.defaultSections,
+  },
+}
+
+export const DEMO_SAMPLE: SampleShop = {
+  ...COMMON,
+  name: "Vano Demo",
+  description: "Sample products to show what your Vano shop can look like.",
+  currency: DEMO_CURRENCY,
+  categories: ["clothes", "shoes", "accessories"],
+  look: resolveLook(DEMO_LOOK),
+  products: DEMO_PRODUCTS.map((p) => demo(p.id, p.id === "printed-top" || p.id === "blue-heels" ? { salePercent: 20 } : {})),
   spotlight: null,
   offers: [],
 }
