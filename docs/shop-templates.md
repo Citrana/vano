@@ -146,6 +146,7 @@ A new feature goes into the model or a shared block, so every template gets it.
 `/templates` (linked in the marketing menu and footer, no login) lists every template; `/templates/<id>` and its pages show it on a sample shop.
 
 - The previews draw the **real** template pages (`TEMPLATE_PAGES`) with the real models (`buildShopModel`, `buildProductModel`) in `demo` mode: no Convex read of a shop, no stats.
+- `/demo` is the same machinery: the Aura template on the demo shop's products (`DEMO_SAMPLE`, slug `demo`, all Aura blocks filled), through `PreviewHome` / `PreviewMenuPage` / `PreviewProduct` with `DEMO_SOURCE` (`sampleShopPage` / `sampleProductPage` take any sample shop and slug). Only the demo layout adds the "This is a demo shop" bar.
 - A sample shop's slug is `templates/<id>`, so every template link stays inside the preview. A template must build its links from `shop.slug` for this to work.
 - Sample shops have no phone number and no social handle (they could belong to someone). Chat and order links open WhatsApp's contact picker (`shopChatLink`, `orderHref` with `demo`).
 - Each card on `/templates` pictures the template's own home page on its sample shop (desktop layout, scaled to the card, drawn live: `TemplateCardPreview`), never a saved screenshot. Its Preview button opens a new tab.

@@ -286,10 +286,15 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   (`NEXT_PUBLIC_CONTACT_WHATSAPP`, `NEXT_PUBLIC_CONTACT_EMAIL`).
 - Sign-up buttons always use `OpenShopCta` (sign-up closed note, signed-in
   → dashboard). Coral stays the one main action per screen.
-- The demo shop (`/demo`) is static data in `demo/demo-shop.ts` rendered
-  with the public shop components: no Convex, no stats.
-- The landing phone, the Features previews and the demo shop use the
-  seller presets (`src/features/shop-looks/presets.ts`), so what visitors
+- The demo shop (`/demo`, `/demo/shop|about|contact|<productId>`) is the
+  **Aura template** on the static data in `demo/demo-shop.ts`
+  (`DEMO_SAMPLE` in `templates/samples.ts`, every Aura block filled),
+  drawn by the same preview components as the gallery (`PreviewHome` /
+  `PreviewMenuPage` / `PreviewProduct` with `DEMO_SOURCE`, builders
+  `sampleShopPage` / `sampleProductPage`): `demo` mode, no Convex, no
+  stats. The "This is a demo shop" bar lives in the demo layout only;
+  sample data and `demo` mode never reach real shops.
+- The landing phone and the Features previews use the seller presets (`src/features/shop-looks/presets.ts`), so what visitors
   see is what sellers get (see "Shop looks").
 - Server components must not import values from `"use client"` modules
   (they arrive as client references); shared constants go in plain `.ts`.

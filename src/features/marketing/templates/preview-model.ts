@@ -24,11 +24,11 @@ function saleOf(product: SampleProduct, shop: SampleShop, now: number) {
   return { price, original: product.price, percent: product.salePercent, endsAt: now + 3 * DAY_MS, countdown: true, badge: true, label: true }
 }
 
-function publicShopOf(template: TemplateId, shop: SampleShop) {
+function publicShopOf(slug: string, shop: SampleShop) {
   return {
-    _id: `sample-${template}` as Id<"shops">,
+    _id: `sample-${slug}` as Id<"shops">,
     name: shop.name,
-    slug: previewSlug(template),
+    slug,
     currency: shop.currency,
     language: "en" as const,
     categories: shop.categories,
@@ -45,8 +45,8 @@ function publicShopOf(template: TemplateId, shop: SampleShop) {
   }
 }
 
-export function previewShopPage(template: TemplateId, now: number = Date.now()): ShopPage {
-  const shop = SAMPLE_SHOPS[template]
+/** Any sample shop (a template's or the demo shop) as a public shop page, with `slug` as its link base. */
+export function sampleShopPage(shop: SampleShop, slug: string, now: number = Date.now()): ShopPage {
   const products = shop.products.map((p) => ({
     _id: p.id as Id<"products">,
     name: p.name,
@@ -70,7 +70,7 @@ export function previewShopPage(template: TemplateId, now: number = Date.now()):
   const spotlight = products.find((p) => p._id === shop.spotlight)
   return {
     suspended: false,
-    shop: publicShopOf(template, shop),
+    shop: publicShopOf(slug, shop),
     filters: filterAccess({ mode: shop.look.sections.filters, entitled: true, productCount: products.length }),
     spotlight: spotlight
       ? {
@@ -88,13 +88,12 @@ export function previewShopPage(template: TemplateId, now: number = Date.now()):
   }
 }
 
-export function previewProductPage(template: TemplateId, productId: string, now: number = Date.now()): ProductPage | null {
-  const shop = SAMPLE_SHOPS[template]
+export function sampleProductPage(shop: SampleShop, slug: string, productId: string, now: number = Date.now()): ProductPage | null {
   const product = shop.products.find((p) => p.id === productId)
   if (!product) return null
   return {
     suspended: false,
-    shop: publicShopOf(template, shop),
+    shop: publicShopOf(slug, shop),
     product: {
       _id: product.id as Id<"products">,
       name: product.name,
@@ -114,3 +113,8 @@ export function previewProductPage(template: TemplateId, productId: string, now:
     },
   }
 }
+
+export const previewShopPage = (template: TemplateId, now?: number): ShopPage => sampleShopPage(SAMPLE_SHOPS[template], previewSlug(template), now)
+
+export const previewProductPage = (template: TemplateId, productId: string, now?: number): ProductPage | null =>
+  sampleProductPage(SAMPLE_SHOPS[template], previewSlug(template), productId, now)
