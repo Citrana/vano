@@ -6,7 +6,7 @@ import { cleanLine } from "./text";
 /**
  * Home cards (CLAUDE.md "Shop templates"): an optional `promoBanners` facet
  * of the look, for templates with `categoryTiles` / `banners` sections
- * (Ember). Each slot is the seller's own card with a link that stays inside
+ * (Ember, Volt: `homeCards` in its declaration says which groups it uses). Each slot is the seller's own card with a link that stays inside
  * the shop:
  * - `tile1`–`tile3`: the category tiles. Photo, title and link are each
  *   optional; what's missing stays automatic.
@@ -20,7 +20,9 @@ import { cleanLine } from "./text";
 
 export const PROMO_TILE_SLOTS = ["tile1", "tile2", "tile3"] as const;
 export const PROMO_CARD_SLOTS = ["card1", "card2"] as const;
-export const PROMO_BANNER_SLOTS = [...PROMO_TILE_SLOTS, "square", "card1", "card2", "wide"] as const;
+/** Volt's two side-by-side banners (a photo and a link each, both needed). */
+export const PROMO_PAIR_SLOTS = ["bannerLeft", "bannerRight"] as const;
+export const PROMO_BANNER_SLOTS = [...PROMO_TILE_SLOTS, "square", "card1", "card2", "wide", ...PROMO_PAIR_SLOTS] as const;
 export type PromoBannerSlot = (typeof PROMO_BANNER_SLOTS)[number];
 
 export const isTileSlot = (slot: PromoBannerSlot) => (PROMO_TILE_SLOTS as readonly PromoBannerSlot[]).includes(slot);
@@ -47,6 +49,8 @@ export const promoBannersFacetValidator = v.object({
   card1: v.optional(promoBannerValidator),
   card2: v.optional(promoBannerValidator),
   wide: v.optional(promoBannerValidator),
+  bannerLeft: v.optional(promoBannerValidator),
+  bannerRight: v.optional(promoBannerValidator),
 });
 export type PromoBannersFacet = Infer<typeof promoBannersFacetValidator>;
 

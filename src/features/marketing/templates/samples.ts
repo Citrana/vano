@@ -316,4 +316,49 @@ const EMBER: SampleShop = {
   offers: [],
 }
 
-export const SAMPLE_SHOPS: Record<TemplateId, SampleShop> = { classic: CLASSIC, metro: METRO, aura: AURA, ember: EMBER }
+const VOLT_TECH: SampleProduct[] = [
+  { id: "volt-headphones", name: "Wireless headphones", description: "Soft ear cushions and a light frame, comfortable all day.", category: "audio", price: 4900, sizes: [], colors: ["White", "Black"], photos: [photo(whiteHeadphones)], featured: true, isNew: true, salePercent: 20 },
+  { id: "volt-speaker", name: "Round smart speaker", description: "A small speaker with a warm sound for any room.", category: "audio", price: 3500, sizes: [], colors: ["Grey"], photos: [photo(smartSpeaker)], featured: true, isNew: true },
+  { id: "volt-studio", name: "Studio headphones", description: "Closed-back headphones with a deep, clear sound.", category: "audio", price: 7900, sizes: [], colors: ["Black"], photos: [photo(headphonesModel)], featured: true },
+  { id: "volt-lamp", name: "Bedside table lamp", description: "A cream shade on a slim metal stand.", category: "other", price: 2900, sizes: [], colors: [], photos: [photo(tableLamp)], isNew: true },
+  { id: "volt-stylus", name: "Stylus pen", description: "A slim pen for writing and drawing on touch screens.", category: "computers", price: 1900, sizes: [], colors: ["White"], photos: [photo(stylusPen)], fewLeft: true },
+]
+
+const voltLook: StoredLook = {
+  v: 1,
+  preset: "classic",
+  template: "volt",
+  overrides: {
+    slides: [
+      { imageId: photoId(headphonesModel), focusX: 50, focusY: 40, tag: "New in", title: "Sound you can feel", subtitle: "Headphones and speakers at friendly prices.", button: { target: { kind: "category", category: "audio" } } },
+      { imageId: photoId(smartSpeaker), focusX: 50, focusY: 50, title: "20% off selected gadgets", button: { target: { kind: "sale" } } },
+      { imageId: photoId(tableLamp), focusX: 50, focusY: 50, title: "Small things, big difference", button: { target: { kind: "all" } } },
+    ],
+    highlights: [
+      { icon: "truck", title: "Delivery", text: "We bring your order to you around town." },
+      { icon: "returns", title: "Exchanges", text: "Changed your mind? Exchange within 7 days." },
+      { icon: "chat", title: "Help on WhatsApp", text: "Send us a message before or after you order." },
+    ],
+    promoBanners: {
+      bannerLeft: { imageId: photoId(whiteHeadphones), focusX: 50, focusY: 50, title: "Best picks", target: { kind: "category", category: "audio" } },
+    },
+    sections: TEMPLATES.volt.defaultSections,
+  },
+}
+
+const VOLT: SampleShop = {
+  ...COMMON,
+  name: "Nova Electro Hub",
+  description: "Headphones, speakers and everyday gadgets. Order on WhatsApp and we bring them to you.",
+  currency: "USD",
+  categories: ["audio", "computers", "other"],
+  look: resolveLook(voltLook),
+  products: [
+    ...VOLT_TECH,
+    demo("white-sunglasses", { price: 1500, category: "accessories" }),
+  ],
+  spotlight: "volt-studio",
+  offers: [],
+}
+
+export const SAMPLE_SHOPS: Record<TemplateId, SampleShop> = { classic: CLASSIC, metro: METRO, aura: AURA, ember: EMBER, volt: VOLT }

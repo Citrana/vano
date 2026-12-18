@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl"
 import { useId } from "react"
 import type { Id } from "../../../../convex/_generated/dataModel"
 import { SPOTLIGHT_TITLE_MAX } from "../../../../convex/lib/looks/spotlight"
+import { templateDeclaration } from "../../../../convex/lib/templates/registry"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { NativeSelect } from "@/components/ui/native-select"
@@ -22,11 +23,13 @@ export function SpotlightSection({ editor, products, disabled }: { editor: LookE
   const t = useTranslations("ShopTemplates.spotlight")
   const id = useId()
   const spotlight = editor.draft.overrides.spotlight
+  // A band is its own section; otherwise the product is the card beside the slider.
+  const band = templateDeclaration(editor.draft).sectionIds.includes("spotlight")
   const picked = spotlight ? products.find((p) => p._id === spotlight.productId) : undefined
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm text-muted-foreground">{t("intro")}</p>
+      <p className="text-sm text-muted-foreground">{t(band ? "intro" : "introCard")}</p>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${id}-product`}>{t("product")}</Label>
         <NativeSelect
@@ -66,7 +69,7 @@ export function SpotlightSection({ editor, products, disabled }: { editor: LookE
         />
         <p className="text-xs text-muted-foreground">{t("titleHint", { max: SPOTLIGHT_TITLE_MAX })}</p>
       </div>
-      <p className="text-xs text-muted-foreground">{t("textHint")}</p>
+      {band ? <p className="text-xs text-muted-foreground">{t("textHint")}</p> : null}
     </div>
   )
 }

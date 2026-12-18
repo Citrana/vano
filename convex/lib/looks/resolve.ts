@@ -478,7 +478,7 @@ export function resolveLook(look: StoredLook): ResolvedLook<string> {
       : [],
     highlights: template.highlights ? (look.overrides.highlights ?? []) : [],
     spotlight:
-      template.sectionIds.includes("spotlight") && look.overrides.spotlight
+      template.editable.includes("spotlight") && look.overrides.spotlight
         ? { productId: look.overrides.spotlight.productId, title: look.overrides.spotlight.title ?? null }
         : null,
     preset: look.preset,

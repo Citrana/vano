@@ -11,11 +11,13 @@ import {
   isTileSlot,
   PROMO_BANNER_TITLE_MAX,
   PROMO_CARD_SLOTS,
+  PROMO_PAIR_SLOTS,
   PROMO_TILE_SLOTS,
   type PromoBanner,
   type PromoBannerSlot,
 } from "../../../../convex/lib/looks/promoBanners"
 import type { SlideTarget } from "../../../../convex/lib/looks/slides"
+import { templateDeclaration, type HomeCardGroup } from "../../../../convex/lib/templates/registry"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -27,10 +29,11 @@ import { useImageUpload } from "@/lib/use-image-upload"
 const MAX_DIMENSION = 1600
 const MAX_SOURCE_MB = 25
 
-/** The cards in the order of the page. */
-const GROUPS: { key: "tiles" | "mosaic"; slots: readonly PromoBannerSlot[] }[] = [
+/** The cards in the order of the page; a template draws the groups its declaration lists (`homeCards`). */
+const GROUPS: { key: HomeCardGroup; slots: readonly PromoBannerSlot[] }[] = [
   { key: "tiles", slots: PROMO_TILE_SLOTS },
   { key: "mosaic", slots: ["square", ...PROMO_CARD_SLOTS, "wide"] },
+  { key: "pair", slots: PROMO_PAIR_SLOTS },
 ]
 
 type TargetValue = "auto" | "all" | "sale" | `category:${Category}`
@@ -51,6 +54,7 @@ const targetOf = (value: TargetValue): SlideTarget | undefined =>
 export function PromoBannersSection({ editor, categories, disabled }: { editor: LookEditorState; categories: readonly Category[]; disabled: boolean }) {
   const t = useTranslations("ShopTemplates.promoBanners")
   const banners = editor.draft.overrides.promoBanners ?? {}
+  const wanted = templateDeclaration(editor.draft).homeCards ?? []
 
   const write = (slot: PromoBannerSlot, banner: PromoBanner | undefined) =>
     editor.update((current) => {
@@ -67,7 +71,7 @@ export function PromoBannersSection({ editor, categories, disabled }: { editor: 
   return (
     <div className="flex flex-col gap-5">
       <p className="text-sm text-muted-foreground">{t("intro")}</p>
-      {GROUPS.map((group) => (
+      {GROUPS.filter((group) => wanted.includes(group.key)).map((group) => (
         <section key={group.key} className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold">{t(`groups.${group.key}`)}</h3>
           <p className="text-xs text-muted-foreground">{t(`groups.${group.key}Hint`)}</p>
@@ -161,7 +165,7 @@ function CardEditor({
 
       <div className="flex flex-col gap-4 border-t p-3">
         {url ? (
-          <div className={cn("relative overflow-hidden rounded-lg bg-muted", slot === "wide" ? "aspect-[1048/334]" : "aspect-square max-w-56")}>
+          <div className={cn("relative overflow-hidden rounded-lg bg-muted", slot === "wide" ? "aspect-[1048/334]" : (PROMO_PAIR_SLOTS as readonly PromoBannerSlot[]).includes(slot) ? "aspect-[3/2] max-w-72" : "aspect-square max-w-56")}>
             {/* eslint-disable-next-line @next/next/no-img-element -- Convex storage / blob URL */}
             <img src={url} alt="" className="size-full object-cover" style={{ objectPosition: `${current.focusX}% ${current.focusY}%` }} />
           </div>

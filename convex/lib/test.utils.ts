@@ -7,6 +7,7 @@ import { convexTest, type TestConvex } from "convex-test";
 import { api } from "../_generated/api";
 import type { Id } from "../_generated/dataModel";
 import schema from "../schema";
+import type { Category } from "./catalog";
 
 export type T = TestConvex<typeof schema>;
 
@@ -82,7 +83,7 @@ export type ShopArgs = {
   slug: string;
   currency: "USD" | "CDF" | "KES" | "EUR";
   language: "en" | "fr";
-  categories: Array<"clothes" | "shoes" | "bags" | "underwear" | "accessories" | "other">;
+  categories: Array<Category>;
   description?: string;
   whatsappNumber: string;
   city: string;
