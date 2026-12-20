@@ -78,7 +78,7 @@ export function MetroCard({
           <div className="absolute -bottom-[130px] z-10 hidden h-32 w-full bg-white duration-700 group-focus-within:bottom-0 group-hover:bottom-0 motion-reduce:duration-0 [@media(hover:hover)]:block">
             <ul className={cn(METRO_TITLE, "flex size-full flex-col items-end justify-center gap-2 border-r border-l px-2")}>
               <li className="w-full">
-                <OrderRow productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} />
+                <OrderRow productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} colors={colors} />
               </li>
               <li className="w-full">
                 <Link href={href} className={PANEL_ROW}>
@@ -115,7 +115,7 @@ export function MetroCard({
           // Touch screens: Order and share under the price (the panel needs a mouse).
           <div className="relative z-10 mt-3 flex gap-2 [@media(hover:hover)]:hidden">
             <div className="min-w-0 flex-1">
-              <CardOrderButton productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} radius={SQUARE} />
+              <CardOrderButton productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} colors={colors} radius={SQUARE} />
             </div>
             <CardShareButton productId={productId} name={name} className="size-11 rounded-none" />
           </div>
@@ -141,7 +141,7 @@ export function MetroPrice({ price, sale, currency, className }: { price: number
 }
 
 /** The panel's "Order on WhatsApp" row (the shared order rules, `useCardOrder`). */
-function OrderRow(props: { productId: string; name: string; price: number; sale: PublicSale | null; soldOut: boolean; productCode: string | null }) {
+function OrderRow(props: { productId: string; name: string; price: number; sale: PublicSale | null; soldOut: boolean; productCode: string | null; colors?: string[] }) {
   const t = useTranslations("Public")
   const order = useCardOrder(props)
   if (!order) return null

@@ -34,6 +34,7 @@ import { toLocalInput } from "@/lib/local-time"
 import { downloadText, toCsv } from "./csv"
 import { DayBars, GroupBars } from "./report-charts"
 import { ReportLock } from "./report-lock"
+import { useColorLabel } from "@/lib/use-color-label"
 
 type Result = FunctionReturnType<typeof api.reports.month>
 type Data = Extract<Result, { locked: false }>
@@ -302,6 +303,7 @@ function TapsCard({ taps, sales }: { taps: number; sales: number }) {
 /** Download CSV (confirmed sales of the month, from `salesRecords.listMine`) and Print. */
 function ReportActions({ data }: { data: Data }) {
   const t = useTranslations("Reports")
+  const colorName = useColorLabel()
   const tsrc = useTranslations("SalesRecords.sources")
   const convex = useConvex()
   const labels = useRecordLabels(data.currency, data.timeZone)
@@ -333,7 +335,7 @@ function ReportActions({ data }: { data: Data }) {
         toLocalInput(r.soldAt, data.timeZone).replace("T", " "),
         r.productName,
         r.size,
-        r.color,
+        r.color ? colorName(r.color) : "",
         r.quantity,
         minorToInput(r.finalUnitPrice),
         minorToInput(r.normalUnitPrice),

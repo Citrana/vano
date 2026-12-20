@@ -27,6 +27,7 @@ import { browserTimeZone, fromLocalInput, toLocalInput } from "@/lib/local-time"
 import { useErrorMessage } from "@/lib/use-error-message"
 import { clock, priceOf, recordSchema, type RecordFormValues } from "./schemas"
 import { useRecordLabels } from "./use-record-labels"
+import { useColorLabel } from "@/lib/use-color-label"
 
 /**
  * "Mark as sold" (CLAUDE.md "Sales tracking"): one confirmation dialog,
@@ -101,6 +102,7 @@ function RecordSaleForm({
   onDone: () => void
 }) {
   const t = useTranslations("SalesRecords")
+  const colorName = useColorLabel()
   const tv = useTranslations("SalesRecords.validation")
   const tc = useTranslations("Common")
   const id = useId()
@@ -224,7 +226,7 @@ function RecordSaleForm({
             <ChipGroup
               label={t("dialog.color")}
               required
-              options={product.colors.map((c) => ({ value: c, label: c }))}
+              options={product.colors.map((c) => ({ value: c, label: colorName(c) }))}
               value={field.value}
               onChange={field.onChange}
               error={errors.color?.message}

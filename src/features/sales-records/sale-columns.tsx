@@ -9,6 +9,7 @@ import type { Currency } from "../../../convex/lib/money"
 import { StatusTag } from "@/components/data-table/status-tag"
 import type { Column } from "@/components/data-table/types"
 import { useRecordLabels } from "./use-record-labels"
+import { useColorLabel } from "@/lib/use-color-label"
 
 type ListResult = Extract<FunctionReturnType<typeof api.salesRecords.listMine>, { locked: false }>
 export type SaleRecordRow = ListResult["rows"][number]
@@ -24,6 +25,7 @@ export function useSaleColumns({
   canSeeCustomers: boolean
 }): Column<SaleRecordRow>[] {
   const t = useTranslations("SalesRecords")
+  const colorName = useColorLabel()
   const labels = useRecordLabels(currency, timeZone)
   const customer: Column<SaleRecordRow>[] = canSeeCustomers
     ? [{ id: "customer", header: t("details.customer"), muted: true, hideBelow: "xl", className: "max-w-40", cell: (r) => r.customerName ?? "—" }]
@@ -63,7 +65,7 @@ export function useSaleColumns({
       header: t("details.options"),
       muted: true,
       hideBelow: "lg",
-      cell: (r) => [r.size, r.color].filter(Boolean).join(" · ") || "—",
+      cell: (r) => [r.size, r.color ? colorName(r.color) : ""].filter(Boolean).join(" · ") || "—",
     },
     {
       id: "quantity",

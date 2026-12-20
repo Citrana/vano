@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
 import type { CSSProperties } from "react"
 import { cn } from "cn"
+import { useColorLabel } from "@/lib/use-color-label"
 import { colorSwatch } from "../../../../convex/lib/colorSwatches"
 import { formatMoney } from "../../../../convex/lib/money"
 import { cardBadge, type CardBadge } from "@/features/public/card-badge"
@@ -41,6 +42,7 @@ export function AuraCard({
   const t = useTranslations("Public")
   const locale = useLocale()
   const order = useShopOrder()
+  const colorName = useColorLabel()
   const badge = cardBadge({ soldOut, sale, isNew, highlight, fewLeft, condition })
   const shown = formatMoney(sale ? sale.price : price, currency, locale)
   const actions = productId !== undefined && order !== null
@@ -51,7 +53,7 @@ export function AuraCard({
   const buttons = actions ? (
     <div className="flex gap-2">
       <div className="min-w-0 flex-1">
-        <CardOrderButton productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} radius={ROUNDED} />
+        <CardOrderButton productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} colors={colors} radius={ROUNDED} />
       </div>
       <CardShareButton productId={productId} name={name} className="size-11 rounded-md bg-white" />
     </div>
@@ -94,7 +96,7 @@ export function AuraCard({
             <ul aria-label={t("colorsLabel")} className="mt-1 flex items-center gap-1">
               {swatches.slice(0, 5).map(({ color, swatch }) => (
                 // The swatch is the seller's colour, drawn as data (not a theme colour).
-                <li key={color} title={color} aria-label={color} className="size-3 rounded-full ring-1 ring-slate-900/15" style={{ backgroundColor: swatch }} />
+                <li key={color} title={colorName(color)} aria-label={colorName(color)} className="size-3 rounded-full ring-1 ring-slate-900/15" style={{ background: swatch }} />
               ))}
             </ul>
           ) : null}
