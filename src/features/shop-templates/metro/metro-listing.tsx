@@ -27,6 +27,7 @@ import { useListing } from "../use-listing"
 import { METRO_TITLE } from "./fonts"
 import { MetroPageFrame } from "./metro-page"
 import { metroSkin } from "./metro-skin"
+import { useColorLabel } from "@/lib/use-color-label"
 
 /** The original's square toolbar and page buttons. */
 const SQUARE = "flex cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -234,6 +235,7 @@ function Sidebar({
   const tf = useTranslations("Public.filters")
   const tp = useTranslations("Public")
   const tc = useTranslations("Categories")
+  const colorName = useColorLabel()
   const locale = useLocale()
 
   return (
@@ -265,8 +267,8 @@ function Sidebar({
             return (
               <Row key={color} selected={filters.colors.some((c) => sameText(c, color))} onClick={() => onChange({ colors: toggle(filters.colors, color) })}>
                 {/* The swatch is the seller's colour, drawn as data (not a theme colour). */}
-                {swatch ? <span aria-hidden className="size-3.5 rounded-full ring-1 ring-black/10" style={{ backgroundColor: swatch }} /> : null}
-                {color}
+                {swatch ? <span aria-hidden className="size-3.5 rounded-full ring-1 ring-black/10" style={{ background: swatch }} /> : null}
+                {colorName(color)} <span className="opacity-60">({options.colorCounts[color] ?? 0})</span>
               </Row>
             )
           })}

@@ -166,6 +166,7 @@ function Actions({ props, className }: { props: Details; className?: string }) {
     sale: props.sale ?? null,
     soldOut: props.soldOut,
     productCode: props.productCode ?? null,
+    colors: props.colors,
   })
   if (!shop || !props.productId) return null
   const productId = props.productId

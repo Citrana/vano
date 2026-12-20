@@ -126,7 +126,7 @@ export async function productArgs(
     category: "clothes" as const,
     description: "Robe en pagne",
     sizes: ["S", "M"],
-    colors: ["Rouge"],
+    colors: ["red"],
     imageIds: overrides.imageIds ?? [await storeFile(t)],
     soldOut: false,
     pieces: 10,

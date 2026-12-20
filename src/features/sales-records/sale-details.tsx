@@ -24,6 +24,7 @@ import { useErrorMessage } from "@/lib/use-error-message"
 import { QuantityField } from "./record-sale-dialog"
 import { clock, editSchema, priceOf, type EditFormValues } from "./schemas"
 import { useRecordLabels } from "./use-record-labels"
+import { useColorLabel } from "@/lib/use-color-label"
 
 type Details = NonNullable<ReturnType<typeof useQuery<typeof api.salesRecords.get>>>
 
@@ -57,7 +58,8 @@ export function SaleDetails({ recordId }: { recordId: string }) {
 function SaleSummary({ sale }: { sale: Details }) {
   const t = useTranslations("SalesRecords")
   const labels = useRecordLabels(sale.currency, sale.timeZone)
-  const options = [sale.size, sale.color].filter(Boolean).join(" · ")
+  const colorName = useColorLabel()
+  const options = [sale.size, sale.color ? colorName(sale.color) : ""].filter(Boolean).join(" · ")
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">

@@ -17,9 +17,9 @@ import {
 } from "./shop-filters"
 
 const products: FilterableProduct[] = [
-  { _id: "a", name: "Robe Été wax", price: 5000, category: "clothes", sizes: ["S", "M"], colors: ["Rouge"], isNew: true, condition: "thrift", audience: "women" },
-  { _id: "b", name: "Sandales cuir", price: 3000, category: "shoes", sizes: ["38", "39"], colors: ["Noir"], sale: { price: 2000 }, condition: "new", audience: "men" },
-  { _id: "c", name: "Sac en raphia", price: 8000, category: "bags", colors: ["rouge", "Beige"], audience: "women" },
+  { _id: "a", name: "Robe Été wax", price: 5000, category: "clothes", sizes: ["S", "M"], colors: ["red"], isNew: true, condition: "thrift", audience: "women" },
+  { _id: "b", name: "Sandales cuir", price: 3000, category: "shoes", sizes: ["38", "39"], colors: ["black"], sale: { price: 2000 }, condition: "new", audience: "men" },
+  { _id: "c", name: "Sac en raphia", price: 8000, category: "bags", colors: ["red", "beige"], audience: "women" },
   { _id: "d", name: "Robe longue", price: 12000, category: "clothes", sizes: ["m", "L"], colors: [] },
 ]
 const ids = (list: FilterableProduct[]) => list.map((p) => p._id)
@@ -35,7 +35,7 @@ describe("shop filter links", () => {
       isNew: true,
       sort: "priceAsc",
       sizes: ["M", "L"],
-      colors: ["Rouge"],
+      colors: ["red"],
       conditions: ["thrift"],
       audiences: ["women", "kids"],
       min: 2050,
@@ -43,7 +43,7 @@ describe("shop filter links", () => {
     }
     const query = shopFiltersToQuery(filters)
     expect(query).toBe(
-      "?q=robe&cat=clothes&sale=1&new=1&sort=priceAsc&size=M&size=L&color=Rouge&cond=thrift&for=women&for=kids&min=20.50&max=100",
+      "?q=robe&cat=clothes&sale=1&new=1&sort=priceAsc&size=M&size=L&color=red&cond=thrift&for=women&for=kids&min=20.50&max=100",
     )
     expect(parseShopFilters(new URLSearchParams(query))).toEqual(filters)
     expect(shopFiltersToQuery(NO_FILTERS)).toBe("")
@@ -57,13 +57,13 @@ describe("shop filter links", () => {
   })
 
   it("counts panel filters for the button badge", () => {
-    expect(panelFilterCount({ ...NO_FILTERS, sizes: ["S"], colors: ["Rouge", "Noir"], max: 100 })).toBe(4)
+    expect(panelFilterCount({ ...NO_FILTERS, sizes: ["S"], colors: ["red", "black"], max: 100 })).toBe(4)
     expect(panelFilterCount({ ...NO_FILTERS, q: "robe", isNew: true, category: "bags", sale: true })).toBe(2)
   })
 })
 
 describe("limitShopFilters", () => {
-  const everything: ShopFilters = { ...NO_FILTERS, q: "robe", category: "bags", sale: true, isNew: true, sort: "priceAsc", sizes: ["S"], colors: ["Rouge"], min: 1, max: 9 }
+  const everything: ShopFilters = { ...NO_FILTERS, q: "robe", category: "bags", sale: true, isNew: true, sort: "priceAsc", sizes: ["S"], colors: ["red"], min: 1, max: 9 }
 
   it("keeps everything with full access", () => {
     expect(limitShopFilters(everything, FULL_FILTER_ACCESS, options)).toEqual(everything)
@@ -96,7 +96,7 @@ describe("applyShopFilters", () => {
     expect(apply({ sale: true })).toEqual(["b"])
     expect(apply({ isNew: true })).toEqual(["a"])
     expect(apply({ sizes: ["M"] })).toEqual(["a", "d"])
-    expect(apply({ colors: ["Rouge"] })).toEqual(["a", "c"])
+    expect(apply({ colors: ["red"] })).toEqual(["a", "c"])
     expect(apply({ max: 2500 })).toEqual(["b"])
     expect(apply({ min: 6000, max: 9000 })).toEqual(["c"])
   })
@@ -115,11 +115,27 @@ describe("filterOptions", () => {
       hasNew: true,
       categories: ["clothes", "shoes", "bags"],
       sizes: ["S", "M", "38", "39", "L"],
-      colors: ["Rouge", "Noir", "Beige"],
+      colors: ["black", "beige", "red"],
+      colorCounts: { red: 2, black: 1, beige: 1 },
       minPrice: 2000,
       maxPrice: 12000,
     })
     expect(filterOptions([]).priceRanges).toEqual([])
+  })
+})
+
+describe("colour filter", () => {
+  it("offers only used colours in the list's order, with counts", () => {
+    const o = filterOptions([...products, { _id: "e", name: "x", price: 1, category: "bags", colors: ["multicolor", "black"] }])
+    expect(o.colors).toEqual(["black", "beige", "red", "multicolor"])
+    expect(o.colorCounts).toEqual({ red: 2, black: 2, beige: 1, multicolor: 1 })
+    expect(filterOptions([]).colors).toEqual([])
+  })
+
+  it("old shared links with typed words still filter; unknown words are dropped", () => {
+    const parsed = parseShopFilters(new URLSearchParams("color=Rouge&color=noir&color=red&color=Zorglub"))
+    expect(parsed.colors).toEqual(["black", "red"])
+    expect(ids(applyShopFilters(products, parsed))).toEqual(["a", "b", "c"])
   })
 })
 

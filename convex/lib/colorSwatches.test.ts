@@ -3,12 +3,12 @@ import { colorSwatch } from "./colorSwatches";
 import { isNewProduct, NEW_BADGE_DAYS } from "./looks/sections";
 
 describe("colorSwatch", () => {
-  test("common EN / FR names, any case and spacing", () => {
-    expect(colorSwatch("Black")).toBe(colorSwatch("noir"));
-    expect(colorSwatch("  Bleu   Marine ")).toBe(colorSwatch("navy"));
-    expect(colorSwatch("ROSE")).not.toBeNull();
+  test("a stored key gives its dot (solid colour, or the multicolor gradient)", () => {
+    expect(colorSwatch("black")).toBe("#1a1a1a");
+    expect(colorSwatch("multicolor")).toContain("conic-gradient");
   });
-  test("other names stay text (null)", () => {
+  test("anything that is not a key is null", () => {
+    expect(colorSwatch("Black")).toBeNull();
     expect(colorSwatch("wax print")).toBeNull();
     expect(colorSwatch("")).toBeNull();
   });

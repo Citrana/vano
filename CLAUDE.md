@@ -500,7 +500,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   (`SaleSeal`, `--chip` tokens, static), the others a pill on the photo's
   top-left; the name on one line with the prices right under it
   (old price crossed out), colours as dots
-  (`colorSwatch`, unknown names as chips) and sizes as chips in one row,
+  (`colorSwatch`) and sizes as chips in one row,
   no description; the compact Order button with a square share button
   (`useShare`) beside it. The whole card opens the product (stretched name link);
   share and Order sit above it. The compact WhatsApp Order button keeps
@@ -845,7 +845,18 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `suggestProductCode` = category prefix + next running number, served
   by `products.suggestCode`); shown on seller screens and added to the
   WhatsApp message (`orderHref` `productCode`), never on the shop page.
-  The form keeps these three under a closed "More details".
+  The form keeps these under a closed "More details".
+- **Colours** (optional, every plan): a fixed list of named swatches
+  (`convex/lib/colors.ts`: `COLOR_KEYS`, 17 colours + `multicolor`, swatch
+  values, `cleanColors`, `normalizeLegacyColor`), picked in `ColorPicker`
+  (More details). `products.colors` stores the **keys**, never typed words
+  (`COLORS_INVALID`); labels are `Colors.<key>` (`useColorLabel`, the shop's
+  language on shop pages, also in the WhatsApp message). The shop's Color
+  filter lists only keys some product uses, in list order, with counts
+  (`filterOptions` `colors` / `colorCounts`); old `?color=Rouge` links are
+  mapped to keys. `public.*` and sale options normalise on read
+  (`normalizeLegacyColors`); `migrations:productColorsV1` rewrites stored
+  values. Recorded sales keep the key (old ones keep their typed word).
 - A sold-out product can't be ordered: `public.productPrice` /
   `shopPrices` return `soldOut` live (the Order buttons turn off on an
   open page), `redeemDiscountCode` / `checkDiscountCode` return

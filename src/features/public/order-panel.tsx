@@ -17,6 +17,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { productUrl } from "@/lib/site"
 import { useVisitorId } from "@/lib/visitor-id"
 import { orderHref } from "@/lib/whatsapp"
+import { useColorLabel } from "@/lib/use-color-label"
 import type { CodeProblem } from "../../../convex/lib/discountCodes/validators"
 import { DiscountCodeField, type AppliedCode } from "./discount-code-field"
 
@@ -77,16 +78,18 @@ function ColorDots({
   options,
   value,
   onChange,
+  nameOf,
 }: {
   label: string
   options: string[]
   value: string | undefined
   onChange: (value: string | undefined) => void
+  nameOf: (value: string) => string
 }) {
   if (options.length === 0) return null
   return (
     <fieldset>
-      <OptionLegend label={label} value={value} />
+      <OptionLegend label={label} value={value === undefined ? undefined : nameOf(value)} />
       <div className="flex flex-wrap items-center gap-1.5">
         {options.map((option) => {
           const selected = value === option
@@ -97,8 +100,8 @@ function ColorDots({
               key={option}
               type="button"
               aria-pressed={selected}
-              aria-label={option}
-              title={option}
+              aria-label={nameOf(option)}
+              title={nameOf(option)}
               onClick={toggle}
               className={cn(
                 "flex size-11 items-center justify-center rounded-full border-2 transition-colors focus-ring md:size-10",
@@ -106,7 +109,7 @@ function ColorDots({
               )}
             >
               {/* The swatch is the seller's colour, drawn as data (not a theme colour). */}
-              <span className="size-7 rounded-full ring-1 ring-foreground/20" style={{ backgroundColor: swatch }} />
+              <span className="size-7 rounded-full ring-1 ring-foreground/20" style={{ background: swatch }} />
             </button>
           ) : (
             <button
@@ -120,7 +123,7 @@ function ColorDots({
                 selected ? "chip-selected" : "border-transparent bg-muted hover:border-foreground/30 in-data-[btn-fill=outline]:border-border",
               )}
             >
-              {option}
+              {nameOf(option)}
             </button>
           )
         })}
@@ -181,6 +184,7 @@ export function OrderPanel({
   const recordClick = useMutation(api.stats.recordWhatsappClick)
   const live = useQuery(api.public.productPrice, demo ? "skip" : { productId: product._id })
   const [size, setSize] = useState<string>()
+  const colorName = useColorLabel()
   const [color, setColor] = useState<string>()
   const redeem = useMutation(api.public.redeemDiscountCode)
   const visitorId = useVisitorId()
@@ -203,7 +207,7 @@ export function OrderPanel({
       normalPrice: deal?.original !== undefined ? formatMoney(deal.original, currency, locale) : undefined,
       code: deal?.code,
       size,
-      color,
+      color: color ? colorName(color) : undefined,
       url: productUrl(slug, product._id),
       whatsappNumber,
       demo,
@@ -251,7 +255,7 @@ export function OrderPanel({
       </div>
       {afterPrice}
       <SizeChips label={t("sizes")} options={product.sizes} value={size} onChange={setSize} />
-      <ColorDots label={t("colors")} options={product.colors} value={color} onChange={setColor} />
+      <ColorDots label={t("colors")} options={product.colors} value={color} onChange={setColor} nameOf={colorName} />
       {codeField && !soldOut ? (
         <DiscountCodeField
           productId={product._id}

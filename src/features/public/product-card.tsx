@@ -14,6 +14,7 @@ import type { OrderLabel } from "../../../convex/lib/looks/buttonDesigns"
 import { buttonVariants } from "@/components/ui/button"
 import { productUrl } from "@/lib/site"
 import { orderHref } from "@/lib/whatsapp"
+import { useColorLabel } from "@/lib/use-color-label"
 import { useShopOrder } from "./order-context"
 import { cardBadge, type CardBadge } from "./card-badge"
 import { SaleSeal } from "./sale-seal"
@@ -96,6 +97,7 @@ export function ProductCard({
   const shownPrice = formatMoney(sale ? sale.price : price, currency, locale)
   const colors = allColors.slice(0, CARD_TAGS_MAX)
   const moreColors = Math.max(0, allColors.length - CARD_TAGS_MAX)
+  const colorName = useColorLabel()
   const sizes = allSizes.slice(0, CARD_TAGS_MAX)
   const moreSizes = Math.max(0, allSizes.length - CARD_TAGS_MAX)
   const badge = cardBadge({ soldOut, sale, isNew, highlight, fewLeft, condition })
@@ -170,13 +172,13 @@ export function ProductCard({
               {colors.map((color) => {
                 const swatch = colorSwatch(color)
                 return swatch ? (
-                  <li key={color} title={color} aria-label={color} className="flex size-5 items-center justify-center">
+                  <li key={color} title={colorName(color)} aria-label={colorName(color)} className="flex size-5 items-center justify-center">
                     {/* The swatch is the seller's colour, drawn as data (not a theme colour). */}
-                    <span className="size-3.5 rounded-full ring-1 ring-foreground/20" style={{ backgroundColor: swatch }} />
+                    <span className="size-3.5 rounded-full ring-1 ring-foreground/20" style={{ background: swatch }} />
                   </li>
                 ) : (
                   <li key={color} className="rounded-sm border px-1.5 text-[11px] leading-5">
-                    {color}
+                    {colorName(color)}
                   </li>
                 )
               })}
@@ -200,7 +202,7 @@ export function ProductCard({
         // Order takes the width; share is a square icon button beside it.
         <div className="relative z-10 mt-auto flex gap-2 pt-3">
           <div className="min-w-0 flex-1">
-            <CardOrderButton productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} />
+            <CardOrderButton productId={productId} name={name} price={price} sale={sale} soldOut={soldOut} productCode={productCode} colors={allColors} />
           </div>
           <CardShareButton productId={productId} name={name} />
         </div>
@@ -261,6 +263,7 @@ export function CardOrderButton({
   sale,
   soldOut,
   productCode,
+  colors,
   className,
   radius = COMPACT_RADIUS,
 }: {
@@ -270,11 +273,12 @@ export function CardOrderButton({
   sale: PublicSale | null
   soldOut: boolean
   productCode: string | null
+  colors?: readonly string[]
   className?: string
   radius?: CSSProperties
 }) {
   const t = useTranslations("Public")
-  const order = useCardOrder({ productId, name, price, sale, soldOut, productCode })
+  const order = useCardOrder({ productId, name, price, sale, soldOut, productCode, colors })
   if (!order) return null
 
   const orderClass = buttonVariants({
@@ -326,6 +330,7 @@ export function useCardOrder({
   sale,
   soldOut,
   productCode,
+  colors = [],
 }: {
   productId: string
   name: string
@@ -333,6 +338,8 @@ export function useCardOrder({
   sale: PublicSale | null
   soldOut: boolean
   productCode: string | null
+  /** A product with one colour orders it; with several, the customer picks on the product page. */
+  colors?: readonly string[]
 }):
   | null
   | { state: "soldOut"; label: OrderLabel }
@@ -341,6 +348,7 @@ export function useCardOrder({
   const t = useTranslations("Public")
   const locale = useLocale()
   const order = useShopOrder()
+  const colorName = useColorLabel()
   const recordClick = useMutation(api.stats.recordWhatsappClick)
   if (!order) return null
   // Live: the last piece may sell while the page is open.
@@ -356,6 +364,7 @@ export function useCardOrder({
     href: orderHref(t, {
       product: name,
       productCode,
+      color: colors.length === 1 ? colorName(colors[0]) : undefined,
       price: formatMoney(current ? current.price : normal, order.currency, locale),
       normalPrice: current ? formatMoney(current.original, order.currency, locale) : undefined,
       url: productUrl(order.slug, productId),

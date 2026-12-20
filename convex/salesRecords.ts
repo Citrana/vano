@@ -1,3 +1,4 @@
+import { normalizeLegacyColors } from "./lib/colors";
 import { v } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import type { QueryCtx } from "./_generated/server";
@@ -148,7 +149,7 @@ export const quote = sellerQuery({
         name: product.name,
         coverUrl: await urlOf(ctx, product.imageIds[0]),
         sizes: product.sizes,
-        colors: product.colors,
+        colors: normalizeLegacyColors(product.colors),
         price: product.price,
         soldOut: product.soldOut,
       },
@@ -200,7 +201,7 @@ export const record = sellerMutation({
     const now = Date.now();
     checkEdit(args, now);
     const size = cleanOption(args.size, product.sizes);
-    const color = cleanOption(args.color, product.colors);
+    const color = cleanOption(args.color, normalizeLegacyColors(product.colors));
     if (!size.ok || !color.ok) fail("SALES_RECORD_OPTION");
     if (customerNameProblem(args.customerName) !== null) fail("SALES_RECORD_CUSTOMER");
     const customerPhone = cleanCustomerPhone(args.customerPhone, shop.country);

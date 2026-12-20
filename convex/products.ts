@@ -1,5 +1,6 @@
 import { v, type Infer } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
+import { cleanColors, colorsProblem } from "./lib/colors";
 import { audienceValidator, categoryValidator, cleanTags, conditionValidator, LIMITS, tagsProblem } from "./lib/catalog";
 import { hasPermission } from "./lib/access";
 import { normalizeProductCode, productCodeProblem, suggestProductCode } from "./lib/productCode";
@@ -60,8 +61,9 @@ function cleanProductInput(shop: Doc<"shops">, input: ProductInput, options: { c
     fail("DESCRIPTION_TOO_LONG");
   }
   const sizes = cleanTags(input.sizes);
-  const colors = cleanTags(input.colors);
-  if (tagsProblem(sizes) !== null || tagsProblem(colors) !== null) fail("TAGS_INVALID");
+  if (tagsProblem(sizes) !== null) fail("TAGS_INVALID");
+  if (colorsProblem(input.colors) !== null) fail("COLORS_INVALID");
+  const colors = cleanColors(input.colors);
 
   const imageIds = [...new Set(input.imageIds)];
   if (imageIds.length < LIMITS.minImages || imageIds.length > LIMITS.maxImages) {

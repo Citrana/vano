@@ -1,6 +1,7 @@
 import { z } from "zod"
 import type { useTranslations } from "next-intl"
 import { AUDIENCE_KEYS, CATEGORY_KEYS, CONDITION_KEYS, LIMITS, tagsProblem } from "../../../convex/lib/catalog"
+import { colorsProblem } from "../../../convex/lib/colors"
 import { costPriceProblem, parseMoneyToMinor, priceProblem } from "../../../convex/lib/money"
 import { normalizeProductCode, productCodeProblem } from "../../../convex/lib/productCode"
 import { piecesProblem } from "../../../convex/lib/stock"
@@ -38,7 +39,7 @@ export function productSchema(tv: TV, shopCategories: readonly string[], options
       .trim()
       .max(LIMITS.productDescriptionMax, tv("tooLong", { max: LIMITS.productDescriptionMax })),
     sizes: tags,
-    colors: tags,
+    colors: z.array(z.string()).refine((list) => colorsProblem(list) === null, tv("colorsInvalid")),
     soldOut: z.boolean(),
     /** Pieces in stock as typed; lib/stock.ts checks the range. */
     pieces: z

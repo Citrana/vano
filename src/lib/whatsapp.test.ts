@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest"
 import en from "../../messages/en.json"
 import fr from "../../messages/fr.json"
 import { formatMoney } from "../../convex/lib/money"
+import { colorLabel } from "../../convex/lib/colors"
 import { buildOrderMessage, waChatLink, waShareLink } from "./whatsapp"
 
 describe("whatsapp", () => {
@@ -25,6 +26,18 @@ describe("whatsapp", () => {
         "Link: https://vano.app/chez-amani/abc",
       ].join("\n"),
     )
+  })
+
+  test("the colour line carries the shop-language name of the stored key", () => {
+    const t = createTranslator({ locale: "fr", messages: fr, namespace: "Public" })
+    const text = buildOrderMessage(t, {
+      product: "Robe",
+      price: "25 $",
+      color: colorLabel("navy", fr.Colors),
+      url: "https://vano.app/s/p",
+    })
+    expect(text).toContain("Bleu marine")
+    expect(text).not.toContain("navy")
   })
 
   test("on sale: the sale price, the normal price and a Sale note", () => {

@@ -170,7 +170,7 @@ const AURA_TECH: SampleProduct[] = [
     category: "accessories",
     price: 4900,
     sizes: [],
-    colors: ["White", "Black"],
+    colors: ["black", "white"],
     photos: [photo(whiteHeadphones)],
     featured: true,
     isNew: true,
@@ -182,7 +182,7 @@ const AURA_TECH: SampleProduct[] = [
     category: "accessories",
     price: 3500,
     sizes: [],
-    colors: ["Grey"],
+    colors: ["grey"],
     photos: [photo(smartSpeaker)],
     featured: true,
     isNew: true,
@@ -206,7 +206,7 @@ const AURA_TECH: SampleProduct[] = [
     category: "accessories",
     price: 1900,
     sizes: [],
-    colors: ["White"],
+    colors: ["white"],
     photos: [photo(stylusPen)],
     fewLeft: true,
   },
@@ -356,11 +356,11 @@ const EMBER: SampleShop = {
 }
 
 const VOLT_TECH: SampleProduct[] = [
-  { id: "volt-headphones", name: "Wireless headphones", description: "Soft ear cushions and a light frame, comfortable all day.", category: "audio", price: 4900, sizes: [], colors: ["White", "Black"], photos: [photo(whiteHeadphones)], featured: true, isNew: true, salePercent: 20 },
-  { id: "volt-speaker", name: "Round smart speaker", description: "A small speaker with a warm sound for any room.", category: "audio", price: 3500, sizes: [], colors: ["Grey"], photos: [photo(smartSpeaker)], featured: true, isNew: true },
-  { id: "volt-studio", name: "Studio headphones", description: "Closed-back headphones with a deep, clear sound.", category: "audio", price: 7900, sizes: [], colors: ["Black"], photos: [photo(headphonesModel)], featured: true },
+  { id: "volt-headphones", name: "Wireless headphones", description: "Soft ear cushions and a light frame, comfortable all day.", category: "audio", price: 4900, sizes: [], colors: ["black", "white"], photos: [photo(whiteHeadphones)], featured: true, isNew: true, salePercent: 20 },
+  { id: "volt-speaker", name: "Round smart speaker", description: "A small speaker with a warm sound for any room.", category: "audio", price: 3500, sizes: [], colors: ["grey"], photos: [photo(smartSpeaker)], featured: true, isNew: true },
+  { id: "volt-studio", name: "Studio headphones", description: "Closed-back headphones with a deep, clear sound.", category: "audio", price: 7900, sizes: [], colors: ["black"], photos: [photo(headphonesModel)], featured: true },
   { id: "volt-lamp", name: "Bedside table lamp", description: "A cream shade on a slim metal stand.", category: "other", price: 2900, sizes: [], colors: [], photos: [photo(tableLamp)], isNew: true },
-  { id: "volt-stylus", name: "Stylus pen", description: "A slim pen for writing and drawing on touch screens.", category: "computers", price: 1900, sizes: [], colors: ["White"], photos: [photo(stylusPen)], fewLeft: true },
+  { id: "volt-stylus", name: "Stylus pen", description: "A slim pen for writing and drawing on touch screens.", category: "computers", price: 1900, sizes: [], colors: ["white"], photos: [photo(stylusPen)], fewLeft: true },
 ]
 
 const voltLook: StoredLook = {
