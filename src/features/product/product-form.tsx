@@ -11,6 +11,7 @@ import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
 import type { Doc, Id } from "../../../convex/_generated/dataModel"
 import { AUDIENCE_KEYS, CONDITION_KEYS, LIMITS, type Audience, type Category, type Condition } from "../../../convex/lib/catalog"
+import { normalizeLegacyColors } from "../../../convex/lib/colors"
 import { errorCodeOf, type ErrorCode } from "../../../convex/lib/errors"
 import { canShopDo } from "../../../convex/lib/entitlements"
 import { minorToInput, parseMoneyToMinor } from "../../../convex/lib/money"
@@ -29,6 +30,7 @@ import { TagInput } from "@/components/ui/tag-input"
 import { Textarea } from "@/components/ui/textarea"
 import { useShopLimits } from "@/features/billing/use-billing"
 import { useUpgradePlanName } from "@/features/billing/use-plan-catalog"
+import { ColorPicker } from "./color-picker"
 import { ProductImagesField } from "./product-images-field"
 import { productSchema, type ProductFormValues } from "./schemas"
 import { useProductImages } from "./use-product-images"
@@ -55,6 +57,7 @@ const FIELD_OF: Partial<Record<ErrorCode, keyof ProductFormValues>> = {
   CATEGORY_NOT_IN_SHOP: "category",
   DESCRIPTION_TOO_LONG: "description",
   TAGS_INVALID: "sizes",
+  COLORS_INVALID: "colors",
   STOCK_INVALID: "pieces",
   COST_PRICE_INVALID: "costPrice",
   PRODUCT_CODE_INVALID: "code",
@@ -62,7 +65,7 @@ const FIELD_OF: Partial<Record<ErrorCode, keyof ProductFormValues>> = {
 }
 
 /** Fields inside "More details": an error there opens the section. */
-const DETAIL_FIELDS = ["condition", "audience", "code"] as const
+const DETAIL_FIELDS = ["colors", "condition", "audience", "code"] as const
 
 type ShopInfo = Pick<Doc<"shops">, "currency" | "categories">
 type Initial = Pick<
@@ -112,7 +115,8 @@ export function ProductForm({
       category: initial?.category ?? (shop.categories.length === 1 ? shop.categories[0] : ("" as Category)),
       description: initial?.description ?? "",
       sizes: initial?.sizes ?? [],
-      colors: initial?.colors ?? [],
+      // Old products may still hold typed words until the migration has run.
+      colors: normalizeLegacyColors(initial?.colors ?? []),
       soldOut: initial?.soldOut ?? false,
       pieces: initial?.pieces !== undefined ? String(initial.pieces) : "",
       costPrice: initial?.costPrice !== undefined ? minorToInput(initial.costPrice) : "",
@@ -284,7 +288,7 @@ export function ProductForm({
             />
           )}
         </Field>
-        <div className="grid gap-5 sm:grid-cols-2">
+        <div className="grid gap-5">
           <Field id="sizes" label={t("sizes")} help={t("tagsHelp")} error={errors.sizes?.message}>
             {(p) => (
               <Controller
@@ -298,24 +302,6 @@ export function ProductForm({
                     value={field.value}
                     onChange={field.onChange}
                     placeholder={t("sizesPlaceholder")}
-                  />
-                )}
-              />
-            )}
-          </Field>
-          <Field id="colors" label={t("colors")} help={t("tagsHelp")} error={errors.colors?.message}>
-            {(p) => (
-              <Controller
-                control={control}
-                name="colors"
-                render={({ field }) => (
-                  <TagInput
-                    id={p.id}
-                    aria-invalid={p["aria-invalid"]}
-                    aria-describedby={p["aria-describedby"]}
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder={t("colorsPlaceholder")}
                   />
                 )}
               />
@@ -347,6 +333,13 @@ export function ProductForm({
           title={t("moreDetails")}
           hint={t("moreDetailsHint")}
         >
+          <Controller
+            control={control}
+            name="colors"
+            render={({ field }) => (
+              <ColorPicker value={field.value} onChange={field.onChange} error={errors.colors?.message} />
+            )}
+          />
           <Controller
             control={control}
             name="condition"
