@@ -14,6 +14,7 @@ import { MoneyInput } from "@/components/ui/money-input"
 import { Switch } from "@/components/ui/switch"
 import { FilterChip } from "./filter-chip"
 import { SEARCH_MAX, sameRange, sameText, type FilterOptions, type PriceRange, type ShopFilters } from "./shop-filters"
+import { useColorLabel } from "@/lib/use-color-label"
 
 /** Adds or removes a key. */
 function toggleKey<K extends string>(list: readonly K[], key: K): K[] {
@@ -68,6 +69,7 @@ export function FilterPanel({
 }) {
   const t = useTranslations("Public.filters")
   const tc = useTranslations("Categories")
+  const colorName = useColorLabel()
   const tp = useTranslations("Public")
   const locale = useLocale()
   const id = useId()
@@ -234,9 +236,10 @@ export function FilterPanel({
                   >
                     {swatch ? (
                       // The seller's colour, drawn as data (not a theme colour).
-                      <span className="size-3.5 rounded-full ring-1 ring-foreground/20" style={{ backgroundColor: swatch }} aria-hidden />
+                      <span className="size-3.5 rounded-full ring-1 ring-foreground/20" style={{ background: swatch }} aria-hidden />
                     ) : null}
-                    {color}
+                    {colorName(color)}
+                    <span className="text-muted-foreground">{options.colorCounts[color] ?? 0}</span>
                   </span>
                 </button>
               )

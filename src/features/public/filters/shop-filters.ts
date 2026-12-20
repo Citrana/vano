@@ -1,3 +1,4 @@
+import { isColorKey, normalizeLegacyColor, sortColors } from "../../../../convex/lib/colors"
 import { AUDIENCE_KEYS, CATEGORY_KEYS, CONDITION_KEYS, type Audience, type Category, type Condition } from "../../../../convex/lib/catalog"
 import type { FilterAccess } from "../../../../convex/lib/looks/filters"
 import { minorToInput, parseMoneyToMinor } from "../../../../convex/lib/money"
@@ -97,7 +98,7 @@ export function parseShopFilters(params: Params): ShopFilters {
     isNew: first(params, "new") === "1",
     sort: (SHOP_SORTS as readonly string[]).includes(sort) ? (sort as ShopSort) : "newest",
     sizes: [...new Set(all(params, "size").filter(Boolean))],
-    colors: [...new Set(all(params, "color").filter(Boolean))],
+    colors: urlColors(all(params, "color")),
     conditions: keysIn(params, "cond", CONDITION_KEYS),
     audiences: keysIn(params, "for", AUDIENCE_KEYS),
     min,
@@ -164,6 +165,19 @@ export function limitShopFilters(filters: ShopFilters, access: FilterAccess, opt
     min: panel ? filters.min : null,
     max: panel ? filters.max : null,
   }
+}
+
+/**
+ * Colours from a link: keys, or old words ("Rouge", "navy blue") turned into
+ * keys so shared links keep working. Words that match nothing are dropped
+ * (never turned into Multicolor).
+ */
+function urlColors(values: readonly string[]): string[] {
+  const keys = values.flatMap((value) => {
+    const { key, how } = normalizeLegacyColor(value)
+    return how === "fallback" ? [] : [key]
+  })
+  return sortColors([...new Set(keys)])
 }
 
 /** Lower case, accents removed: "Robe Été" matches "robe ete". */
@@ -262,7 +276,9 @@ export function filterOptions(products: readonly FilterableProduct[]) {
     hasNew: products.some((p) => p.isNew),
     categories: CATEGORY_KEYS.filter((key) => products.some((p) => p.category === key)),
     sizes: distinct(products.flatMap((p) => p.sizes ?? [])),
-    colors: distinct(products.flatMap((p) => p.colors ?? [])),
+    // Only colours some product uses, in the list's order (Multicolor last), with how many products have each.
+    colors: sortColors(distinct(products.flatMap((p) => p.colors ?? []))).filter(isColorKey),
+    colorCounts: colorCounts(products),
     /** Only the conditions / audiences some product uses (none = no filter group). */
     conditions: CONDITION_KEYS.filter((key) => products.some((p) => p.condition === key)),
     audiences: AUDIENCE_KEYS.filter((key) => products.some((p) => p.audience === key)),
@@ -270,6 +286,12 @@ export function filterOptions(products: readonly FilterableProduct[]) {
     maxPrice: prices.length > 0 ? Math.max(...prices) : 0,
     priceRanges: priceRanges(prices),
   }
+}
+
+function colorCounts(products: readonly FilterableProduct[]): Record<string, number> {
+  const counts: Record<string, number> = {}
+  for (const p of products) for (const key of new Set(p.colors ?? [])) counts[key] = (counts[key] ?? 0) + 1
+  return counts
 }
 
 export type FilterOptions = ReturnType<typeof filterOptions>

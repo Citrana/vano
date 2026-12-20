@@ -30,6 +30,7 @@ import { VoltCard, voltCardProps } from "./volt-card"
 import { VoltPageFrame } from "./volt-page"
 import { OFFER_CARDS_MAX } from "./volt-rules"
 import { FeaturedList, SaleBanner, SideGroup } from "./volt-sidebar"
+import { useColorLabel } from "@/lib/use-color-label"
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 const SELECT = "w-auto border-volt-line bg-white text-sm md:h-11"
@@ -251,7 +252,7 @@ function Choice({ selected, count, onClick, label, swatch }: { selected: boolean
       >
         {swatch !== undefined && swatch !== null ? (
           // The swatch is the seller's colour, drawn as data (not a theme colour).
-          <span aria-hidden className={cn("size-[18px] shrink-0 rounded-full ring-1 ring-black/15", selected && "outline-2 outline-offset-2 outline-primary")} style={{ backgroundColor: swatch }} />
+          <span aria-hidden className={cn("size-[18px] shrink-0 rounded-full ring-1 ring-black/15", selected && "outline-2 outline-offset-2 outline-primary")} style={{ background: swatch }} />
         ) : (
           <span aria-hidden className={cn("size-2.5 shrink-0 rounded-full", selected ? "bg-primary ring-2 ring-primary/40" : "bg-volt-line")} />
         )}
@@ -315,6 +316,7 @@ function Sidebar({
   const tf = useTranslations("Public.filters")
   const tp = useTranslations("Public")
   const tc = useTranslations("Categories")
+  const colorName = useColorLabel()
   /** How many of the shop's products have a value (the original's number beside each choice). */
   const count = (matches: (p: TemplateListingProps["products"][number]) => boolean) => products.filter(matches).length
   const has = (values: readonly string[] | undefined, value: string) => (values ?? []).some((v) => sameText(v, value))
@@ -341,7 +343,7 @@ function Sidebar({
         <SideGroup title={t("groups.color")}>
           <ul>
             {options.colors.map((color) => (
-              <Choice key={color} label={color} swatch={colorSwatch(color)} count={count((p) => has(p.colors, color))} selected={filters.colors.some((c) => sameText(c, color))} onClick={() => onChange({ colors: toggle(filters.colors, color) })} />
+              <Choice key={color} label={colorName(color)} swatch={colorSwatch(color)} count={count((p) => has(p.colors, color))} selected={filters.colors.some((c) => sameText(c, color))} onClick={() => onChange({ colors: toggle(filters.colors, color) })} />
             ))}
           </ul>
         </SideGroup>
