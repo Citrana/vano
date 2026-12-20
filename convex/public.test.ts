@@ -93,7 +93,7 @@ describe("public.productForPage", () => {
     const productId = await as(t, a.userId).mutation(api.products.create, await productArgs(t));
 
     const page = active(await t.query(api.public.productForPage, { slug: "shop-a", productId }));
-    expect(page.product).toMatchObject({ name: "Robe wax", sizes: ["S", "M"], colors: ["Rouge"] });
+    expect(page.product).toMatchObject({ name: "Robe wax", sizes: ["S", "M"], colors: ["red"] });
     expect(page.product.imageUrls).toHaveLength(1);
     expect(page.shop).not.toHaveProperty("ownerId");
 

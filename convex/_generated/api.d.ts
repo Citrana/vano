@@ -72,6 +72,7 @@ import type * as lib_authFlows from "../lib/authFlows.js";
 import type * as lib_catalog from "../lib/catalog.js";
 import type * as lib_changeRequests from "../lib/changeRequests.js";
 import type * as lib_colorSwatches from "../lib/colorSwatches.js";
+import type * as lib_colors from "../lib/colors.js";
 import type * as lib_credentials from "../lib/credentials.js";
 import type * as lib_days from "../lib/days.js";
 import type * as lib_discountCodes_active from "../lib/discountCodes/active.js";
@@ -267,6 +268,7 @@ declare const fullApi: ApiFromModules<{
   "lib/catalog": typeof lib_catalog;
   "lib/changeRequests": typeof lib_changeRequests;
   "lib/colorSwatches": typeof lib_colorSwatches;
+  "lib/colors": typeof lib_colors;
   "lib/credentials": typeof lib_credentials;
   "lib/days": typeof lib_days;
   "lib/discountCodes/active": typeof lib_discountCodes_active;

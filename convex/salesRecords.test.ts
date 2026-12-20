@@ -47,7 +47,7 @@ function recordArgs(productId: Id<"products">, overrides: Record<string, unknown
 }
 
 const dressSale = (productId: Id<"products">, overrides: Record<string, unknown> = {}) =>
-  recordArgs(productId, { size: "M", color: "Rouge", finalUnitPrice: 2500, ...overrides });
+  recordArgs(productId, { size: "M", color: "red", finalUnitPrice: 2500, ...overrides });
 
 const recordRow = (t: T, id: Id<"salesRecords">) => t.run((ctx) => ctx.db.get("salesRecords", id));
 const productRow = (t: T, id: Id<"products">) => t.run((ctx) => ctx.db.get("products", id));
@@ -105,7 +105,7 @@ describe("recorded sales: snapshot", () => {
       photoId: product.imageIds[0],
       category: "clothes",
       size: "M",
-      color: "Rouge",
+      color: "red",
       currency: "USD",
       normalUnitPrice: 2500,
       finalUnitPrice: 2000,

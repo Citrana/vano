@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { normalizeLegacyColors } from "./lib/colors";
 import { TEMPLATES } from "./lib/templates/registry";
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
@@ -171,7 +172,7 @@ export const shopBySlug = query({
           fewLeft: p.fewLeft === true && !p.soldOut,
           backInStock: p.backInStock === true && !p.soldOut,
           /** Every colour and size: the shop's filters need them; the card shows CARD_TAGS_MAX (the full description is on the product page). */
-          colors: p.colors,
+          colors: normalizeLegacyColors(p.colors),
           sizes: p.sizes,
           /** Optional details: a badge and shop filters. Never the cost price. */
           condition: p.condition ?? null,
@@ -214,7 +215,7 @@ export const productForPage = query({
         category: product.category,
         description: product.description ?? null,
         sizes: product.sizes,
-        colors: product.colors,
+        colors: normalizeLegacyColors(product.colors),
         soldOut: product.soldOut,
         fewLeft: product.fewLeft === true && !product.soldOut,
         condition: product.condition ?? null,

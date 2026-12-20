@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { ERROR_CODES } from "../../convex/lib/errors";
+import { COLOR_KEYS, colorLabel } from "../../convex/lib/colors";
 import { CATEGORY_KEYS } from "../../convex/lib/catalog";
 import { CURRENCIES } from "../../convex/lib/money";
 import { DEFAULT_PLAN_CONFIG } from "../../convex/lib/planDefaults";
@@ -104,5 +105,16 @@ describe("locale", () => {
     expect(resolveLocale("fr", "en-US")).toBe("fr");
     expect(resolveLocale("de", "fr")).toBe("fr");
     expect(resolveLocale(undefined, null)).toBe("en");
+  });
+});
+
+describe("colour names", () => {
+  test("every colour key is named in English and French, and nothing else", () => {
+    expect(Object.keys(en.Colors).sort()).toEqual([...COLOR_KEYS].sort());
+    expect(Object.keys(fr.Colors).sort()).toEqual([...COLOR_KEYS].sort());
+  });
+  test("colorLabel gives the shop language's name", () => {
+    expect(colorLabel("navy", fr.Colors)).toBe("Bleu marine");
+    expect(colorLabel("navy", en.Colors)).toBe("Navy");
   });
 });

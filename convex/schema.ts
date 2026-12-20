@@ -502,6 +502,8 @@ export default defineSchema({
     status: v.union(v.literal("running"), v.literal("done")),
     startedAt: v.number(),
     doneAt: v.optional(v.number()),
+    /** What a migration did, by outcome (e.g. `productColorsV1`: products, changed, exact, nearest, fallback). */
+    counts: v.optional(v.record(v.string(), v.number())),
   }).index("by_name", ["name"]),
 
   /**

@@ -63,14 +63,14 @@ describe("card text", () => {
     await as(t, userId).mutation(api.products.create, {
       ...(await productArgs(t)),
       description: long,
-      colors: ["Rouge", "Bleu", "Vert", "Noir", "Blanc", "Or"],
+      colors: ["red", "blue", "green", "black", "white", "gold"],
       sizes: ["S", "M", "L", "XL", "XXL"],
     });
     const page = await t.query(api.public.shopBySlug, { slug: "chez-amani" });
     if (!page || page.suspended) throw new Error("no page");
     const [card] = page.products;
     // Every colour and size (the shop's filters); the card shows the first CARD_TAGS_MAX.
-    expect(card.colors).toEqual(["Rouge", "Bleu", "Vert", "Noir", "Blanc", "Or"]);
+    expect(card.colors).toEqual(["black", "white", "red", "green", "blue", "gold"]);
     expect(card.sizes).toEqual(["S", "M", "L", "XL", "XXL"]);
     expect(card).not.toHaveProperty("moreColors");
     expect(typeof card.createdAt).toBe("number");

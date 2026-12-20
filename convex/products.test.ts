@@ -50,8 +50,23 @@ describe("products.create", () => {
     await expect(a.mutation(api.products.create, await productArgs(t, { price: 10.5 }))).rejects.toThrow(/PRICE_INVALID/);
     await expect(a.mutation(api.products.create, await productArgs(t, { name: "x" }))).rejects.toThrow(/NAME_INVALID/);
     await expect(
-      a.mutation(api.products.create, await productArgs(t, { colors: ["x".repeat(21)] })),
+      a.mutation(api.products.create, await productArgs(t, { sizes: ["x".repeat(21)] })),
     ).rejects.toThrow(/TAGS_INVALID/);
+  });
+
+  test("colors are keys from the fixed list: cleaned, ordered, free text refused", async () => {
+    const { t, a } = await twoSellers();
+    await expect(
+      a.mutation(api.products.create, await productArgs(t, { colors: ["Maroon"] })),
+    ).rejects.toThrow(/COLORS_INVALID/);
+    await expect(
+      a.mutation(api.products.create, await productArgs(t, { colors: ["Red"] })),
+    ).rejects.toThrow(/COLORS_INVALID/);
+    const id = await a.mutation(api.products.create, await productArgs(t, { colors: ["multicolor", "red", "red", "black"] }));
+    const product = await t.run((ctx) => ctx.db.get("products", id));
+    expect(product!.colors).toEqual(["black", "red", "multicolor"]);
+    const none = await a.mutation(api.products.create, await productArgs(t, { colors: [], code: "NOCOLOR" }));
+    expect((await t.run((ctx) => ctx.db.get("products", none)))!.colors).toEqual([]);
   });
 
   test("needs 1 to 6 valid images", async () => {

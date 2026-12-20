@@ -7,6 +7,7 @@ import {
   builtInRoles,
   insertUserWithRole,
   newTest,
+  productArgs,
   sellerWithShop,
   settingsArgs,
   storeFile,
@@ -313,5 +314,45 @@ describe("emailVerifiedV1", () => {
     const t = newTest();
     await expect(t.mutation(internal.migrations.emailVerifiedV1, { before: Date.now() + 60_000 })).rejects.toThrow();
     expect(await t.query(internal.migrations.emailVerifiedV1Status, {})).toMatchObject({ status: "not_started" });
+  });
+});
+
+describe("productColorsV1", () => {
+  async function run(t: T) {
+    const result = await t.mutation(internal.migrations.productColorsV1, {});
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    return result;
+  }
+
+  test("old words become keys, duplicates collapse, keys stay, counts are reported", async () => {
+    const t = newTest();
+    const { userId } = await sellerWithShop(t);
+    const seller = as(t, userId);
+    const make = async (code: string) =>
+      seller.mutation(api.products.create, { ...(await productArgs(t)), code });
+    const a = await make("A1");
+    const b = await make("B1");
+    const c = await make("C1");
+    const d = await make("D1");
+    const set = (id: Id<"products">, colors: string[]) => t.run((ctx) => ctx.db.patch("products", id, { colors }));
+    await set(a, ["Rouge", "red", "Noir"]);
+    await set(b, ["Maroon", "Zorglub"]);
+    await set(c, ["black", "red"]);
+    await set(d, []);
+
+    expect(await run(t)).toBe("started");
+    const read = async (id: Id<"products">) => (await t.run((ctx) => ctx.db.get("products", id)))!.colors;
+    expect(await read(a)).toEqual(["black", "red"]);
+    expect(await read(b)).toEqual(["burgundy", "multicolor"]);
+    expect(await read(c)).toEqual(["black", "red"]);
+    expect(await read(d)).toEqual([]);
+    const status = await t.query(internal.migrations.productColorsV1Status, {});
+    expect(status).toMatchObject({ status: "done", counts: { changed: 2, exact: 3, fallback: 1, products: 4 } });
+  });
+
+  test("idempotent", async () => {
+    const t = newTest();
+    expect(await run(t)).toBe("started");
+    expect(await run(t)).toBe("already_done");
   });
 });
