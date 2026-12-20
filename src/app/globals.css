@@ -1,0 +1,590 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Volt: styles for a pointer that can hover (cards drop their actions out below on hover; touch screens show them). */
+@custom-variant volt-hover (@media (hover: hover));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-jakarta);
+  /* Raw brand colors (CLAUDE.md "UI · Brand"): bg-coral, text-plum, … */
+  --color-coral: var(--coral);
+  --color-coral-strong: var(--coral-strong);
+  --color-ink: var(--ink);
+  --color-cream: var(--cream);
+  --color-blush: var(--blush);
+  --color-plum: var(--plum);
+  /* Bars in seller charts (Reports): one hue, 3:1+ on cards (dataviz-checked). */
+  --color-chart: var(--chart);
+  /* One faint shadow, only for floating things (sheet, dialog, hero cards). */
+  --shadow-float: var(--shadow-float);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-success: var(--success);
+  /* Status tags (admin lists): a light tint + dark text, all >= 5.5:1. */
+  --color-tag-success: var(--tag-success);
+  --color-tag-success-foreground: var(--tag-success-foreground);
+  --color-tag-warning: var(--tag-warning);
+  --color-tag-warning-foreground: var(--tag-warning-foreground);
+  --color-tag-danger: var(--tag-danger);
+  --color-tag-danger-foreground: var(--tag-danger-foreground);
+  --color-whatsapp: var(--whatsapp);
+  /* Metro template (docs/shop-templates.md): the original design's fixed neutrals. */
+  --color-metro-soft: var(--metro-soft);
+  --color-metro-soft-2: var(--metro-soft-2);
+  --color-metro-grey: var(--metro-grey);
+  --color-metro-light: var(--metro-light);
+  --color-metro-placeholder: var(--metro-placeholder);
+  --color-aura-tile: var(--aura-tile);
+  --color-aura-spec-1: var(--aura-spec-1);
+  --color-aura-spec-2: var(--aura-spec-2);
+  --color-aura-spec-3: var(--aura-spec-3);
+  /* Ember template (docs/shop-templates.md): the original design's fixed neutrals. */
+  --color-ember-soft: var(--ember-soft);
+  --color-ember-faint: var(--ember-faint);
+  --color-ember-line: var(--ember-line);
+  --color-ember-grey: var(--ember-grey);
+  --color-ember-ink: var(--ember-ink);
+  /* Volt template (docs/shop-templates.md): the original design's fixed neutrals and its red. */
+  --color-volt-soft: var(--volt-soft);
+  --color-volt-line: var(--volt-line);
+  --color-volt-grey: var(--volt-grey);
+  --color-volt-ink: var(--volt-ink);
+  --color-volt-hot: var(--volt-hot);
+  --color-volt-hot-foreground: var(--volt-hot-foreground);
+  --color-volt-mute: var(--volt-mute);
+  /*
+   * One radius scale (12px base): sm 6px tags/badges, md 10px buttons and
+   * inputs, lg 12px tiles and inner panels, xl 16px cards. 2xl/3xl are
+   * capped at xl so nothing grows rounder. rounded-full = chips only.
+   */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.8333);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.3333);
+  --radius-2xl: calc(var(--radius) * 1.3333);
+  --radius-3xl: calc(var(--radius) * 1.3333);
+}
+
+/* Landing hero motion (transform/opacity only: compositor, no layout shift). */
+@theme {
+  /*
+   * Metro template breakpoints, as container sizes for `@container/shop`
+   * (docs/shop-templates.md): the original design's screens (sml 500, md
+   * 667, mdl 768, lg 960, lgl 1024, xl 1280) and its carousel steps (2 cards
+   * from 481px, 3 from 770px, 4 from 1026px) and dots step (577px).
+   */
+  --container-metro-sml: 500px;
+  --container-metro-md: 667px;
+  --container-metro-mdl: 768px;
+  --container-metro-lg: 960px;
+  --container-metro-lgl: 1024px;
+  --container-metro-xl: 1280px;
+  --container-metro-row2: 481px;
+  --container-metro-row3: 770px;
+  --container-metro-row4: 1026px;
+  --container-metro-dots: 577px;
+  /* Volt's breakpoints (the original's Bootstrap sizes), as container sizes for `@container/shop`. */
+  --container-volt-sm: 576px;
+  --container-volt-md: 768px;
+  --container-volt-lg: 992px;
+  --container-volt-xl: 1200px;
+  --container-volt-xxl: 1400px;
+  --animate-card-in: card-in 600ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-pulse-ring: pulse-ring 4s ease-out infinite;
+  --animate-badge-pop: badge-pop 300ms ease-out;
+  --animate-typing: typing 1.2s ease-in-out infinite;
+  /* Metro's menus rise into place like the original (y 30px → 0, 0.5s); `motion-safe:` only. */
+  --animate-metro-rise: metro-rise 0.5s ease-out both;
+  /* Aura's category ribbon (docs/shop-templates.md "Aura"): half the doubled row. */
+  --animate-aura-marquee: aura-marquee 20s linear infinite;
+  --animate-aura-marquee-slow: aura-marquee 40s linear infinite;
+
+  @keyframes aura-marquee {
+    to {
+      translate: -50% 0;
+    }
+  }
+
+  /* Volt's slide texts come in from the right like the original (`motion-safe:` only). */
+  --animate-volt-in: volt-in 0.8s ease-out both;
+
+  @keyframes volt-in {
+    from {
+      opacity: 0;
+      transform: translateX(30px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* Ember's slide texts come in from the left (docs/shop-templates.md "Ember"); `motion-safe:` only. */
+  --animate-ember-in: ember-in 0.8s ease-out both;
+
+  @keyframes ember-in {
+    from {
+      opacity: 0;
+      transform: translateX(-30px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes metro-rise {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-5px);
+    }
+  }
+  @keyframes pulse-ring {
+    0% {
+      opacity: 0.45;
+      transform: scale(1);
+    }
+    30%,
+    100% {
+      opacity: 0;
+      transform: scale(1.12);
+    }
+  }
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      opacity: 0.45;
+      transform: translateY(0);
+    }
+    30% {
+      opacity: 1;
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes badge-pop {
+    from {
+      transform: scale(1.3);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+}
+
+:root {
+  /*
+   * Metro template neutrals (the original design's #F5F5F3 bars and footer,
+   * #F3F3F3 tiles, #767676 grey text, #6D6D6D light text, #C4C4C4
+   * placeholder). Shop pages only; the ink (`--primary`) follows the look.
+   */
+  --metro-soft: #f5f5f3;
+  --metro-soft-2: #f3f3f3;
+  --metro-grey: #767676;
+  --metro-light: #6d6d6d;
+  --metro-placeholder: #c4c4c4;
+  /* Aura's fixed neutrals and accents (the original template's). */
+  /* Ember's fixed neutrals (the original design's; the greys one step darker to read). */
+  --ember-soft: #f5f5f5;
+  --ember-faint: #fbfbfb;
+  --ember-line: #f1f1f1;
+  --ember-grey: #6f6f6f;
+  --ember-ink: #333333;
+  /*
+   * Volt's fixed neutrals (the original design's #F5F5F5 and #484848; its #919191
+   * body grey is one step darker to read, 5.3:1 on white). Its red #F92400 is
+   * #D92000 here so white text on it passes (5:1); --volt-mute is the light grey
+   * of text on the dark footer.
+   */
+  --volt-soft: #f5f5f5;
+  --volt-line: #dee2e6;
+  --volt-grey: #6b6b6b;
+  --volt-ink: #484848;
+  --volt-hot: #d92000;
+  --volt-hot-foreground: #ffffff;
+  --volt-mute: #d6d6d6;
+  --aura-tile: #f5f5f5;
+  --aura-spec-1: #05df72;
+  --aura-spec-2: #ff8904;
+  --aura-spec-3: #a684ff;
+  /*
+   * Vano brand. Contrast (WCAG AA): white on coral-strong 4.6:1, white on
+   * whatsapp 4.5:1, muted on cream 7.8:1. Plain coral (#F4511E) is only
+   * for large text (>= 24px: one highlighted headline word), icons and
+   * glows. Coral fills only the main button of a screen.
+   */
+  --coral: #f4511e;
+  --coral-strong: #d63e0f;
+  --ink: #1a1412;
+  --cream: #fff8f3;
+  --blush: #ffe3d6;
+  --plum: #5b1f4a;
+  --chart: #8e3a75;
+
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --card: #ffffff;
+  --card-foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --primary: var(--coral-strong);
+  --primary-foreground: #ffffff;
+  --secondary: var(--blush);
+  --secondary-foreground: var(--ink);
+  --muted: #f7ede6;
+  --muted-foreground: #574b45;
+  --accent: var(--blush);
+  --accent-foreground: var(--plum);
+  --destructive: oklch(0.577 0.245 27.325);
+  --success: #25a55f;
+  --whatsapp: #1e874d;
+  --tag-success: #e2f3e8;
+  --tag-success-foreground: #17663a;
+  --tag-warning: #fdefcf;
+  --tag-warning-foreground: #7a4a00;
+  --tag-danger: #fde7e4;
+  --tag-danger-foreground: #b3261e;
+  --border: #ede0d8;
+  /* Outline (secondary) button border: 3.3:1 on cream, passes non-text AA. */
+  --border-strong: #958780;
+  --input: #e3d4ca;
+  --ring: var(--coral);
+  --radius: 0.75rem;
+
+  --shadow-float: 0 6px 20px -8px rgb(26 20 18 / 0.12);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Hide scrollbars on horizontal chip rows while keeping them scrollable. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Keyboard-only focus: one thin coral outline everywhere. */
+@utility focus-ring {
+  outline: none;
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Selected state of chips / toggles: ink, never coral (coral = main button). */
+/* A selected gallery tile or swatch (looks, colours, banners, designs…): a 2px ink ring with a gap. */
+@utility tile-selected {
+  box-shadow:
+    0 0 0 2px var(--background),
+    0 0 0 4px var(--foreground);
+}
+
+@utility chip-selected {
+  border-color: var(--chip, var(--foreground));
+  background-color: var(--chip, var(--foreground));
+  color: var(--chip-foreground, var(--background));
+}
+
+/*
+ * Shop looks (convex/lib/looks, CLAUDE.md "Shop looks"). ShopLookScope
+ * sets the semantic tokens inline; these rules apply the button style to
+ * shop buttons (`shop-btn`), chips (`shop-chip`) and selected chips.
+ * Unlayered on purpose, so they win over Tailwind utilities.
+ */
+[data-shop-look] {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+[data-shop-look] .shop-btn,
+[data-shop-look] .shop-chip {
+  border-radius: var(--shop-btn-radius);
+  font-weight: var(--shop-btn-weight);
+}
+[data-shop-look][data-btn-weight="soft"] .chip-selected {
+  border-color: var(--chip-soft);
+  background-color: var(--chip-soft);
+  color: var(--chip-soft-foreground);
+}
+[data-shop-look][data-btn-fill="outline"] .shop-chip {
+  background-color: transparent;
+}
+[data-shop-look][data-btn-fill="outline"] .chip-selected {
+  border-color: var(--chip);
+  background-color: transparent;
+  color: var(--chip);
+}
+[data-shop-look][data-btn-fill="outline"][data-btn-weight="bold"] .chip-selected {
+  box-shadow: inset 0 0 0 1px var(--chip);
+}
+
+
+/*
+ * Decorative button designs (convex/lib/looks/buttonDesigns.ts). They
+ * style interactive shop buttons (`shop-action`) and chips (`shop-chip`).
+ * Decorations are pseudo-elements in the corners: no tap area, never over
+ * the label. Icons are the original sticker SVGs, tinted with a mask.
+ * The WhatsApp order button (`bg-whatsapp`) keeps its colour and icon.
+ */
+[data-shop-look][data-btn-deco="flower"] { --shop-deco: url("../assets/images/stickers/flower.svg"); }
+[data-shop-look][data-btn-deco="heart"] { --shop-deco: url("../assets/images/stickers/heart.svg"); }
+[data-shop-look][data-btn-deco="star"] { --shop-deco: url("../assets/images/stickers/star.svg"); }
+[data-shop-look][data-btn-deco="bow"] { --shop-deco: url("../assets/images/stickers/bow.svg"); }
+[data-shop-look][data-btn-deco="sparkle"] { --shop-deco: url("../assets/images/stickers/sparkles.svg"); }
+
+[data-shop-look] .shop-action,
+[data-shop-look] .shop-chip {
+  position: relative;
+  isolation: isolate;
+}
+
+/* The decoration icon: half outside the button's top-right corner. */
+[data-shop-look][data-btn-deco]:not([data-btn-deco="none"]) .shop-action::after {
+  content: "";
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  width: 17px;
+  height: 17px;
+  background-color: var(--primary);
+  mask: var(--shop-deco) center / contain no-repeat;
+  -webkit-mask: var(--shop-deco) center / contain no-repeat;
+  filter: drop-shadow(0 0 1px var(--background));
+  pointer-events: none;
+}
+/* Selected chips: a tiny icon inside the corner (chip rows scroll, so nothing sticks out). */
+[data-shop-look][data-btn-deco]:not([data-btn-deco="none"]) .shop-chip.chip-selected::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 9px;
+  height: 9px;
+  background-color: currentColor;
+  opacity: 0.85;
+  mask: var(--shop-deco) center / contain no-repeat;
+  -webkit-mask: var(--shop-deco) center / contain no-repeat;
+  pointer-events: none;
+}
+
+/* Floral and Sparkle: a second, smaller icon at the opposite corner. */
+[data-shop-look][data-btn-deco]:not([data-btn-deco="none"]):is([data-btn-design="floral"], [data-btn-design="sparkle"]) .shop-action::before {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 14px;
+  width: 11px;
+  height: 11px;
+  background-color: var(--primary);
+  mask: var(--shop-deco) center / contain no-repeat;
+  -webkit-mask: var(--shop-deco) center / contain no-repeat;
+  filter: drop-shadow(0 0 1px var(--background));
+  pointer-events: none;
+}
+/* Heart: on the right edge, centred. */
+[data-shop-look][data-btn-design="heart"] .shop-action::after {
+  top: 50%;
+  right: -7px;
+  translate: 0 -50%;
+}
+/* Bow: tied at the top-left. */
+[data-shop-look][data-btn-design="bow"] .shop-action::after {
+  top: -9px;
+  right: auto;
+  left: 12px;
+  width: 24px;
+  height: 18px;
+}
+
+/* Scalloped: a lace edge of little dots just outside the shape. */
+[data-shop-look][data-btn-design="scalloped"] .shop-action::before,
+[data-shop-look][data-btn-design="scalloped"] .shop-chip.chip-selected::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  z-index: -1;
+  padding: 4px;
+  border-radius: calc(var(--shop-btn-radius) + 4px);
+  background: radial-gradient(circle, color-mix(in oklab, var(--chip) 60%, transparent) 2.4px, transparent 2.9px) 0 0 / 7px 7px;
+  /* Only the ring outside the shape shows. */
+  mask-image: linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+[data-shop-look][data-btn-design="scalloped"] .shop-chip.chip-selected::before {
+  inset: -3px;
+  padding: 3px;
+  border-radius: calc(var(--shop-btn-radius) + 3px);
+}
+
+/* Sticker: an ink outline with a solid offset shadow. */
+[data-shop-look][data-btn-design="sticker"] .shop-action {
+  border: 2px solid var(--foreground);
+  box-shadow: 3px 3px 0 var(--foreground);
+}
+[data-shop-look][data-btn-design="sticker"] .shop-chip {
+  border-color: var(--foreground);
+  box-shadow: 2px 2px 0 var(--foreground);
+}
+
+/* Glow: selected chips get a soft gradient; buttons a top highlight, a halo and a shine on hover. */
+[data-shop-look][data-btn-design="glow"][data-btn-fill="solid"] .shop-chip.chip-selected {
+  background-image: linear-gradient(180deg, var(--shop-chip-glow-from), var(--shop-chip-glow-to));
+}
+[data-shop-look][data-btn-design="glow"] .shop-action {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 4px 14px -6px color-mix(in oklab, currentColor 40%, transparent);
+  background-image: linear-gradient(110deg, transparent 42%, rgb(255 255 255 / 0.28) 50%, transparent 58%);
+  background-size: 250% 100%;
+  background-position: 130% 0;
+  background-repeat: no-repeat;
+}
+[data-shop-look][data-btn-design="glow"] .shop-action.bg-whatsapp {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 4px 14px -6px color-mix(in oklab, var(--whatsapp) 60%, transparent);
+}
+
+/* Gentle motion, only when the person hasn't asked to reduce it. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-shop-look][data-btn-design="sparkle"] .shop-action:is(:hover, :active)::after,
+  [data-shop-look][data-btn-design="sparkle"] .shop-action:is(:hover, :active)::before {
+    animation: shop-glint 700ms ease-out;
+  }
+  [data-shop-look][data-btn-design="glow"] .shop-action {
+    transition: background-position 900ms ease;
+  }
+  [data-shop-look][data-btn-design="glow"] .shop-action:hover {
+    background-position: -30% 0;
+  }
+  [data-shop-look][data-btn-design="sticker"] :is(.shop-action, .shop-chip) {
+    transition: translate 120ms ease, box-shadow 120ms ease;
+  }
+  [data-shop-look][data-btn-design="sticker"] :is(.shop-action, .shop-chip):active {
+    translate: 2px 2px;
+    box-shadow: 0 0 0 var(--foreground);
+  }
+}
+@keyframes shop-glint {
+  0% { scale: 1; rotate: 0deg; }
+  45% { scale: 1.4; rotate: 25deg; }
+  100% { scale: 1; rotate: 0deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/*
+ * Profile decorations (CLAUDE.md "Shop looks" → "Profile"): a slow,
+ * gentle twinkle or sway, only when the visitor hasn't asked for reduced
+ * motion. Still by default.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .profile-deco[data-motion] {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .profile-deco[data-motion="twinkle"] {
+    animation: profile-twinkle 3.6s ease-in-out infinite;
+  }
+  .profile-deco[data-motion="sway"] {
+    animation: profile-sway 4.8s ease-in-out infinite;
+  }
+}
+@keyframes profile-twinkle {
+  0%, 100% { opacity: 1; scale: 1; }
+  50% { opacity: 0.82; scale: 0.96; }
+}
+@keyframes profile-sway {
+  0%, 100% { rotate: -3deg; }
+  50% { rotate: 3deg; }
+}
+
+/* Printing a report (Reports → Print → Save as PDF): plain white pages,
+   no shadows, cards kept whole. Screens hide print-only blocks with
+   `hidden print:block`; the seller shell hides itself with `print:hidden`. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  * {
+    box-shadow: none !important;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+  /* The seller shell (header, sidebar, bottom bar, banners) and screen-only parts. */
+  [data-print-hide] {
+    display: none !important;
+  }
+}
+
