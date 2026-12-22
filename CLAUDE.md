@@ -1136,6 +1136,14 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   in Settings. Admin writes are audited (`campaign.*`); test sends go only to
   the caller's own address.
 
+## Backups
+
+- `pnpm backup` (`scripts/backup.mjs`, pure rules in `scripts/backup-lib.mjs`) is the one way to
+  back up Convex: database + file storage, prod by default (asks first), `--dev` for dev. Files go to
+  `~/Documents/personal projects/vano-backup-history/` with a manifest. **Never delete or overwrite
+  old backups**; never run it on prod without the person's go-ahead. Reference and restore steps:
+  `docs/backup.md`.
+
 ## Stats
 
 - Views and WhatsApp clicks are counted in daily rows (`shopDailyStats`,
