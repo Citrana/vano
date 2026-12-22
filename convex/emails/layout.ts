@@ -1,5 +1,6 @@
 import type { Language } from "../lib/catalog";
 import { emailTexts } from "./texts";
+import { BRAND_DOT, BRAND_NAME, BRAND_WORDMARK } from "../lib/brand";
 
 /**
  * The one branded email layout (CLAUDE.md "Emails"). Built for Gmail on a
@@ -12,6 +13,8 @@ import { emailTexts } from "./texts";
  */
 export const EMAIL_COLORS = {
   plum: "#5b1f4a",
+  /** The wordmark dot on the plum bar (large bold text, 3.4:1). */
+  coral: "#f4511e",
   cream: "#fff8f3",
   ink: "#1a1412",
   card: "#ffffff",
@@ -147,14 +150,14 @@ export function renderEmail(body: EmailBody): { html: string; text: string } {
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;font-family:${FONT};">
 <tr><td style="background:${c.plum};border-radius:16px 16px 0 0;padding:20px 24px;">
-<span style="font-size:24px;font-weight:800;letter-spacing:-0.5px;color:#ffffff;">Vano</span>
+<span style="font-size:24px;font-weight:800;letter-spacing:-0.5px;color:#ffffff;">${BRAND_WORDMARK}<span style="color:${c.coral};">${BRAND_DOT}</span></span>
 </td></tr>
 <tr><td style="background:${c.card};border:1px solid ${c.border};border-top:0;border-radius:0 0 16px 16px;padding:28px 24px 20px;">
 <h1 style="margin:0 0 16px;font-size:22px;line-height:28px;font-weight:800;color:${c.ink};">${escapeHtml(body.heading)}</h1>
 ${paragraphs}${details}${lists}${code}${steps}${button}${notes}
 </td></tr>
 <tr><td style="padding:20px 24px;text-align:center;font-size:12px;line-height:18px;color:${c.muted};">
-<p style="margin:0 0 4px;font-weight:700;color:${c.plum};">Vano · ${escapeHtml(t.tagline)}</p>
+<p style="margin:0 0 4px;font-weight:700;color:${c.plum};">${BRAND_NAME} · ${escapeHtml(t.tagline)}</p>
 <p style="margin:0;">${escapeHtml(t.footer)}</p>
 </td></tr>
 </table>
@@ -178,7 +181,7 @@ ${paragraphs}${details}${lists}${code}${steps}${button}${notes}
     ...(body.notes ?? []),
     ...(body.notes?.length ? [""] : []),
     "--",
-    `Vano · ${t.tagline}`,
+    `${BRAND_NAME} · ${t.tagline}`,
     t.footer,
   ].join("\n");
 

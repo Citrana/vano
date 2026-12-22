@@ -19,7 +19,7 @@ const ROUNDED = { "--shop-btn-radius": "0.375rem" } as CSSProperties
  * Aura's product card (the original's, CLAUDE.md "Shop templates"): a soft
  * grey tile with the whole photo set inside it, growing on hover, then the
  * name and the price in small slate text (colour dots where the original
- * had stars: Vano has no ratings). Vano adds one badge, and Order on
+ * had stars: Shopvano has no ratings). Shopvano adds one badge, and Order on
  * WhatsApp + share: over the tile on hover with a mouse, under the card on
  * touch screens.
  */

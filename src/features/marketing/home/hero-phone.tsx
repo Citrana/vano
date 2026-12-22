@@ -14,7 +14,7 @@ import { FloatingCard } from "@/features/marketing/shared/floating-card"
 
 /**
  * The Home phone mock (live demo shop, sample cards, look switcher), shown
- * after the "Why Vano" band. Same layout as when it sat inside the hero.
+ * after the "Why Shopvano" band. Same layout as when it sat inside the hero.
  */
 export async function HeroPhone() {
   const t = await getTranslations("Home")

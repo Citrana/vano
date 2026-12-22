@@ -19,8 +19,8 @@ import type { Doc } from "./_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "./_generated/server";
 
 /**
- * Assisted shops, the owner's side (CLAUDE.md "Assisted shops"): "Let Vano
- * help me" on a live shop, accepting or declining a shop Vano set up under
+ * Assisted shops, the owner's side (CLAUDE.md "Assisted shops"): "Let Shopvano
+ * help me" on a live shop, accepting or declining a shop Shopvano set up under
  * the account, and claiming one set up for a new seller.
  */
 
@@ -38,7 +38,7 @@ export async function tellCreator(
   });
 }
 
-// --- "Let Vano help me" -------------------------------------------------
+// --- "Let Shopvano help me" -------------------------------------------------
 
 /** Whether support may edit this shop now, and until when (any team member who can see settings). */
 export const supportStatus = sellerQuery({
@@ -82,7 +82,7 @@ export const disableSupport = sellerMutation({
   },
 });
 
-// --- A shop Vano set up under an existing account ------------------------
+// --- A shop Shopvano set up under an existing account ------------------------
 
 /** The shop offered to the caller, or null. */
 export const offer = accountQuery({
@@ -146,7 +146,7 @@ export const declineOffer = accountMutation({
   },
 });
 
-// --- A shop Vano set up for someone with no account ----------------------
+// --- A shop Shopvano set up for someone with no account ----------------------
 
 async function claimByToken(ctx: QueryCtx, token: string) {
   if (!isInviteToken(token)) return null;

@@ -225,6 +225,35 @@ describe("migrations:plansV1", () => {
   });
 });
 
+describe("migrations:brandRenameV1", () => {
+  test("renames the old name in the stored plan texts once, bumping the version; safe to repeat", async () => {
+    const t = newTest();
+    await t.mutation(internal.migrations.plansV1, {});
+    await t.run(async (ctx) => {
+      const doc = (await ctx.db.query("planConfig").first())!;
+      const features = structuredClone(doc.features);
+      features.shopLink.pricing.label = { en: "Your Vano link", fr: "Votre lien Vano" };
+      await ctx.db.patch("planConfig", doc._id, { features });
+    });
+    expect(await t.mutation(internal.migrations.brandRenameV1, {})).toBe("renamed");
+    const doc = (await t.run((ctx) => ctx.db.query("planConfig").first()))!;
+    expect(doc.features.shopLink.pricing.label).toEqual({ en: "Your Shopvano link", fr: "Votre lien Shopvano" });
+    expect(doc.version).toBe(2);
+    expect(await t.mutation(internal.migrations.brandRenameV1, {})).toBe("already_done");
+    expect(await t.query(internal.migrations.brandRenameV1Status, {})).toMatchObject({ status: "done" });
+  });
+
+  test("a config already on the new name, or no config at all, is left alone", async () => {
+    const t = newTest();
+    await t.mutation(internal.migrations.plansV1, {});
+    expect(await t.mutation(internal.migrations.brandRenameV1, {})).toBe("nothing_to_rename");
+    expect((await t.run((ctx) => ctx.db.query("planConfig").first()))!.version).toBe(1);
+    const fresh = newTest();
+    expect(await fresh.mutation(internal.migrations.brandRenameV1, {})).toBe("nothing_to_rename");
+    expect(await fresh.run((ctx) => ctx.db.query("planConfig").collect())).toHaveLength(0);
+  });
+});
+
 describe("migrations:trialProOnlyV1", () => {
   test("notes trial shops with Business features once; plans and exceptions are untouched", async () => {
     const t = newTest();

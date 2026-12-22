@@ -8,7 +8,7 @@ import type { BannerFacet, ButtonsFacet, PresetId, StoredLook } from "./validato
  * demo shop. Names are translated (`ShopLooks.presets.<id>`).
  *
  * Every preset passes the contrast check with zero warnings (tested).
- * `classic` is the free look (today's default Vano look); the others need
+ * `classic` is the free look (today's default Shopvano look); the others need
  * the `allLooks` plan feature.
  */
 

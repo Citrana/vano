@@ -1,4 +1,5 @@
 import type { StaticImageData } from "next/image"
+import { BRAND_NAME } from "../../../../convex/lib/brand"
 import type { Id } from "../../../../convex/_generated/dataModel"
 import type { Audience, Category, Condition } from "../../../../convex/lib/catalog"
 import type { Currency } from "../../../../convex/lib/money"
@@ -284,8 +285,8 @@ export const DEMO_LOOK: StoredLook = {
 
 export const DEMO_SAMPLE: SampleShop = {
   ...COMMON,
-  name: "Vano Demo",
-  description: "Sample products to show what your Vano shop can look like.",
+  name: `${BRAND_NAME} Demo`,
+  description: `Sample products to show what your ${BRAND_NAME} shop can look like.`,
   currency: DEMO_CURRENCY,
   categories: ["clothes", "shoes", "accessories"],
   look: resolveLook(DEMO_LOOK),

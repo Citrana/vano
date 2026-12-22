@@ -10,6 +10,7 @@ import { slugify } from "./slug";
 export const BRAND_NAMES: readonly string[] = [
   // Us and the channels we rely on.
   "vano",
+  "shopvano",
   "whatsapp",
   "facebook",
   "instagram",

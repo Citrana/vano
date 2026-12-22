@@ -6,7 +6,7 @@ import { SellerGate } from "@/features/auth/gates"
 import { SignOutButton } from "@/features/auth/sign-out-button"
 import { LanguageSwitcher } from "@/features/i18n/language-switcher"
 
-/** A shop Vano set up under this account, waiting for the owner's answer (CLAUDE.md "Assisted shops"). */
+/** A shop Shopvano set up under this account, waiting for the owner's answer (CLAUDE.md "Assisted shops"). */
 export default function OfferPage() {
   return (
     <div className="flex flex-1 flex-col">

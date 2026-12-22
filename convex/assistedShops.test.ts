@@ -292,7 +292,7 @@ describe("a shop offered to an existing account", () => {
 });
 
 describe("support mode", () => {
-  test("an admin edits an unclaimed shop; the activity says Vano support, never the admin", async () => {
+  test("an admin edits an unclaimed shop; the activity says Shopvano support, never the admin", async () => {
     const { t, boss, admin } = await setup();
     const { shopId } = await unclaimedShop(t, boss);
     await setSubscription(t, shopId, { plan: "business", status: "active", periodEnd: Date.now() + 60 * DAY });
@@ -377,7 +377,7 @@ describe("support mode", () => {
     await expect(boss.mutation(api.admin.assistedShops.enterSupport, { shopId })).rejects.toThrow(/CANNOT_MODIFY_SELF/);
   });
 
-  test("Let Vano help me is the owner's alone, and logged", async () => {
+  test("Let Shopvano help me is the owner's alone, and logged", async () => {
     const { t, boss } = await setup();
     const { userId, shopId } = await sellerWithShop(t, "owner@x.com", { slug: "ordinary" });
     await setSubscription(t, shopId, { plan: "business", status: "active", periodEnd: Date.now() + 60 * DAY });

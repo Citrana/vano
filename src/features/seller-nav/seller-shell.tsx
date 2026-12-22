@@ -35,7 +35,7 @@ export function SellerShell({ children }: { children: ReactNode }) {
       <header data-print-hide className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
         <div className="flex h-14 items-center justify-between gap-2 px-4">
           <div className="flex min-w-0 items-center gap-3">
-            <Brand href={SELLER_HOME} />
+            <Brand href={SELLER_HOME} className="text-xl sm:text-2xl" />
             <ShopSwitcher />
           </div>
           {viewer ? (

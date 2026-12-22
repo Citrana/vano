@@ -15,7 +15,7 @@ export function inviteUrl(token: string): string {
 
 /**
  * A fresh invite link with Copy and "Share on WhatsApp" (CLAUDE.md "Team
- * accounts"), and a note when Vano also emailed it.
+ * accounts"), and a note when Shopvano also emailed it.
  */
 export function InviteLink({ token, shopName, email }: { token: string; shopName: string; email: string | null }) {
   const t = useTranslations("Team.link")

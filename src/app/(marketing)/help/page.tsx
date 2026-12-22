@@ -5,6 +5,7 @@ import { HelpFaq, type HelpGroup } from "@/features/marketing/help/help-faq"
 import { getPlanTexts } from "@/features/marketing/pricing/data"
 import { CtaBand } from "@/features/marketing/shared/cta-band"
 import { PageIntro } from "@/features/marketing/shared/page-intro"
+import { BRAND_NAME } from "../../../../convex/lib/brand"
 
 const GROUPS = ["start", "products", "orders", "link", "pricing", "account"] as const
 const QUESTIONS = [1, 2, 3] as const
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: "/help" },
-    openGraph: { type: "website", siteName: "Vano", url: "/help", title, description },
+    openGraph: { type: "website", siteName: BRAND_NAME, url: "/help", title, description },
     twitter: { card: "summary_large_image", title, description },
   }
 }

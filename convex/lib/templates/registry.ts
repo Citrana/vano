@@ -6,7 +6,7 @@ import { DEFAULT_SECTIONS, type ProductLayout, type SectionsFacet, type Template
  * Shop templates (CLAUDE.md "Shop templates", docs/shop-templates.md). A
  * template decides the LAYOUT and DESIGN of the public shop page and
  * product page; the look (colours, banner, sections…) is its content and
- * every Vano feature works in every template through shared blocks.
+ * every Shopvano feature works in every template through shared blocks.
  *
  * This file is the one list of template ids and each template's
  * DECLARATION: what it supports and which editor options it shows. Pure

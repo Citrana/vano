@@ -201,10 +201,10 @@ const assistedShopAnswered = v.object({
   outcome: v.union(v.literal("claimed"), v.literal("accepted"), v.literal("declined"), v.literal("expired")),
 });
 
-/** To the owner: Vano support edited their shop (once a day). */
+/** To the owner: Shopvano support edited their shop (once a day). */
 const supportEdited = v.object({ type: v.literal("support.edited"), shopName: v.string() });
 
-/** To the owner: "Let Vano help me" ended by itself. */
+/** To the owner: "Let Shopvano help me" ended by itself. */
 const supportGrantEnded = v.object({ type: v.literal("support.grantEnded"), shopName: v.string() });
 
 export const notificationDataValidator = v.union(

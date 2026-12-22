@@ -25,7 +25,7 @@ export const list = sellerQuery({
       .paginate(paginationOpts);
     const labels = new Map<string, { label: string; isYou: boolean; isOwner: boolean; viaSupport: boolean }>();
     const page = [];
-    // Support's edits never name the admin: the team sees "Vano support" (CLAUDE.md "Assisted shops").
+    // Support's edits never name the admin: the team sees "Shopvano support" (CLAUDE.md "Assisted shops").
     const supportActor = { label: "", isYou: false, isOwner: false, viaSupport: true };
     for (const row of result.page) {
       let actor = row.viaSupport ? supportActor : labels.get(row.actorId);

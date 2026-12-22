@@ -66,7 +66,7 @@ export const viewer = query({
         }),
       ),
       /**
-       * A shop Vano set up under this account waits for the owner's answer
+       * A shop Shopvano set up under this account waits for the owner's answer
        * (CLAUDE.md "Assisted shops"): the app shows the review screen.
        */
       pendingOffer: v.boolean(),

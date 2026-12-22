@@ -63,14 +63,14 @@ export const OWNER_ONLY: readonly Permission[] = SELLER_PERMISSIONS.filter(
 );
 
 /**
- * Vano support (CLAUDE.md "Assisted shops"): an admin helping a shop. Every
+ * Shopvano support (CLAUDE.md "Assisted shops"): an admin helping a shop. Every
  * seller permission except the owner-only ones (plan, billing, team).
  */
 export const SUPPORT_PERMISSIONS: readonly Permission[] = SELLER_PERMISSIONS.filter(
   (p) => !OWNER_ONLY.includes(p),
 );
 
-/** What someone is in a shop: its owner, a team role, or Vano support. */
+/** What someone is in a shop: its owner, a team role, or Shopvano support. */
 export type ShopRole = TeamRole | "owner" | "support";
 
 /** The seller permissions of someone in a shop: the owner gets them all. */

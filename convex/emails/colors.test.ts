@@ -10,6 +10,7 @@ const token = (name: string) => css.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6
 test("email brand colours match the globals.css tokens", () => {
   expect(EMAIL_COLORS).toEqual({
     plum: token("plum"),
+    coral: token("coral"),
     cream: token("cream"),
     ink: token("ink"),
     card: token("card"),

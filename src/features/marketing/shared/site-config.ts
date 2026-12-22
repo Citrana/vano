@@ -22,7 +22,7 @@ export const contactWhatsapp: string | null = parseWhatsapp(process.env.NEXT_PUB
 
 export const contactEmail: string | null = parseEmail(process.env.NEXT_PUBLIC_CONTACT_EMAIL)
 
-/** wa.me link to Vano's WhatsApp with a prefilled message, or null when unset. */
+/** wa.me link to Shopvano's WhatsApp with a prefilled message, or null when unset. */
 export function whatsappHref(message = ""): string | null {
   return contactWhatsapp ? waChatLink(contactWhatsapp, message) : null
 }

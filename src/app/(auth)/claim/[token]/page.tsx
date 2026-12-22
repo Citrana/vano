@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), referrer: "no-referrer", robots: { index: false, follow: false } }
 }
 
-/** The claim link of a shop Vano set up (CLAUDE.md "Assisted shops"). */
+/** The claim link of a shop Shopvano set up (CLAUDE.md "Assisted shops"). */
 export default async function ClaimPage({ params }: PageProps<"/claim/[token]">) {
   const { token } = await params
   return <ClaimShop token={token} />

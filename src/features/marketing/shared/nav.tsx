@@ -42,7 +42,7 @@ export function MarketingNav() {
       )}
     >
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-4">
-        <Brand />
+        <Brand className="text-xl sm:text-2xl" />
         <nav aria-label={t("navLabel")} className="mx-auto hidden md:block">
           <ul className="flex items-center gap-1">
             {MARKETING_LINKS.map(({ href, key }) => {

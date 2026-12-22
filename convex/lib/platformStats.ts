@@ -15,7 +15,7 @@ import { addDays, dayStartMs, isDay } from "./days";
  * counting anything twice.
  *
  * Trade-off: keys on `_creationTime` / today's day mean these writes are
- * serialized. That's fine at Vano's scale.
+ * serialized. That's fine at Shopvano's scale.
  */
 
 const usersByCreation = new TableAggregate<{

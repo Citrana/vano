@@ -190,7 +190,7 @@ export default defineSchema({
     assistedBy: v.optional(v.id("users")),
     /** `pendingAcceptance` only: the owner's answer is due by then (the offer is deleted after). */
     offerExpiresAt: v.optional(v.number()),
-    /** "Let Vano help me": support may edit until then (lib/assisted.ts). */
+    /** "Let Shopvano help me": support may edit until then (lib/assisted.ts). */
     supportUntil: v.optional(v.number()),
   })
     .index("by_ownerId", ["ownerId"])
@@ -404,7 +404,7 @@ export default defineSchema({
     shopId: v.id("shops"),
     role: teamRoleValidator,
     tokenHash: v.string(),
-    /** Where Vano emailed the link, if the owner typed an address. */
+    /** Where Shopvano emailed the link, if the owner typed an address. */
     email: v.optional(v.string()),
     language: languageValidator,
     createdBy: v.id("users"),
@@ -463,7 +463,7 @@ export default defineSchema({
     targetId: v.optional(v.string()),
     targetLabel: v.string(),
     details: v.optional(activityDetailsValidator),
-    /** Done by Vano support (shown as "Vano support", never as the admin). */
+    /** Done by Shopvano support (shown as "Shopvano support", never as the admin). */
     viaSupport: v.optional(v.boolean()),
     at: v.number(),
   })
@@ -471,7 +471,7 @@ export default defineSchema({
     .index("by_at", ["at"]),
 
   /**
-   * Template switches of live shops, approved by Vano admins (CLAUDE.md
+   * Template switches of live shops, approved by Shopvano admins (CLAUDE.md
    * "Shop templates"). One pending per shop. `revertUntil` is set on approval
    * and cleared when the window ends (templateRequests.endRevert).
    */
