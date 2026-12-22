@@ -252,6 +252,17 @@ deployment URL) and `NEXT_PUBLIC_SITE_URL` (your domain). On Vercel you can
 instead set `CONVEX_DEPLOY_KEY` and use the build command
 `npx convex deploy --cmd 'pnpm build'`.
 
+### Backups
+
+```bash
+pnpm backup          # production: database + file storage, asks you to type "yes"
+pnpm backup --dev    # the dev deployment
+```
+
+Each run creates its own folder in `~/Documents/personal projects/vano-backup-history/`
+with `backup.zip` and a `manifest.json` (time, deployment, git commit, size, record counts). Old backups are
+never deleted. How to restore (`npx convex import`): `docs/backup.md`.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -286,6 +297,7 @@ throwaway local backend instead (then run step 4 against it too).
 | `pnpm test` | Vitest: Convex functions (convex-test) + client helpers |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` for the app and for `convex/` |
+| `pnpm backup` | Export prod (or `--dev`) data + files to its own folder in `vano-backup-history/` (see `docs/backup.md`) |
 
 ## Workflow
 

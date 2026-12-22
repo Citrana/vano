@@ -60,6 +60,10 @@ npx convex env list --prod                                   # names only: check
 - After the rename, run `npx convex run --prod migrations:brandRenameV1` once (renames stored plan texts) and check `EMAIL_FROM` reads `Shopvano <hello@shopvano.com>`.
 - Convex dashboard → Logs (prod): no errors.
 
+## Backups
+
+`pnpm backup` saves the production data and files; see `docs/backup.md` (also how to restore).
+
 ## Localhost
 
 The only non-test fallback is `src/lib/site.ts`, used when `NEXT_PUBLIC_SITE_URL` is unset.
