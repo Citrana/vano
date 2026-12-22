@@ -23,15 +23,18 @@ export const list = sellerQuery({
       .withIndex("by_shopId_and_at", (q) => q.eq("shopId", shop._id))
       .order("desc")
       .paginate(paginationOpts);
-    const labels = new Map<string, { label: string; isYou: boolean; isOwner: boolean }>();
+    const labels = new Map<string, { label: string; isYou: boolean; isOwner: boolean; viaSupport: boolean }>();
     const page = [];
+    // Support's edits never name the admin: the team sees "Vano support" (CLAUDE.md "Assisted shops").
+    const supportActor = { label: "", isYou: false, isOwner: false, viaSupport: true };
     for (const row of result.page) {
-      let actor = labels.get(row.actorId);
+      let actor = row.viaSupport ? supportActor : labels.get(row.actorId);
       if (!actor) {
         actor = {
           label: memberLabel(await ctx.db.get("users", row.actorId)),
           isYou: row.actorId === ctx.user._id,
           isOwner: row.actorId === shop.ownerId,
+          viaSupport: false,
         };
         labels.set(row.actorId, actor);
       }

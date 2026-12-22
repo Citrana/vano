@@ -188,7 +188,30 @@ const teamAccessChanged = v.object({
   role: v.optional(teamRoleValidator),
 });
 
+/** To the existing owner: an admin created a shop under their account; accept or decline (CLAUDE.md "Assisted shops"). */
+const assistedShopOffered = v.object({
+  type: v.literal("assistedShop.offered"),
+  shopName: v.string(),
+});
+
+/** To the admin who created an assisted shop: what its owner did. */
+const assistedShopAnswered = v.object({
+  type: v.literal("assistedShop.answered"),
+  shopName: v.string(),
+  outcome: v.union(v.literal("claimed"), v.literal("accepted"), v.literal("declined"), v.literal("expired")),
+});
+
+/** To the owner: Vano support edited their shop (once a day). */
+const supportEdited = v.object({ type: v.literal("support.edited"), shopName: v.string() });
+
+/** To the owner: "Let Vano help me" ended by itself. */
+const supportGrantEnded = v.object({ type: v.literal("support.grantEnded"), shopName: v.string() });
+
 export const notificationDataValidator = v.union(
+  assistedShopOffered,
+  assistedShopAnswered,
+  supportEdited,
+  supportGrantEnded,
   teamMemberJoined,
   teamAccessChanged,
   changeRequestSubmitted,
@@ -263,6 +286,10 @@ export const NOTIFICATION_TYPES: Record<NotificationType, TypeInfo> = {
   "discountCode.adminDeleted": { category: "shop", audience: "user", shopPermission: "ownOffers.manage" },
   "team.memberJoined": { category: "shop", audience: "user", shopPermission: "ownTeam.manage" },
   "team.accessChanged": { category: "shop", audience: "user" },
+  "assistedShop.offered": { category: "shop", audience: "user" },
+  "assistedShop.answered": { category: "shop", audience: "user" },
+  "support.edited": { category: "shop", audience: "user" },
+  "support.grantEnded": { category: "shop", audience: "user" },
 };
 
 export const NOTIFICATION_TYPE_LIST = Object.keys(NOTIFICATION_TYPES) as NotificationType[];
@@ -314,5 +341,12 @@ export function notificationHref(data: NotificationData): string {
       return "/dashboard/team";
     case "team.accessChanged":
       return "/dashboard";
+    case "assistedShop.offered":
+      return "/onboarding/offer";
+    case "assistedShop.answered":
+      return "/admin/shops";
+    case "support.edited":
+    case "support.grantEnded":
+      return "/dashboard/settings";
   }
 }

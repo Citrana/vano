@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
+import { isSupportSession } from "./supportSession";
 import type { ActivityDetails, ActivityKind } from "./team";
 
 /**
@@ -20,8 +21,12 @@ export async function logShopActivity(
     details?: ActivityDetails;
   },
 ): Promise<Id<"shopActivity">> {
+  // An admin acting in support mode is shown as "Vano support", never by name.
+  const actor = await ctx.db.get("users", entry.actor._id);
+  const viaSupport = actor?.supportShopId === shop._id && (await isSupportSession(ctx, actor, shop._id));
   return await ctx.db.insert("shopActivity", {
     shopId: shop._id,
+    viaSupport: viaSupport || undefined,
     actorId: entry.actor._id,
     kind: entry.kind,
     targetId: entry.targetId,

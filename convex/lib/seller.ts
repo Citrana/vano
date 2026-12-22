@@ -8,6 +8,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from "../_generated/
 import { loadAccess, requireAnyPermission, type Access, type PermissionArg } from "./access";
 import { fail } from "./errors";
 import { imageProblem } from "./images";
+import { noteSupportEdit } from "./supportSession";
 import { currentShopAccess, findShopByOwner, type ShopAccess } from "./shopAccess";
 
 export { findShopByOwner };
@@ -26,7 +27,10 @@ export { findShopByOwner };
 async function sellerAccess(ctx: QueryCtx, { permission }: PermissionArg, now?: number) {
   const global = await loadAccess(ctx);
   const shopAccess = await currentShopAccess(ctx, global, now);
-  const access: Access = shopAccess ? { ...global, permissions: shopAccess.permissions } : global;
+  // Support never counts as a super admin here: only the support role's own permissions apply.
+  const access: Access = shopAccess
+    ? { ...global, permissions: shopAccess.permissions, isSuperAdmin: global.isSuperAdmin && shopAccess.role !== "support" }
+    : global;
   requireAnyPermission(access, permission);
   return { user: global.user, access, shopAccess };
 }
@@ -44,8 +48,11 @@ export const sellerQuery = customQuery(
 export const sellerMutation = customMutation(
   mutation,
   customCtx(async (ctx: MutationCtx, extra: PermissionArg) => {
-    const result = await sellerAccess(ctx, extra, Date.now());
+    const now = Date.now();
+    const result = await sellerAccess(ctx, extra, now);
     if (result.shopAccess?.shop.status === "suspended") fail("SHOP_SUSPENDED");
+    // Vano support edits are reported to the owner (CLAUDE.md "Assisted shops").
+    if (result.shopAccess?.role === "support") await noteSupportEdit(ctx, result.shopAccess.shop, now);
     return result;
   }),
 );
@@ -53,6 +60,15 @@ export const sellerMutation = customMutation(
 type WithAccess<C> = C & { user: Doc<"users">; access: Access; shopAccess: ShopAccess | null };
 export type SellerQueryCtx = WithAccess<QueryCtx>;
 export type SellerMutationCtx = WithAccess<MutationCtx>;
+
+/**
+ * Protected shop changes (name, link, WhatsApp number) are the owner's to
+ * ask for: Vano support sets them when it creates the shop, never later
+ * (CLAUDE.md "Assisted shops").
+ */
+export function requireNotSupport(ctx: SellerQueryCtx): void {
+  if (ctx.shopAccess?.role === "support") fail("FORBIDDEN");
+}
 
 /** The caller's current shop (fresh copy); throws NO_SHOP if they have none yet. */
 export async function requireOwnShop(ctx: SellerQueryCtx): Promise<Doc<"shops">> {

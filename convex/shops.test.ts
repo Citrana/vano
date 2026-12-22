@@ -27,6 +27,7 @@ describe("users.viewer", () => {
       hasShop: false,
       ownsShop: false,
       canCreateShop: true,
+      pendingOffer: false,
       status: "active",
       shopStatus: null,
       // Not migrated yet (no role): treated as a seller.

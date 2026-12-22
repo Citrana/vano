@@ -18,8 +18,10 @@ export const PERMISSION_GROUPS = {
    * manageDiscountCodes: pause or delete a shop's discount code, with a reason.
    * viewCustomers: see the customer names and phone numbers of a shop's
    * recorded sales, with a reason (logged in the activity history).
+   * support: create assisted shops and edit a shop in support mode, only
+   * while the shop lets support in (CLAUDE.md "Assisted shops").
    */
-  shops: ["view", "suspend", "delete", "resetLook", "manageSales", "manageDiscountCodes", "viewCustomers"],
+  shops: ["view", "suspend", "delete", "resetLook", "manageSales", "manageDiscountCodes", "viewCustomers", "support"],
   products: ["view", "hide", "delete"],
   roles: ["view", "manage"],
   audit: ["view"],

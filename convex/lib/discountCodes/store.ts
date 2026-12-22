@@ -1,3 +1,4 @@
+import { hiddenUntilAccepted } from "../assisted";
 import { internal } from "../../_generated/api";
 import type { Doc, Id } from "../../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../../_generated/server";
@@ -57,7 +58,7 @@ export async function visibleProduct(
   const product = id ? await ctx.db.get("products", id) : null;
   if (!product || hiddenFromShop(product)) return null;
   const shop = await ctx.db.get("shops", product.shopId);
-  if (!shop || shop.status === "suspended") return null;
+  if (!shop || shop.status === "suspended" || hiddenUntilAccepted(shop)) return null;
   const { limits } = await getEntitlements(ctx, shop);
   if (!visibleProductIds(await shopProducts(ctx, shop._id), limits).has(product._id)) return null;
   return { shop, product };

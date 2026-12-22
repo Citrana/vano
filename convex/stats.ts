@@ -1,3 +1,4 @@
+import { hiddenUntilAccepted } from "./lib/assisted";
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, type MutationCtx } from "./_generated/server";
@@ -72,7 +73,7 @@ export const recordShopView = mutation({
   handler: async (ctx, args) => {
     const shopId = ctx.db.normalizeId("shops", args.shopId);
     const shop = shopId ? await ctx.db.get("shops", shopId) : null;
-    if (!shopId || !shop || shop.status === "suspended") return false;
+    if (!shopId || !shop || shop.status === "suspended" || hiddenUntilAccepted(shop)) return false;
     await bumpShop(ctx, shopId, utcDay(Date.now()), "shopViews");
     return true;
   },
@@ -91,7 +92,7 @@ async function recordForProduct(
   if (productField === "whatsappClicks" && product.soldOut) return false;
   // A suspended shop, or a deleted one whose products are being purged.
   const shop = await ctx.db.get("shops", product.shopId);
-  if (!shop || shop.status === "suspended") return false;
+  if (!shop || shop.status === "suspended" || hiddenUntilAccepted(shop)) return false;
   const day = utcDay(Date.now());
   await bumpShop(ctx, product.shopId, day, shopField);
   await bumpProduct(ctx, product.shopId, product._id, day, productField);
