@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
+    "backup": "node scripts/backup.mjs",
     "prepare": "husky"
   },
   "dependencies": {
