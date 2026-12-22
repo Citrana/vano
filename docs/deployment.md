@@ -1,4 +1,4 @@
-# Deploying Vano to production
+# Deploying Shopvano to production
 
 Production = **Convex** (backend, its own `prod` deployment) + **Vercel** (the Next.js site)
 + **Namecheap** (DNS for `shopvano.com`) + **Resend** (email, domain verified).
@@ -16,7 +16,7 @@ separate: prod starts empty.
 | `JWT_PRIVATE_KEY`, `JWKS` | generated | Convex Auth signing keys, set by `npx @convex-dev/auth --prod` |
 | `SITE_URL` | `https://shopvano.com` | links in emails; asked by the same command |
 | `RESEND_API_KEY` | your production key | `npx convex env set --prod RESEND_API_KEY` |
-| `EMAIL_FROM` | `Vano <hello@shopvano.com>` | domain verified in Resend |
+| `EMAIL_FROM` | `Shopvano <hello@shopvano.com>` | domain verified in Resend |
 | `EMAIL_REPLY_TO` | an inbox you read | optional |
 
 `CONVEX_SITE_URL` is set by Convex itself.
@@ -27,7 +27,7 @@ separate: prod starts empty.
 ```
 npx @convex-dev/auth --prod
 npx convex env set --prod RESEND_API_KEY <your production key>
-npx convex env set --prod EMAIL_FROM "Vano <hello@shopvano.com>"
+npx convex env set --prod EMAIL_FROM "Shopvano <hello@shopvano.com>"
 npx convex env set --prod EMAIL_REPLY_TO <your inbox>        # optional
 npx convex env list --prod                                   # names only: check them
 ```
@@ -56,6 +56,7 @@ npx convex env list --prod                                   # names only: check
 - `https://shopvano.com` loads over HTTPS.
 - Sign up with an email that is not yours: the code arrives from `hello@shopvano.com`.
 - Create a shop and open `shopvano.com/<slug>`; the share link and preview use `shopvano.com`.
+- After the rename, run `npx convex run --prod migrations:brandRenameV1` once (renames stored plan texts) and check `EMAIL_FROM` reads `Shopvano <hello@shopvano.com>`.
 - Convex dashboard → Logs (prod): no errors.
 
 ## Localhost

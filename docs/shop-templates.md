@@ -11,7 +11,7 @@ short version of the rules.
   (`/[slug]/[productId]`).
 - The **look** (colours, banner, event banners, sections, profile, Promo
   bar, slides, highlights) is the shop's content and settings.
-- Every Vano **feature** works in every template, through shared blocks
+- Every Shopvano **feature** works in every template, through shared blocks
   (see below):
   - banner and event banners, the Promo bar;
   - Offers (sale badges, sale price, countdown) and discount codes;
@@ -78,7 +78,7 @@ The editor reads the declaration:
 
 - The reference template dictates what the shop page and product page look like: layout, spacing, typography, colours, image treatment, card style, hover and motion.
 - Follow it closely. Don't restyle it to look like Classic.
-- Differ only where Vano's data or features require it, and write those differences down (the PR and this doc's per-template notes).
+- Differ only where Shopvano's data or features require it, and write those differences down (the PR and this doc's per-template notes).
 - Rebuild with our components, Tailwind and the look tokens. Never paste the template's code, stylesheets, scripts, trackers or assets.
 - Text colours come from the look tokens (`--foreground`, `--primary`, `--muted`…), so the contrast check covers the template. Every template's own design must pass `lookProblems` with zero warnings (tested in `registry.test.ts`).
 - Product photos are whole (`object-contain` on a tinted tile), never cropped. Hero slide photos fill the slide around the seller's focal point; hero card photos are whole and keep their transparency (`keepTransparency`).
@@ -124,8 +124,8 @@ A new feature goes into the model or a shared block, so every template gets it.
 - Ignore everything else in the reference: About, Contact, Blog / Journal / News, FAQ, Testimonials, Newsletter, Instagram feeds, Lookbooks, Store locator, Login / account, Wishlist, Compare, Cart, Checkout, Payment, Search results pages, Policies, and any extra page.
   - Create no routes, menu items or data for them.
 - Contact and About information comes from Shop settings ("About and contact"): no new fields, and no contact form (social media and contact details instead).
-- Header and footer links to ignored pages are removed. Keep only what Vano supports: logo, shop name, WhatsApp, social links, share, categories, search.
-- Vano is WhatsApp-first:
+- Header and footer links to ignored pages are removed. Keep only what Shopvano supports: logo, shop name, WhatsApp, social links, share, categories, search.
+- Shopvano is WhatsApp-first:
   - No cart, checkout or payment.
   - The main product button is always Order on WhatsApp.
   - Leave room in the header for a future order list, but don't build it.
@@ -174,7 +174,7 @@ A new feature goes into the model or a shared block, so every template gets it.
 
 ## Review of switches
 
-Switching the template of a live shop is a request a Vano admin approves (`convex/templateRequests.ts`, `convex/admin/templateRequests.ts`, `/admin/template-requests`).
+Switching the template of a live shop is a request a Shopvano admin approves (`convex/templateRequests.ts`, `convex/admin/templateRequests.ts`, `/admin/template-requests`).
 
 - **Instant** (rule: `needsTemplateReview`):
   - a new shop until its first publish (`shops.firstTemplateOpen`, set by `shops.create`; shops from before have none);
@@ -279,7 +279,7 @@ measurements, and compared side by side with Playwright at 375 / 768 / 1280 / 14
   - Special Offers: the `sale` section.
   - Promo tiles and Spotlight are template-only section entries (`sectionIds`). Classic never shows or draws them, and they stay saved, hidden, while another template is used.
 - **Card**:
-  - a square tile with the photo filling it, the ink 92×35 badge (every Vano badge in that style);
+  - a square tile with the photo filling it, the ink 92×35 badge (every Shopvano badge in that style);
   - the white panel sliding up on hover (0.7s), with Order on WhatsApp / View Details / Share;
   - name (Poppins text-lg bold) and price (#767676, 14px; sale price + crossed-out price), colours line;
   - touch screens: an Order + share row under the price.
@@ -290,7 +290,7 @@ measurements, and compared side by side with Playwright at 375 / 768 / 1280 / 14
 - **Photos fill** the cards, promo tiles, spotlight and search rows (cropped to cover). The product page gallery and lightbox still show whole photos.
 - **Template shadows**: the strip's `shadow-sm` / `hover:shadow-md` and the search list's `shadow-2xl`.
 
-**Differences from the original**, for Vano's data, features and accessibility:
+**Differences from the original**, for Shopvano's data, features and accessibility:
 - **Removed**:
   - cart, account menu, wishlist and compare: replaced by Order on WhatsApp, Share and Chat on WhatsApp;
   - the Journal link and page, the contact form, "Shop by Brand" (Size takes its place), the "Best Sellers" sort, the newsletter, payment logos, "Your account" and the credit line.
@@ -324,7 +324,7 @@ side with the original running locally, at 375 and 1440px.
 
 **Differences from the original**:
 - **Removed**: cart, login, newsletter, add to cart and quantity, star ratings and reviews, the "free shipping / secure payment" lines.
-- **Replaced**: its offer bar by the Promo bar; "Best Selling" by Featured (Vano doesn't rank sales); its fixed specifications by the seller's highlights; Twitter and LinkedIn by Instagram, TikTok, Facebook and WhatsApp.
+- **Replaced**: its offer bar by the Promo bar; "Best Selling" by Featured (Shopvano doesn't rank sales); its fixed specifications by the seller's highlights; Twitter and LinkedIn by Instagram, TikTok, Facebook and WhatsApp.
 - **Added**, in its style (it had none): Offers and Back in stock sections, filters, About and Contact pages, card badges.
 - **Readability**: the accent is one step darker than its indigo, and pale-on-pale texts are darkened to be read.
 

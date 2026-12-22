@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Vano — online shops for small fashion businesses
+# Shopvano — online shops for small fashion businesses
 
 Sellers (clothes, shoes, bags, underwear, accessories) open a shop with a
 shareable link (`/<slug>`); buyers order on WhatsApp. Stack: Next.js 16
@@ -71,7 +71,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   don't bypass it:
   - `signUp`: an email that already has an account gets exactly the
     new-email answer (no session, the code step), padded to
-    `SIGNUP_MIN_RESPONSE_MS`; its owner gets the "You already have a Vano
+    `SIGNUP_MIN_RESPONSE_MS`; its owner gets the "You already have a Shopvano
     account" email (`sendAccountExistsEmail`, template `accountExists`,
     Log in + Reset password, owner's language, same send budget and errors
     as a code). Signing up again on your own unverified account (password
@@ -233,7 +233,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `OFFER_TTL_DAYS`. One shop owned per user, a suspended or unconfirmed
   account and closed shop creation are refused, with admin-facing codes
   (`ASSISTED_*`). The creating admin is told the outcome.
-- **Let Vano help me** (Shop settings, owner only): `shops.supportUntil`,
+- **Let Shopvano help me** (Shop settings, owner only): `shops.supportUntil`,
   7 days, revocable (`enableSupport` / `disableSupport`, logged); expires by a
   scheduled `assistedJobs.endGrant` (queries never read the clock) with the
   hourly sweep as the safety net, and the owner is told.
@@ -248,7 +248,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   the admin: no session, password or impersonation. Name, link and WhatsApp
   changes stay the owner's (`requireNotSupport`).
 - **Everything is visible**: `logShopActivity` marks rows `viaSupport` and the
-  Activity page shows "Vano support", never the admin; the owner gets
+  Activity page shows "Shopvano support", never the admin; the owner gets
   `support.edited` once a day (`noteSupportEdit`, from `sellerMutation`);
   support takes no team seat (no `shopMembers` row). The seller shell shows
   `SupportBanner` while an admin is in support mode.
@@ -300,7 +300,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   shops/products return a real HTTP 404 — a `notFound()` thrown under a
   `loading.tsx` can only stream a 200. Keep `loading.tsx` files inside the
   `(shop)` group / product segment so they never wrap a child's check.
-- Shop pages carry **no Vano badge or "Create your shop" footer, in any
+- Shop pages carry **no Shopvano badge or "Create your shop" footer, in any
   plan**. Don't add one back.
 - Product page (`/[slug]/[productId]`, shared by `/demo/[productId]`):
   one main photo (swipeable) with prev / next arrows and small
@@ -314,6 +314,22 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `ProductSection`s, shown only when filled (Shop info also follows the
   look's About switch). Photos, size chips and sections use 0–2px
   corners; buttons follow the look's shape.
+
+## Brand
+
+- The product is **Shopvano** (`shopvano.com`; the logo is the lowercase
+  `shopvano` + a coral dot). The name, wordmark and domain are written
+  **only** in `convex/lib/brand.ts` (`BRAND_NAME`, `BRAND_WORDMARK`,
+  `BRAND_DOT`, `BRAND_DOMAIN`). Messages use the `{brand}` / `{domain}`
+  placeholders, filled by `applyBrand` where messages load (`loadMessages`,
+  `emailTexts`, the OG translator); components, emails, metadata and
+  payment text import the constants. A test (`src/lib/brand-guard.test.ts`)
+  fails if the name is typed in code or messages. Never write it by hand.
+- Internal identifiers keep the old name on purpose (package, repo, Convex
+  project, `vano.*` storage keys, `why-vano.tsx`); renaming them would only
+  reset saved state. The sender name is the `EMAIL_FROM` env var
+  (`Shopvano <hello@shopvano.com>`). `migrations:brandRenameV1` renames
+  the stored plan texts once.
 
 ## Marketing site
 
@@ -1045,7 +1061,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   idempotency key, so a retry never sends twice; other errors are logged
   once. Logs mask addresses (`maskEmail`).
 - One layout, `renderEmail` (`emails/layout.ts`): table layout, inline
-  styles, plum Vano bar, plain-text version, every value escaped, http(s)
+  styles, plum Shopvano bar, plain-text version, every value escaped, http(s)
   buttons only. `EMAIL_COLORS` mirrors `globals.css` (tested). A new email
   = a template in `convex/emails/templates/` (`(language, values) →
   { subject, html, text }`) + EN/FR texts in `Emails.<name>.*`, read with
