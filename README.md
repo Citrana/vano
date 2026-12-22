@@ -259,8 +259,8 @@ pnpm backup          # production: database + file storage, asks you to type "ye
 pnpm backup --dev    # the dev deployment
 ```
 
-Each run saves a ZIP and a manifest (time, deployment, git commit, size, record
-counts) in `~/Documents/personal projects/vano-backup-history/`. Old backups are
+Each run creates its own folder in `~/Documents/personal projects/vano-backup-history/`
+with `backup.zip` and a `manifest.json` (time, deployment, git commit, size, record counts). Old backups are
 never deleted. How to restore (`npx convex import`): `docs/backup.md`.
 
 ## Troubleshooting
@@ -297,7 +297,7 @@ throwaway local backend instead (then run step 4 against it too).
 | `pnpm test` | Vitest: Convex functions (convex-test) + client helpers |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` for the app and for `convex/` |
-| `pnpm backup` | Export prod (or `--dev`) data + files to `vano-backup-history/` (see `docs/backup.md`) |
+| `pnpm backup` | Export prod (or `--dev`) data + files to its own folder in `vano-backup-history/` (see `docs/backup.md`) |
 
 ## Workflow
 

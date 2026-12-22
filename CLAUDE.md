@@ -1139,8 +1139,9 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 ## Backups
 
 - `pnpm backup` (`scripts/backup.mjs`, pure rules in `scripts/backup-lib.mjs`) is the one way to
-  back up Convex: database + file storage, prod by default (asks first), `--dev` for dev. Files go to
-  `~/Documents/personal projects/vano-backup-history/` with a manifest. **Never delete or overwrite
+  back up Convex: database + file storage, prod by default (asks first), `--dev` for dev. Each backup gets its own folder
+  (`<date>_<env>_<commit>/backup.zip` + `manifest.json`) in
+  `~/Documents/personal projects/vano-backup-history/`. **Never delete or overwrite
   old backups**; never run it on prod without the person's go-ahead. Reference and restore steps:
   `docs/backup.md`.
 
