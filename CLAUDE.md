@@ -1098,6 +1098,44 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   (`includedCardLines`, `shopDowngradeImpact`, `formatPlanPrice`), never
   hard-coded.
 
+## Campaign emails
+
+- Admins with `emails.send` write and send emails to sellers (admin "Send
+  email", `/admin/emails`; reads need `emails.view`). **Account emails**
+  (codes, receipts, invites, trial reminders, welcome) never go through it
+  and are never affected by opt-outs. Reference: `docs/campaigns.md`.
+- Server pieces: `convex/admin/campaigns.ts` (the only writer of
+  `emailCampaigns`), `convex/campaignJobs.ts` (start, `tick`, `sweep`,
+  `markFailed`), `convex/emailPreferences.ts` (the only writer of
+  `emailPreferences`), rules **only** in `convex/lib/campaigns/`
+  (`types`, `rules`, `audience`, `budget`, `counts`, `render`, `token`).
+  The admin form uses the same pure rules (`blockProblem`, `contentProblem`).
+- Three types: `marketing` and `tips` (opt-out-able, always carry the
+  unsubscribe link, skipped for people who unsubscribed) and `notice`
+  (service announcement: ignores opt-outs, no link). Marketing / tips can't
+  start without `UNSUBSCRIBE_SECRET` and `SITE_URL` (`canSendOptOutEmails`).
+- The email is always built by `buildCampaignEmail` (`render.ts`) through
+  `renderEmail` (`blocks`, `unsubscribe`), so the preview, the test and the
+  real send are identical. Blocks: text, image (admin upload, own
+  `campaignImages` table), button (https only). English required, French
+  optional (recipients without it get English).
+- Audience = one resolver, `resolveAudience`: one user, hand-picked, or a
+  segment (plan, trial, no products, inactive days from `authSessions`,
+  country, city, language). Verified, active, non-placeholder accounts only.
+  It is **frozen into `campaignRecipients` when sending starts** and each
+  recipient is checked again at send time (`skipReasonFor`).
+- Sending: `tick` sends at most `BATCH_SIZE` a minute, only from 08:00 UTC,
+  within `campaignBudget` = daily limit (`platformSettings.emailDailyLimit`,
+  default 100) − `ACCOUNT_EMAIL_MARGIN` − trial reminders − campaign emails
+  sent today. The email is handed to `sendEmail` and recorded in the same
+  transaction (a rerun never sends twice). Delivery status: `sent` = handed
+  to the provider, `failed` = it gave up (`deliver` → `markFailed`). Opens
+  are not tracked.
+- Opt-out: `/unsubscribe/<token>` (HMAC-signed, no login, a button confirms,
+  `unsubscribe` is reserved) and the seller's "Emails from Shopvano" switches
+  in Settings. Admin writes are audited (`campaign.*`); test sends go only to
+  the caller's own address.
+
 ## Stats
 
 - Views and WhatsApp clicks are counted in daily rows (`shopDailyStats`,
@@ -1157,7 +1195,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   forms with several fields show `<RequiredFieldsHint />`.
 - Components are small and grouped by feature in `src/features/<feature>/`
   (`auth`, `shop`, `product`, `public`, `stats`, `i18n`, `marketing/*`,
-  `shop-looks`, `shop-templates`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `assisted`, `admin/*`).
+  `shop-looks`, `shop-templates`, `email-preferences`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `assisted`, `admin/*`).
   Generic primitives live in `src/components/ui/`.
 - Admin pages live under `src/app/admin/` and wrap their content in
   `<RequirePermission permission="…">`. Sidebar sections are defined only

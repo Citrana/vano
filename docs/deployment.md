@@ -17,6 +17,7 @@ separate: prod starts empty.
 | `SITE_URL` | `https://shopvano.com` | links in emails; asked by the same command |
 | `RESEND_API_KEY` | your production key | `npx convex env set --prod RESEND_API_KEY` |
 | `EMAIL_FROM` | `Shopvano <hello@shopvano.com>` | domain verified in Resend |
+| `UNSUBSCRIBE_SECRET` | a random string of 32+ characters | signs the unsubscribe links of marketing / tips emails (`openssl rand -hex 32`); without it (or `SITE_URL`) those campaigns cannot be sent. Never change it once emails went out: old links stop working |
 | `EMAIL_REPLY_TO` | an inbox you read | optional |
 
 `CONVEX_SITE_URL` is set by Convex itself.

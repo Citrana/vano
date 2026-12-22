@@ -1,5 +1,6 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
 import { internalAction, type ActionCtx, type MutationCtx } from "../_generated/server";
 import { normalizeEmail } from "../lib/credentials";
 import { fail } from "../lib/errors";
@@ -24,7 +25,11 @@ export type EmailContent = { subject: string; html: string; text: string };
 
 export async function sendEmail(
   ctx: MutationCtx | ActionCtx,
-  email: EmailContent & { to: string },
+  email: EmailContent & {
+    to: string;
+    /** Admin campaigns only: told if delivery finally fails (convex/campaignJobs.ts `markFailed`). */
+    campaignRecipientId?: Id<"campaignRecipients">;
+  },
 ): Promise<void> {
   const to = normalizeEmail(email.to);
   if (to === null) fail("EMAIL_INVALID");
@@ -35,6 +40,7 @@ export async function sendEmail(
     text: email.text,
     idempotencyKey: crypto.randomUUID(),
     attempt: 0,
+    ...(email.campaignRecipientId ? { campaignRecipientId: email.campaignRecipientId } : {}),
   });
 }
 
@@ -88,10 +94,11 @@ export const deliver = internalAction({
     text: v.string(),
     idempotencyKey: v.string(),
     attempt: v.number(),
+    campaignRecipientId: v.optional(v.id("campaignRecipients")),
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const { attempt, ...email } = args;
+    const { attempt, campaignRecipientId, ...email } = args;
     const { providerId, result } = await attemptDelivery(email);
     if (result.ok) return null;
 
@@ -104,6 +111,9 @@ export const deliver = internalAction({
       return null;
     }
     console.error(`[email] ${providerId} gave up on ${who} after ${next} attempt(s): ${result.error}`);
+    if (campaignRecipientId) {
+      await ctx.runMutation(internal.campaignJobs.markFailed, { recipientId: campaignRecipientId, error: result.error.slice(0, 200) });
+    }
     return null;
   },
 });

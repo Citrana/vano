@@ -4,6 +4,7 @@ import {
   HistoryIcon,
   LayoutDashboardIcon,
   LayoutTemplateIcon,
+  MailIcon,
   ListChecksIcon,
   PackageIcon,
   ReceiptIcon,
@@ -34,6 +35,7 @@ export type AdminNavKey =
   | "payments"
   | "plans"
   | "roles"
+  | "emails"
   | "activity"
   | "settings"
 
@@ -56,6 +58,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { key: "payments", href: "/admin/payments", icon: ReceiptIcon, permission: "billing.view", ready: true, badge: "failedPayments" },
   { key: "plans", href: "/admin/plans", icon: ListChecksIcon, permission: "plans.manage", ready: true },
   { key: "roles", href: "/admin/roles", icon: ShieldCheckIcon, permission: "roles.view", ready: true },
+  { key: "emails", href: "/admin/emails", icon: MailIcon, permission: "emails.view", ready: true },
   { key: "activity", href: "/admin/activity", icon: HistoryIcon, permission: "audit.view", ready: true },
   { key: "settings", href: "/admin/settings", icon: SettingsIcon, permission: "settings.view", ready: true },
 ]
