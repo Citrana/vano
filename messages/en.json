@@ -177,7 +177,14 @@
     "CLAIM_EXPIRED": "This link has expired. Ask {brand} for a new one.",
     "CLAIM_USED": "This link was already used.",
     "CLAIM_REVOKED": "This link was cancelled. Ask {brand} for a new one.",
-    "CLAIM_EMAIL_MISMATCH": "Sign in with the email address this link was sent to."
+    "CLAIM_EMAIL_MISMATCH": "Sign in with the email address this link was sent to.",
+    "CAMPAIGN_INVALID": "Some details of this email are not valid. Check the subject, the blocks and the audience.",
+    "CAMPAIGN_STALE": "This email or its audience changed. Review it and try again.",
+    "CAMPAIGN_LOCKED": "This email has already started and can't be changed.",
+    "CAMPAIGN_NO_RECIPIENTS": "Nobody would receive this email right now.",
+    "CAMPAIGN_SCHEDULE_INVALID": "Pick a time in the future, within 60 days.",
+    "CAMPAIGN_TEST_RATE_LIMITED": "Too many test emails. Please wait a few minutes and try again.",
+    "UNSUBSCRIBE_INVALID": "This unsubscribe link is not valid."
   },
   "Validation": {
     "required": "This field is required.",
@@ -734,7 +741,8 @@
       "payments": "Payments",
       "changeRequests": "Change requests",
       "plans": "Plans & features",
-      "templateRequests": "Template requests"
+      "templateRequests": "Template requests",
+      "emails": "Send email"
     },
     "attention": {
       "title": "Needs attention",
@@ -913,6 +921,11 @@
       "view": "View template switch requests",
       "decide": "Approve or reject template switches",
       "decideOwn": "Approve or reject requests for your own shop"
+    },
+    "emails": {
+      "title": "Send email",
+      "view": "See sent and scheduled emails",
+      "send": "Write, test, send and schedule emails"
     }
   },
   "AdminRoles": {
@@ -1217,6 +1230,14 @@
       "create": "Created an assisted shop",
       "claimRenewed": "Renewed a shop claim link",
       "claimRevoked": "Cancelled a shop claim link"
+    },
+    "campaign": {
+      "created": "Created an email campaign",
+      "updated": "Edited an email campaign",
+      "testSent": "Sent a campaign test email",
+      "sent": "Sent an email campaign",
+      "scheduled": "Scheduled an email campaign",
+      "cancelled": "Stopped an email campaign"
     }
   },
   "AuditDetails": {
@@ -3683,6 +3704,11 @@
       "button": "Review the shop",
       "expires": "If you don't answer within {days} days, it is deleted.",
       "ignore": "Not expecting this? You can decline it after signing in."
+    },
+    "campaign": {
+      "testPrefix": "[Test]",
+      "unsubscribe": "Unsubscribe",
+      "unsubscribeNote": "You get this email because you have a {brand} account."
     }
   },
   "TeamRoles": {
@@ -4662,6 +4688,225 @@
       "renewed": "A new link was created.",
       "renewedEmailed": "A new link was created and emailed.",
       "revoked": "The link was cancelled."
+    }
+  },
+  "EmailPreferences": {
+    "title": "Emails from {brand}",
+    "help": "Choose which news and tips you want. Emails about your account (codes, receipts, team invites, plan reminders) always reach you.",
+    "saved": "Preferences saved.",
+    "marketing": {
+      "label": "Offers and news",
+      "help": "Promotions, new features and announcements."
+    },
+    "tips": {
+      "label": "Tips for your shop",
+      "help": "Advice to get more orders."
+    },
+    "unsubscribe": {
+      "metaTitle": "Unsubscribe",
+      "title": "Unsubscribe from these emails?",
+      "body": "You will stop receiving this kind of email from {brand}.",
+      "button": "Unsubscribe",
+      "doneTitle": "You're unsubscribed",
+      "done": {
+        "marketing": "You won't receive offers and news from {brand} anymore.",
+        "tips": "You won't receive tips from {brand} anymore."
+      },
+      "accountEmails": "You will still get emails about your account, like sign-in codes and receipts. You can change this any time in your shop settings.",
+      "previewNote": "This is a preview link."
+    }
+  },
+  "AdminEmails": {
+    "title": "Send email",
+    "new": "New email",
+    "newTitle": "New email",
+    "editTitle": "Edit email",
+    "detailsTitle": "Email",
+    "subject": "Subject",
+    "typeLabel": "Type",
+    "statusLabel": "Status",
+    "allStatuses": "All statuses",
+    "delivery": "Delivery",
+    "deliverySummary": "{sent} sent · {failed} failed · {queued} waiting · {skipped} skipped",
+    "created": "Created",
+    "emptyTitle": "No emails yet",
+    "emptyBody": "Write your first email to your sellers.",
+    "notFoundTitle": "Email not found",
+    "notFoundBody": "This email doesn't exist or the link is wrong.",
+    "types": {
+      "marketing": "Offers and news",
+      "tips": "Tips",
+      "notice": "Service notice"
+    },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sending": "Sending",
+      "done": "Done",
+      "cancelled": "Stopped"
+    },
+    "audienceKinds": {
+      "user": "One person",
+      "picked": "Hand-picked people",
+      "segment": "A segment"
+    },
+    "audienceLabel": "Audience",
+    "createdBy": "Sent by",
+    "scheduledAt": "Scheduled for",
+    "startedAt": "Started",
+    "finishedAt": "Finished",
+    "counts": {
+      "sent": "Sent",
+      "queued": "Waiting",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "cancelled": "Stopped"
+    },
+    "deliveryNote": "Sent means handed to the email provider, which retries for a while. Failed means it gave up. Opens and inbox delivery are not tracked.",
+    "skipReasons": {
+      "optedOut": "Unsubscribed",
+      "suspended": "Suspended account",
+      "noEmail": "No valid email"
+    },
+    "actions": "Actions",
+    "openEditor": "Open editor",
+    "unschedule": "Cancel schedule",
+    "stop": "Stop sending",
+    "duplicate": "Duplicate",
+    "cancelled": "Done.",
+    "recipients": "Recipients",
+    "recipientStatus": "Filter recipients",
+    "allRecipients": "All recipients",
+    "loadMore": "Show more",
+    "steps": "Steps",
+    "steps_audience": "Audience",
+    "steps_message": "Message",
+    "steps_preview": "Preview",
+    "steps_send": "Send",
+    "back": "Back",
+    "next": "Next",
+    "saveDraft": "Save draft",
+    "saved": "Draft saved.",
+    "fixFirst": "Complete the audience and the message first.",
+    "audience": {
+      "typeTitle": "What kind of email is it?",
+      "types": {
+        "marketing": "Offers and news",
+        "tips": "Tips",
+        "notice": "Service notice"
+      },
+      "typeHelp": {
+        "marketing": "Promotions and announcements. Has an unsubscribe link; people who unsubscribed are skipped.",
+        "tips": "Advice and how-tos. Has an unsubscribe link; people who unsubscribed are skipped.",
+        "notice": "Important information about the service. Reaches everyone and has no unsubscribe link: use it sparingly."
+      },
+      "whoTitle": "Who gets it?",
+      "kind": "Audience",
+      "kinds": {
+        "segment": "A segment of sellers",
+        "picked": "Hand-picked people",
+        "user": "One person"
+      },
+      "findOne": "Find a person by email",
+      "findMany": "Add people by email (up to {max})",
+      "searchPlaceholder": "name@example.com",
+      "picked": "Chosen people",
+      "removeUser": "Remove {email}",
+      "segment": {
+        "plan": "Plan",
+        "trial": "Trial",
+        "country": "Country",
+        "city": "City",
+        "language": "Shop language",
+        "inactive": "Not signed in for (days)",
+        "inactivePlaceholder": "e.g. 30",
+        "noProducts": "Shops with no products yet",
+        "any": "Any",
+        "plans": {
+          "free": "Free",
+          "pro": "Pro",
+          "business": "Business"
+        },
+        "trials": {
+          "trialing": "On a trial now",
+          "ended": "Trial ended",
+          "never": "Never had a trial"
+        }
+      },
+      "incomplete": "Choose who gets this email.",
+      "counting": "Counting…",
+      "count": "{count, plural, =0 {Nobody would get it} one {1 person would get it} other {# people would get it}}",
+      "days": "At the daily sending limit this takes about {days} days.",
+      "truncated": "Large audience: only the first part is counted. Narrow the segment.",
+      "sample": "For example: {emails}",
+      "excluded": "Suspended, unverified and unsubscribed accounts are left out."
+    },
+    "message": {
+      "language": "Language",
+      "englishHelp": "English is required. It is also what people get if there is no French version.",
+      "frenchHelp": "Optional. Sellers whose language is French get this version.",
+      "subject": "Subject",
+      "subjectHelp": "The subject is also the title of the email.",
+      "problem": {
+        "subject": "Write a subject (150 characters at most).",
+        "empty": "Add at least one block.",
+        "tooMany": "Too many blocks."
+      }
+    },
+    "blocks": {
+      "text": "Text",
+      "image": "Image",
+      "button": "Button",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove",
+      "textHelp": "Leave an empty line between paragraphs. No formatting or HTML.",
+      "label": "Button text",
+      "url": "Link (https)",
+      "alt": "Describe the image",
+      "link": "Link when tapped (optional)",
+      "addText": "Text",
+      "addImage": "Image",
+      "addButton": "Button",
+      "notAnImage": "Choose an image file.",
+      "full": "You can have up to {max} blocks.",
+      "problem": {
+        "text": "Write some text (4,000 characters at most).",
+        "alt": "Describe the image (200 characters at most).",
+        "label": "Write the button text (40 characters at most).",
+        "url": "Use a link that starts with https://.",
+        "link": "Use a link that starts with https://.",
+        "tooMany": "Too many blocks."
+      }
+    },
+    "preview": {
+      "phone": "Phone width",
+      "desktop": "Computer width",
+      "fallback": "No version in this language: recipients get English.",
+      "subject": "Subject:",
+      "frameTitle": "Email preview",
+      "sendTest": "Send a test to me",
+      "testSent": "Test sent to {to}.",
+      "testLogged": "Test written to the server logs (no email provider set up)."
+    },
+    "send": {
+      "summary": "Before you send",
+      "limits": "Daily limit {limit} emails, {margin} kept for account emails. Left for campaigns today: {left}. Bigger audiences continue the next days, from 08:00 UTC.",
+      "logMode": "No email provider is set up: emails are written to the server logs, not sent.",
+      "needsUnsubscribe": "Offers and tips need a working unsubscribe link: set UNSUBSCRIBE_SECRET and SITE_URL on the server first.",
+      "noticeNote": "A service notice goes to everyone in the audience, even people who unsubscribed from offers and tips.",
+      "now": "Send now",
+      "sendNow": "Send now…",
+      "later": "Schedule",
+      "when": "Date and time",
+      "whenHelp": "In your time zone ({zone}). Within the next 60 days.",
+      "whenInvalid": "Pick a time in the future, within 60 days.",
+      "schedule": "Schedule",
+      "scheduledFor": "Will start on {date}.",
+      "confirmTitle": "Send to {count, plural, one {1 person} other {# people}}?",
+      "confirmBody": "The email goes out in small batches in the background. You can stop it from the list.",
+      "back": "Back",
+      "confirm": "Send to {count, plural, one {1 person} other {# people}}"
     }
   }
 }

@@ -65,6 +65,12 @@ export const AUDIT_ACTIONS = [
   "discountCode.adminPaused",
   "discountCode.adminDeleted",
   "salesRecord.customersViewed",
+  "campaign.created",
+  "campaign.updated",
+  "campaign.testSent",
+  "campaign.sent",
+  "campaign.scheduled",
+  "campaign.cancelled",
 ] as const;
 
 export const auditActionValidator = v.union(
@@ -127,6 +133,12 @@ export const auditActionValidator = v.union(
   v.literal("assistedShop.create"),
   v.literal("assistedShop.claimRenewed"),
   v.literal("assistedShop.claimRevoked"),
+  v.literal("campaign.created"),
+  v.literal("campaign.updated"),
+  v.literal("campaign.testSent"),
+  v.literal("campaign.sent"),
+  v.literal("campaign.scheduled"),
+  v.literal("campaign.cancelled"),
 );
 export type AuditAction = Infer<typeof auditActionValidator>;
 
@@ -139,6 +151,7 @@ export const auditTargetTypeValidator = v.union(
   v.literal("subscription"),
   v.literal("payment"),
   v.literal("planConfig"),
+  v.literal("campaign"),
 );
 export type AuditTargetType = Infer<typeof auditTargetTypeValidator>;
 

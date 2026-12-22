@@ -177,7 +177,14 @@
     "CLAIM_EXPIRED": "Ce lien a expiré. Demandez-en un nouveau à {brand}.",
     "CLAIM_USED": "Ce lien a déjà été utilisé.",
     "CLAIM_REVOKED": "Ce lien a été annulé. Demandez-en un nouveau à {brand}.",
-    "CLAIM_EMAIL_MISMATCH": "Connectez-vous avec l'adresse e-mail à laquelle ce lien a été envoyé."
+    "CLAIM_EMAIL_MISMATCH": "Connectez-vous avec l'adresse e-mail à laquelle ce lien a été envoyé.",
+    "CAMPAIGN_INVALID": "Certains éléments de cet e-mail ne sont pas valides. Vérifiez l'objet, les blocs et l'audience.",
+    "CAMPAIGN_STALE": "Cet e-mail ou son audience a changé. Vérifiez-le et réessayez.",
+    "CAMPAIGN_LOCKED": "Cet e-mail a déjà démarré et ne peut plus être modifié.",
+    "CAMPAIGN_NO_RECIPIENTS": "Personne ne recevrait cet e-mail pour le moment.",
+    "CAMPAIGN_SCHEDULE_INVALID": "Choisissez une heure dans le futur, dans les 60 jours.",
+    "CAMPAIGN_TEST_RATE_LIMITED": "Trop d'e-mails de test. Attendez quelques minutes et réessayez.",
+    "UNSUBSCRIBE_INVALID": "Ce lien de désabonnement n'est pas valide."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -734,7 +741,8 @@
       "payments": "Paiements",
       "changeRequests": "Demandes de modification",
       "plans": "Formules et fonctionnalités",
-      "templateRequests": "Demandes de modèle"
+      "templateRequests": "Demandes de modèle",
+      "emails": "Envoyer un e-mail"
     },
     "attention": {
       "title": "À traiter",
@@ -913,6 +921,11 @@
       "view": "Voir les demandes de changement de modèle",
       "decide": "Accepter ou refuser les changements de modèle",
       "decideOwn": "Approuver ou refuser les demandes de sa propre boutique"
+    },
+    "emails": {
+      "title": "Envoi d'e-mails",
+      "view": "Voir les e-mails envoyés et programmés",
+      "send": "Écrire, tester, envoyer et programmer des e-mails"
     }
   },
   "AdminRoles": {
@@ -1217,6 +1230,14 @@
       "create": "Boutique assistée créée",
       "claimRenewed": "Lien de reprise de boutique renouvelé",
       "claimRevoked": "Lien de reprise de boutique annulé"
+    },
+    "campaign": {
+      "created": "A créé une campagne d'e-mails",
+      "updated": "A modifié une campagne d'e-mails",
+      "testSent": "A envoyé un e-mail de test de campagne",
+      "sent": "A envoyé une campagne d'e-mails",
+      "scheduled": "A programmé une campagne d'e-mails",
+      "cancelled": "A arrêté une campagne d'e-mails"
     }
   },
   "AuditDetails": {
@@ -3683,6 +3704,11 @@
       "button": "Consulter la boutique",
       "expires": "Sans réponse sous {days} jours, elle est supprimée.",
       "ignore": "Vous n'attendiez pas cet e-mail ? Vous pourrez la refuser après connexion."
+    },
+    "campaign": {
+      "testPrefix": "[Test]",
+      "unsubscribe": "Se désabonner",
+      "unsubscribeNote": "Vous recevez cet e-mail car vous avez un compte {brand}."
     }
   },
   "TeamRoles": {
@@ -4093,6 +4119,225 @@
       "renewed": "Un nouveau lien a été créé.",
       "renewedEmailed": "Un nouveau lien a été créé et envoyé par e-mail.",
       "revoked": "Le lien a été annulé."
+    }
+  },
+  "EmailPreferences": {
+    "title": "E-mails de {brand}",
+    "help": "Choisissez les nouvelles et conseils que vous voulez recevoir. Les e-mails sur votre compte (codes, reçus, invitations d'équipe, rappels d'abonnement) vous parviennent toujours.",
+    "saved": "Préférences enregistrées.",
+    "marketing": {
+      "label": "Offres et nouveautés",
+      "help": "Promotions, nouvelles fonctions et annonces."
+    },
+    "tips": {
+      "label": "Conseils pour votre boutique",
+      "help": "Des idées pour recevoir plus de commandes."
+    },
+    "unsubscribe": {
+      "metaTitle": "Se désabonner",
+      "title": "Se désabonner de ces e-mails ?",
+      "body": "Vous ne recevrez plus ce type d'e-mails de {brand}.",
+      "button": "Me désabonner",
+      "doneTitle": "Vous êtes désabonné",
+      "done": {
+        "marketing": "Vous ne recevrez plus les offres et nouveautés de {brand}.",
+        "tips": "Vous ne recevrez plus les conseils de {brand}."
+      },
+      "accountEmails": "Vous recevrez toujours les e-mails sur votre compte, comme les codes de connexion et les reçus. Vous pouvez changer cela à tout moment dans les paramètres de votre boutique.",
+      "previewNote": "Ceci est un lien d'aperçu."
+    }
+  },
+  "AdminEmails": {
+    "title": "Envoyer un e-mail",
+    "new": "Nouvel e-mail",
+    "newTitle": "Nouvel e-mail",
+    "editTitle": "Modifier l'e-mail",
+    "detailsTitle": "E-mail",
+    "subject": "Objet",
+    "typeLabel": "Type",
+    "statusLabel": "Statut",
+    "allStatuses": "Tous les statuts",
+    "delivery": "Envoi",
+    "deliverySummary": "{sent} envoyés · {failed} échoués · {queued} en attente · {skipped} ignorés",
+    "created": "Créé",
+    "emptyTitle": "Aucun e-mail pour l'instant",
+    "emptyBody": "Écrivez votre premier e-mail à vos vendeurs.",
+    "notFoundTitle": "E-mail introuvable",
+    "notFoundBody": "Cet e-mail n'existe pas ou le lien est incorrect.",
+    "types": {
+      "marketing": "Offres et nouveautés",
+      "tips": "Conseils",
+      "notice": "Avis de service"
+    },
+    "status": {
+      "draft": "Brouillon",
+      "scheduled": "Programmé",
+      "sending": "En cours d'envoi",
+      "done": "Terminé",
+      "cancelled": "Arrêté"
+    },
+    "audienceKinds": {
+      "user": "Une personne",
+      "picked": "Personnes choisies",
+      "segment": "Un segment"
+    },
+    "audienceLabel": "Audience",
+    "createdBy": "Envoyé par",
+    "scheduledAt": "Programmé pour",
+    "startedAt": "Démarré",
+    "finishedAt": "Terminé le",
+    "counts": {
+      "sent": "Envoyés",
+      "queued": "En attente",
+      "failed": "Échoués",
+      "skipped": "Ignorés",
+      "cancelled": "Arrêtés"
+    },
+    "deliveryNote": "Envoyé signifie remis au fournisseur d'e-mails, qui réessaie un moment. Échoué signifie qu'il a abandonné. Les ouvertures et la réception en boîte ne sont pas suivies.",
+    "skipReasons": {
+      "optedOut": "Désabonné",
+      "suspended": "Compte suspendu",
+      "noEmail": "Pas d'e-mail valide"
+    },
+    "actions": "Actions",
+    "openEditor": "Ouvrir l'éditeur",
+    "unschedule": "Annuler la programmation",
+    "stop": "Arrêter l'envoi",
+    "duplicate": "Dupliquer",
+    "cancelled": "Fait.",
+    "recipients": "Destinataires",
+    "recipientStatus": "Filtrer les destinataires",
+    "allRecipients": "Tous les destinataires",
+    "loadMore": "Voir plus",
+    "steps": "Étapes",
+    "steps_audience": "Audience",
+    "steps_message": "Message",
+    "steps_preview": "Aperçu",
+    "steps_send": "Envoi",
+    "back": "Retour",
+    "next": "Suivant",
+    "saveDraft": "Enregistrer le brouillon",
+    "saved": "Brouillon enregistré.",
+    "fixFirst": "Complétez d'abord l'audience et le message.",
+    "audience": {
+      "typeTitle": "Quel type d'e-mail ?",
+      "types": {
+        "marketing": "Offres et nouveautés",
+        "tips": "Conseils",
+        "notice": "Avis de service"
+      },
+      "typeHelp": {
+        "marketing": "Promotions et annonces. Avec un lien de désabonnement ; les personnes désabonnées sont ignorées.",
+        "tips": "Conseils et guides. Avec un lien de désabonnement ; les personnes désabonnées sont ignorées.",
+        "notice": "Information importante sur le service. Touche tout le monde, sans lien de désabonnement : à utiliser avec parcimonie."
+      },
+      "whoTitle": "Qui le reçoit ?",
+      "kind": "Audience",
+      "kinds": {
+        "segment": "Un segment de vendeurs",
+        "picked": "Personnes choisies",
+        "user": "Une personne"
+      },
+      "findOne": "Trouver une personne par e-mail",
+      "findMany": "Ajouter des personnes par e-mail (jusqu'à {max})",
+      "searchPlaceholder": "nom@exemple.com",
+      "picked": "Personnes choisies",
+      "removeUser": "Retirer {email}",
+      "segment": {
+        "plan": "Offre",
+        "trial": "Essai",
+        "country": "Pays",
+        "city": "Ville",
+        "language": "Langue de la boutique",
+        "inactive": "Sans connexion depuis (jours)",
+        "inactivePlaceholder": "ex. 30",
+        "noProducts": "Boutiques sans produit",
+        "any": "Tous",
+        "plans": {
+          "free": "Gratuit",
+          "pro": "Pro",
+          "business": "Business"
+        },
+        "trials": {
+          "trialing": "En essai",
+          "ended": "Essai terminé",
+          "never": "Jamais eu d'essai"
+        }
+      },
+      "incomplete": "Choisissez qui reçoit cet e-mail.",
+      "counting": "Calcul en cours…",
+      "count": "{count, plural, =0 {Personne ne le recevrait} one {1 personne le recevrait} other {# personnes le recevraient}}",
+      "days": "À la limite d'envoi quotidienne, cela prend environ {days} jours.",
+      "truncated": "Grande audience : seule la première partie est comptée. Affinez le segment.",
+      "sample": "Par exemple : {emails}",
+      "excluded": "Les comptes suspendus, non vérifiés et désabonnés sont exclus."
+    },
+    "message": {
+      "language": "Langue",
+      "englishHelp": "L'anglais est obligatoire. C'est aussi ce que reçoivent les personnes si la version française manque.",
+      "frenchHelp": "Facultatif. Les vendeurs dont la langue est le français reçoivent cette version.",
+      "subject": "Objet",
+      "subjectHelp": "L'objet est aussi le titre de l'e-mail.",
+      "problem": {
+        "subject": "Écrivez un objet (150 caractères maximum).",
+        "empty": "Ajoutez au moins un bloc.",
+        "tooMany": "Trop de blocs."
+      }
+    },
+    "blocks": {
+      "text": "Texte",
+      "image": "Image",
+      "button": "Bouton",
+      "up": "Monter",
+      "down": "Descendre",
+      "remove": "Retirer",
+      "textHelp": "Laissez une ligne vide entre les paragraphes. Pas de mise en forme ni de HTML.",
+      "label": "Texte du bouton",
+      "url": "Lien (https)",
+      "alt": "Décrivez l'image",
+      "link": "Lien au toucher (facultatif)",
+      "addText": "Texte",
+      "addImage": "Image",
+      "addButton": "Bouton",
+      "notAnImage": "Choisissez un fichier image.",
+      "full": "Vous pouvez avoir jusqu'à {max} blocs.",
+      "problem": {
+        "text": "Écrivez du texte (4 000 caractères maximum).",
+        "alt": "Décrivez l'image (200 caractères maximum).",
+        "label": "Écrivez le texte du bouton (40 caractères maximum).",
+        "url": "Utilisez un lien qui commence par https://.",
+        "link": "Utilisez un lien qui commence par https://.",
+        "tooMany": "Trop de blocs."
+      }
+    },
+    "preview": {
+      "phone": "Largeur téléphone",
+      "desktop": "Largeur ordinateur",
+      "fallback": "Pas de version dans cette langue : les destinataires reçoivent l'anglais.",
+      "subject": "Objet :",
+      "frameTitle": "Aperçu de l'e-mail",
+      "sendTest": "M'envoyer un test",
+      "testSent": "Test envoyé à {to}.",
+      "testLogged": "Test écrit dans les journaux du serveur (aucun fournisseur d'e-mails configuré)."
+    },
+    "send": {
+      "summary": "Avant d'envoyer",
+      "limits": "Limite quotidienne de {limit} e-mails, dont {margin} gardés pour les e-mails de compte. Reste pour les campagnes aujourd'hui : {left}. Les grandes audiences continuent les jours suivants, à partir de 08:00 UTC.",
+      "logMode": "Aucun fournisseur d'e-mails n'est configuré : les e-mails sont écrits dans les journaux du serveur, pas envoyés.",
+      "needsUnsubscribe": "Les offres et conseils exigent un lien de désabonnement fonctionnel : configurez d'abord UNSUBSCRIBE_SECRET et SITE_URL sur le serveur.",
+      "noticeNote": "Un avis de service va à toute l'audience, même aux personnes désabonnées des offres et conseils.",
+      "now": "Envoyer maintenant",
+      "sendNow": "Envoyer maintenant…",
+      "later": "Programmer",
+      "when": "Date et heure",
+      "whenHelp": "Dans votre fuseau horaire ({zone}). Dans les 60 prochains jours.",
+      "whenInvalid": "Choisissez une heure dans le futur, dans les 60 jours.",
+      "schedule": "Programmer",
+      "scheduledFor": "Démarrera le {date}.",
+      "confirmTitle": "Envoyer à {count, plural, one {1 personne} other {# personnes}} ?",
+      "confirmBody": "L'e-mail part par petits lots en arrière-plan. Vous pouvez l'arrêter depuis la liste.",
+      "back": "Retour",
+      "confirm": "Envoyer à {count, plural, one {1 personne} other {# personnes}}"
     }
   }
 }

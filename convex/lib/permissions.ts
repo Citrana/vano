@@ -26,6 +26,8 @@ export const PERMISSION_GROUPS = {
   roles: ["view", "manage"],
   audit: ["view"],
   settings: ["view", "manage"],
+  /** Admin "Send email": see campaigns and their history; write and send them (CLAUDE.md "Campaign emails"). */
+  emails: ["view", "send"],
   /** Subscriptions and payments: view them; grant or extend plans. */
   billing: ["view", "manage"],
   /** Plans & features: plan prices, which plan gets which feature, limits, shop exceptions. */
