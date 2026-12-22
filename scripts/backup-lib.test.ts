@@ -36,8 +36,8 @@ describe("summarizeExport", () => {
 
 describe("manifest", () => {
   it("has the fields the docs promise, with null counts when unavailable", () => {
-    const m = buildManifest({ date: new Date(0), environment: "dev", deployment: "x-1", branch: "main", commit: "abc", dirty: false, file: "f.zip", sizeBytes: 2048, counts: null });
-    expect(m).toMatchObject({ environment: "dev", deployment: "x-1", gitBranch: "main", gitCommit: "abc", sizeBytes: 2048, size: "2.0 KB", totalRecords: null });
+    const m = buildManifest({ date: new Date(0), environment: "dev", deployment: "x-1", branch: "main", commit: "abc", dirty: false, folder: "2026-01-01_00-00_dev_abc", sizeBytes: 2048, counts: null });
+    expect(m).toMatchObject({ environment: "dev", deployment: "x-1", gitBranch: "main", gitCommit: "abc", folder: "2026-01-01_00-00_dev_abc", file: "backup.zip", sizeBytes: 2048, size: "2.0 KB", totalRecords: null });
   });
 });
 

@@ -1,5 +1,9 @@
 // Pure helpers for `pnpm backup` (scripts/backup.mjs). No I/O here, so they are unit tested.
 
+/** Fixed names inside each backup folder (the folder carries the date, environment and commit). */
+export const BACKUP_FILE = "backup.zip";
+export const MANIFEST_FILE = "manifest.json";
+
 const pad = (n) => String(n).padStart(2, "0");
 
 /** "2026-12-22_23-40" in the machine's local time. */
@@ -63,7 +67,7 @@ export function summarizeExport(entryNames, lineCounts) {
   };
 }
 
-export function buildManifest({ date, environment, deployment, branch, commit, dirty, file, sizeBytes, counts }) {
+export function buildManifest({ date, environment, deployment, branch, commit, dirty, folder, sizeBytes, counts }) {
   return {
     createdAt: date.toISOString(),
     createdAtLocal: localIso(date),
@@ -72,7 +76,8 @@ export function buildManifest({ date, environment, deployment, branch, commit, d
     gitBranch: branch ?? null,
     gitCommit: commit ?? null,
     gitDirty: Boolean(dirty),
-    file,
+    folder,
+    file: BACKUP_FILE,
     sizeBytes,
     size: humanSize(sizeBytes),
     includesFileStorage: true,

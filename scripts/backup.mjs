@@ -1,14 +1,16 @@
 #!/usr/bin/env node
 // `pnpm backup` — full Convex export (database + file storage) kept forever in
-// ~/Documents/personal projects/vano-backup-history/. See docs/backup.md.
+// ~/Documents/personal projects/vano-backup-history/<one folder per backup>/. See docs/backup.md.
 import { execFile, spawn } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, rmdirSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import {
+  BACKUP_FILE,
+  MANIFEST_FILE,
   backupBaseName,
   buildManifest,
   deploymentFromOutput,
@@ -144,17 +146,20 @@ async function main() {
 
   mkdirSync(BACKUP_DIR, { recursive: true });
   const date = new Date();
-  const base = uniqueBaseName(backupBaseName({ date, environment, commit }), (name) =>
-    [".zip", ".manifest.json", ".zip.partial"].some((ext) => existsSync(join(BACKUP_DIR, name + ext))),
-  );
-  const zip = join(BACKUP_DIR, `${base}.zip`);
+  const folderName = uniqueBaseName(backupBaseName({ date, environment, commit }), (name) => existsSync(join(BACKUP_DIR, name)));
+  const folder = join(BACKUP_DIR, folderName);
+  mkdirSync(folder); // not recursive: fails rather than reuse an existing backup folder
+  const zip = join(folder, BACKUP_FILE);
   const partial = `${zip}.partial`;
-  const manifestPath = join(BACKUP_DIR, `${base}.manifest.json`);
+  const manifestPath = join(folder, MANIFEST_FILE);
 
   console.log("Exporting (this can take a while)…\n");
   const result = await exportTo(partial, environment, env);
   if (!result.ok || !existsSync(partial)) {
     rmSync(partial, { force: true }); // only our own unfinished file
+    try {
+      rmdirSync(folder); // and the folder we just made, only if it is empty
+    } catch {}
     fail("The export failed, so no backup was saved. See the Convex output above.");
   }
   renameSync(partial, zip);
@@ -162,12 +167,13 @@ async function main() {
   deployment ??= deploymentFromOutput(result.output);
   const sizeBytes = statSync(zip).size;
   const counts = await countZip(zip);
-  const manifest = buildManifest({ date, environment, deployment, branch, commit, dirty, file: `${base}.zip`, sizeBytes, counts });
+  const manifest = buildManifest({ date, environment, deployment, branch, commit, dirty, folder: folderName, sizeBytes, counts });
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 
   console.log(`\n✔ Backup saved`);
-  console.log(`  File        ${zip}`);
-  console.log(`  Manifest    ${manifestPath}`);
+  console.log(`  Folder      ${folder}`);
+  console.log(`  Backup      ${BACKUP_FILE}`);
+  console.log(`  Manifest    ${MANIFEST_FILE}`);
   console.log(`  Size        ${humanSize(sizeBytes)}`);
   console.log(`  Environment ${environment}${deployment ? ` (${deployment})` : ""}`);
   console.log(`  Git         ${branch ?? "?"} @ ${commit ?? "?"}${dirty ? " (uncommitted changes)" : ""}`);
