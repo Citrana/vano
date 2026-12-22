@@ -57,6 +57,10 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   "report.ready": { icon: ChartColumnIcon, tone: "text-success" },
   "team.memberJoined": { icon: UserPlusIcon, tone: "text-success" },
   "team.accessChanged": { icon: UserRoundCogIcon, tone: "text-muted-foreground" },
+  "assistedShop.offered": { icon: SparklesIcon, tone: "text-primary" },
+  "assistedShop.answered": { icon: CheckCircle2Icon, tone: "text-success" },
+  "support.edited": { icon: UserRoundCogIcon, tone: "text-muted-foreground" },
+  "support.grantEnded": { icon: ClockIcon, tone: "text-muted-foreground" },
 }
 
 export type NotificationRow = FunctionReturnType<typeof api.notifications.inbox.latest>[number]

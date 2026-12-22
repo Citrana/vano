@@ -207,6 +207,52 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   and old activity; `admin/shops.purgeShop` purges members, invites and
   activity with the shop.
 
+## Assisted shops
+
+- An admin with `shops.support` helps a seller in three ways; every rule
+  lives in `convex/lib/assisted.ts` (`supportAllowed`, TTLs, claim path),
+  `convex/lib/assistedShops.ts` (`prepareAssistedShop`), `convex/assistedShops.ts`
+  (owner side), `convex/admin/assistedShops.ts` (admin side) and
+  `convex/assistedJobs.ts` (hourly sweep + `endGrant`).
+- **Create** (`admin/assistedShops.create`, dry run `preview`: same checks,
+  the error shows before anything is written): name, email, WhatsApp, shop
+  fields through the shop form's own rules (`cleanShopInput`). An email with
+  **no account** gets a placeholder `users` row (`unclaimed`, no login, never
+  counted as an account) that owns a shop with `assistedState: "unclaimed"`
+  and a one-time claim link (`shopClaims`, SHA-256 only, 7 days, `renewClaim`
+  / `revokeClaim`, `/claim/<token>`, `claim` is reserved). The seller signs up
+  with the normal flow (the claim token travels as the sign-up `invite`
+  param, `signupAllowed` accepts it while sign-up is closed, one account
+  only) and `claimShop` moves the shop to the signed-in account whose email
+  matches the link, deletes the placeholder and restarts the trial. An email
+  **with an account** gets no link: the shop is a hidden `pendingAcceptance`
+  draft under it (`hiddenUntilAccepted`, unreachable in `public.ts`, stats
+  and codes; the owner has no seller access until they answer), notified and
+  emailed; `acceptOffer` publishes it and restarts the trial, `declineOffer`
+  deletes it (`deleteShopNow`), unanswered offers are deleted after
+  `OFFER_TTL_DAYS`. One shop owned per user, a suspended or unconfirmed
+  account and closed shop creation are refused, with admin-facing codes
+  (`ASSISTED_*`). The creating admin is told the outcome.
+- **Let Vano help me** (Shop settings, owner only): `shops.supportUntil`,
+  7 days, revocable (`enableSupport` / `disableSupport`, logged); expires by a
+  scheduled `assistedJobs.endGrant` (queries never read the clock) with the
+  hourly sweep as the safety net, and the owner is told.
+- **Support mode** is an access level, not a login: `users.supportShopId`
+  (`enterSupport` / `exitSupport`, audit `support.enter/exit`) and
+  `supportAccessFor` (`shopAccess.ts`) give role `support`: every seller
+  permission except the owner-only ones (`SUPPORT_PERMISSIONS`; plan, billing,
+  team) and never a super admin's blanket access inside seller functions.
+  Allowed only while `supportAllowed(shop, now)` (unclaimed / offered, or a
+  live grant) and never on a shop the admin owns or belongs to; checked again
+  on every call, so revoking or expiring cuts it off at once. `ctx.user` stays
+  the admin: no session, password or impersonation. Name, link and WhatsApp
+  changes stay the owner's (`requireNotSupport`).
+- **Everything is visible**: `logShopActivity` marks rows `viaSupport` and the
+  Activity page shows "Vano support", never the admin; the owner gets
+  `support.edited` once a day (`noteSupportEdit`, from `sellerMutation`);
+  support takes no team seat (no `shopMembers` row). The seller shell shows
+  `SupportBanner` while an admin is in support mode.
+
 ## Money
 
 - Prices are **integers in minor units** (×100 for every currency) plus the
@@ -1095,7 +1141,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   forms with several fields show `<RequiredFieldsHint />`.
 - Components are small and grouped by feature in `src/features/<feature>/`
   (`auth`, `shop`, `product`, `public`, `stats`, `i18n`, `marketing/*`,
-  `shop-looks`, `shop-templates`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `admin/*`).
+  `shop-looks`, `shop-templates`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `assisted`, `admin/*`).
   Generic primitives live in `src/components/ui/`.
 - Admin pages live under `src/app/admin/` and wrap their content in
   `<RequirePermission permission="…">`. Sidebar sections are defined only

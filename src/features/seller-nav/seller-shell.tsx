@@ -8,6 +8,7 @@ import { Brand } from "@/components/shell/brand"
 import { SideNav } from "@/components/shell/nav/side-nav"
 import { ProfileMenu } from "@/components/shell/profile-menu"
 import { Button } from "@/components/ui/button"
+import { SupportBanner } from "@/features/assisted/support-banner"
 import { NotificationBell } from "@/features/notifications/notification-bell"
 import { ShopSwitcher } from "@/features/team/shop-switcher"
 import { SellerBottomBar } from "./seller-bottom-bar"
@@ -30,6 +31,7 @@ export function SellerShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex flex-1 flex-col [--bottom-bar:calc(4rem+env(safe-area-inset-bottom))] md:[--bottom-bar:0px]">
+      <SupportBanner />
       <header data-print-hide className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
         <div className="flex h-14 items-center justify-between gap-2 px-4">
           <div className="flex min-w-0 items-center gap-3">

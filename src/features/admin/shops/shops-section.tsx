@@ -18,6 +18,8 @@ import { TableToolbar } from "@/components/data-table/table-toolbar"
 import type { Column } from "@/components/data-table/types"
 import { useTablePages } from "@/components/data-table/use-table-pages"
 import { useTableState, type TableState } from "@/components/data-table/use-table-state"
+import { CreateAssistedShopDialog } from "@/features/assisted/create-assisted-shop-dialog"
+import { useAdminViewer } from "../shell/use-admin-viewer"
 import { ShopDetails } from "./shop-details"
 import { SHOPS_SPEC } from "./table-spec"
 
@@ -39,10 +41,14 @@ export function ShopsSection() {
     [t, ts, tc, tm],
   )
   const table = useTableState(SHOPS_SPEC)
+  const { viewer } = useAdminViewer()
 
   return (
     <div className="flex flex-col gap-4">
-      <PageTitle title={t("title")} />
+      <PageTitle
+        title={t("title")}
+        action={viewer?.permissions.includes("shops.support") ? <CreateAssistedShopDialog /> : undefined}
+      />
       <TableToolbar table={table} filters={filters} search={{ label: t("search"), placeholder: t("searchPlaceholder") }} />
       <TableBoundary>
         <ShopsTable table={table} />

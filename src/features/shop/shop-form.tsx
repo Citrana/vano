@@ -87,6 +87,7 @@ export function ShopForm({
   initialLogoUrl,
   protectedField,
   currencyLocked = false,
+  submitLabel,
   onSubmit,
 }: {
   mode: "create" | "edit"
@@ -97,6 +98,8 @@ export function ShopForm({
   protectedField?: (field: ProtectedField) => ReactNode
   /** Edit mode: the shop has products, so the currency can't change. */
   currencyLocked?: boolean
+  /** Replaces the button's text (an admin creating an assisted shop). */
+  submitLabel?: string
   onSubmit: (values: ShopSubmit) => Promise<void>
 }) {
   const t = useTranslations("ShopForm")
@@ -480,7 +483,9 @@ export function ShopForm({
 
       <div className="sticky bottom-[var(--bottom-bar,0px)] -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={isSubmitting || logoBusy}>
-          {isSubmitting
+          {submitLabel !== undefined && !isSubmitting
+            ? submitLabel
+            : isSubmitting
             ? mode === "create"
               ? tOnb("creating")
               : tCommon("saving")

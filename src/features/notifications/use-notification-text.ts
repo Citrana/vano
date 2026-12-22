@@ -103,6 +103,14 @@ export function useNotificationText(): (data: NotificationData, now: number) => 
         return t("types.team.memberJoined", { member: data.member, shop: data.shopName, role: role(data.role) })
       case "team.accessChanged":
         return t(`types.team.${data.change}`, { shop: data.shopName, role: data.role ? role(data.role) : "" })
+      case "assistedShop.offered":
+        return t("types.assistedShop.offered", { shop: data.shopName })
+      case "assistedShop.answered":
+        return t(`types.assistedShop.${data.outcome}`, { shop: data.shopName })
+      case "support.edited":
+        return t("types.support.edited", { shop: data.shopName })
+      case "support.grantEnded":
+        return t("types.support.grantEnded", { shop: data.shopName })
     }
   }
 }

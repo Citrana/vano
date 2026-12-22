@@ -8,6 +8,7 @@ import { PageTitle } from "@/components/shell/page-title"
 import { LoadingState } from "@/components/states/states"
 import { ChangeRequestHistory } from "@/features/change-requests/change-request-history"
 import { ProtectedField } from "@/features/change-requests/protected-field"
+import { SupportAccessCard } from "@/features/assisted/support-access-card"
 import { ShopForm } from "@/features/shop/shop-form"
 
 export default function SettingsPage() {
@@ -16,6 +17,9 @@ export default function SettingsPage() {
   const shop = useQuery(api.shops.myShop, {})
   const products = useQuery(api.products.listMine, {})
   const update = useMutation(api.shops.update)
+  const viewer = useQuery(api.users.viewer, {})
+  // Vano support sets the name, link and number when it creates the shop, never later.
+  const supporting = viewer?.shop?.role === "support"
   const suspended = shop?.status === "suspended"
 
   if (shop === undefined || products === undefined) return <LoadingState />
@@ -38,7 +42,7 @@ export default function SettingsPage() {
             label={labels[field]}
             current={current[field]}
             country={shop.country}
-            disabled={suspended}
+            disabled={suspended || supporting}
           />
         )}
         initial={{
@@ -77,6 +81,7 @@ export default function SettingsPage() {
           toast.success(tf("saved"))
         }}
       />
+      <SupportAccessCard disabled={suspended} />
       <ChangeRequestHistory />
     </div>
   )
