@@ -40,6 +40,8 @@ crons.interval("clean up auth codes", { hours: 1 }, internal.authCodeJobs.cleanu
 crons.interval("clean up notifications", { hours: 24 }, internal.notificationJobs.cleanup, {});
 
 // Old team invites and activity past its retention are deleted (CLAUDE.md "Team accounts").
+crons.interval("end support grants, expire offered shops", { hours: 1 }, internal.assistedJobs.sweep, {});
+
 crons.interval("clean up team invites and activity", { hours: 24 }, internal.teamJobs.cleanup, {});
 
 export default crons;

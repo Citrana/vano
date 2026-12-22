@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl"
 import { cn } from "cn"
 import type { TeamRole } from "../../../convex/lib/team"
 
-export type ShopRole = TeamRole | "owner"
+export type ShopRole = TeamRole | "owner" | "support"
 
 /** A role's name in the viewer's language (`TeamRoles.<role>.name`). */
 export function useRoleName() {

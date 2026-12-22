@@ -1,3 +1,4 @@
+import { hiddenUntilAccepted } from "./lib/assisted";
 import { v } from "convex/values";
 import { normalizeLegacyColors } from "./lib/colors";
 import { TEMPLATES } from "./lib/templates/registry";
@@ -72,11 +73,13 @@ function summaryOf(description: string | undefined): string | null {
   return line.length > SUMMARY_MAX ? `${line.slice(0, SUMMARY_MAX).trimEnd()}…` : line;
 }
 
+/** The shop of a link; null for an unknown one or one still waiting for its owner's answer (CLAUDE.md "Assisted shops"). */
 async function shopFromSlug(ctx: QueryCtx, slug: string) {
-  return await ctx.db
+  const shop = await ctx.db
     .query("shops")
     .withIndex("by_slug", (q) => q.eq("slug", slug.toLowerCase()))
     .unique();
+  return shop && !hiddenUntilAccepted(shop) ? shop : null;
 }
 
 /**
@@ -247,7 +250,7 @@ export const productPrice = query({
     const product = id ? await ctx.db.get("products", id) : null;
     if (!product || hiddenFromShop(product)) return null;
     const shop = await ctx.db.get("shops", product.shopId);
-    if (!shop || isSuspended(shop)) return null;
+    if (!shop || isSuspended(shop) || hiddenUntilAccepted(shop)) return null;
     return {
       price: product.price,
       soldOut: product.soldOut,

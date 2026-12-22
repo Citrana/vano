@@ -62,9 +62,22 @@ export const OWNER_ONLY: readonly Permission[] = SELLER_PERMISSIONS.filter(
   (p) => !TEAM_ROLE_IDS.some((role) => TEAM_ROLES[role].includes(p)),
 );
 
+/**
+ * Vano support (CLAUDE.md "Assisted shops"): an admin helping a shop. Every
+ * seller permission except the owner-only ones (plan, billing, team).
+ */
+export const SUPPORT_PERMISSIONS: readonly Permission[] = SELLER_PERMISSIONS.filter(
+  (p) => !OWNER_ONLY.includes(p),
+);
+
+/** What someone is in a shop: its owner, a team role, or Vano support. */
+export type ShopRole = TeamRole | "owner" | "support";
+
 /** The seller permissions of someone in a shop: the owner gets them all. */
-export function shopRolePermissions(role: TeamRole | "owner"): readonly Permission[] {
-  return role === "owner" ? SELLER_PERMISSIONS : TEAM_ROLES[role];
+export function shopRolePermissions(role: ShopRole): readonly Permission[] {
+  if (role === "owner") return SELLER_PERMISSIONS;
+  if (role === "support") return SUPPORT_PERMISSIONS;
+  return TEAM_ROLES[role];
 }
 
 /** How long an invite link works. */
@@ -154,6 +167,10 @@ export const ACTIVITY_KINDS = [
   "team.reactivated",
   "team.removed",
   "team.left",
+  "support.enabled",
+  "support.disabled",
+  "shop.claimed",
+  "shop.offerAccepted",
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 
@@ -197,6 +214,10 @@ export const activityKindValidator = v.union(
   v.literal("team.reactivated"),
   v.literal("team.removed"),
   v.literal("team.left"),
+  v.literal("support.enabled"),
+  v.literal("support.disabled"),
+  v.literal("shop.claimed"),
+  v.literal("shop.offerAccepted"),
 );
 
 /** Short extra values an activity line needs (never personal data beyond the team). */

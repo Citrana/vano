@@ -79,7 +79,7 @@ function ActivityLine({ row }: { row: Row }) {
   const t = useTranslations("Activity")
   const format = useFormatter()
   const roleName = useRoleName()
-  const who = row.actor.isYou ? t("you") : row.actor.label
+  const who = row.actor.viaSupport ? t("support") : row.actor.isYou ? t("you") : row.actor.label
   const values = {
     target: row.targetLabel || t("someone"),
     role: row.details?.role ? roleName(row.details.role) : "",
@@ -92,7 +92,7 @@ function ActivityLine({ row }: { row: Row }) {
         aria-hidden
         className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-muted font-heading text-xs font-bold"
       >
-        {(row.actor.label.trim().charAt(0) || "?").toUpperCase()}
+        {row.actor.viaSupport ? "V" : (row.actor.label.trim().charAt(0) || "?").toUpperCase()}
       </span>
       <p className="min-w-0 flex-1 text-sm">
         <span className="font-semibold">{who}</span>

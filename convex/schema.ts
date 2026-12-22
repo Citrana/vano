@@ -10,6 +10,7 @@ import {
   changeStatusValidator,
   protectedFieldValidator,
 } from "./lib/changeRequests";
+import { assistedStateValidator, claimStatusValidator } from "./lib/assisted";
 import { notificationKindValidator } from "./notifications/kinds";
 import { notificationCategoryValidator, notificationDataValidator } from "./notifications/types";
 import { currencyValidator } from "./lib/money";
@@ -103,6 +104,14 @@ export default defineSchema({
      * not open its own, until sign-up opens (`canOpenShop`).
      */
     signedUpWithInvite: v.optional(v.id("shopInvites")),
+    /**
+     * A placeholder created by an admin for a seller who has no account yet
+     * (CLAUDE.md "Assisted shops"): no login, owns the shop until the claim
+     * link is used, then deleted. Never an "existing account".
+     */
+    unclaimed: v.optional(v.boolean()),
+    /** The shop an admin with `shops.support` is helping now (support mode). */
+    supportShopId: v.optional(v.id("shops")),
   })
     .index("email", ["email"])
     .index("phone", ["phone"])
@@ -175,8 +184,18 @@ export default defineSchema({
     ),
     /** Optional until `migrations:rbacV1`; missing = active. */
     status: v.optional(shopStatusValidator),
+    /** Created by an admin and not the owner's yet (lib/assisted.ts). Missing = an ordinary shop. */
+    assistedState: v.optional(assistedStateValidator),
+    /** The admin who created it (told what the owner answered). */
+    assistedBy: v.optional(v.id("users")),
+    /** `pendingAcceptance` only: the owner's answer is due by then (the offer is deleted after). */
+    offerExpiresAt: v.optional(v.number()),
+    /** "Let Vano help me": support may edit until then (lib/assisted.ts). */
+    supportUntil: v.optional(v.number()),
   })
     .index("by_ownerId", ["ownerId"])
+    .index("by_assistedState", ["assistedState"])
+    .index("by_supportUntil", ["supportUntil"])
     .index("by_slug", ["slug"])
     .index("by_status_and_currency", ["status", "currency"])
     .index("by_currency", ["currency"])
@@ -410,6 +429,30 @@ export default defineSchema({
     .index("by_status_and_endedAt", ["status", "endedAt"]),
 
   /**
+   * One-time claim links of unclaimed shops (CLAUDE.md "Assisted shops").
+   * Only the SHA-256 of the token is stored; the link is shown to the admin
+   * once and emailed to `email`.
+   */
+  shopClaims: defineTable({
+    shopId: v.id("shops"),
+    /** The placeholder account that owns the shop until the claim. */
+    placeholderId: v.id("users"),
+    email: v.string(),
+    tokenHash: v.string(),
+    language: languageValidator,
+    createdBy: v.id("users"),
+    expiresAt: v.number(),
+    status: claimStatusValidator,
+    claimedBy: v.optional(v.id("users")),
+    claimedAt: v.optional(v.number()),
+    endedAt: v.optional(v.number()),
+  })
+    .index("by_tokenHash", ["tokenHash"])
+    .index("by_shopId_and_status", ["shopId", "status"])
+    .index("by_claimedBy", ["claimedBy"])
+    .index("by_status_and_endedAt", ["status", "endedAt"]),
+
+  /**
    * Who did what in a shop (products, offers, recorded sales, settings,
    * team), written only by `logShopActivity` (lib/shopActivity.ts).
    */
@@ -420,6 +463,8 @@ export default defineSchema({
     targetId: v.optional(v.string()),
     targetLabel: v.string(),
     details: v.optional(activityDetailsValidator),
+    /** Done by Vano support (shown as "Vano support", never as the admin). */
+    viaSupport: v.optional(v.boolean()),
     at: v.number(),
   })
     .index("by_shopId_and_at", ["shopId", "at"])

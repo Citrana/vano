@@ -40,6 +40,8 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
    * a burst of 5, then 3 an hour (each may send an email). On top of the
    * seats: pending invites never exceed the plan's free member slots.
    */
+  /** Assisted shops an admin creates or re-sends a claim link for (CLAUDE.md "Assisted shops"), per admin: a burst of 5, then 10 an hour. */
+  assistedShop: { kind: "token bucket", rate: 10, period: HOUR, capacity: 5 },
   teamInvite: { kind: "token bucket", rate: 3, period: HOUR, capacity: 5 },
   resetCodeCheck: { kind: "token bucket", rate: AUTH_MAX_FAILED_PER_HOUR, period: HOUR, capacity: AUTH_MAX_FAILED_PER_HOUR },
   /**

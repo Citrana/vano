@@ -44,6 +44,7 @@ export type SignupRefusal =
 export type SignupPermission =
   | { allowed: true; via: "open" }
   | { allowed: true; via: "invite"; invite: Doc<"shopInvites"> }
+  | { allowed: true; via: "claim"; claim: Doc<"shopClaims"> }
   | { allowed: true; via: "bypass"; bypass: Doc<"signupBypasses"> }
   | { allowed: false; refusal: SignupRefusal };
 
@@ -67,6 +68,7 @@ export async function signupAllowed(
   if ((await readSettings(ctx)).signupEnabled) return { allowed: true, via: "open" };
   const invite = token === undefined ? null : await inviteForSignup(ctx, token, email, now);
   if (invite && "invite" in invite) return { allowed: true, via: "invite", invite: invite.invite };
+  if (invite && "claim" in invite) return { allowed: true, via: "claim", claim: invite.claim };
   const bypass = email
     ? await ctx.db
         .query("signupBypasses")
@@ -83,14 +85,14 @@ async function inviteForSignup(
   token: string,
   email: string | undefined,
   now: number,
-): Promise<{ invite: Doc<"shopInvites"> } | { refusal: SignupRefusal }> {
+): Promise<{ invite: Doc<"shopInvites"> } | { claim: Doc<"shopClaims"> } | { refusal: SignupRefusal }> {
   if (!isInviteToken(token)) return { refusal: "INVITE_INVALID" };
   const tokenHash = await sha256Hex(token);
   const invite = await ctx.db
     .query("shopInvites")
     .withIndex("by_tokenHash", (q) => q.eq("tokenHash", tokenHash))
     .unique();
-  if (invite === null) return { refusal: "INVITE_INVALID" };
+  if (invite === null) return await claimForSignup(ctx, tokenHash, email, now);
   const state = inviteStateAt(invite, now);
   if (state === "used") return { refusal: "INVITE_USED" };
   if (state === "revoked") return { refusal: "INVITE_REVOKED" };
@@ -100,6 +102,34 @@ async function inviteForSignup(
     if (!claimer || claimer.email !== email) return { refusal: "INVITE_CLAIMED" };
   }
   return { invite };
+}
+
+/**
+ * A claim link (CLAUDE.md "Assisted shops") lets one account in while
+ * sign-up is closed, like an invite: only for a pending, unexpired link of
+ * a still-unclaimed shop, and once an account used it, only that account.
+ * The address is checked by `assistedShops.claimShop`, never here (this
+ * answer must not depend on the email).
+ */
+async function claimForSignup(
+  ctx: QueryCtx,
+  tokenHash: string,
+  email: string | undefined,
+  now: number,
+): Promise<{ claim: Doc<"shopClaims"> } | { refusal: SignupRefusal }> {
+  const claim = await ctx.db
+    .query("shopClaims")
+    .withIndex("by_tokenHash", (q) => q.eq("tokenHash", tokenHash))
+    .unique();
+  if (claim === null) return { refusal: "INVITE_INVALID" };
+  if (claim.status === "used") return { refusal: "INVITE_USED" };
+  if (claim.status === "revoked") return { refusal: "INVITE_REVOKED" };
+  if (claim.expiresAt <= now) return { refusal: "INVITE_EXPIRED" };
+  if (claim.claimedBy !== undefined) {
+    const claimer = await ctx.db.get("users", claim.claimedBy);
+    if (!claimer || claimer.email !== email) return { refusal: "INVITE_CLAIMED" };
+  }
+  return { claim };
 }
 
 /**
@@ -115,6 +145,9 @@ async function assertSignupAllowed(ctx: MutationCtx, user: Doc<"users">): Promis
   const result = await signupAllowed(ctx, user.email, user.pendingInvite, Date.now());
   if (!result.allowed) fail(result.refusal);
   if (result.via === "bypass") await ctx.db.delete("signupBypasses", result.bypass._id);
+  if (result.via === "claim" && result.claim.claimedBy === undefined) {
+    await ctx.db.patch("shopClaims", result.claim._id, { claimedBy: user._id, claimedAt: Date.now() });
+  }
   if (result.via === "invite" && result.invite.claimedBy === undefined) {
     await ctx.db.patch("shopInvites", result.invite._id, { claimedBy: user._id, claimedAt: Date.now() });
     await ctx.db.patch("users", user._id, { signedUpWithInvite: result.invite._id });

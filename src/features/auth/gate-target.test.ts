@@ -39,6 +39,15 @@ describe("sellerGateTarget", () => {
     expect(target("shop", viewer({ hasShop: false }))).toBe("/onboarding")
   })
 
+  test("a shop Vano set up waits for the answer (CLAUDE.md \"Assisted shops\")", () => {
+    const waiting = viewer({ hasShop: false, ownsShop: true, pendingOffer: true })
+    expect(target("offer", waiting)).toBe("show")
+    expect(target("shop", waiting)).toBe("/onboarding/offer")
+    expect(target("noShop", waiting)).toBe("/onboarding/offer")
+    expect(target("offer", viewer())).toBe("/dashboard")
+    expect(target("offer", viewer({ hasShop: false }))).toBe("/onboarding")
+  })
+
   test("after login, admins go to /admin", () => {
     expect(target("guest", viewer({ isAdmin: true }))).toBe("/admin")
     expect(target("guest", viewer({ isAdmin: true, status: "suspended" }))).toBe("/admin")

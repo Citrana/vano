@@ -122,6 +122,11 @@ export const auditActionValidator = v.union(
   v.literal("discountCode.adminPaused"),
   v.literal("discountCode.adminDeleted"),
   v.literal("salesRecord.customersViewed"),
+  v.literal("support.enter"),
+  v.literal("support.exit"),
+  v.literal("assistedShop.create"),
+  v.literal("assistedShop.claimRenewed"),
+  v.literal("assistedShop.claimRevoked"),
 );
 export type AuditAction = Infer<typeof auditActionValidator>;
 

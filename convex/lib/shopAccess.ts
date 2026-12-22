@@ -8,8 +8,10 @@ import {
   MAX_MEMBERSHIPS_READ,
   shopRolePermissions,
   type MemberState,
-  type TeamRole,
+  type ShopRole,
 } from "./team";
+import { supportAllowed } from "./assisted";
+import { hasPermission } from "./access";
 
 /**
  * Which shop a seller screen is about, and what the caller may do there
@@ -26,7 +28,7 @@ export type ShopAccess = {
   isOwner: boolean;
   /** Null for the owner. */
   member: Doc<"shopMembers"> | null;
-  role: TeamRole | "owner";
+  role: ShopRole;
   /** The effective permissions in this shop (admin ones included). */
   permissions: ReadonlySet<Permission>;
 };
@@ -89,7 +91,7 @@ export async function memberState(
 }
 
 /** Global admin permissions + global seller permissions ∩ the shop role. */
-export function effectivePermissions(global: ReadonlySet<Permission>, role: TeamRole | "owner"): Set<Permission> {
+export function effectivePermissions(global: ReadonlySet<Permission>, role: ShopRole): Set<Permission> {
   const allowed = new Set(shopRolePermissions(role));
   return new Set([...global].filter((p) => !isSellerArea(areaOf(p)) || allowed.has(p)));
 }
@@ -101,6 +103,8 @@ export async function shopAccessFor(
   shop: Doc<"shops">,
   now?: number,
 ): Promise<ShopAccess | null> {
+  // An offered shop isn't the owner's until they accept it (CLAUDE.md "Assisted shops").
+  if (shop.assistedState === "pendingAcceptance" && shop.ownerId === access.user._id) return null;
   if (shop.ownerId === access.user._id) {
     return { shop, isOwner: true, member: null, role: "owner", permissions: effectivePermissions(access.permissions, "owner") };
   }
@@ -124,12 +128,29 @@ export async function membershipsOf(ctx: QueryCtx, userId: Id<"users">): Promise
   return rows.sort((a, b) => a.joinedAt - b.joinedAt);
 }
 
+/**
+ * Vano support (CLAUDE.md "Assisted shops"): an admin with `shops.support`
+ * who entered a shop (`users.supportShopId`) while `supportAllowed` says the
+ * shop lets support in. The caller is never the owner or a member (that's
+ * their own access). Null otherwise: the caller falls back to their own shops.
+ */
+export async function supportAccessFor(ctx: QueryCtx, access: Access, now?: number): Promise<ShopAccess | null> {
+  const shopId = access.user.supportShopId;
+  if (!shopId || !hasPermission(access, "shops.support")) return null;
+  const shop = await ctx.db.get("shops", shopId);
+  if (!shop || !supportAllowed(shop, now)) return null;
+  if (await belongsToShop(ctx, access.user._id, shop)) return null;
+  return { shop, isOwner: false, member: null, role: "support", permissions: effectivePermissions(access.permissions, "support") };
+}
+
 /** The caller's current shop and what they may do there; null when they have none. */
 export async function currentShopAccess(
   ctx: QueryCtx,
   access: Access,
   now?: number,
 ): Promise<ShopAccess | null> {
+  const support = await supportAccessFor(ctx, access, now);
+  if (support) return support;
   const picked = access.user.activeShopId ? await ctx.db.get("shops", access.user.activeShopId) : null;
   if (picked) {
     const result = await shopAccessFor(ctx, access, picked, now);
@@ -149,7 +170,7 @@ export async function currentShopAccess(
 
 export type MyShop = {
   shop: Doc<"shops">;
-  role: TeamRole | "owner";
+  role: Exclude<ShopRole, "support">;
   state: MemberState;
 };
 

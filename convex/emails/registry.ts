@@ -8,7 +8,7 @@ import { resendProvider } from "./resend";
  *
  *   RESEND_API_KEY   Resend API key ("re_…"). Unset = log mode: emails
  *                    are written to the Convex logs, never sent.
- *   EMAIL_FROM       Sender, e.g. "Vano <hello@vano.app>" (a domain
+ *   EMAIL_FROM       Sender, e.g. "Vano <hello@shopvano.com>" (a domain
  *                    verified in Resend). Required with the key.
  *   EMAIL_REPLY_TO   Optional reply-to address.
  *
