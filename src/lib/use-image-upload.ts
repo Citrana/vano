@@ -10,10 +10,12 @@ import { compressImage } from "./compress-image"
  * Compress → get an upload URL → POST the file → storage id. The server
  * checks and claims the file when the shop / product is saved.
  */
-export function useImageUpload(options?: { maxDimension?: number; keepTransparency?: boolean }) {
+export function useImageUpload(options?: { maxDimension?: number; keepTransparency?: boolean; source?: "shop" | "campaign" }) {
   const maxDimension = options?.maxDimension
   const keepTransparency = options?.keepTransparency ?? false
-  const generateUploadUrl = useMutation(api.files.generateUploadUrl)
+  const generateShopUploadUrl = useMutation(api.files.generateUploadUrl)
+  const generateCampaignUploadUrl = useMutation(api.admin.campaigns.generateUploadUrl)
+  const generateUploadUrl = options?.source === "campaign" ? generateCampaignUploadUrl : generateShopUploadUrl
   return useCallback(
     async (file: File, onStage?: (stage: "compressing" | "uploading") => void): Promise<Id<"_storage">> => {
       if (!file.type.startsWith("image/")) throw new Error("NOT_AN_IMAGE")
