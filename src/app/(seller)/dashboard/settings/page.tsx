@@ -18,7 +18,7 @@ export default function SettingsPage() {
   const products = useQuery(api.products.listMine, {})
   const update = useMutation(api.shops.update)
   const viewer = useQuery(api.users.viewer, {})
-  // Vano support sets the name, link and number when it creates the shop, never later.
+  // Shopvano support sets the name, link and number when it creates the shop, never later.
   const supporting = viewer?.shop?.role === "support"
   const suspended = shop?.status === "suspended"
 

@@ -16,7 +16,7 @@ export function nextParam(value: string | string[] | undefined): string | undefi
 
 /**
  * The token in a `next` path: a team invite (`/join/<token>`) or the claim
- * link of a shop Vano set up (`/claim/<token>`, CLAUDE.md "Assisted
+ * link of a shop Shopvano set up (`/claim/<token>`, CLAUDE.md "Assisted
  * shops"). Sent with a sign-up so it works while sign-up is closed.
  */
 export function inviteFromNext(next: string | undefined): string | undefined {

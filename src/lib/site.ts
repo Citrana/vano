@@ -11,7 +11,7 @@ export function shopUrl(slug: string): string {
 }
 
 /**
- * The shop link as shown on screen: `vano.app/shop-name` on a real domain,
+ * The shop link as shown on screen: `shopvano.com/shop-name` on a real domain,
  * the full local address in development. Copy and share use `shopUrl`.
  */
 export function displayShopUrl(slug: string, origin: string = siteUrl()): string {

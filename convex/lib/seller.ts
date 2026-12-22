@@ -51,7 +51,7 @@ export const sellerMutation = customMutation(
     const now = Date.now();
     const result = await sellerAccess(ctx, extra, now);
     if (result.shopAccess?.shop.status === "suspended") fail("SHOP_SUSPENDED");
-    // Vano support edits are reported to the owner (CLAUDE.md "Assisted shops").
+    // Shopvano support edits are reported to the owner (CLAUDE.md "Assisted shops").
     if (result.shopAccess?.role === "support") await noteSupportEdit(ctx, result.shopAccess.shop, now);
     return result;
   }),
@@ -63,7 +63,7 @@ export type SellerMutationCtx = WithAccess<MutationCtx>;
 
 /**
  * Protected shop changes (name, link, WhatsApp number) are the owner's to
- * ask for: Vano support sets them when it creates the shop, never later
+ * ask for: Shopvano support sets them when it creates the shop, never later
  * (CLAUDE.md "Assisted shops").
  */
 export function requireNotSupport(ctx: SellerQueryCtx): void {

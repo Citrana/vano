@@ -16,7 +16,7 @@ import {
   type T,
 } from "./lib/test.utils";
 
-/** CLAUDE.md "Shop templates": switching a live shop's template is reviewed by a Vano admin. */
+/** CLAUDE.md "Shop templates": switching a live shop's template is reviewed by a Shopvano admin. */
 
 const DAY = 86_400_000;
 const page = { numItems: 20, cursor: null };

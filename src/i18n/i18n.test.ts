@@ -118,3 +118,14 @@ describe("colour names", () => {
     expect(colorLabel("navy", en.Colors)).toBe("Navy");
   });
 });
+
+describe("brand placeholders", () => {
+  test("loadMessages fills {brand} and {domain} in every language", async () => {
+    const { loadMessages } = await import("./messages");
+    for (const locale of ["en", "fr"] as const) {
+      const json = JSON.stringify(await loadMessages(locale));
+      expect(json).not.toMatch(/\{(brand|domain)\}/);
+      expect(json).toContain("Shopvano");
+    }
+  });
+});

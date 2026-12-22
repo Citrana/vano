@@ -151,7 +151,7 @@ export const status = adminQuery({
     v.null(),
     v.object({
       assistedState: v.union(v.literal("unclaimed"), v.literal("pendingAcceptance"), v.null()),
-      /** "Let Vano help me" runs until (ms), or null. */
+      /** "Let Shopvano help me" runs until (ms), or null. */
       supportUntil: v.union(v.number(), v.null()),
       offerExpiresAt: v.union(v.number(), v.null()),
       /** Support may edit the shop right now (queries read no clock: the stored grant counts). */

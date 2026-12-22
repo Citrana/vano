@@ -3,6 +3,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { renameOldBrand } from "./lib/brand";
 import { COLOR_KEYS, normalizeLegacyColor, type ColorKey } from "./lib/colors";
 import { backfill, readPlatformTotals } from "./lib/platformStats";
 import { ensureBuiltInRoles } from "./lib/roles";
@@ -10,7 +11,7 @@ import { presetLook } from "./lib/looks/presets";
 import type { PresetId } from "./lib/looks/validators";
 import { loggedValue } from "./lib/shopChanges";
 import { notify } from "./lib/notify";
-import { readPlanConfig, seedPlanConfig } from "./lib/planConfig";
+import { readPlanConfig, seedPlanConfig, writePlanConfig } from "./lib/planConfig";
 import { gainedFeatures } from "./lib/planFeatures";
 import { startTrial, subscriptionDoc } from "./lib/subscriptions";
 
@@ -49,6 +50,11 @@ import { startTrial, subscriptionDoc } from "./lib/subscriptions";
  *
  *   npx convex run migrations:plansV1
  *   npx convex run migrations:plansV1Status
+ *
+ *   npx convex run migrations:brandRenameV1
+ *   npx convex run migrations:brandRenameV1Status
+ *
+ * brandRenameV1: renames the old product name in the stored plan texts.
  *
  *   npx convex run migrations:trialProOnlyV1
  *   npx convex run migrations:trialProOnlyV1Status
@@ -416,6 +422,43 @@ export const plansV1Status = internalQuery({
   }),
   handler: async (ctx) => {
     const run = await findRun(ctx, PLANS_V1);
+    return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
+  },
+});
+
+// ---------------------------------------------------------------------------
+// brandRenameV1: the product was renamed; the plan config keeps its own
+// copy of the pricing-page texts ("Your Shopvano link"), so they are renamed once.
+
+const BRAND_RENAME_V1 = "brandRenameV1";
+
+export const brandRenameV1 = internalMutation({
+  args: {},
+  returns: v.union(v.literal("renamed"), v.literal("nothing_to_rename"), v.literal("already_done")),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, BRAND_RENAME_V1);
+    if (run?.status === "done") return "already_done" as const;
+    const config = await readPlanConfig(ctx);
+    const next = renameOldBrand({ plans: config.plans, features: config.features });
+    const changed = JSON.stringify(next) !== JSON.stringify({ plans: config.plans, features: config.features });
+    // Only an existing document is rewritten; without one the seed already has the new name.
+    const stored = await ctx.db.query("planConfig").first();
+    if (changed && stored) await writePlanConfig(ctx, next, config.version, null);
+    const now = Date.now();
+    if (run) await ctx.db.patch("migrations", run._id, { status: "done", doneAt: now });
+    else await ctx.db.insert("migrations", { name: BRAND_RENAME_V1, status: "done", startedAt: now, doneAt: now });
+    return changed && stored ? ("renamed" as const) : ("nothing_to_rename" as const);
+  },
+});
+
+export const brandRenameV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    status: v.union(v.literal("not_started"), v.literal("running"), v.literal("done")),
+    doneAt: v.union(v.number(), v.null()),
+  }),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, BRAND_RENAME_V1);
     return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
   },
 });

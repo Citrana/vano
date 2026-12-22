@@ -12,7 +12,7 @@
  *   "memberPaused" when they belong to shops that are paused or suspended
  *   for them (CLAUDE.md "Team accounts"), else /onboarding.
  *
- * - `need="offer"`: the review screen of a shop Vano set up for them: only
+ * - `need="offer"`: the review screen of a shop Shopvano set up for them: only
  *   while one waits (else the dashboard / onboarding). While one waits,
  *   onboarding and the dashboard send them there.
  *
@@ -29,7 +29,7 @@ export type GateViewer = {
   status: "active" | "suspended"
   isAdmin: boolean
   permissions: readonly string[]
-  /** A shop Vano set up under this account waits for their answer (CLAUDE.md "Assisted shops"). */
+  /** A shop Shopvano set up under this account waits for their answer (CLAUDE.md "Assisted shops"). */
   pendingOffer?: boolean
   /** Shops they own or belong to (only the roles matter here). */
   shops?: readonly { role: string }[]

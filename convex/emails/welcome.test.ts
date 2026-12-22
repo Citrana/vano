@@ -31,7 +31,7 @@ afterEach(() => {
 describe("welcomeEmail template", () => {
   test("EN: subject, trial, 3 steps, dashboard button, tip and help", () => {
     const { subject, html, text } = welcomeEmail("en", { ...URLS, trial: { months: 2, planName: "Pro" } });
-    expect(subject).toBe("Welcome to Vano, your shop is ready to set up");
+    expect(subject).toBe("Welcome to Shopvano, your shop is ready to set up");
     expect(text).toContain("Your first 2 months on Pro are free, and no payment method is needed.");
     expect(text).toContain("1. Set up your shop");
     expect(text).toContain("2. Add your first products");
@@ -48,7 +48,7 @@ describe("welcomeEmail template", () => {
 
   test("FR, one-month wording, and no trial line without a trial", () => {
     const fr = welcomeEmail("fr", { ...URLS, trial: { months: 1, planName: "Pro" } });
-    expect(fr.subject).toBe("Bienvenue sur Vano, votre boutique est prête à être configurée");
+    expect(fr.subject).toBe("Bienvenue sur Shopvano, votre boutique est prête à être configurée");
     expect(fr.text).toContain("Votre premier mois sur Pro est gratuit");
     expect(fr.text).toContain("Aller à mon tableau de bord");
     expect(fr.html).toContain('lang="fr"');
@@ -68,7 +68,7 @@ describe("shops.create sends the welcome email", () => {
     const emails = await queued(t);
     expect(emails).toHaveLength(1);
     expect(emails[0].to).toBe("amani@example.com");
-    expect(emails[0].subject).toBe("Bienvenue sur Vano, votre boutique est prête à être configurée");
+    expect(emails[0].subject).toBe("Bienvenue sur Shopvano, votre boutique est prête à être configurée");
     expect(emails[0].text).toContain("Vos 2 premiers mois sur Pro sont gratuits");
     expect(emails[0].text).toContain("http://localhost:3000/dashboard");
     expect(await sentAt(t, userId)).toEqual(expect.any(Number));
@@ -92,7 +92,7 @@ describe("shops.create sends the welcome email", () => {
     const userId = await insertUser(t);
     await as(t, userId).mutation(api.shops.create, { ...shopArgs({ language: "en" }), startPlan: "business" });
     const [email] = await queued(t);
-    expect(email.subject).toBe("Welcome to Vano, your shop is ready to set up");
+    expect(email.subject).toBe("Welcome to Shopvano, your shop is ready to set up");
     expect(email.text).not.toMatch(/months on|payment method/);
   });
 

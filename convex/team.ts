@@ -143,7 +143,7 @@ export const overview = sellerQuery({
 
 /**
  * Creates a one-time invite link. The token is returned once (only its
- * hash is stored); with an email, Vano also sends it there. Limited by the
+ * hash is stored); with an email, Shopvano also sends it there. Limited by the
  * free seats (pending invites count) and `teamInvite` (a burst of 5, then
  * 3 an hour per shop).
  */

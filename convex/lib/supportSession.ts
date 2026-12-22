@@ -5,7 +5,7 @@ import { notify } from "./notify";
 import { belongsToShop } from "./shopAccess";
 
 /**
- * True when `actor` is helping `shopId` as Vano support: they entered it
+ * True when `actor` is helping `shopId` as Shopvano support: they entered it
  * and are not its owner or a member (then they act as themselves).
  */
 export async function isSupportSession(

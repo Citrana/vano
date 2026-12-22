@@ -34,10 +34,10 @@ by replacing its file instead.
 - Original artwork only: no characters, logos, brand marks, or imitations
   of a specific artist's work. Generic motifs (hearts, stars, flowers,
   geometric shapes) are fine.
-- Add every file that isn't Vano's own work to the credits below.
+- Add every file that isn't Shopvano's own work to the credits below.
 
 ## Credits
 
 | Files | Source | License |
 |---|---|---|
-| All 22 files in this folder | Vano design team, drawn from simple geometric shapes | Own work |
+| All 22 files in this folder | Shopvano design team, drawn from simple geometric shapes | Own work |

@@ -60,7 +60,7 @@ export function heroItems<S, B extends HeroBanner>(look: { banner: B; coveredBan
   return items
 }
 
-/** Google Maps on the shop's place (Vano stores a city and country, no street address). */
+/** Google Maps on the shop's place (Shopvano stores a city and country, no street address). */
 export function mapLink(city: string, country: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${city}, ${country}`)}`
 }

@@ -129,7 +129,7 @@ export async function membershipsOf(ctx: QueryCtx, userId: Id<"users">): Promise
 }
 
 /**
- * Vano support (CLAUDE.md "Assisted shops"): an admin with `shops.support`
+ * Shopvano support (CLAUDE.md "Assisted shops"): an admin with `shops.support`
  * who entered a shop (`users.supportShopId`) while `supportAllowed` says the
  * shop lets support in. The caller is never the owner or a member (that's
  * their own access). Null otherwise: the caller falls back to their own shops.

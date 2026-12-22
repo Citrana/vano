@@ -1,6 +1,5 @@
 {
   "Common": {
-    "brand": "Vano",
     "close": "Fermer",
     "cancel": "Annuler",
     "save": "Enregistrer",
@@ -68,7 +67,7 @@
     "IMAGE_INVALID": "Une des photos n'a pas pu être utilisée. Envoyez-la à nouveau.",
     "TOO_MANY_PRODUCTS": "Vous avez atteint le nombre maximum de produits.",
     "FORBIDDEN": "Vous n'avez pas l'autorisation de faire cela.",
-    "ACCOUNT_SUSPENDED": "Votre compte est suspendu. Contactez le support Vano.",
+    "ACCOUNT_SUSPENDED": "Votre compte est suspendu. Contactez le support {brand}.",
     "SHOP_SUSPENDED": "Votre boutique est suspendue et ne peut pas être modifiée pour le moment.",
     "SIGNUP_DISABLED": "Les inscriptions sont fermées pour le moment.",
     "LAST_SUPER_ADMIN": "C'est le dernier super admin. Ajoutez-en un autre d'abord.",
@@ -168,16 +167,16 @@
     "TEMPLATE_REQUEST_SAME": "Votre boutique utilise déjà ce modèle.",
     "TEMPLATE_REVIEW_NOT_NEEDED": "Ce changement n’a pas besoin d’examen : publiez-le depuis l’éditeur.",
     "TEMPLATE_REVERT_UNAVAILABLE": "Vous ne pouvez plus revenir au modèle précédent de cette façon.",
-    "SUPPORT_NOT_ALLOWED": "Cette boutique n'est pas ouverte au support Vano pour le moment.",
+    "SUPPORT_NOT_ALLOWED": "Cette boutique n'est pas ouverte au support {brand} pour le moment.",
     "ASSISTED_OWNER_HAS_SHOP": "Cette personne a déjà une boutique (ou une boutique attend déjà cette adresse).",
     "ASSISTED_OWNER_SUSPENDED": "Le compte de cette personne est suspendu.",
     "ASSISTED_OWNER_UNVERIFIED": "Le compte de cette adresse n'a jamais été confirmé : on ne peut pas lui proposer de boutique.",
     "ASSISTED_CREATION_CLOSED": "Ce compte ne peut pas ouvrir de boutique tant que les inscriptions sont fermées.",
     "ASSISTED_RATE_LIMITED": "Trop de boutiques assistées en peu de temps. Réessayez plus tard.",
     "CLAIM_INVALID": "Ce lien n'est pas valide.",
-    "CLAIM_EXPIRED": "Ce lien a expiré. Demandez-en un nouveau à Vano.",
+    "CLAIM_EXPIRED": "Ce lien a expiré. Demandez-en un nouveau à {brand}.",
     "CLAIM_USED": "Ce lien a déjà été utilisé.",
-    "CLAIM_REVOKED": "Ce lien a été annulé. Demandez-en un nouveau à Vano.",
+    "CLAIM_REVOKED": "Ce lien a été annulé. Demandez-en un nouveau à {brand}.",
     "CLAIM_EMAIL_MISMATCH": "Connectez-vous avec l'adresse e-mail à laquelle ce lien a été envoyé."
   },
   "Validation": {
@@ -247,8 +246,8 @@
     "fr": "Français"
   },
   "Auth": {
-    "loginTitle": "Se connecter à Vano",
-    "signupTitle": "Créer votre compte Vano",
+    "loginTitle": "Se connecter à {brand}",
+    "signupTitle": "Créer votre compte {brand}",
     "signupSubtitle": "Gratuit. Votre boutique est prête en quelques minutes.",
     "email": "E-mail",
     "password": "Mot de passe",
@@ -261,7 +260,7 @@
     "goLogin": "Se connecter",
     "invalidCredentials": "E-mail ou mot de passe incorrect.",
     "noAccessTitle": "Aucun accès",
-    "noAccessBody": "Votre compte ne donne accès ni à une boutique ni à l'administration. Contactez le support Vano.",
+    "noAccessBody": "Votre compte ne donne accès ni à une boutique ni à l'administration. Contactez le support {brand}.",
     "signupClosedTitle": "Les inscriptions sont fermées",
     "signupClosedBody": "Il n'est pas possible de créer de nouvelles boutiques pour le moment. Revenez plus tard.",
     "goToLogin": "J'ai déjà un compte",
@@ -335,7 +334,7 @@
     "created": "Votre boutique est prête !",
     "closedTitle": "L'ouverture de nouvelles boutiques est fermée pour le moment",
     "closedBody": "Votre compte a été créé avec une invitation d'équipe : pour l'instant, il peut seulement rejoindre la boutique qui vous a invité. Ouvrez votre lien d'invitation pour la rejoindre.",
-    "closedAction": "Aller sur Vano"
+    "closedAction": "Aller sur {brand}"
   },
   "ShopForm": {
     "sectionShop": "Votre boutique",
@@ -465,7 +464,7 @@
     "copied": "Lien copié",
     "whatsapp": "Partager sur WhatsApp",
     "open": "Ouvrir",
-    "message": "Découvrez ma boutique {shop} sur Vano : {url}"
+    "message": "Découvrez ma boutique {shop} sur {brand} : {url}"
   },
   "Stats": {
     "title": "Statistiques",
@@ -516,7 +515,7 @@
     "notFoundTitle": "Produit introuvable",
     "notFoundBody": "Il a peut-être été supprimé.",
     "backToDashboard": "Retour au tableau de bord",
-    "hiddenNotice": "Un admin a masqué ce produit : les clients ne peuvent pas le voir. Contactez le support Vano si vous pensez qu'il s'agit d'une erreur.",
+    "hiddenNotice": "Un admin a masqué ce produit : les clients ne peuvent pas le voir. Contactez le support {brand} si vous pensez qu'il s'agit d'une erreur.",
     "photosPlanHint": "Votre forfait permet {max} photos par produit.",
     "pieces": "Pièces en stock",
     "piecesHelp": "« Plus que quelques-uns » s’affiche à {few} ou moins, « Épuisé » à 0.",
@@ -567,7 +566,7 @@
     "unavailableTitle": "{shop} est temporairement indisponible",
     "unavailableBody": "Cette boutique ne peut pas prendre de commandes pour le moment. Revenez plus tard.",
     "unavailableMetaTitle": "{shop} – temporairement indisponible",
-    "demoOrderNote": "(Commande de démonstration depuis la boutique démo Vano.)",
+    "demoOrderNote": "(Commande de démonstration depuis la boutique démo {brand}.)",
     "orderLabels": {
       "order": "Commander sur WhatsApp",
       "want": "Je le veux",
@@ -711,8 +710,8 @@
   },
   "Suspension": {
     "accountTitle": "Votre compte est suspendu",
-    "accountBody": "Vous ne pouvez pas utiliser votre boutique pour le moment. Contactez le support Vano si vous pensez qu'il s'agit d'une erreur.",
-    "shopBanner": "Votre boutique est suspendue : les clients voient une page « temporairement indisponible » et vous ne pouvez pas la modifier pour le moment. Contactez le support Vano si vous pensez qu'il s'agit d'une erreur."
+    "accountBody": "Vous ne pouvez pas utiliser votre boutique pour le moment. Contactez le support {brand} si vous pensez qu'il s'agit d'une erreur.",
+    "shopBanner": "Votre boutique est suspendue : les clients voient une page « temporairement indisponible » et vous ne pouvez pas la modifier pour le moment. Contactez le support {brand} si vous pensez qu'il s'agit d'une erreur."
   },
   "Admin": {
     "title": "Admin",
@@ -1307,18 +1306,18 @@
     "templatesHelp": "Le changement de modèle d’une boutique en ligne attend l’accord d’un administrateur. Le premier modèle d’une nouvelle boutique est toujours immédiat."
   },
   "Announcement": {
-    "label": "Annonce de Vano"
+    "label": "Annonce de {brand}"
   },
   "Legal": {
     "termsTitle": "Conditions d'utilisation",
     "privacyTitle": "Politique de confidentialité",
-    "placeholderNotice": "Ceci est une version courte provisoire. La version complète sera publiée avant le lancement officiel de Vano.",
-    "termsS1Title": "Utiliser Vano",
-    "termsS1Body": "Vano vous permet d'ouvrir une boutique en ligne pour votre commerce de mode et de la partager avec un lien. Vous devez donner des informations exactes et garder votre mot de passe secret.",
+    "placeholderNotice": "Ceci est une version courte provisoire. La version complète sera publiée avant le lancement officiel de {brand}.",
+    "termsS1Title": "Utiliser {brand}",
+    "termsS1Body": "{brand} vous permet d'ouvrir une boutique en ligne pour votre commerce de mode et de la partager avec un lien. Vous devez donner des informations exactes et garder votre mot de passe secret.",
     "termsS2Title": "Votre boutique et vos produits",
     "termsS2Body": "Vous êtes responsable des produits, photos, prix et descriptions que vous publiez. Ne publiez rien d'illégal, de trompeur ou que vous n'avez pas le droit d'utiliser. Nous pouvons suspendre une boutique qui ne respecte pas ces règles.",
     "termsS3Title": "Commandes et paiements",
-    "termsS3Body": "Les commandes se concluent directement entre vous et vos clients sur WhatsApp. Vano ne participe pas à la vente, ne gère pas les paiements et n'est pas responsable des livraisons.",
+    "termsS3Body": "Les commandes se concluent directement entre vous et vos clients sur WhatsApp. {brand} ne participe pas à la vente, ne gère pas les paiements et n'est pas responsable des livraisons.",
     "termsS4Title": "Contact",
     "termsS4Body": "Une question sur ces conditions ? Utilisez le lien de contact en bas de la page.",
     "privacyS1Title": "Ce que nous enregistrons",
@@ -1326,7 +1325,7 @@
     "privacyS2Title": "Statistiques de visite",
     "privacyS2Body": "Nous comptons par jour les vues des boutiques et des produits et les clics WhatsApp. Nous n'enregistrons ni l'adresse IP, ni le navigateur, ni aucune donnée personnelle des visiteurs pour ces chiffres.",
     "privacyS3Title": "Paiements",
-    "privacyS3Body": "Vano ne gère pas les paiements : nous ne voyons jamais vos coordonnées bancaires ou mobile money, ni celles de vos clients.",
+    "privacyS3Body": "{brand} ne gère pas les paiements : nous ne voyons jamais vos coordonnées bancaires ou mobile money, ni celles de vos clients.",
     "privacyS4Title": "Contact",
     "privacyS4Body": "Pour toute question sur vos données ou pour supprimer votre compte, utilisez le lien de contact en bas de la page."
   },
@@ -1349,7 +1348,7 @@
     "ctaBandTitle": "Arrêtez d'envoyer 20 photos dans chaque discussion. Envoyez <hl>un seul lien</hl>.",
     "ctaBandSubtitle": "Tout votre catalogue, toujours à jour, dans un lien que vos clients ouvrent sur n'importe quel téléphone.",
     "footerTagline": "Des boutiques en ligne pour les petits commerces de mode. Un seul lien, des commandes sur WhatsApp.",
-    "footerPages": "Vano",
+    "footerPages": "{brand}",
     "footerAccount": "Compte",
     "footerContact": "Contact",
     "footerWhatsapp": "Discuter sur WhatsApp",
@@ -1357,7 +1356,7 @@
     "footerLegal": "Mentions légales",
     "footerTerms": "Conditions",
     "footerPrivacy": "Confidentialité",
-    "footerRights": "© {year} Vano. Tous droits réservés."
+    "footerRights": "© {year} {brand}. Tous droits réservés."
   },
   "ShopLooks": {
     "label": "Style de la boutique",
@@ -1750,12 +1749,12 @@
     }
   },
   "Demo": {
-    "shopName": "Vano Démo",
-    "shopDescription": "Des produits d'exemple pour montrer à quoi peut ressembler votre boutique Vano.",
+    "shopName": "{brand} Démo",
+    "shopDescription": "Des produits d'exemple pour montrer à quoi peut ressembler votre boutique {brand}.",
     "bannerText": "Ceci est une boutique de démonstration. Ouvrez la vôtre en 2 minutes.",
     "themeLabel": "Essayez un style :",
-    "metaTitle": "Boutique démo · Vano",
-    "metaDescription": "Découvrez une vraie boutique Vano : produits, filtres, fiches produit et commande sur WhatsApp. Ouvrez la vôtre en 2 minutes.",
+    "metaTitle": "Boutique démo · {brand}",
+    "metaDescription": "Découvrez une vraie boutique {brand} : produits, filtres, fiches produit et commande sur WhatsApp. Ouvrez la vôtre en 2 minutes.",
     "backToShop": "Retour à la boutique démo",
     "products": {
       "slip-dress": {
@@ -1797,7 +1796,7 @@
     }
   },
   "Home": {
-    "metaTitle": "Vano · Créez votre boutique, partagez un lien, recevez vos commandes sur WhatsApp",
+    "metaTitle": "{brand} · Créez votre boutique, partagez un lien, recevez vos commandes sur WhatsApp",
     "metaDescription": "Choisissez vos couleurs et votre style, ajoutez vos produits et partagez un seul lien. Vos clients commandent directement sur votre WhatsApp. {months, plural, one {# mois} other {# mois}} offerts sur {plan}, sans moyen de paiement.",
     "badge": "Conçu pour les vendeurs de mode",
     "heroTitle": "Créez votre boutique. Partagez un lien. Recevez des <hl>commandes</hl>.",
@@ -1806,17 +1805,17 @@
     "trustTrial": "{months, plural, one {# mois offert} other {# mois offerts}} sur {plan}",
     "trustNoPayment": "Aucun moyen de paiement requis",
     "trustFast": "Prête en 2 minutes",
-    "mockupLabel": "Exemple de boutique Vano sur un téléphone, qui change de style",
+    "mockupLabel": "Exemple de boutique {brand} sur un téléphone, qui change de style",
     "themeLabel": "Style de la boutique :",
     "floatOrderTitle": "Nouvelle commande sur WhatsApp",
     "floatOrderBody": "Robe nuisette noire · Taille M",
     "floatViewers": "{count, plural, one {# personne a vu votre boutique aujourd'hui} other {# personnes ont vu votre boutique aujourd'hui}}",
     "floatLinkTitle": "Le lien de votre boutique",
-    "floatLinkUrl": "vano.app/votre-boutique",
+    "floatLinkUrl": "{domain}/votre-boutique",
     "floatCopied": "Lien copié",
     "floatConfirmedTitle": "Commande confirmée",
     "floatConfirmedBody": "Escarpins bleus · Pointure 38",
-    "highlightsEyebrow": "Pourquoi Vano",
+    "highlightsEyebrow": "Pourquoi {brand}",
     "chatCustomer": "Client",
     "chatOnline": "en ligne",
     "chatTime": "10:24",
@@ -1830,10 +1829,10 @@
     "learnMore": "En savoir plus",
     "readyIn3Steps": "Prête en 3 étapes",
     "demoTeaserEyebrow": "Boutique démo",
-    "demoTeaserTitle": "Découvrez une boutique créée avec Vano",
+    "demoTeaserTitle": "Découvrez une boutique créée avec {brand}",
     "seeTheDemoShop": "Voir la boutique démo",
     "buryTitle": "Vos nouveautés ne doivent pas enterrer vos anciens articles.",
-    "buryLead": "Instagram, TikTok et Facebook sont parfaits pour montrer vos nouveautés, mais chaque publication repousse les anciennes. Continuez à publier. Vano garde toute votre collection dans un seul lien.",
+    "buryLead": "Instagram, TikTok et Facebook sont parfaits pour montrer vos nouveautés, mais chaque publication repousse les anciennes. Continuez à publier. {brand} garde toute votre collection dans un seul lien.",
     "whySaleTitle": "Lancez une promo sans la publier dix fois.",
     "whySaleLine": "Lancez une promo une fois, les prix changent dans toute la boutique.",
     "whyFindTitle": "Vos clients trouvent la taille et le prix en quelques secondes.",
@@ -1844,10 +1843,10 @@
     "whyDesignLine": "Votre nom, votre logo et votre histoire, prêts à partager.",
     "whyWhatsappTitle": "Commandes sur WhatsApp",
     "whyWhatsappLine": "Vos clients vous écrivent avec la commande déjà remplie.",
-    "whyPromise": "Une nouveauté ne rend pas le produit de la semaine dernière moins désirable. Avec Vano, chaque pièce reste visible, et <accent>vous ne ratez aucune vente</accent>."
+    "whyPromise": "Une nouveauté ne rend pas le produit de la semaine dernière moins désirable. Avec {brand}, chaque pièce reste visible, et <accent>vous ne ratez aucune vente</accent>."
   },
   "Features": {
-    "metaTitle": "Fonctionnalités · Vano",
+    "metaTitle": "Fonctionnalités · {brand}",
     "metaDescription": "Personnalisez le style de votre boutique, obtenez votre propre lien, recevez les commandes sur WhatsApp. Sur tous les téléphones, sans site web.",
     "eyebrow": "Fonctionnalités",
     "title": "Votre boutique, votre style, votre WhatsApp",
@@ -1902,7 +1901,7 @@
     "mockSample": "Exemple",
     "mockEdit": "Modifier",
     "mockSoldOut": "Épuisé",
-    "phoneDetail": "Vano est pensé d'abord pour le téléphone, pour vous comme pour vos clients. Les pages restent légères pour s'ouvrir vite, même avec une connexion lente.",
+    "phoneDetail": "{brand} est pensé d'abord pour le téléphone, pour vous comme pour vos clients. Les pages restent légères pour s'ouvrir vite, même avec une connexion lente.",
     "phoneBullet1": "Photos compressées automatiquement",
     "phoneBullet2": "Fonctionne avec une connexion lente",
     "phoneBullet3": "Rien à installer",
@@ -1923,7 +1922,7 @@
     "dashboardRowTitle": "Vos produits sous contrôle"
   },
   "Pricing": {
-    "metaTitle": "Tarifs · Vano",
+    "metaTitle": "Tarifs · {brand}",
     "metaDescription": "Des tarifs simples en KSh. {months, plural, one {# mois} other {# mois}} offerts sur {plan}, sans moyen de paiement. {business} se paie quand vous le choisissez. Résiliable à tout moment.",
     "eyebrow": "Tarifs",
     "title": "Des tarifs simples. {months, plural, one {# mois offert} other {# mois offerts}} sur {plan}.",
@@ -1946,7 +1945,7 @@
       "unlimited": "Illimité"
     },
     "ctaTalk": "Parlons-en",
-    "enterpriseMessage": "Bonjour Vano ! J'aimerais parler d'une formule personnalisée pour ma boutique.",
+    "enterpriseMessage": "Bonjour {brand} ! J'aimerais parler d'une formule personnalisée pour ma boutique.",
     "plans": {
       "free": {
         "tagline": "Pour bien démarrer"
@@ -1977,7 +1976,7 @@
     "buyNote": "Payez quand vous êtes prêt. Résiliable à tout moment."
   },
   "Help": {
-    "metaTitle": "Aide · Vano",
+    "metaTitle": "Aide · {brand}",
     "metaDescription": "Réponses sur l'ouverture de votre boutique, les produits, les commandes WhatsApp, le lien de votre boutique, les tarifs et votre compte.",
     "eyebrow": "Aide",
     "title": "Comment pouvons-nous vous aider ?",
@@ -1991,16 +1990,16 @@
     "contactEmail": "Nous écrire",
     "contactSoon": "Les coordonnées seront ajoutées ici bientôt.",
     "legalTitle": "Conditions et confidentialité",
-    "legalBody": "Comment fonctionne Vano et ce que nous faisons de vos données.",
+    "legalBody": "Comment fonctionne {brand} et ce que nous faisons de vos données.",
     "groups": {
       "start": {
         "title": "Bien démarrer",
         "q1": "Comment ouvrir ma boutique ?",
         "a1": "Touchez « Ouvrir ma boutique gratuitement », créez votre compte avec votre e-mail et un mot de passe, puis indiquez le nom, le lien et le numéro WhatsApp de votre boutique. Cela prend environ 2 minutes.",
         "q2": "Faut-il un site web ou des compétences techniques ?",
-        "a2": "Non. Vano est votre boutique : ni designer, ni hébergement, ni code. Si vous savez utiliser WhatsApp, vous savez utiliser Vano.",
+        "a2": "Non. {brand} est votre boutique : ni designer, ni hébergement, ni code. Si vous savez utiliser WhatsApp, vous savez utiliser {brand}.",
         "q3": "Est-ce que ça marche sur mon téléphone ?",
-        "a3": "Oui. Vano est pensé d'abord pour le téléphone, pour vous comme pour vos clients, même avec une connexion lente."
+        "a3": "Oui. {brand} est pensé d'abord pour le téléphone, pour vous comme pour vos clients, même avec une connexion lente."
       },
       "products": {
         "title": "Produits",
@@ -2018,12 +2017,12 @@
         "q2": "Mes clients doivent-ils créer un compte ?",
         "a2": "Non. Ils ouvrent votre lien, regardent et commandent. Rien à installer, aucune inscription.",
         "q3": "Comment les clients paient-ils ?",
-        "a3": "Directement à vous. Vous convenez du paiement dans la discussion : à la livraison, mobile money ou ce que vous utilisez déjà. Vano ne gère pas les paiements."
+        "a3": "Directement à vous. Vous convenez du paiement dans la discussion : à la livraison, mobile money ou ce que vous utilisez déjà. {brand} ne gère pas les paiements."
       },
       "link": {
         "title": "Le lien de votre boutique",
         "q1": "À quoi ressemble mon lien ?",
-        "a1": "vano.app/nom-de-votre-boutique. Vous le choisissez en créant votre boutique.",
+        "a1": "{domain}/nom-de-votre-boutique. Vous le choisissez en créant votre boutique.",
         "q2": "Où le partager ?",
         "a2": "Dans votre statut et vos discussions WhatsApp, votre bio Instagram et votre page Facebook. Partout où se trouvent vos clients.",
         "q3": "Puis-je changer mon lien plus tard ?",
@@ -2031,7 +2030,7 @@
       },
       "pricing": {
         "title": "Tarifs et essai",
-        "q1": "Vano est-il gratuit ?",
+        "q1": "{brand} est-il gratuit ?",
         "a1": "{months, plural, one {Votre premier mois est gratuit} other {Vos # premiers mois sont gratuits}} sur {plan}, sans moyen de paiement. {business} n'a pas d'essai gratuit : vous payez quand vous le choisissez. Après l'essai, vous pouvez choisir une formule ou rester en {free}.",
         "q2": "Que comprennent les formules ?",
         "a2": "{free} vous permet de commencer avec quelques produits. {plan} ajoute plus de produits, tous les styles de boutique, les soldes et les statistiques. {business} ajoute les produits illimités, les codes promo et les comptes d'équipe. Consultez la page Tarifs pour les limites exactes.",
@@ -2077,7 +2076,7 @@
     "upgrade": "Passer à {plan}",
     "switchTo": "Passer à {plan}",
     "talk": "Nous contacter",
-    "talkMessage": "Bonjour Vano ! J'aimerais parler du forfait {plan} pour ma boutique {shop}.",
+    "talkMessage": "Bonjour {brand} ! J'aimerais parler du forfait {plan} pour ma boutique {shop}.",
     "paymentsOff": "Les paiements en ligne ne sont pas encore disponibles. Contactez-nous pour changer de forfait.",
     "openPayment": "Vous avez un paiement en cours.",
     "openPaymentLink": "Continuer",
@@ -2387,15 +2386,15 @@
         "rejected": "Votre passage à {template} n’a pas été accepté : {reason}"
       },
       "assistedShop": {
-        "offered": "Vano a préparé {shop} pour vous. Consultez-la puis acceptez ou refusez.",
+        "offered": "{brand} a préparé {shop} pour vous. Consultez-la puis acceptez ou refusez.",
         "claimed": "Le propriétaire a repris {shop}.",
         "accepted": "Le propriétaire a accepté {shop}.",
         "declined": "Le propriétaire a refusé {shop} : elle a été supprimée.",
         "expired": "{shop} est restée sans réponse : elle a été supprimée."
       },
       "support": {
-        "edited": "Le support Vano a modifié {shop}.",
-        "grantEnded": "L'accès du support Vano à {shop} est terminé."
+        "edited": "Le support {brand} a modifié {shop}.",
+        "grantEnded": "L'accès du support {brand} à {shop} est terminé."
       }
     },
     "actions": {
@@ -2752,7 +2751,7 @@
       "description": "Ajouter des produits depuis un tableur. Pas encore construit."
     },
     "shopLink": {
-      "name": "Lien Vano",
+      "name": "Lien {brand}",
       "description": "Le lien de la boutique. Chaque boutique l'a."
     },
     "allLooks": {
@@ -2833,11 +2832,11 @@
     },
     "prioritySupport": {
       "name": "Assistance prioritaire",
-      "description": "Réponses plus rapides de l'équipe Vano."
+      "description": "Réponses plus rapides de l'équipe {brand}."
     },
     "dedicatedSupport": {
       "name": "Interlocuteur dédié",
-      "description": "Une personne chez Vano qui suit la boutique."
+      "description": "Une personne chez {brand} qui suit la boutique."
     },
     "personalizedSetup": {
       "name": "Mise en place personnalisée",
@@ -3457,19 +3456,19 @@
   "Emails": {
     "layout": {
       "tagline": "Des boutiques en ligne pour la mode",
-      "footer": "Vous recevez cet e-mail parce que vous avez un compte Vano."
+      "footer": "Vous recevez cet e-mail parce que vous avez un compte {brand}."
     },
     "test": {
-      "subject": "E-mail de test Vano",
+      "subject": "E-mail de test {brand}",
       "preheader": "L'envoi d'e-mails fonctionne.",
       "heading": "L'envoi d'e-mails fonctionne",
-      "body": "Ceci est un e-mail de test envoyé depuis les paramètres admin de Vano. Si vous pouvez le lire, les e-mails sont bien configurés.",
+      "body": "Ceci est un e-mail de test envoyé depuis les paramètres admin de {brand}. Si vous pouvez le lire, les e-mails sont bien configurés.",
       "sentAt": "Envoyé le {date} (UTC)."
     },
     "welcome": {
-      "subject": "Bienvenue sur Vano, votre boutique est prête à être configurée",
+      "subject": "Bienvenue sur {brand}, votre boutique est prête à être configurée",
       "preheader": "Trois petites étapes pour recevoir vos premières commandes sur WhatsApp.",
-      "heading": "Bienvenue sur Vano !",
+      "heading": "Bienvenue sur {brand} !",
       "intro": "Nous sommes ravis de vous compter parmi nous. Votre boutique est ouverte, et quelques minutes suffisent pour la préparer pour vos clients.",
       "trialOne": "Votre premier mois sur {plan} est gratuit, sans moyen de paiement.",
       "trialOther": "Vos {months} premiers mois sur {plan} sont gratuits, sans moyen de paiement.",
@@ -3493,36 +3492,36 @@
       "help": "Besoin d'aide ? Rendez-vous sur {url}."
     },
     "verifyCode": {
-      "subject": "{code} est votre code Vano",
+      "subject": "{code} est votre code {brand}",
       "preheader": "Saisissez ce code pour confirmer votre e-mail. Il est valable {minutes} minutes.",
       "heading": "Confirmez votre e-mail",
-      "intro": "Saisissez ce code sur l'écran d'inscription Vano pour confirmer votre adresse e-mail :",
+      "intro": "Saisissez ce code sur l'écran d'inscription {brand} pour confirmer votre adresse e-mail :",
       "expires": "Le code est valable {minutes} minutes et une seule fois.",
-      "ignore": "Vous n'avez pas créé de compte Vano ? Vous pouvez ignorer cet e-mail."
+      "ignore": "Vous n'avez pas créé de compte {brand} ? Vous pouvez ignorer cet e-mail."
     },
     "resetCode": {
-      "subject": "{code} est votre code de réinitialisation Vano",
+      "subject": "{code} est votre code de réinitialisation {brand}",
       "preheader": "Saisissez ce code pour choisir un nouveau mot de passe. Il est valable {minutes} minutes.",
       "heading": "Réinitialisez votre mot de passe",
-      "intro": "Saisissez ce code sur l'écran Vano pour choisir un nouveau mot de passe :",
+      "intro": "Saisissez ce code sur l'écran {brand} pour choisir un nouveau mot de passe :",
       "expires": "Le code est valable {minutes} minutes et une seule fois. Après le changement, vous serez déconnecté sur vos autres appareils.",
       "ignore": "Vous n'avez pas demandé à réinitialiser votre mot de passe ? Ignorez cet e-mail : votre mot de passe reste le même."
     },
     "accountExists": {
-      "subject": "Vous avez déjà un compte Vano",
+      "subject": "Vous avez déjà un compte {brand}",
       "preheader": "Quelqu'un a essayé de s'inscrire avec cet e-mail. Connectez-vous ou réinitialisez votre mot de passe.",
-      "heading": "Vous avez déjà un compte Vano",
-      "intro": "Quelqu'un vient d'essayer de créer un compte Vano avec cette adresse e-mail, mais vous en avez déjà un.",
+      "heading": "Vous avez déjà un compte {brand}",
+      "intro": "Quelqu'un vient d'essayer de créer un compte {brand} avec cette adresse e-mail, mais vous en avez déjà un.",
       "whatNext": "Si c'était vous, connectez-vous plutôt. Mot de passe oublié ? Vous pouvez en choisir un nouveau.",
       "loginButton": "Se connecter",
       "resetButton": "Réinitialiser le mot de passe",
       "ignore": "Vous n'avez pas essayé de vous inscrire ? Ignorez cet e-mail : votre compte n'a pas changé."
     },
     "teamInvite": {
-      "subject": "{inviter} vous invite à rejoindre {shop} sur Vano",
+      "subject": "{inviter} vous invite à rejoindre {shop} sur {brand}",
       "preheader": "Rejoignez l'équipe de {shop} en tant que {role}.",
-      "heading": "Rejoignez {shop} sur Vano",
-      "intro": "{inviter} vous invite à l'aider à gérer {shop} sur Vano, en tant que {role}.",
+      "heading": "Rejoignez {shop} sur {brand}",
+      "intro": "{inviter} vous invite à l'aider à gérer {shop} sur {brand}, en tant que {role}.",
       "roleIntro": "Ce que vous pourrez faire :",
       "roles": {
         "manager": "Gérant",
@@ -3666,20 +3665,20 @@
       "button": "Ouvrir l’apparence"
     },
     "claimLink": {
-      "subject": "Votre boutique {shop} est prête sur Vano",
+      "subject": "Votre boutique {shop} est prête sur {brand}",
       "preheader": "Choisissez votre mot de passe pour reprendre {shop}.",
       "heading": "{shop} est prête pour vous",
-      "intro": "Vano a préparé votre boutique {shop}. Créez votre mot de passe pour en devenir propriétaire.",
-      "whatNext": "D'ici là, l'équipe Vano s'occupe de la boutique pour vous. Ensuite, elle n'est qu'à vous.",
+      "intro": "{brand} a préparé votre boutique {shop}. Créez votre mot de passe pour en devenir propriétaire.",
+      "whatNext": "D'ici là, l'équipe {brand} s'occupe de la boutique pour vous. Ensuite, elle n'est qu'à vous.",
       "button": "Reprendre ma boutique",
       "expires": "Ce lien ne fonctionne qu'une fois et expire dans {days} jours.",
       "ignore": "Vous n'attendiez pas cet e-mail ? Vous pouvez l'ignorer."
     },
     "shopOffer": {
-      "subject": "Vano a préparé {shop} pour vous",
+      "subject": "{brand} a préparé {shop} pour vous",
       "preheader": "Consultez-la puis acceptez ou refusez.",
       "heading": "Une boutique vous attend",
-      "intro": "Vano a préparé la boutique {shop} sur votre compte. Elle n'est pas publique tant que vous ne l'avez pas acceptée.",
+      "intro": "{brand} a préparé la boutique {shop} sur votre compte. Elle n'est pas publique tant que vous ne l'avez pas acceptée.",
       "whatNext": "Connectez-vous pour la consulter. Si vous refusez, elle est supprimée.",
       "button": "Consulter la boutique",
       "expires": "Sans réponse sous {days} jours, elle est supprimée.",
@@ -3707,8 +3706,8 @@
       "description": "Statistiques et rapports uniquement."
     },
     "support": {
-      "name": "Support Vano",
-      "description": "L'équipe Vano, qui aide avec votre boutique."
+      "name": "Support {brand}",
+      "description": "L'équipe {brand}, qui aide avec votre boutique."
     }
   },
   "Team": {
@@ -3774,7 +3773,7 @@
       "body": "Choisissez ce que la personne pourra faire. Vous pourrez le changer à tout moment.",
       "role": "Rôle",
       "email": "Son e-mail (facultatif)",
-      "emailHelp": "Vano lui envoie le lien par e-mail. Laissez vide pour le partager vous-même.",
+      "emailHelp": "{brand} lui envoie le lien par e-mail. Laissez vide pour le partager vous-même.",
       "language": "Langue de l'e-mail",
       "cancel": "Annuler",
       "submit": "Créer le lien d'invitation",
@@ -3783,9 +3782,9 @@
       "done": "Terminé"
     },
     "link": {
-      "emailed": "Vano a envoyé l'invitation à {email}.",
+      "emailed": "{brand} a envoyé l'invitation à {email}.",
       "once": "Pour votre sécurité, ce lien n'est affiché que maintenant. Vous pourrez en créer un nouveau depuis la page Équipe.",
-      "message": "Rejoins ma boutique {shop} sur Vano : {url}",
+      "message": "Rejoins ma boutique {shop} sur {brand} : {url}",
       "whatsapp": "Partager sur WhatsApp",
       "copy": "Copier le lien",
       "copied": "Copié"
@@ -3818,7 +3817,7 @@
       "home": "Aller au tableau de bord"
     },
     "join": {
-      "metaTitle": "Rejoindre une boutique sur Vano",
+      "metaTitle": "Rejoindre une boutique sur {brand}",
       "title": "Rejoindre {shop}",
       "invalidTitle": "Ce lien d'invitation ne fonctionne pas",
       "invalidBody": "Il a peut-être été annulé ou remplacé. Demandez un nouveau lien au propriétaire.",
@@ -3830,7 +3829,7 @@
       "revokedBody": "Le propriétaire de la boutique a annulé cette invitation. Demandez-lui un nouveau lien.",
       "claimedTitle": "Ce lien d'invitation est déjà pris",
       "claimedBody": "Il a servi à créer un autre compte, et chaque lien ne vaut que pour une personne. Demandez un nouveau lien au propriétaire.",
-      "goDashboard": "Aller sur Vano",
+      "goDashboard": "Aller sur {brand}",
       "ownShop": "C'est votre propre boutique : vous avez déjà tous les accès.",
       "alreadyMember": "Vous faites déjà partie de l'équipe : ouvrir le tableau de bord",
       "join": "Rejoindre {shop}",
@@ -3894,7 +3893,7 @@
         "settingsUpdated": "a modifié les réglages de la boutique",
         "changeRequested": "a demandé à changer {field}",
         "claimed": "a repris la boutique",
-        "offerAccepted": "a accepté la boutique préparée par Vano"
+        "offerAccepted": "a accepté la boutique préparée par {brand}"
       },
       "look": {
         "published": "a publié une nouvelle apparence"
@@ -3920,15 +3919,15 @@
         "reverted": "est revenu au modèle précédent"
       },
       "support": {
-        "enabled": "a activé l'accès du support Vano",
-        "disabled": "a désactivé l'accès du support Vano"
+        "enabled": "a activé l'accès du support {brand}",
+        "disabled": "a désactivé l'accès du support {brand}"
       }
     },
-    "support": "Support Vano"
+    "support": "Support {brand}"
   },
   "TemplatesPage": {
-    "metaTitle": "Modèles de boutique · Vano",
-    "metaDescription": "Découvrez tous les modèles de boutique Vano avec des produits d’exemple : accueil, boutique, produit, à propos et contact.",
+    "metaTitle": "Modèles de boutique · {brand}",
+    "metaDescription": "Découvrez tous les modèles de boutique {brand} avec des produits d’exemple : accueil, boutique, produit, à propos et contact.",
     "eyebrow": "Modèles",
     "title": "Choisissez l’apparence de votre boutique",
     "subtitle": "Ouvrez un modèle pour voir toutes ses pages avec des produits d’exemple. Vos produits, offres et réglages fonctionnent avec chacun.",
@@ -3949,9 +3948,9 @@
     "pictureLabel": "La page d’accueil du modèle {name}"
   },
   "TemplateRequests": {
-    "switchBody": "Vano examine les changements de modèle. Votre boutique garde son apparence actuelle jusqu’à l’approbation.",
+    "switchBody": "{brand} examine les changements de modèle. Votre boutique garde son apparence actuelle jusqu’à l’approbation.",
     "submit": "Envoyer pour examen",
-    "submitted": "Envoyé à Vano pour examen.",
+    "submitted": "Envoyé à {brand} pour examen.",
     "notAllowed": "Seul le propriétaire ou un gérant peut demander à changer de modèle.",
     "onePending": "Un changement attend déjà d’être examiné. Annulez-le pour en demander un autre.",
     "needsPlan": "Votre formule n’inclut pas ce modèle.",
@@ -4014,15 +4013,15 @@
   },
   "Assisted": {
     "banner": {
-      "title": "Mode support Vano.",
-      "editing": "Vous modifiez {shop}. Chaque changement apparaît comme « Support Vano » et le propriétaire est prévenu.",
+      "title": "Mode support {brand}.",
+      "editing": "Vous modifiez {shop}. Chaque changement apparaît comme « Support {brand} » et le propriétaire est prévenu.",
       "closed": "{shop} n'autorise plus le support. Quittez le mode support.",
       "exit": "Quitter le mode support"
     },
     "offer": {
       "noneTitle": "Rien ne vous attend",
       "noneBody": "Il n'y a aucune boutique à consulter pour le moment.",
-      "body": "Vano a préparé cette boutique pour vous. Personne ne la voit tant que vous ne l'avez pas acceptée. Si vous refusez, elle est supprimée.",
+      "body": "{brand} a préparé cette boutique pour vous. Personne ne la voit tant que vous ne l'avez pas acceptée. Si vous refusez, elle est supprimée.",
       "expires": "Merci de répondre avant le {date}, sinon elle est supprimée.",
       "accept": "Accepter la boutique",
       "decline": "Refuser",
@@ -4035,28 +4034,28 @@
     "claim": {
       "metaTitle": "Reprendre votre boutique",
       "title": "{shop} est prête pour vous",
-      "body": "Vano a préparé cette boutique pour vous. Tant que vous ne l'avez pas reprise, l'équipe Vano s'en occupe. Ensuite, elle n'est qu'à vous.",
+      "body": "{brand} a préparé cette boutique pour vous. Tant que vous ne l'avez pas reprise, l'équipe {brand} s'en occupe. Ensuite, elle n'est qu'à vous.",
       "useAddress": "Utilisez l'adresse e-mail à laquelle ce lien a été envoyé ({email}).",
       "createAccount": "Créer mon compte",
       "signIn": "J'ai déjà un compte",
       "take": "Reprendre {shop}",
       "goDashboard": "Aller à mon tableau de bord",
       "invalidTitle": "Ce lien n'est pas valide",
-      "invalidBody": "Vérifiez que vous avez copié le lien en entier, ou demandez-en un nouveau à Vano.",
+      "invalidBody": "Vérifiez que vous avez copié le lien en entier, ou demandez-en un nouveau à {brand}.",
       "expiredTitle": "Ce lien a expiré",
-      "expiredBody": "Demandez un nouveau lien à Vano.",
+      "expiredBody": "Demandez un nouveau lien à {brand}.",
       "usedTitle": "Ce lien a déjà été utilisé",
       "usedBody": "La boutique a déjà son propriétaire.",
       "revokedTitle": "Ce lien a été annulé",
-      "revokedBody": "Demandez un nouveau lien à Vano."
+      "revokedBody": "Demandez un nouveau lien à {brand}."
     },
     "access": {
-      "title": "Laisser Vano m'aider",
-      "body": "Permet à l'équipe Vano de modifier votre boutique pendant {days} jours, par exemple pour ajouter des produits ou corriger votre style. Vous pouvez l'arrêter à tout moment.",
-      "enabled": "Le support Vano peut maintenant aider avec votre boutique.",
-      "disabled": "L'accès du support Vano est désactivé.",
-      "until": "Vano peut aider jusqu'au {date}.",
-      "rules": "Chaque changement du support Vano apparaît dans votre activité comme « Support Vano » et vous en êtes informé. Vano ne voit jamais votre mot de passe et ne peut pas changer votre offre, votre facturation ni votre équipe."
+      "title": "Laisser {brand} m'aider",
+      "body": "Permet à l'équipe {brand} de modifier votre boutique pendant {days} jours, par exemple pour ajouter des produits ou corriger votre style. Vous pouvez l'arrêter à tout moment.",
+      "enabled": "Le support {brand} peut maintenant aider avec votre boutique.",
+      "disabled": "L'accès du support {brand} est désactivé.",
+      "until": "{brand} peut aider jusqu'au {date}.",
+      "rules": "Chaque changement du support {brand} apparaît dans votre activité comme « Support {brand} » et vous en êtes informé. {brand} ne voit jamais votre mot de passe et ne peut pas changer votre offre, votre facturation ni votre équipe."
     },
     "admin": {
       "open": "Créer une boutique assistée",
@@ -4079,11 +4078,11 @@
       "copyLink": "Copier le lien",
       "copied": "Copié",
       "shownOnce": "Ce lien n'est affiché qu'une fois. Vous pouvez en créer un nouveau depuis la page de la boutique.",
-      "supportTitle": "Support Vano",
+      "supportTitle": "Support {brand}",
       "stateUnclaimed": "Pas encore reprise : vous gérez cette boutique jusqu'à ce que son propriétaire la reprenne.",
       "statePending": "Proposée à son propriétaire, masquée jusqu'à son accord (réponse attendue avant le {date}).",
-      "stateGranted": "Le propriétaire laisse Vano aider jusqu'au {date}.",
-      "stateClosed": "Cette boutique n'autorise pas le support Vano. Le propriétaire peut activer « Laisser Vano m'aider » dans les paramètres.",
+      "stateGranted": "Le propriétaire laisse {brand} aider jusqu'au {date}.",
+      "stateClosed": "Cette boutique n'autorise pas le support {brand}. Le propriétaire peut activer « Laisser {brand} m'aider » dans les paramètres.",
       "openSupport": "Ouvrir en mode support",
       "inSupport": "En mode support",
       "claimPending": "Lien de reprise envoyé à {email}, valable jusqu'au {date}.",

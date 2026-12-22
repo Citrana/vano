@@ -30,7 +30,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const brand = (
     <div className="flex items-baseline gap-2">
-      <Brand href={ADMIN_HOME} />
+      <Brand href={ADMIN_HOME} className="text-xl sm:text-2xl" />
       <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{t("title")}</span>
     </div>
   )

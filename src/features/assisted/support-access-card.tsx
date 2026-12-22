@@ -13,8 +13,8 @@ import { useNow } from "@/features/billing/use-billing"
 import { useErrorMessage } from "@/lib/use-error-message"
 
 /**
- * "Let Vano help me" in Shop settings (CLAUDE.md "Assisted shops"): the
- * owner lets Vano support edit the shop for 7 days; they can turn it off at
+ * "Let Shopvano help me" in Shop settings (CLAUDE.md "Assisted shops"): the
+ * owner lets Shopvano support edit the shop for 7 days; they can turn it off at
  * once. Only the owner sees it.
  */
 export function SupportAccessCard({ disabled = false }: { disabled?: boolean }) {

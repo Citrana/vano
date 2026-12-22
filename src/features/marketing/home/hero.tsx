@@ -22,7 +22,7 @@ export async function Hero() {
         <div className="absolute top-10 -right-40 size-[22rem] rounded-full bg-blush blur-3xl md:size-[28rem]" />
       </div>
       {/*
-        Fades the hero (and its glow) into the Why Vano band below, ending on
+        Fades the hero (and its glow) into the Why Shopvano band below, ending on
         the band's exact colour: its bg-blush/40 over the cream page, mixed
         opaque here so the glow can't tint the seam.
       */}

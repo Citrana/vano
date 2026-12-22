@@ -12,7 +12,7 @@ export const SHARE_CARD_ID = "share-link"
 
 /**
  * The shop link with WhatsApp share, copy and open buttons. Shows the short
- * link (`vano.app/shop`); copies and shares the full one. `onShared` runs
+ * link (`shopvano.com/shop`); copies and shares the full one. `onShared` runs
  * after a WhatsApp share or a copy (the dashboard checklist uses it).
  */
 export function ShareShopCard({ name, slug, onShared }: { name: string; slug: string; onShared?: () => void }) {

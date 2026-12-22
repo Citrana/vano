@@ -5,6 +5,7 @@ import { FeatureRows } from "@/features/marketing/features/feature-rows"
 import { HowItWorks } from "@/features/marketing/features/how-it-works"
 import { NextLinks } from "@/features/marketing/features/next-links"
 import { PageIntro } from "@/features/marketing/shared/page-intro"
+import { BRAND_NAME } from "../../../../convex/lib/brand"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Features")
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: "/features" },
-    openGraph: { type: "website", siteName: "Vano", url: "/features", title, description },
+    openGraph: { type: "website", siteName: BRAND_NAME, url: "/features", title, description },
     twitter: { card: "summary_large_image", title, description },
   }
 }

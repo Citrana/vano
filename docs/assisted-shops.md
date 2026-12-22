@@ -13,15 +13,15 @@ Last updated: 2026-12-22. The rules are in CLAUDE.md "Assisted shops"; this is t
 3. **Create for an existing account.** Hidden draft under the account, notification + email. The owner
    reviews it at `/onboarding/offer`: accept (live, trial restarts) or decline (deleted). Nobody answers
    for 14 days → deleted.
-4. **Existing shop.** The owner turns on "Let Vano help me" in Shop settings: 7 days, off at any time.
+4. **Existing shop.** The owner turns on "Let Shopvano help me" in Shop settings: 7 days, off at any time.
 5. **Support mode.** Admin shop drawer → "Open in support mode" (also needs the shop to allow it). The
-   seller pages show that shop with the Vano support banner. Exit from the banner.
+   seller pages show that shop with the Shopvano support banner. Exit from the banner.
 
 ## Limits and safety
 
 - One shop owned per user; suspended / unconfirmed accounts are refused.
 - Support never has plan, billing or team permissions and never changes the name, link or WhatsApp number later.
-- Every support write is in the shop's Activity as "Vano support"; the owner is notified once a day;
+- Every support write is in the shop's Activity as "Shopvano support"; the owner is notified once a day;
   admin enter / exit / create / claim actions are in the admin audit log.
 - No team seat is used.
 - Trial: starts at creation, restarts when the owner claims or accepts.

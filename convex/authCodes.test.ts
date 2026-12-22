@@ -197,7 +197,7 @@ describe("sign-up verification", () => {
 
   test("a failed send is reported so the screen can offer a retry", async () => {
     process.env.RESEND_API_KEY = "re_test";
-    process.env.EMAIL_FROM = "Vano <hello@vano.app>";
+    process.env.EMAIL_FROM = "Shopvano <hello@vano.app>";
     vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
     const t = newTest();
     await expect(signUp(t)).rejects.toThrow(/EMAIL_SEND_FAILED/);
@@ -205,7 +205,7 @@ describe("sign-up verification", () => {
 });
 
 describe("sign-up never reveals whether an email has an account", () => {
-  const notices = () => emails().filter((m) => m.includes("You already have a Vano account") || m.includes("Vous avez déjà un compte Vano"));
+  const notices = () => emails().filter((m) => m.includes("You already have a Shopvano account") || m.includes("Vous avez déjà un compte Shopvano"));
   const hasCode = (mail: string) => /^\d{6}$/m.test(mail);
   const users = (t: T) => t.run(async (ctx) => (await ctx.db.query("users").collect()).length);
 
@@ -252,7 +252,7 @@ describe("sign-up never reveals whether an email has an account", () => {
     await verify(t, lastCode());
     logs = [];
     await signUp(t, { language: "en", password: "someone-else" });
-    expect(notices()[0]).toContain("Vous avez déjà un compte Vano");
+    expect(notices()[0]).toContain("Vous avez déjà un compte Shopvano");
   });
 
   test("Resend on your own pending sign-up (signing up again) sends a new code", async () => {

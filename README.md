@@ -1,4 +1,4 @@
-# Vano
+# Shopvano
 
 Online shops for small fashion businesses (clothes, shoes, bags, underwear,
 accessories). A seller opens a shop, adds products and shares one link
@@ -129,6 +129,14 @@ Billing: shops created before plans existed get a fresh 2-month trial
 ```bash
 npx convex run migrations:billingV1          # "started" (or "already_done")
 npx convex run migrations:billingV1Status    # status: "done"
+```
+
+Rename: the plan texts stored before the product became Shopvano
+("Your Vano link") are renamed once:
+
+```bash
+npx convex run migrations:brandRenameV1          # "renamed" / "nothing_to_rename"
+npx convex run migrations:brandRenameV1Status    # status: "done"
 ```
 
 Notifications: change-request decisions stored in the old
@@ -263,7 +271,7 @@ throwaway local backend instead (then run step 4 against it too).
 | Where | Variable | Purpose |
 |---|---|---|
 | `.env.local` | `NEXT_PUBLIC_CONVEX_URL` | Convex deployment URL (written by `convex dev`) |
-| `.env.local` | `NEXT_PUBLIC_SITE_URL` | Public origin for share links and OG tags, e.g. `https://vano.app` (defaults to the browser origin / `http://localhost:3000`) |
+| `.env.local` | `NEXT_PUBLIC_SITE_URL` | Public origin for share links and OG tags, e.g. `https://shopvano.com` (defaults to the browser origin / `http://localhost:3000`) |
 | Convex | `SITE_URL` | Same origin, used by Convex Auth |
 | Convex | `JWT_PRIVATE_KEY`, `JWKS` | Convex Auth signing keys (`npx @convex-dev/auth`) |
 | Convex | `PAYMENTS_PROVIDER` | Payment provider id (`mock` for now). Unset = online payments off |

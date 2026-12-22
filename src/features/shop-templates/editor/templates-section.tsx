@@ -36,7 +36,7 @@ export type TemplatePreviewData = {
  * tiles, and before switching a short preview of the shop in the new
  * template, with examples in the hero places not filled yet. A switch that
  * needs no review changes the draft (publish as usual); one that does is
- * submitted to Vano from the same preview, and the shop stays as it is.
+ * submitted to Shopvano from the same preview, and the shop stays as it is.
  * Every saved setting is kept either way.
  */
 export function TemplatesSection({

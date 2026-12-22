@@ -2,15 +2,15 @@ import { v, type Infer } from "convex/values";
 import type { Doc } from "../_generated/dataModel";
 
 /**
- * Assisted shops (CLAUDE.md "Assisted shops"): the pure rules. A Vano admin
+ * Assisted shops (CLAUDE.md "Assisted shops"): the pure rules. A Shopvano admin
  * with `shops.support` helps a shop in support mode, only while the shop
  * lets them in: it is waiting for its owner (unclaimed / offered), or the
- * owner turned on "Let Vano help me" (`supportUntil`).
+ * owner turned on "Let Shopvano help me" (`supportUntil`).
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** "Let Vano help me" lasts this long, then ends by itself (revocable any time). */
+/** "Let Shopvano help me" lasts this long, then ends by itself (revocable any time). */
 export const SUPPORT_GRANT_DAYS = 7;
 export const SUPPORT_GRANT_MS = SUPPORT_GRANT_DAYS * DAY_MS;
 /** A claim link works this long (one-time). */
@@ -34,7 +34,7 @@ export type AssistedState = Infer<typeof assistedStateValidator>;
 export const claimStatusValidator = v.union(v.literal("pending"), v.literal("used"), v.literal("revoked"));
 
 /**
- * May Vano support edit this shop? The one rule, checked on every call.
+ * May Shopvano support edit this shop? The one rule, checked on every call.
  * `now` is omitted by queries (they never read the clock): a grant counts
  * until `assistedJobs.endGrant` clears it at its end; mutations pass `now`.
  */

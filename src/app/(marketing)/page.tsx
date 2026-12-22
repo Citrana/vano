@@ -8,6 +8,7 @@ import { PricingTeaser } from "@/features/marketing/home/pricing-teaser"
 import { WhyVano } from "@/features/marketing/home/why-vano"
 import { getPlanTexts } from "@/features/marketing/pricing/data"
 import { CtaBand } from "@/features/marketing/shared/cta-band"
+import { BRAND_NAME } from "../../../convex/lib/brand"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Home")
@@ -17,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: "/" },
-    openGraph: { type: "website", siteName: "Vano", url: "/", title, description },
+    openGraph: { type: "website", siteName: BRAND_NAME, url: "/", title, description },
     twitter: { card: "summary_large_image", title, description },
   }
 }

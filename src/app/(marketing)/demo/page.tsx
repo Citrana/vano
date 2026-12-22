@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { DEMO_SOURCE, PreviewHome } from "@/features/marketing/templates/preview-page"
+import { BRAND_NAME } from "../../../../convex/lib/brand"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Demo")
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: "/demo" },
-    openGraph: { type: "website", siteName: "Vano", url: "/demo", title, description },
+    openGraph: { type: "website", siteName: BRAND_NAME, url: "/demo", title, description },
     twitter: { card: "summary_large_image", title, description },
   }
 }

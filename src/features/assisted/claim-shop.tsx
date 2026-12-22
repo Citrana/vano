@@ -16,7 +16,7 @@ import { useNow } from "@/features/billing/use-billing"
 import { useErrorMessage } from "@/lib/use-error-message"
 
 /**
- * The page of a claim link (CLAUDE.md "Assisted shops"): Vano set up a shop
+ * The page of a claim link (CLAUDE.md "Assisted shops"): Shopvano set up a shop
  * for someone with no account. Signed out → create the account (sign-up
  * proves the address with its code) or sign in, then come back here; signed
  * in → "Take over my shop". The server checks the address matches, so the

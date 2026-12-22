@@ -39,7 +39,7 @@ describe("sellerGateTarget", () => {
     expect(target("shop", viewer({ hasShop: false }))).toBe("/onboarding")
   })
 
-  test("a shop Vano set up waits for the answer (CLAUDE.md \"Assisted shops\")", () => {
+  test("a shop Shopvano set up waits for the answer (CLAUDE.md \"Assisted shops\")", () => {
     const waiting = viewer({ hasShop: false, ownsShop: true, pendingOffer: true })
     expect(target("offer", waiting)).toBe("show")
     expect(target("shop", waiting)).toBe("/onboarding/offer")
