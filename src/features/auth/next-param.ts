@@ -1,3 +1,4 @@
+import { claimPath } from "../../../convex/lib/assisted"
 import { invitePath, isInviteToken } from "../../../convex/lib/team"
 
 /**
@@ -13,10 +14,20 @@ export function nextParam(value: string | string[] | undefined): string | undefi
   return value
 }
 
-/** The invite token in a `next` path (`/join/<token>`), if any: sent with a sign-up. */
+/**
+ * The token in a `next` path: a team invite (`/join/<token>`) or the claim
+ * link of a shop Vano set up (`/claim/<token>`, CLAUDE.md "Assisted
+ * shops"). Sent with a sign-up so it works while sign-up is closed.
+ */
 export function inviteFromNext(next: string | undefined): string | undefined {
-  const token = next?.startsWith("/join/") ? next.slice("/join/".length) : undefined
-  return token !== undefined && isInviteToken(token) && invitePath(token) === next ? token : undefined
+  for (const [prefix, path] of [
+    ["/join/", invitePath],
+    ["/claim/", claimPath],
+  ] as const) {
+    const token = next?.startsWith(prefix) ? next.slice(prefix.length) : undefined
+    if (token !== undefined && isInviteToken(token) && path(token) === next) return token
+  }
+  return undefined
 }
 
 /** `/login?next=…` / `/signup?next=…`. */

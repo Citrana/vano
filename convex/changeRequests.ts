@@ -19,7 +19,7 @@ import { notify } from "./lib/notify";
 import { normalizeWhatsapp } from "./lib/phone";
 import { riskyValueMatch } from "./lib/protectedNames";
 import { rateLimiter } from "./lib/rateLimits";
-import { requireOwnShop, sellerMutation, sellerQuery } from "./lib/seller";
+import { requireNotSupport, requireOwnShop, sellerMutation, sellerQuery } from "./lib/seller";
 import {
   currentValue,
   lastApprovedAt,
@@ -124,6 +124,7 @@ export const create = sellerMutation({
   },
   returns: v.id("shopChangeRequests"),
   handler: async (ctx, { field, newValue, reason, verificationId }) => {
+    requireNotSupport(ctx);
     const shop = await requireOwnShop(ctx);
     const now = Date.now();
 
@@ -239,6 +240,7 @@ export const sendPhoneCode = sellerMutation({
     devCode: v.union(v.string(), v.null()),
   }),
   handler: async (ctx, { phone }) => {
+    requireNotSupport(ctx);
     const shop = await requireOwnShop(ctx);
     if (activeSender() === null) fail("VERIFICATION_UNAVAILABLE");
     const normalized = normalizeWhatsapp(phone);
@@ -281,6 +283,7 @@ export const verifyPhoneCode = sellerMutation({
     }),
   ),
   handler: async (ctx, { verificationId, code }) => {
+    requireNotSupport(ctx);
     const shop = await requireOwnShop(ctx);
     const verification = await ctx.db.get("phoneVerifications", verificationId);
     if (!verification || verification.shopId !== shop._id) fail("NOT_FOUND");

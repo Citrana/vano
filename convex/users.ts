@@ -10,7 +10,8 @@ import { readSettings } from "./lib/settings";
 import { teamRoleValidator } from "./lib/team";
 
 const statusValidator = v.union(v.literal("active"), v.literal("suspended"));
-const shopRoleValidator = v.union(v.literal("owner"), teamRoleValidator);
+const shopRoleValidator = v.union(v.literal("owner"), v.literal("support"), teamRoleValidator);
+const myShopRoleValidator = v.union(v.literal("owner"), teamRoleValidator);
 
 /**
  * Who is signed in, which shop the seller screens show (their CURRENT
@@ -60,10 +61,15 @@ export const viewer = query({
           id: v.id("shops"),
           name: v.string(),
           logoUrl: v.union(v.string(), v.null()),
-          role: shopRoleValidator,
+          role: myShopRoleValidator,
           state: v.union(v.literal("active"), v.literal("suspended"), v.literal("paused")),
         }),
       ),
+      /**
+       * A shop Vano set up under this account waits for the owner's answer
+       * (CLAUDE.md "Assisted shops"): the app shows the review screen.
+       */
+      pendingOffer: v.boolean(),
       /** The platform announcement (admin settings), in both languages. */
       announcement: v.union(v.object({ en: v.string(), fr: v.string() }), v.null()),
     }),
@@ -80,6 +86,7 @@ export const viewer = query({
       hasShop: current !== null,
       ownsShop: shops.some((s) => s.role === "owner"),
       canCreateShop: await canOpenShop(ctx, user, access),
+      pendingOffer: shops.some((s) => s.role === "owner" && s.shop.assistedState === "pendingAcceptance"),
       status: user.status ?? "active",
       shopStatus: current === null ? null : (current.shop.status ?? "active"),
       // Not migrated yet (no role) = seller, like `accessOf`.

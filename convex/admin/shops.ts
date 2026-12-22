@@ -8,15 +8,14 @@ import { adminMutation, adminQuery } from "../lib/access";
 import { sortOrderValidator, type SortOrder } from "../lib/listOrder";
 import { logAdminAction } from "../lib/audit";
 import { fail } from "../lib/errors";
-import { deleteShopLook } from "../lib/looks/store";
-import { onProductDeleted, onShopDayStatsDeleted, onShopDeleted } from "../lib/platformStats";
+import { deleteShopNow } from "../lib/shopDelete";
+import { onProductDeleted, onShopDayStatsDeleted } from "../lib/platformStats";
 import { deleteFilesNotIn } from "../lib/seller";
 import { deleteSale } from "../lib/sales/store";
 import { categoryValidator, languageValidator, LIMITS, type Category } from "../lib/catalog";
 import { urlOf } from "../lib/images";
 import { currencyValidator, type Currency } from "../lib/money";
 import { shopStatusValidator } from "../lib/permissions";
-import { subscriptionDoc } from "../lib/subscriptions";
 
 /**
  * Admin shops section (CLAUDE.md "Roles & permissions"). Reads need
@@ -246,27 +245,16 @@ export const remove = adminMutation({
   handler: async (ctx, { shopId }) => {
     const shop = await ctx.db.get("shops", shopId);
     if (!shop) fail("NOT_FOUND");
-    const products = await ctx.db
-      .query("products")
-      .withIndex("by_shopId", (q) => q.eq("shopId", shopId))
-      .take(LIMITS.maxProducts);
-    await deleteFilesNotIn(ctx, shop.logoId ? [shop.logoId] : [], []);
-    await deleteShopLook(ctx, shopId);
-    await onShopDeleted(ctx, shop);
-    // The subscription goes with the shop; payments are kept as financial
-    // history (they carry a snapshot of the shop name).
-    const subscription = await subscriptionDoc(ctx, shopId);
-    if (subscription) await ctx.db.delete("subscriptions", subscription._id);
-    await ctx.db.delete("shops", shopId);
+    const ownerLabel = await ownerEmail(ctx, shop.ownerId);
+    const productCount = await deleteShopNow(ctx, shop);
     await logAdminAction(ctx, {
       actor: ctx.user,
       action: "shop.delete",
       targetType: "shop",
       targetId: shopId,
       targetLabel: `${shop.name} (/${shop.slug})`,
-      details: { owner: await ownerEmail(ctx, shop.ownerId), products: products.length },
+      details: { owner: ownerLabel, products: productCount },
     });
-    await ctx.scheduler.runAfter(0, internal.admin.shops.purgeShop, { shopId });
     return null;
   },
 });
@@ -368,6 +356,17 @@ export const purgeShop = internalMutation({
         .take(STATS_PER_BATCH);
       if (invites.length > 0) {
         for (const row of invites) await ctx.db.delete("shopInvites", row._id);
+        await again();
+        return null;
+      }
+    }
+    for (const status of ["pending", "used", "revoked"] as const) {
+      const claims = await ctx.db
+        .query("shopClaims")
+        .withIndex("by_shopId_and_status", (q) => q.eq("shopId", shopId).eq("status", status))
+        .take(STATS_PER_BATCH);
+      if (claims.length > 0) {
+        for (const row of claims) await ctx.db.delete("shopClaims", row._id);
         await again();
         return null;
       }

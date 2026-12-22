@@ -9,6 +9,7 @@ import type { Permission } from "../../../../convex/lib/permissions"
 import { EmptyState, LoadingState } from "@/components/states/states"
 import { Card, CardTitle } from "@/components/ui/card"
 import { countryName } from "@/features/shop/countries"
+import { ShopSupportCard } from "@/features/assisted/shop-support-card"
 import { ShopPlanPanel } from "../billing/shop-plan-panel"
 import { PlanExceptionsCard } from "../plans/plan-exceptions-card"
 import { DetailItem, DetailList } from "@/components/data-table/detail-list"
@@ -123,6 +124,10 @@ export function ShopDetails({ shopId }: { shopId: string }) {
         canViewCustomers={can("shops.viewCustomers")}
         isOwnShop={viewer.email !== null && shop.owner.email === viewer.email}
       />
+
+      {can("shops.support") && !(viewer.email !== null && shop.owner.email === viewer.email) ? (
+        <ShopSupportCard shopId={shop._id} />
+      ) : null}
 
       {can("shops.suspend") || can("shops.delete") ? (
         <Card>

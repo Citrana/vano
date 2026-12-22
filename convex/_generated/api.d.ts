@@ -9,6 +9,7 @@
  */
 
 import type * as activity from "../activity.js";
+import type * as admin_assistedShops from "../admin/assistedShops.js";
 import type * as admin_attention from "../admin/attention.js";
 import type * as admin_audit from "../admin/audit.js";
 import type * as admin_billing from "../admin/billing.js";
@@ -27,6 +28,8 @@ import type * as admin_shopLooks from "../admin/shopLooks.js";
 import type * as admin_shops from "../admin/shops.js";
 import type * as admin_templateRequests from "../admin/templateRequests.js";
 import type * as admin_users from "../admin/users.js";
+import type * as assistedJobs from "../assistedJobs.js";
+import type * as assistedShops from "../assistedShops.js";
 import type * as auth from "../auth.js";
 import type * as authCodeJobs from "../authCodeJobs.js";
 import type * as authCodes from "../authCodes.js";
@@ -39,6 +42,7 @@ import type * as crons from "../crons.js";
 import type * as discountCodeJobs from "../discountCodeJobs.js";
 import type * as discountCodes from "../discountCodes.js";
 import type * as emails_address from "../emails/address.js";
+import type * as emails_assisted from "../emails/assisted.js";
 import type * as emails_authCode from "../emails/authCode.js";
 import type * as emails_config from "../emails/config.js";
 import type * as emails_layout from "../emails/layout.js";
@@ -51,6 +55,7 @@ import type * as emails_send from "../emails/send.js";
 import type * as emails_teamInvite from "../emails/teamInvite.js";
 import type * as emails_templateEmails from "../emails/templateEmails.js";
 import type * as emails_templates_accountExists from "../emails/templates/accountExists.js";
+import type * as emails_templates_assisted from "../emails/templates/assisted.js";
 import type * as emails_templates_authCode from "../emails/templates/authCode.js";
 import type * as emails_templates_planEmails from "../emails/templates/planEmails.js";
 import type * as emails_templates_teamInvite from "../emails/templates/teamInvite.js";
@@ -65,6 +70,8 @@ import type * as files from "../files.js";
 import type * as http from "../http.js";
 import type * as lib_access from "../lib/access.js";
 import type * as lib_accounts from "../lib/accounts.js";
+import type * as lib_assisted from "../lib/assisted.js";
+import type * as lib_assistedShops from "../lib/assistedShops.js";
 import type * as lib_audit from "../lib/audit.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_authCodes from "../lib/authCodes.js";
@@ -144,12 +151,14 @@ import type * as lib_settings from "../lib/settings.js";
 import type * as lib_shopAccess from "../lib/shopAccess.js";
 import type * as lib_shopActivity from "../lib/shopActivity.js";
 import type * as lib_shopChanges from "../lib/shopChanges.js";
+import type * as lib_shopDelete from "../lib/shopDelete.js";
 import type * as lib_shopDowngrade from "../lib/shopDowngrade.js";
 import type * as lib_shopInfo from "../lib/shopInfo.js";
 import type * as lib_slug from "../lib/slug.js";
 import type * as lib_statsTotals from "../lib/statsTotals.js";
 import type * as lib_stock from "../lib/stock.js";
 import type * as lib_subscriptions from "../lib/subscriptions.js";
+import type * as lib_supportSession from "../lib/supportSession.js";
 import type * as lib_team from "../lib/team.js";
 import type * as lib_templates_registry from "../lib/templates/registry.js";
 import type * as lib_templates_requestStore from "../lib/templates/requestStore.js";
@@ -205,6 +214,7 @@ import type {
 
 declare const fullApi: ApiFromModules<{
   activity: typeof activity;
+  "admin/assistedShops": typeof admin_assistedShops;
   "admin/attention": typeof admin_attention;
   "admin/audit": typeof admin_audit;
   "admin/billing": typeof admin_billing;
@@ -223,6 +233,8 @@ declare const fullApi: ApiFromModules<{
   "admin/shops": typeof admin_shops;
   "admin/templateRequests": typeof admin_templateRequests;
   "admin/users": typeof admin_users;
+  assistedJobs: typeof assistedJobs;
+  assistedShops: typeof assistedShops;
   auth: typeof auth;
   authCodeJobs: typeof authCodeJobs;
   authCodes: typeof authCodes;
@@ -235,6 +247,7 @@ declare const fullApi: ApiFromModules<{
   discountCodeJobs: typeof discountCodeJobs;
   discountCodes: typeof discountCodes;
   "emails/address": typeof emails_address;
+  "emails/assisted": typeof emails_assisted;
   "emails/authCode": typeof emails_authCode;
   "emails/config": typeof emails_config;
   "emails/layout": typeof emails_layout;
@@ -247,6 +260,7 @@ declare const fullApi: ApiFromModules<{
   "emails/teamInvite": typeof emails_teamInvite;
   "emails/templateEmails": typeof emails_templateEmails;
   "emails/templates/accountExists": typeof emails_templates_accountExists;
+  "emails/templates/assisted": typeof emails_templates_assisted;
   "emails/templates/authCode": typeof emails_templates_authCode;
   "emails/templates/planEmails": typeof emails_templates_planEmails;
   "emails/templates/teamInvite": typeof emails_templates_teamInvite;
@@ -261,6 +275,8 @@ declare const fullApi: ApiFromModules<{
   http: typeof http;
   "lib/access": typeof lib_access;
   "lib/accounts": typeof lib_accounts;
+  "lib/assisted": typeof lib_assisted;
+  "lib/assistedShops": typeof lib_assistedShops;
   "lib/audit": typeof lib_audit;
   "lib/auth": typeof lib_auth;
   "lib/authCodes": typeof lib_authCodes;
@@ -340,12 +356,14 @@ declare const fullApi: ApiFromModules<{
   "lib/shopAccess": typeof lib_shopAccess;
   "lib/shopActivity": typeof lib_shopActivity;
   "lib/shopChanges": typeof lib_shopChanges;
+  "lib/shopDelete": typeof lib_shopDelete;
   "lib/shopDowngrade": typeof lib_shopDowngrade;
   "lib/shopInfo": typeof lib_shopInfo;
   "lib/slug": typeof lib_slug;
   "lib/statsTotals": typeof lib_statsTotals;
   "lib/stock": typeof lib_stock;
   "lib/subscriptions": typeof lib_subscriptions;
+  "lib/supportSession": typeof lib_supportSession;
   "lib/team": typeof lib_team;
   "lib/templates/registry": typeof lib_templates_registry;
   "lib/templates/requestStore": typeof lib_templates_requestStore;

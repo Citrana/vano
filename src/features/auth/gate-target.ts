@@ -12,11 +12,15 @@
  *   "memberPaused" when they belong to shops that are paused or suspended
  *   for them (CLAUDE.md "Team accounts"), else /onboarding.
  *
+ * - `need="offer"`: the review screen of a shop Vano set up for them: only
+ *   while one waits (else the dashboard / onboarding). While one waits,
+ *   onboarding and the dashboard send them there.
+ *
  * On seller pages: a suspended account gets "suspended" (the suspended
  * screen); someone who can't sell (`ownShop.view`) goes to /admin, or
  * gets "noAccess" if they can't use the admin either.
  */
-export type GateNeed = "guest" | "noShop" | "shop"
+export type GateNeed = "guest" | "noShop" | "shop" | "offer"
 
 export type GateViewer = {
   hasShop: boolean
@@ -25,6 +29,8 @@ export type GateViewer = {
   status: "active" | "suspended"
   isAdmin: boolean
   permissions: readonly string[]
+  /** A shop Vano set up under this account waits for their answer (CLAUDE.md "Assisted shops"). */
+  pendingOffer?: boolean
   /** Shops they own or belong to (only the roles matter here). */
   shops?: readonly { role: string }[]
 } | null
@@ -67,6 +73,8 @@ export function sellerGateTarget({
   if (need === "guest") return (next as `/${string}` | undefined) ?? (viewer.isAdmin ? "/admin" : "/dashboard")
   if (viewer.status === "suspended") return "suspended"
   if (!canSell(viewer)) return viewer.isAdmin ? "/admin" : "noAccess"
+  if (need === "offer") return viewer.pendingOffer ? "show" : viewer.hasShop ? "/dashboard" : "/onboarding"
+  if (viewer.pendingOffer && !viewer.hasShop) return "/onboarding/offer"
   if (need === "noShop") return (viewer.ownsShop ?? viewer.hasShop) ? "/dashboard" : "show"
   if (viewer.hasShop) return "show"
   return (viewer.shops ?? []).some((s) => s.role !== "owner") ? "memberPaused" : "/onboarding"

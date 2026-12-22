@@ -24,6 +24,8 @@ export const RESERVED_SLUGS: ReadonlySet<string> = new Set([
   "onboarding",
   // Team invite links (CLAUDE.md "Team accounts").
   "join",
+  // Claim links of shops Vano set up (CLAUDE.md "Assisted shops").
+  "claim",
   "forgot-password",
   "logout",
   "signin",

@@ -18,6 +18,9 @@ describe("next param", () => {
     expect(inviteFromNext("/join/short")).toBeUndefined()
     expect(inviteFromNext(`/join/${TOKEN}/x`)).toBeUndefined()
     expect(inviteFromNext(undefined)).toBeUndefined()
+    // A claim link of an assisted shop works the same way.
+    expect(inviteFromNext(`/claim/${TOKEN}`)).toBe(TOKEN)
+    expect(inviteFromNext(`/claim/${TOKEN}/x`)).toBeUndefined()
   })
 
   test("withNext", () => {

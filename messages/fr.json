@@ -167,7 +167,18 @@
     "TEMPLATE_REQUEST_PENDING": "Un changement de modèle attend déjà d’être examiné.",
     "TEMPLATE_REQUEST_SAME": "Votre boutique utilise déjà ce modèle.",
     "TEMPLATE_REVIEW_NOT_NEEDED": "Ce changement n’a pas besoin d’examen : publiez-le depuis l’éditeur.",
-    "TEMPLATE_REVERT_UNAVAILABLE": "Vous ne pouvez plus revenir au modèle précédent de cette façon."
+    "TEMPLATE_REVERT_UNAVAILABLE": "Vous ne pouvez plus revenir au modèle précédent de cette façon.",
+    "SUPPORT_NOT_ALLOWED": "Cette boutique n'est pas ouverte au support Vano pour le moment.",
+    "ASSISTED_OWNER_HAS_SHOP": "Cette personne a déjà une boutique (ou une boutique attend déjà cette adresse).",
+    "ASSISTED_OWNER_SUSPENDED": "Le compte de cette personne est suspendu.",
+    "ASSISTED_OWNER_UNVERIFIED": "Le compte de cette adresse n'a jamais été confirmé : on ne peut pas lui proposer de boutique.",
+    "ASSISTED_CREATION_CLOSED": "Ce compte ne peut pas ouvrir de boutique tant que les inscriptions sont fermées.",
+    "ASSISTED_RATE_LIMITED": "Trop de boutiques assistées en peu de temps. Réessayez plus tard.",
+    "CLAIM_INVALID": "Ce lien n'est pas valide.",
+    "CLAIM_EXPIRED": "Ce lien a expiré. Demandez-en un nouveau à Vano.",
+    "CLAIM_USED": "Ce lien a déjà été utilisé.",
+    "CLAIM_REVOKED": "Ce lien a été annulé. Demandez-en un nouveau à Vano.",
+    "CLAIM_EMAIL_MISMATCH": "Connectez-vous avec l'adresse e-mail à laquelle ce lien a été envoyé."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -217,7 +228,12 @@
     "sports": "Sport et plein air",
     "food": "Alimentation",
     "books": "Livres et papeterie",
-    "groups": {"fashion": "Mode", "electronics": "Électronique", "home": "Maison et vie", "more": "Autres"},
+    "groups": {
+      "fashion": "Mode",
+      "electronics": "Électronique",
+      "home": "Maison et vie",
+      "more": "Autres"
+    },
     "other": "Autre"
   },
   "Currencies": {
@@ -810,7 +826,8 @@
       "resetLook": "Réinitialiser le style d'une boutique",
       "manageSales": "Mettre en pause ou supprimer les promotions d'une boutique",
       "manageDiscountCodes": "Mettre en pause ou supprimer les codes de réduction d'une boutique",
-      "viewCustomers": "Voir les noms et numéros des clients des ventes d'une boutique"
+      "viewCustomers": "Voir les noms et numéros des clients des ventes d'une boutique",
+      "support": "Créer des boutiques assistées et modifier une boutique en mode support"
     },
     "products": {
       "title": "Produits",
@@ -1192,6 +1209,15 @@
       "approved": "Changement de modèle accepté",
       "rejected": "Changement de modèle refusé",
       "reverted": "Retour au modèle précédent"
+    },
+    "support": {
+      "enter": "Entrée dans une boutique en mode support",
+      "exit": "Sortie du mode support"
+    },
+    "assistedShop": {
+      "create": "Boutique assistée créée",
+      "claimRenewed": "Lien de reprise de boutique renouvelé",
+      "claimRevoked": "Lien de reprise de boutique annulé"
     }
   },
   "AuditDetails": {
@@ -2359,6 +2385,17 @@
         "submitted": "{shopName} demande à passer à {template}",
         "approved": "Votre boutique utilise maintenant le modèle {template}",
         "rejected": "Votre passage à {template} n’a pas été accepté : {reason}"
+      },
+      "assistedShop": {
+        "offered": "Vano a préparé {shop} pour vous. Consultez-la puis acceptez ou refusez.",
+        "claimed": "Le propriétaire a repris {shop}.",
+        "accepted": "Le propriétaire a accepté {shop}.",
+        "declined": "Le propriétaire a refusé {shop} : elle a été supprimée.",
+        "expired": "{shop} est restée sans réponse : elle a été supprimée."
+      },
+      "support": {
+        "edited": "Le support Vano a modifié {shop}.",
+        "grantEnded": "L'accès du support Vano à {shop} est terminé."
       }
     },
     "actions": {
@@ -3627,6 +3664,26 @@
       },
       "reason": "Motif : {reason}",
       "button": "Ouvrir l’apparence"
+    },
+    "claimLink": {
+      "subject": "Votre boutique {shop} est prête sur Vano",
+      "preheader": "Choisissez votre mot de passe pour reprendre {shop}.",
+      "heading": "{shop} est prête pour vous",
+      "intro": "Vano a préparé votre boutique {shop}. Créez votre mot de passe pour en devenir propriétaire.",
+      "whatNext": "D'ici là, l'équipe Vano s'occupe de la boutique pour vous. Ensuite, elle n'est qu'à vous.",
+      "button": "Reprendre ma boutique",
+      "expires": "Ce lien ne fonctionne qu'une fois et expire dans {days} jours.",
+      "ignore": "Vous n'attendiez pas cet e-mail ? Vous pouvez l'ignorer."
+    },
+    "shopOffer": {
+      "subject": "Vano a préparé {shop} pour vous",
+      "preheader": "Consultez-la puis acceptez ou refusez.",
+      "heading": "Une boutique vous attend",
+      "intro": "Vano a préparé la boutique {shop} sur votre compte. Elle n'est pas publique tant que vous ne l'avez pas acceptée.",
+      "whatNext": "Connectez-vous pour la consulter. Si vous refusez, elle est supprimée.",
+      "button": "Consulter la boutique",
+      "expires": "Sans réponse sous {days} jours, elle est supprimée.",
+      "ignore": "Vous n'attendiez pas cet e-mail ? Vous pourrez la refuser après connexion."
     }
   },
   "TeamRoles": {
@@ -3648,6 +3705,10 @@
     "viewer": {
       "name": "Lecteur",
       "description": "Statistiques et rapports uniquement."
+    },
+    "support": {
+      "name": "Support Vano",
+      "description": "L'équipe Vano, qui aide avec votre boutique."
     }
   },
   "Team": {
@@ -3831,7 +3892,9 @@
       },
       "shop": {
         "settingsUpdated": "a modifié les réglages de la boutique",
-        "changeRequested": "a demandé à changer {field}"
+        "changeRequested": "a demandé à changer {field}",
+        "claimed": "a repris la boutique",
+        "offerAccepted": "a accepté la boutique préparée par Vano"
       },
       "look": {
         "published": "a publié une nouvelle apparence"
@@ -3855,8 +3918,13 @@
         "switched": "a changé de modèle",
         "requestRejected": "a eu une demande de modèle refusée",
         "reverted": "est revenu au modèle précédent"
+      },
+      "support": {
+        "enabled": "a activé l'accès du support Vano",
+        "disabled": "a désactivé l'accès du support Vano"
       }
-    }
+    },
+    "support": "Support Vano"
   },
   "TemplatesPage": {
     "metaTitle": "Modèles de boutique · Vano",
@@ -3943,5 +4011,89 @@
     "rejectBody": "La boutique garde son apparence actuelle. Le vendeur lit votre motif.",
     "rejectPlaceholder": "Dites au vendeur quoi changer",
     "ownShopNote": "C’est votre propre boutique. Votre décision est enregistrée comme telle."
+  },
+  "Assisted": {
+    "banner": {
+      "title": "Mode support Vano.",
+      "editing": "Vous modifiez {shop}. Chaque changement apparaît comme « Support Vano » et le propriétaire est prévenu.",
+      "closed": "{shop} n'autorise plus le support. Quittez le mode support.",
+      "exit": "Quitter le mode support"
+    },
+    "offer": {
+      "noneTitle": "Rien ne vous attend",
+      "noneBody": "Il n'y a aucune boutique à consulter pour le moment.",
+      "body": "Vano a préparé cette boutique pour vous. Personne ne la voit tant que vous ne l'avez pas acceptée. Si vous refusez, elle est supprimée.",
+      "expires": "Merci de répondre avant le {date}, sinon elle est supprimée.",
+      "accept": "Accepter la boutique",
+      "decline": "Refuser",
+      "accepted": "La boutique est à vous.",
+      "declined": "La boutique a été supprimée.",
+      "declineTitle": "Refuser {shop} ?",
+      "declineBody": "La boutique et tout son contenu sont supprimés. Cette action est définitive.",
+      "declineConfirm": "Supprimer la boutique"
+    },
+    "claim": {
+      "metaTitle": "Reprendre votre boutique",
+      "title": "{shop} est prête pour vous",
+      "body": "Vano a préparé cette boutique pour vous. Tant que vous ne l'avez pas reprise, l'équipe Vano s'en occupe. Ensuite, elle n'est qu'à vous.",
+      "useAddress": "Utilisez l'adresse e-mail à laquelle ce lien a été envoyé ({email}).",
+      "createAccount": "Créer mon compte",
+      "signIn": "J'ai déjà un compte",
+      "take": "Reprendre {shop}",
+      "goDashboard": "Aller à mon tableau de bord",
+      "invalidTitle": "Ce lien n'est pas valide",
+      "invalidBody": "Vérifiez que vous avez copié le lien en entier, ou demandez-en un nouveau à Vano.",
+      "expiredTitle": "Ce lien a expiré",
+      "expiredBody": "Demandez un nouveau lien à Vano.",
+      "usedTitle": "Ce lien a déjà été utilisé",
+      "usedBody": "La boutique a déjà son propriétaire.",
+      "revokedTitle": "Ce lien a été annulé",
+      "revokedBody": "Demandez un nouveau lien à Vano."
+    },
+    "access": {
+      "title": "Laisser Vano m'aider",
+      "body": "Permet à l'équipe Vano de modifier votre boutique pendant {days} jours, par exemple pour ajouter des produits ou corriger votre style. Vous pouvez l'arrêter à tout moment.",
+      "enabled": "Le support Vano peut maintenant aider avec votre boutique.",
+      "disabled": "L'accès du support Vano est désactivé.",
+      "until": "Vano peut aider jusqu'au {date}.",
+      "rules": "Chaque changement du support Vano apparaît dans votre activité comme « Support Vano » et vous en êtes informé. Vano ne voit jamais votre mot de passe et ne peut pas changer votre offre, votre facturation ni votre équipe."
+    },
+    "admin": {
+      "open": "Créer une boutique assistée",
+      "title": "Créer une boutique assistée",
+      "intro": "Préparez une boutique pour un vendeur. Si l'e-mail n'a pas de compte, il reçoit un lien à usage unique (7 jours) pour la reprendre ; d'ici là, vous la gérez. S'il a un compte, on lui demande de l'accepter.",
+      "ownerName": "Nom du vendeur",
+      "ownerEmail": "E-mail du vendeur",
+      "ownerEmailHelp": "Le lien de reprise ou la proposition sera envoyé ici.",
+      "check": "Vérifier et continuer",
+      "confirmNew": "{shop} sera créée et un lien à usage unique sera envoyé à {email}. Tant qu'il ne l'a pas reprise, vous gérez la boutique.",
+      "confirmExisting": "{email} a déjà un compte. {shop} sera créée comme brouillon masqué et il lui sera demandé de l'accepter. S'il refuse, elle est supprimée.",
+      "create": "Créer la boutique",
+      "creating": "Création…",
+      "doneNew": "La boutique a été créée.",
+      "doneExisting": "La boutique a été créée et proposée à son propriétaire.",
+      "emailed": "Le lien a été envoyé par e-mail à {email}.",
+      "notEmailed": "L'e-mail n'a pas pu être envoyé. Partagez le lien vous-même.",
+      "offerEmailed": "{email} a été prévenu dans l'app et par e-mail.",
+      "offerNotEmailed": "{email} a été prévenu dans l'app. L'e-mail n'a pas pu être envoyé.",
+      "copyLink": "Copier le lien",
+      "copied": "Copié",
+      "shownOnce": "Ce lien n'est affiché qu'une fois. Vous pouvez en créer un nouveau depuis la page de la boutique.",
+      "supportTitle": "Support Vano",
+      "stateUnclaimed": "Pas encore reprise : vous gérez cette boutique jusqu'à ce que son propriétaire la reprenne.",
+      "statePending": "Proposée à son propriétaire, masquée jusqu'à son accord (réponse attendue avant le {date}).",
+      "stateGranted": "Le propriétaire laisse Vano aider jusqu'au {date}.",
+      "stateClosed": "Cette boutique n'autorise pas le support Vano. Le propriétaire peut activer « Laisser Vano m'aider » dans les paramètres.",
+      "openSupport": "Ouvrir en mode support",
+      "inSupport": "En mode support",
+      "claimPending": "Lien de reprise envoyé à {email}, valable jusqu'au {date}.",
+      "claimRevoked": "Le lien de reprise a été annulé.",
+      "claimExpired": "Le lien de reprise a expiré.",
+      "renewClaim": "Nouveau lien de reprise",
+      "revokeClaim": "Annuler le lien",
+      "renewed": "Un nouveau lien a été créé.",
+      "renewedEmailed": "Un nouveau lien a été créé et envoyé par e-mail.",
+      "revoked": "Le lien a été annulé."
+    }
   }
 }

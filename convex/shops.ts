@@ -52,13 +52,13 @@ type SettingsInput = Infer<typeof settingsInput>;
  * through an approved request (`changeRequests.create`, CLAUDE.md
  * "Protected shop changes").
  */
-const shopInput = settingsInput.extend({
+export const shopInput = settingsInput.extend({
   name: v.string(),
   slug: v.string(),
   /** Any format; normalized to E.164 using `country` as the default region. */
   whatsappNumber: v.string(),
 });
-type ShopInput = Infer<typeof shopInput>;
+export type ShopInput = Infer<typeof shopInput>;
 
 /** Validates and normalizes the settings; every key is present (undefined = cleared). */
 function cleanSettings(input: SettingsInput): SettingsInput {
@@ -95,7 +95,7 @@ function cleanSettings(input: SettingsInput): SettingsInput {
 }
 
 /** Validates and normalizes the onboarding form; throws an error code on bad input. */
-function cleanShopInput(input: ShopInput): ShopInput {
+export function cleanShopInput(input: ShopInput): ShopInput {
   const settings = cleanSettings(input);
   const name = cleanShopName(input.name);
   if (name === null) fail("NAME_INVALID");

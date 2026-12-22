@@ -167,7 +167,18 @@
     "TEMPLATE_REQUEST_PENDING": "A template change is already waiting for review.",
     "TEMPLATE_REQUEST_SAME": "Your shop already uses this template.",
     "TEMPLATE_REVIEW_NOT_NEEDED": "This change needs no review: publish it from the editor.",
-    "TEMPLATE_REVERT_UNAVAILABLE": "You can no longer go back to the previous template this way."
+    "TEMPLATE_REVERT_UNAVAILABLE": "You can no longer go back to the previous template this way.",
+    "SUPPORT_NOT_ALLOWED": "This shop isn't open to Vano support right now.",
+    "ASSISTED_OWNER_HAS_SHOP": "This person already has a shop (or one is already waiting for this address).",
+    "ASSISTED_OWNER_SUSPENDED": "This person's account is suspended.",
+    "ASSISTED_OWNER_UNVERIFIED": "This email's account was never confirmed, so a shop can't be offered to it.",
+    "ASSISTED_CREATION_CLOSED": "This account can't open a shop while sign-up is closed.",
+    "ASSISTED_RATE_LIMITED": "Too many assisted shops in a short time. Try again later.",
+    "CLAIM_INVALID": "This link isn't valid.",
+    "CLAIM_EXPIRED": "This link has expired. Ask Vano for a new one.",
+    "CLAIM_USED": "This link was already used.",
+    "CLAIM_REVOKED": "This link was cancelled. Ask Vano for a new one.",
+    "CLAIM_EMAIL_MISMATCH": "Sign in with the email address this link was sent to."
   },
   "Validation": {
     "required": "This field is required.",
@@ -217,7 +228,12 @@
     "sports": "Sports & outdoors",
     "food": "Groceries & food",
     "books": "Books & stationery",
-    "groups": {"fashion": "Fashion", "electronics": "Electronics", "home": "Home & living", "more": "More"},
+    "groups": {
+      "fashion": "Fashion",
+      "electronics": "Electronics",
+      "home": "Home & living",
+      "more": "More"
+    },
     "other": "Other"
   },
   "Currencies": {
@@ -810,7 +826,8 @@
       "resetLook": "Reset a shop's look",
       "manageSales": "Pause or delete a shop's sales",
       "manageDiscountCodes": "Pause or delete a shop's discount codes",
-      "viewCustomers": "See customer names and phone numbers of a shop's sales"
+      "viewCustomers": "See customer names and phone numbers of a shop's sales",
+      "support": "Create assisted shops and edit a shop in support mode"
     },
     "products": {
       "title": "Products",
@@ -1192,6 +1209,15 @@
       "approved": "Approved a template switch",
       "rejected": "Rejected a template switch",
       "reverted": "Reverted a template switch"
+    },
+    "support": {
+      "enter": "Entered a shop in support mode",
+      "exit": "Left support mode"
+    },
+    "assistedShop": {
+      "create": "Created an assisted shop",
+      "claimRenewed": "Renewed a shop claim link",
+      "claimRevoked": "Cancelled a shop claim link"
     }
   },
   "AuditDetails": {
@@ -2359,6 +2385,17 @@
         "submitted": "{shopName} asked to switch to {template}",
         "approved": "Your shop now uses the {template} template",
         "rejected": "Your switch to {template} wasn’t approved: {reason}"
+      },
+      "assistedShop": {
+        "offered": "Vano set up {shop} for you. Review it and accept or decline.",
+        "claimed": "The owner took over {shop}.",
+        "accepted": "The owner accepted {shop}.",
+        "declined": "The owner declined {shop}: it was deleted.",
+        "expired": "{shop} was never answered, so it was deleted."
+      },
+      "support": {
+        "edited": "Vano support made changes to {shop}.",
+        "grantEnded": "Vano support access to {shop} has ended."
       }
     },
     "actions": {
@@ -3627,6 +3664,26 @@
       },
       "reason": "Reason: {reason}",
       "button": "Open Shop look"
+    },
+    "claimLink": {
+      "subject": "Your shop {shop} is ready on Vano",
+      "preheader": "Set your password to take over {shop}.",
+      "heading": "{shop} is ready for you",
+      "intro": "Vano set up your shop {shop}. Create your password to become its owner.",
+      "whatNext": "Until you do, the Vano team looks after the shop for you. After that, it's yours alone.",
+      "button": "Take over my shop",
+      "expires": "This link works once and expires in {days} days.",
+      "ignore": "Not expecting this? You can ignore this email."
+    },
+    "shopOffer": {
+      "subject": "Vano set up {shop} for you",
+      "preheader": "Review it and accept or decline.",
+      "heading": "A shop is waiting for you",
+      "intro": "Vano set up the shop {shop} under your account. It isn't public until you accept it.",
+      "whatNext": "Sign in to review it. If you decline, it is deleted.",
+      "button": "Review the shop",
+      "expires": "If you don't answer within {days} days, it is deleted.",
+      "ignore": "Not expecting this? You can decline it after signing in."
     }
   },
   "TeamRoles": {
@@ -3648,6 +3705,10 @@
     "viewer": {
       "name": "Viewer",
       "description": "Stats and reports only."
+    },
+    "support": {
+      "name": "Vano support",
+      "description": "The Vano team, helping with your shop."
     }
   },
   "Team": {
@@ -3831,7 +3892,9 @@
       },
       "shop": {
         "settingsUpdated": "updated the shop settings",
-        "changeRequested": "asked to change {field}"
+        "changeRequested": "asked to change {field}",
+        "claimed": "took over the shop",
+        "offerAccepted": "accepted the shop Vano set up"
       },
       "look": {
         "published": "published a new shop look"
@@ -3855,8 +3918,13 @@
         "switched": "switched the template",
         "requestRejected": "had a template request refused",
         "reverted": "went back to the previous template"
+      },
+      "support": {
+        "enabled": "turned on Vano support access",
+        "disabled": "turned off Vano support access"
       }
-    }
+    },
+    "support": "Vano support"
   },
   "TemplateShop": {
     "rowPrevious": "Previous products",
@@ -4512,5 +4580,89 @@
     "rejectBody": "The shop keeps its current look. The seller reads your reason.",
     "rejectPlaceholder": "Tell the seller what to change",
     "ownShopNote": "This is your own shop. Your decision is recorded as such."
+  },
+  "Assisted": {
+    "banner": {
+      "title": "Vano support mode.",
+      "editing": "You're editing {shop}. Every change is logged as \"Vano support\" and the owner is told.",
+      "closed": "{shop} no longer lets support in. Leave support mode.",
+      "exit": "Exit support mode"
+    },
+    "offer": {
+      "noneTitle": "Nothing is waiting for you",
+      "noneBody": "There is no shop to review right now.",
+      "body": "Vano set up this shop for you. It isn't visible to anyone until you accept it. If you decline, it is deleted.",
+      "expires": "Please answer by {date}, or it is deleted.",
+      "accept": "Accept the shop",
+      "decline": "Decline",
+      "accepted": "Your shop is yours now.",
+      "declined": "The shop was deleted.",
+      "declineTitle": "Decline {shop}?",
+      "declineBody": "The shop and everything in it are deleted. You can't undo this.",
+      "declineConfirm": "Delete the shop"
+    },
+    "claim": {
+      "metaTitle": "Take over your shop",
+      "title": "{shop} is ready for you",
+      "body": "Vano set up this shop for you. Until you take it over, the Vano team looks after it. After that, it is yours alone.",
+      "useAddress": "Use the email address this link was sent to ({email}).",
+      "createAccount": "Create my account",
+      "signIn": "I already have an account",
+      "take": "Take over {shop}",
+      "goDashboard": "Go to my dashboard",
+      "invalidTitle": "This link isn't valid",
+      "invalidBody": "Check that you copied the whole link, or ask Vano for a new one.",
+      "expiredTitle": "This link has expired",
+      "expiredBody": "Ask Vano for a new link.",
+      "usedTitle": "This link was already used",
+      "usedBody": "The shop already has its owner.",
+      "revokedTitle": "This link was cancelled",
+      "revokedBody": "Ask Vano for a new link."
+    },
+    "access": {
+      "title": "Let Vano help me",
+      "body": "Lets the Vano team edit your shop for {days} days, for example to add products or fix your look. You can turn it off at any time.",
+      "enabled": "Vano support can now help with your shop.",
+      "disabled": "Vano support access is off.",
+      "until": "Vano can help until {date}.",
+      "rules": "Every change made by Vano support appears in your activity as \"Vano support\", and you are told. Vano never sees your password and can't change your plan, billing or team."
+    },
+    "admin": {
+      "open": "Create assisted shop",
+      "title": "Create an assisted shop",
+      "intro": "Set up a shop for a seller. If the email has no account, they get a one-time link (7 days) to take it over; until then you manage it. If it has an account, they are asked to accept it.",
+      "ownerName": "Seller's name",
+      "ownerEmail": "Seller's email",
+      "ownerEmailHelp": "The claim link or the offer goes here.",
+      "check": "Check and continue",
+      "confirmNew": "{shop} will be created and a one-time link sent to {email}. Until they take it over, you manage the shop.",
+      "confirmExisting": "{email} already has an account. {shop} will be created as a hidden draft and they will be asked to accept it. If they decline, it is deleted.",
+      "create": "Create the shop",
+      "creating": "Creating…",
+      "doneNew": "The shop was created.",
+      "doneExisting": "The shop was created and offered to its owner.",
+      "emailed": "The link was emailed to {email}.",
+      "notEmailed": "The email could not be sent. Share the link yourself.",
+      "offerEmailed": "{email} was notified and emailed.",
+      "offerNotEmailed": "{email} was notified in the app. The email could not be sent.",
+      "copyLink": "Copy the link",
+      "copied": "Copied",
+      "shownOnce": "This link is shown once. You can make a new one from the shop's page.",
+      "supportTitle": "Vano support",
+      "stateUnclaimed": "Not claimed yet: you manage this shop until its owner takes it over.",
+      "statePending": "Offered to its owner, hidden until they accept (answer due {date}).",
+      "stateGranted": "The owner lets Vano help until {date}.",
+      "stateClosed": "This shop doesn't let Vano support in. The owner can turn on \"Let Vano help me\" in Shop settings.",
+      "openSupport": "Open in support mode",
+      "inSupport": "In support mode",
+      "claimPending": "Claim link sent to {email}, valid until {date}.",
+      "claimRevoked": "The claim link was cancelled.",
+      "claimExpired": "The claim link expired.",
+      "renewClaim": "New claim link",
+      "revokeClaim": "Cancel the link",
+      "renewed": "A new link was created.",
+      "renewedEmailed": "A new link was created and emailed.",
+      "revoked": "The link was cancelled."
+    }
   }
 }
