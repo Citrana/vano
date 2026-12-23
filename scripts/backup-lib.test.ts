@@ -21,8 +21,8 @@ describe("backup naming", () => {
   });
   it("never reuses an existing name", () => {
     const taken = new Set(["a", "a-2"]);
-    expect(uniqueBaseName("a", (n) => taken.has(n))).toBe("a-3");
-    expect(uniqueBaseName("b", (n) => taken.has(n))).toBe("b");
+    expect(uniqueBaseName("a", (n: string) => taken.has(n))).toBe("a-3");
+    expect(uniqueBaseName("b", (n: string) => taken.has(n))).toBe("b");
   });
 });
 
