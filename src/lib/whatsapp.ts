@@ -22,6 +22,7 @@ type OrderT = (
     | "orderSize"
     | "orderColor"
     | "orderLink"
+    | "orderRecord"
     | "orderRef",
   values?: Record<string, string>,
 ) => string
@@ -39,6 +40,8 @@ type OrderLines = {
   code?: string
   /** The seller's product code ("CLO-001"), so they know which item it is. */
   productCode?: string | null
+  /** The seller-only "Sold? Record it" link (`recordSaleUrl`); never in demo messages. */
+  recordUrl?: string
 }
 
 /**
@@ -63,6 +66,7 @@ export function buildOrderMessage(t: OrderT, order: OrderLines): string {
     order.size ? t("orderSize", { size: order.size }) : null,
     order.color ? t("orderColor", { color: order.color }) : null,
     t("orderLink", { url: order.url }),
+    order.recordUrl ? t("orderRecord", { url: order.recordUrl }) : null,
   ]
     .filter((line): line is string => line !== null)
     .join("\n")
@@ -82,6 +86,6 @@ export function orderHref(
     demoNote: string
   },
 ): string {
-  const message = buildOrderMessage(t, order)
+  const message = buildOrderMessage(t, order.demo ? { ...order, recordUrl: undefined } : order)
   return order.demo || !order.whatsappNumber ? waShareLink(`${order.demoNote}\n\n${message}`) : waChatLink(order.whatsappNumber, message)
 }
