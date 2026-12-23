@@ -1,10 +1,11 @@
-import { MailIcon, MessageCircleIcon } from "lucide-react"
+import { MessageCircleIcon } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import Link from "next/link"
 import { Brand } from "@/components/shell/brand"
+import { SupportLink } from "@/components/support/support-link"
 import { LanguageSwitcher } from "@/features/i18n/language-switcher"
 import { MARKETING_LINKS } from "./links"
-import { contactEmail, whatsappHref } from "./site-config"
+import { whatsappHref } from "./site-config"
 
 const linkClass = "inline-flex min-h-11 items-center text-muted-foreground hover:text-foreground md:min-h-8"
 
@@ -34,24 +35,16 @@ export async function MarketingFooter() {
             <Link href="/login" className={linkClass}>{t("login")}</Link>
             <Link href="/signup" className={linkClass}>{t("ctaShort")}</Link>
           </nav>
-          {whatsapp || contactEmail ? (
-            <div className="flex flex-col gap-1">
-              <p className="mb-1 font-semibold">{t("footerContact")}</p>
-              {whatsapp ? (
-                <a href={whatsapp} className={`${linkClass} gap-2`} rel="noopener" target="_blank">
-                  <MessageCircleIcon className="size-4" aria-hidden />
-                  {t("footerWhatsapp")}
-                </a>
-              ) : null}
-              {contactEmail ? (
-                <a href={`mailto:${contactEmail}`} className={`${linkClass} gap-2`}>
-                  <MailIcon className="size-4" aria-hidden />
-                  <span className="sr-only">{t("footerEmail")}: </span>
-                  {contactEmail}
-                </a>
-              ) : null}
-            </div>
-          ) : null}
+          <div className="flex flex-col gap-1">
+            <p className="mb-1 font-semibold">{t("footerContact")}</p>
+            {whatsapp ? (
+              <a href={whatsapp} className={`${linkClass} gap-2`} rel="noopener" target="_blank">
+                <MessageCircleIcon className="size-4" aria-hidden />
+                {t("footerWhatsapp")}
+              </a>
+            ) : null}
+            <SupportLink context="footer" text="address" className="font-normal text-muted-foreground no-underline hover:text-foreground" />
+          </div>
         </div>
       </div>
       <div className="mx-auto mt-10 flex w-full max-w-6xl flex-col gap-2 border-t pt-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">

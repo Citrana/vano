@@ -2,6 +2,7 @@ import { PackageXIcon } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import Link from "next/link"
 import { Brand } from "@/components/shell/brand"
+import { SupportLink } from "@/components/support/support-link"
 import { buttonVariants } from "@/components/ui/button"
 
 /**
@@ -20,6 +21,7 @@ export default async function ProductNotFound() {
       <Link href="/" className={buttonVariants({ variant: "outline" })}>
         {tn("home")}
       </Link>
+      <SupportLink context="notFound" />
       <Brand className="mt-6 text-lg" />
     </main>
   )

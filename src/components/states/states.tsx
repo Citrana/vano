@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import { AlertTriangleIcon, Loader2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { cn } from "cn"
+import { SupportLink } from "@/components/support/support-link"
 import { Button } from "@/components/ui/button"
 
 /** Full-area spinner for client pages waiting on Convex. */
@@ -58,6 +59,10 @@ export function ErrorState({ onRetry, className }: { onRetry?: () => void; class
           {tc("retry")}
         </Button>
       ) : null}
+      <p className="mt-2 flex flex-col items-center text-sm text-muted-foreground">
+        {t("errorHelp")}
+        <SupportLink context="error" />
+      </p>
     </div>
   )
 }
