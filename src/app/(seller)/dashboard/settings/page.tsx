@@ -51,7 +51,6 @@ export default function SettingsPage() {
           slug: shop.slug,
           currency: shop.currency,
           language: shop.language,
-          categories: shop.categories,
           description: shop.description ?? "",
           whatsappNumber: shop.whatsappNumber,
           city: shop.city,
@@ -69,7 +68,6 @@ export default function SettingsPage() {
           await update({
             currency: values.currency,
             language: values.language,
-            categories: values.categories,
             description: values.description,
             city: values.city,
             country: values.country,

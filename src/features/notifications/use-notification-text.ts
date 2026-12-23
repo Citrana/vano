@@ -40,6 +40,8 @@ export function useNotificationText(): (data: NotificationData, now: number) => 
           value: value(data.field, data.value),
           reason: data.reason,
         })
+      case "categorySuggestion.submitted":
+        return t("types.categorySuggestion.submitted", { shopName: data.shopName, name: data.name })
       case "templateRequest.submitted":
         return t("types.templateRequest.submitted", { shopName: data.shopName, template: templates(`names.${data.template}`) })
       case "templateRequest.approved":

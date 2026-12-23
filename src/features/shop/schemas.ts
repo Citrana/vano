@@ -1,7 +1,7 @@
 import { z } from "zod"
 import type { useTranslations } from "next-intl"
 import type { CountryCode } from "libphonenumber-js"
-import { CATEGORY_KEYS, LANGUAGES, LIMITS } from "../../../convex/lib/catalog"
+import { LANGUAGES, LIMITS } from "../../../convex/lib/catalog"
 import { CURRENCIES } from "../../../convex/lib/money"
 import { normalizeWhatsapp } from "../../../convex/lib/phone"
 import { SHOP_INFO_LIMITS, socialHandle, type SocialNetwork } from "../../../convex/lib/shopInfo"
@@ -31,7 +31,6 @@ export function shopSchema(tv: TV) {
       }),
       currency: z.enum(CURRENCIES),
       language: z.enum(LANGUAGES),
-      categories: z.array(z.enum(CATEGORY_KEYS)).min(1, tv("categoriesRequired")),
       description: z.string().trim().max(LIMITS.shopDescriptionMax, tv("tooLong", { max: LIMITS.shopDescriptionMax })),
       whatsappNumber: z.string().trim().min(1, tv("required")),
       /** Dial-code country for the WhatsApp number (form only; may differ from `country`). */

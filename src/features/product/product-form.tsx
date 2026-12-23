@@ -10,7 +10,7 @@ import { toast } from "sonner"
 import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
 import type { Doc, Id } from "../../../convex/_generated/dataModel"
-import { AUDIENCE_KEYS, CONDITION_KEYS, LIMITS, type Audience, type Category, type Condition } from "../../../convex/lib/catalog"
+import { AUDIENCE_KEYS, categoryHasSizes, CONDITION_KEYS, LIMITS, type Audience, type Category, type Condition } from "../../../convex/lib/catalog"
 import { normalizeLegacyColors } from "../../../convex/lib/colors"
 import { errorCodeOf, type ErrorCode } from "../../../convex/lib/errors"
 import { canShopDo } from "../../../convex/lib/entitlements"
@@ -23,13 +23,14 @@ import { Card } from "@/components/ui/card"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { MoneyInput } from "@/components/ui/money-input"
-import { NativeSelect } from "@/components/ui/native-select"
 import { RequiredFieldsHint } from "@/components/ui/required-fields-hint"
 import { Switch } from "@/components/ui/switch"
 import { TagInput } from "@/components/ui/tag-input"
 import { Textarea } from "@/components/ui/textarea"
 import { useShopLimits } from "@/features/billing/use-billing"
 import { useUpgradePlanName } from "@/features/billing/use-plan-catalog"
+import { CategoryCombobox } from "./category-combobox"
+import { CategorySuggestDialog } from "./category-suggest-dialog"
 import { ColorPicker } from "./color-picker"
 import { ProductImagesField } from "./product-images-field"
 import { productSchema, type ProductFormValues } from "./schemas"
@@ -41,6 +42,8 @@ export type ProductSubmit = {
   category: Category
   description?: string
   sizes: string[]
+  /** "Doesn't apply": the product has no sizes (then `sizes` is empty). */
+  sizesNotApplicable: boolean
   colors: string[]
   imageIds: Id<"_storage">[]
   soldOut: boolean
@@ -54,7 +57,7 @@ export type ProductSubmit = {
 const FIELD_OF: Partial<Record<ErrorCode, keyof ProductFormValues>> = {
   NAME_INVALID: "name",
   PRICE_INVALID: "price",
-  CATEGORY_NOT_IN_SHOP: "category",
+  SIZES_NOT_APPLICABLE: "sizes",
   DESCRIPTION_TOO_LONG: "description",
   TAGS_INVALID: "sizes",
   COLORS_INVALID: "colors",
@@ -67,10 +70,10 @@ const FIELD_OF: Partial<Record<ErrorCode, keyof ProductFormValues>> = {
 /** Fields inside "More details": an error there opens the section. */
 const DETAIL_FIELDS = ["colors", "condition", "audience", "code"] as const
 
-type ShopInfo = Pick<Doc<"shops">, "currency" | "categories">
+type ShopInfo = Pick<Doc<"shops">, "currency">
 type Initial = Pick<
   Doc<"products">,
-  "name" | "price" | "category" | "description" | "sizes" | "colors" | "soldOut" | "pieces" | "costPrice" | "condition" | "audience" | "code"
+  "name" | "price" | "category" | "description" | "sizes" | "sizesNotApplicable" | "colors" | "soldOut" | "pieces" | "costPrice" | "condition" | "audience" | "code"
 > & {
   images: Array<{ storageId: Id<"_storage">; url: string | null }>
 }
@@ -90,7 +93,6 @@ export function ProductForm({
   const t = useTranslations("ProductForm")
   const tv = useTranslations("Validation")
   const te = useTranslations("Errors")
-  const tc = useTranslations("Categories")
   const tCommon = useTranslations("Common")
   const tp = useTranslations("Public")
   const convex = useConvex()
@@ -99,6 +101,9 @@ export function ProductForm({
   const missingStock = initial !== undefined && (initial.pieces === undefined || initial.costPrice === undefined)
   const [detailsOpen, setDetailsOpen] = useState(false)
   const [suggesting, setSuggesting] = useState(false)
+  const [suggestOpen, setSuggestOpen] = useState(false)
+  // Once the seller touches "Doesn't apply" (or edits a saved product) it stops following the category.
+  const [sizesTouched, setSizesTouched] = useState(initial !== undefined)
   const images = useProductImages(initial?.images, maxImages)
   const billing = useShopLimits()
   const stockPlan = useUpgradePlanName("stockManagement")
@@ -107,14 +112,16 @@ export function ProductForm({
   const [imagesError, setImagesError] = useState<string>()
 
   const form = useForm<ProductFormValues>({
-    resolver: zodResolver(productSchema(tv, shop.categories, { creating })),
+    resolver: zodResolver(productSchema(tv, { creating })),
     defaultValues: {
       name: initial?.name ?? "",
       price: initial ? minorToInput(initial.price) : "",
       // "" shows the "Choose a category" placeholder; the schema rejects it.
-      category: initial?.category ?? (shop.categories.length === 1 ? shop.categories[0] : ("" as Category)),
+      category: initial?.category ?? ("" as Category),
       description: initial?.description ?? "",
       sizes: initial?.sizes ?? [],
+      // Saved products: what was said; older ones (nothing said) = no sizes in a category without sizes.
+      sizesNotApplicable: initial ? (initial.sizesNotApplicable ?? (initial.sizes.length === 0 && !categoryHasSizes(initial.category))) : false,
       // Old products may still hold typed words until the migration has run.
       colors: normalizeLegacyColors(initial?.colors ?? []),
       soldOut: initial?.soldOut ?? false,
@@ -128,6 +135,7 @@ export function ProductForm({
   const { register, control, formState, setError, setValue } = form
   const piecesText = useWatch({ control, name: "pieces" })
   const category = useWatch({ control, name: "category" })
+  const sizesNotApplicable = useWatch({ control, name: "sizesNotApplicable" })
   const counted = canCount && piecesText.trim() !== ""
   const { errors, isSubmitting } = formState
 
@@ -168,7 +176,8 @@ export function ProductForm({
         price: parseMoneyToMinor(values.price)!,
         category: values.category,
         description: values.description || undefined,
-        sizes: values.sizes,
+        sizes: values.sizesNotApplicable ? [] : values.sizes,
+        sizesNotApplicable: values.sizesNotApplicable,
         colors: values.colors,
         imageIds: images.readyIds,
         soldOut: values.soldOut,
@@ -192,6 +201,7 @@ export function ProductForm({
   }
 
   return (
+    <>
     <form
       noValidate
       onSubmit={(e) => {
@@ -258,16 +268,28 @@ export function ProductForm({
           </Field>
           <Field id="category" label={t("category")} required error={errors.category?.message}>
             {(p) => (
-              <NativeSelect {...p} {...register("category")}>
-                <option value="" disabled>
-                  {t("chooseCategory")}
-                </option>
-                {shop.categories.map((c) => (
-                  <option key={c} value={c}>
-                    {tc(c)}
-                  </option>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="category"
+                render={({ field }) => (
+                  <CategoryCombobox
+                    id={p.id}
+                    value={field.value}
+                    invalid={p["aria-invalid"]}
+                    describedBy={p["aria-describedby"]}
+                    onSuggest={() => setSuggestOpen(true)}
+                    onChange={(next) => {
+                      field.onChange(next)
+                      // Sizes follow the category until the seller decides.
+                      if (!sizesTouched) {
+                        const hasSizes = categoryHasSizes(next)
+                        setValue("sizesNotApplicable", !hasSizes)
+                        if (!hasSizes) setValue("sizes", [])
+                      }
+                    }}
+                  />
+                )}
+              />
             )}
           </Field>
         </div>
@@ -289,7 +311,7 @@ export function ProductForm({
           )}
         </Field>
         <div className="grid gap-5">
-          <Field id="sizes" label={t("sizes")} help={t("tagsHelp")} error={errors.sizes?.message}>
+          <Field id="sizes" label={t("sizes")} help={sizesNotApplicable ? t("sizesDisabledNote") : t("tagsHelp")} error={errors.sizes?.message}>
             {(p) => (
               <Controller
                 control={control}
@@ -302,11 +324,35 @@ export function ProductForm({
                     value={field.value}
                     onChange={field.onChange}
                     placeholder={t("sizesPlaceholder")}
+                    disabled={sizesNotApplicable}
                   />
                 )}
               />
             )}
           </Field>
+          <Controller
+            control={control}
+            name="sizesNotApplicable"
+            render={({ field }) => (
+              <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/60 px-3 py-1">
+                <div>
+                  <p id="sizesNotApplicable-label" className="text-sm font-medium">
+                    {t("sizesNotApplicable")}
+                  </p>
+                  <p className="text-xs text-muted-foreground">{t("sizesNotApplicableHint")}</p>
+                </div>
+                <Switch
+                  aria-labelledby="sizesNotApplicable-label"
+                  checked={field.value}
+                  onCheckedChange={(next) => {
+                    setSizesTouched(true)
+                    field.onChange(next)
+                    if (next) setValue("sizes", [])
+                  }}
+                />
+              </div>
+            )}
+          />
         </div>
         {counted ? (
           <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">{t("stockDriven")}</p>
@@ -399,6 +445,8 @@ export function ProductForm({
         </Button>
       </div>
     </form>
+    <CategorySuggestDialog open={suggestOpen} onOpenChange={setSuggestOpen} />
+    </>
   )
 }
 

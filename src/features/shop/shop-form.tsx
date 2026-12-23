@@ -24,7 +24,6 @@ import { NativeSelect } from "@/components/ui/native-select"
 import { RequiredFieldsHint } from "@/components/ui/required-fields-hint"
 import { Textarea } from "@/components/ui/textarea"
 import { shopUrl } from "@/lib/site"
-import { CategoryPicker } from "./category-picker"
 import { countryOptions } from "./countries"
 import { timeZoneOptions } from "./time-zones"
 import { DialCodeSelect } from "./dial-code-select"
@@ -68,8 +67,6 @@ const FIELD_OF: Partial<Record<ErrorCode, keyof ShopFormValues>> = {
   CITY_INVALID: "city",
   COUNTRY_INVALID: "country",
   PHONE_INVALID: "whatsappNumber",
-  CATEGORIES_REQUIRED: "categories",
-  CATEGORY_IN_USE: "categories",
   INFO_TOO_LONG: "openingHours",
   SOCIAL_INVALID: "instagram",
   TIME_ZONE_INVALID: "timeZone",
@@ -119,7 +116,6 @@ export function ShopForm({
       slug: "",
       currency: "USD",
       language: locale,
-      categories: [],
       description: "",
       whatsappNumber: "",
       whatsappCountry: "CD",
@@ -274,23 +270,6 @@ export function ShopForm({
             )}
           </Field>
         </div>
-
-        <Field id="categories" label={t("categories")} required error={errors.categories?.message}>
-          {(p) => (
-            <Controller
-              control={control}
-              name="categories"
-              render={({ field }) => (
-                <CategoryPicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  invalid={p["aria-invalid"]}
-                  describedBy={p["aria-describedby"]}
-                />
-              )}
-            />
-          )}
-        </Field>
 
         <Field
           id="description"
