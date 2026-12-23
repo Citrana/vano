@@ -20,7 +20,21 @@
     "errorBody": "Check your connection and try again.",
     "notFoundTitle": "Page not found",
     "notFoundBody": "This page doesn't exist or was moved.",
-    "goHome": "Go to home page"
+    "goHome": "Go to home page",
+    "errorHelp": "Still stuck?"
+  },
+  "Support": {
+    "label": "Contact support",
+    "emailLabel": "Email support",
+    "needHelp": "Need help?",
+    "subject": {
+      "help": "{brand} support: I need help",
+      "footer": "{brand} support: question",
+      "error": "{brand} support: something went wrong",
+      "notFound": "{brand} support: page not found",
+      "legal": "{brand} support: question about the legal pages",
+      "dashboard": "{brand} support: help with my shop"
+    }
   },
   "Colors": {
     "black": "Black",
@@ -319,7 +333,8 @@
       "plan": "Plan",
       "team": "Team",
       "more": "More",
-      "activity": "Activity"
+      "activity": "Activity",
+      "support": "Contact support"
     },
     "groups": {
       "shop": "Shop",
@@ -1348,7 +1363,8 @@
     "privacyS3Title": "Payments",
     "privacyS3Body": "{brand} doesn't handle payments, so we never see your or your customers' card or mobile money details.",
     "privacyS4Title": "Contact",
-    "privacyS4Body": "To ask about your data or delete your account, use the contact link at the bottom of the page."
+    "privacyS4Body": "To ask about your data or delete your account, use the contact link at the bottom of the page.",
+    "contactNote": "Questions about this page?"
   },
   "Marketing": {
     "navLabel": "Main",
@@ -1373,7 +1389,6 @@
     "footerAccount": "Account",
     "footerContact": "Contact",
     "footerWhatsapp": "Chat on WhatsApp",
-    "footerEmail": "Email us",
     "footerLegal": "Legal",
     "footerTerms": "Terms",
     "footerPrivacy": "Privacy",
@@ -2008,8 +2023,6 @@
     "contactTitle": "Still need help?",
     "contactBody": "Message us and a real person will answer.",
     "contactWhatsapp": "Chat on WhatsApp",
-    "contactEmail": "Email us",
-    "contactSoon": "Contact details will be added here soon.",
     "legalTitle": "Terms and privacy",
     "legalBody": "How {brand} works and what we do with your data.",
     "groups": {
@@ -3477,7 +3490,9 @@
   "Emails": {
     "layout": {
       "tagline": "Online shops for fashion businesses",
-      "footer": "You received this email because you have a {brand} account."
+      "footer": "You received this email because you have a {brand} account.",
+      "help": "Need help? Write to us at",
+      "helpSubject": "{brand} support: I need help with an email"
     },
     "test": {
       "subject": "{brand} test email",

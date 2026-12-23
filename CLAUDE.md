@@ -346,6 +346,14 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   name, price, limit or trial length in marketing text: pass it in.
 - Contact values come from `shared/site-config.ts`
   (`NEXT_PUBLIC_CONTACT_WHATSAPP`, `NEXT_PUBLIC_CONTACT_EMAIL`).
+- **Support email**: one setting, default `support@shopvano.com`
+  (`convex/lib/support.ts`: `parseSupportEmail`, `supportMailto`; UI env
+  `NEXT_PUBLIC_CONTACT_EMAIL`, emails Convex env `CONTACT_EMAIL`). Shown only
+  through `<SupportLink context>` (`src/components/support/`, subject
+  `Support.subject.<context>`) on Help, the marketing footer, Terms / Privacy,
+  error and not-found pages, the seller menu ("Contact support", an `external`
+  `SELLER_NAV` item) and the `renderEmail` footer. **Not** on shop pages / template footers (they
+  carry no Shopvano contact; buyers talk to the seller).
 - Sign-up buttons always use `OpenShopCta` (sign-up closed note, signed-in
   → dashboard). Coral stays the one main action per screen.
 - The demo shop (`/demo`, `/demo/shop|about|contact|<productId>`) is the

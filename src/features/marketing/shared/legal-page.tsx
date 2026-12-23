@@ -1,5 +1,6 @@
 import { InfoIcon } from "lucide-react"
 import { getTranslations } from "next-intl/server"
+import { SupportLink } from "@/components/support/support-link"
 
 type LegalKey = "terms" | "privacy"
 
@@ -23,6 +24,10 @@ export async function LegalPage({ page }: { page: LegalKey }) {
             <p className="text-base text-muted-foreground">{t(`${page}S${n}Body`)}</p>
           </section>
         ))}
+        <p className="flex flex-col items-start text-base text-muted-foreground">
+          {t("contactNote")}
+          <SupportLink context="legal" text="address" className="text-foreground" />
+        </p>
       </div>
     </>
   )

@@ -170,6 +170,7 @@ import type * as lib_slug from "../lib/slug.js";
 import type * as lib_statsTotals from "../lib/statsTotals.js";
 import type * as lib_stock from "../lib/stock.js";
 import type * as lib_subscriptions from "../lib/subscriptions.js";
+import type * as lib_support from "../lib/support.js";
 import type * as lib_supportSession from "../lib/supportSession.js";
 import type * as lib_team from "../lib/team.js";
 import type * as lib_templates_registry from "../lib/templates/registry.js";
@@ -387,6 +388,7 @@ declare const fullApi: ApiFromModules<{
   "lib/statsTotals": typeof lib_statsTotals;
   "lib/stock": typeof lib_stock;
   "lib/subscriptions": typeof lib_subscriptions;
+  "lib/support": typeof lib_support;
   "lib/supportSession": typeof lib_supportSession;
   "lib/team": typeof lib_team;
   "lib/templates/registry": typeof lib_templates_registry;

@@ -1,6 +1,7 @@
 import type { Language } from "../lib/catalog";
 import { emailTexts } from "./texts";
 import { BRAND_DOT, BRAND_NAME, BRAND_WORDMARK } from "../lib/brand";
+import { supportEmail, supportMailto } from "../lib/support";
 
 /**
  * The one branded email layout (CLAUDE.md "Emails"). Built for Gmail on a
@@ -72,6 +73,8 @@ function safeUrl(url: string): string | null {
 export function renderEmail(body: EmailBody): { html: string; text: string } {
   const t = emailTexts(body.language).layout;
   const c = EMAIL_COLORS;
+  const help = supportEmail();
+  const helpUrl = supportMailto(help, t.helpSubject);
   const url = body.button ? safeUrl(body.button.url) : null;
   const secondaryUrl = body.secondaryButton ? safeUrl(body.secondaryButton.url) : null;
 
@@ -202,7 +205,8 @@ ${paragraphs}${blocks}${details}${lists}${code}${steps}${button}${notes}
 </td></tr>
 <tr><td style="padding:20px 24px;text-align:center;font-size:12px;line-height:18px;color:${c.muted};">
 <p style="margin:0 0 4px;font-weight:700;color:${c.plum};">${BRAND_NAME} · ${escapeHtml(t.tagline)}</p>
-<p style="margin:0;">${escapeHtml(t.footer)}</p>${unsubscribe}
+<p style="margin:0;">${escapeHtml(t.footer)}</p>
+<p style="margin:8px 0 0;">${escapeHtml(t.help)} <a href="${escapeHtml(helpUrl)}" style="color:${c.plum};font-weight:700;text-decoration:underline;">${escapeHtml(help)}</a></p>${unsubscribe}
 </td></tr>
 </table>
 </td></tr>
@@ -233,6 +237,7 @@ ${paragraphs}${blocks}${details}${lists}${code}${steps}${button}${notes}
     "--",
     `${BRAND_NAME} · ${t.tagline}`,
     t.footer,
+    `${t.help} ${help}`,
     ...(body.unsubscribe && unsubscribeUrl ? ["", `${body.unsubscribe.note} ${body.unsubscribe.label}: ${unsubscribeUrl}`] : []),
   ].join("\n");
 

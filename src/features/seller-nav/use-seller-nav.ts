@@ -9,6 +9,7 @@ import { toPlanLimits } from "../../../convex/lib/planFeatures"
 import { visibleNav, type NavCounts } from "@/components/shell/nav/nav-model"
 import { useShopLimits } from "@/features/billing/use-billing"
 import { useUpgradePlanNames } from "@/features/billing/use-plan-catalog"
+import { supportHref } from "@/features/marketing/shared/site-config"
 import { SELLER_NAV, type SellerNavBadge, type SellerNavItem } from "./seller-nav"
 
 /**
@@ -26,11 +27,15 @@ export function useSellerNavCounts(): NavCounts<SellerNavBadge> {
  */
 export function useSellerNav() {
   const t = useTranslations("Seller")
+  const ts = useTranslations("Support")
   const viewer = useQuery(api.users.viewer, {})
   const billing = useShopLimits()
   const upgradePlan = useUpgradePlanNames()
   const counts = useSellerNavCounts()
-  const items = visibleNav(viewer?.permissions ?? [], SELLER_NAV)
+  // The support item is a mailto: only its subject needs the viewer's language.
+  const items = visibleNav(viewer?.permissions ?? [], SELLER_NAV).map((item) =>
+    item.external ? { ...item, href: supportHref(ts("subject.dashboard")) } : item,
+  )
   // Locks show only once the plan is known, so they never flash.
   const limits = billing ? toPlanLimits(billing.limits) : null
 

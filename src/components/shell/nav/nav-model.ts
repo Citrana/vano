@@ -23,6 +23,8 @@ export type NavItem<K extends string = string, G extends string = string, B exte
   badge?: B
   /** false until the page ships: never shown, never a redirect target. */
   ready: boolean
+  /** A `mailto:` link, not a page: drawn as a plain link, never active. */
+  external?: boolean
   /** Active only on its own address (a home page). */
   exact?: boolean
   /** Other address prefixes that also highlight this item. */
