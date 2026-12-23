@@ -222,6 +222,28 @@ describe("sendEmail + deliver", () => {
   });
 });
 
+describe("layout: support footer", () => {
+  const base = { preheader: "p", heading: "h", paragraphs: ["x"] };
+  test("every email ends with a support mailto with a translated subject (EN, FR)", () => {
+    const en = renderEmail({ ...base, language: "en" });
+    const fr = renderEmail({ ...base, language: "fr" });
+    expect(en.html).toContain('href="mailto:support@shopvano.com?subject=Shopvano%20support%3A%20I%20need%20help%20with%20an%20email"');
+    expect(en.text).toContain("Need help? Write to us at support@shopvano.com");
+    expect(fr.html).toContain("mailto:support@shopvano.com?subject=Support%20Shopvano");
+    expect(fr.text).toContain("Besoin d’aide ? Écrivez-nous à support@shopvano.com");
+  });
+  test("the Convex env var CONTACT_EMAIL overrides the default; invalid values fall back", () => {
+    process.env.CONTACT_EMAIL = "help@example.com";
+    expect(renderEmail({ ...base, language: "en" }).text).toContain("help@example.com");
+    process.env.CONTACT_EMAIL = "nope";
+    expect(renderEmail({ ...base, language: "en" }).text).toContain("support@shopvano.com");
+    delete process.env.CONTACT_EMAIL;
+  });
+  test("real templates carry it too", () => {
+    expect(testEmail("fr", { sentAt: 0 }).html).toContain("mailto:support@shopvano.com");
+  });
+});
+
 describe("layout: secondary button", () => {
   test("sits beside the main button, outlined, escaped, http(s) only, and in the text version", () => {
     const both = renderEmail({
@@ -271,7 +293,9 @@ describe("account exists email", () => {
 
   test("without SITE_URL links it still explains, with no buttons", () => {
     const mail = accountExistsEmail("en", { loginUrl: null, resetUrl: null });
-    expect(mail.html).not.toContain("<a ");
+    // No buttons: the only link left is the support footer.
+    expect(mail.html.match(/<a /g)).toHaveLength(1);
+    expect(mail.html).toContain("mailto:support@shopvano.com");
     expect(mail.text).toContain("log in instead");
   });
 });
