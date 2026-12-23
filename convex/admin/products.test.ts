@@ -21,7 +21,6 @@ async function world(t: T) {
     name: "Bea Bags",
     slug: "bea-bags",
     currency: "CDF",
-    categories: ["bags"],
   });
   const robe = await as(t, amani.userId).mutation(api.products.create, await productArgs(t, { name: "Robe wax" }));
   const shoes = await as(t, amani.userId).mutation(

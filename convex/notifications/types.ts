@@ -61,6 +61,13 @@ const paymentFailed = v.object({
 });
 
 /** Template switch requests (CLAUDE.md "Shop templates"): to admins, then the decision to the shop. */
+const categorySuggestionSubmitted = v.object({
+  type: v.literal("categorySuggestion.submitted"),
+  suggestionId: v.id("categorySuggestions"),
+  shopName: v.string(),
+  name: v.string(),
+});
+
 const templateRequestSubmitted = v.object({
   type: v.literal("templateRequest.submitted"),
   requestId: v.id("templateRequests"),
@@ -218,6 +225,7 @@ export const notificationDataValidator = v.union(
   changeRequestFlagged,
   changeRequestApproved,
   changeRequestRejected,
+  categorySuggestionSubmitted,
   templateRequestSubmitted,
   templateRequestApproved,
   templateRequestRejected,
@@ -263,6 +271,7 @@ export const NOTIFICATION_TYPES: Record<NotificationType, TypeInfo> = {
   "changeRequest.flagged": { category: "changeRequests", audience: "changeRequests.view" },
   "changeRequest.approved": { category: "changeRequests", audience: "user" },
   "changeRequest.rejected": { category: "changeRequests", audience: "user" },
+  "categorySuggestion.submitted": { category: "changeRequests", audience: "categorySuggestions.view" },
   "templateRequest.submitted": { category: "changeRequests", audience: "templateRequests.view" },
   "templateRequest.approved": { category: "changeRequests", audience: "user", shopPermission: "ownShop.manage" },
   "templateRequest.rejected": { category: "changeRequests", audience: "user", shopPermission: "ownShop.manage" },
@@ -304,6 +313,8 @@ export function notificationHref(data: NotificationData): string {
     case "changeRequest.approved":
     case "changeRequest.rejected":
       return "/dashboard/settings";
+    case "categorySuggestion.submitted":
+      return `/admin/category-suggestions?${new URLSearchParams({ status: "new" })}`;
     case "templateRequest.submitted":
       return `/admin/template-requests?${new URLSearchParams({ open: data.requestId })}`;
     case "templateRequest.approved":

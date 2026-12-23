@@ -1,3 +1,4 @@
+import { shopCategoriesInUse } from "./lib/shopCategories";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
@@ -119,8 +120,8 @@ export const mine = sellerQuery({
       slug: shop.slug,
       /** Default event banner texts are written in the shop's language. */
       language: shop.language,
-      /** The shop's categories (the Sections editor offers a section per category). */
-      categories: shop.categories,
+      /** The categories the shop's products use (the Sections editor offers a section per category). */
+      categories: await shopCategoriesInUse(ctx, shop._id),
       /** What the editor starts from. */
       editing: draft ?? published ?? FREE_LOOK,
       published,

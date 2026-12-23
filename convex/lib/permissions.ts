@@ -39,6 +39,8 @@ export const PERMISSION_GROUPS = {
    * decideOwn: also decide those of a shop you own or belong to.
    */
   templateRequests: ["view", "decide", "decideOwn"],
+  /** Sellers' "Suggest a category" requests: see them; mark them handled (CLAUDE.md "Categories"). */
+  categorySuggestions: ["view", "manage"],
   /**
    * The seller's own shop — always combined with the ownership checks.
    * view: open the dashboard of the current shop (every team role);

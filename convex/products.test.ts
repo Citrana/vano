@@ -37,11 +37,28 @@ describe("products.create", () => {
     expect(full?.sizes).toEqual(["M", "L"]);
   });
 
-  test("category must be one of the shop's categories", async () => {
+  test("any category of the central list works, with no per-shop choice", async () => {
     const { t, a } = await twoSellers();
+    for (const category of ["bags", "skincare", "phones", "other"] as const) {
+      const id = await a.mutation(api.products.create, await productArgs(t, { category, name: `P ${category}` }));
+      expect((await a.query(api.products.getMine, { productId: id }))?.category).toBe(category);
+    }
     await expect(
-      a.mutation(api.products.create, await productArgs(t, { category: "bags" })),
-    ).rejects.toThrow(/CATEGORY_NOT_IN_SHOP/);
+      a.mutation(api.products.create, { ...(await productArgs(t)), category: "nope" as never }),
+    ).rejects.toThrow();
+  });
+
+  test("sizes \"Doesn't apply\" is stored with empty sizes, and refuses sizes", async () => {
+    const { t, a } = await twoSellers();
+    const id = await a.mutation(api.products.create, await productArgs(t, { category: "phones", sizes: [], sizesNotApplicable: true }));
+    const saved = await a.query(api.products.getMine, { productId: id });
+    expect(saved).toMatchObject({ sizes: [], sizesNotApplicable: true });
+    await expect(
+      a.mutation(api.products.create, await productArgs(t, { sizes: ["M"], sizesNotApplicable: true })),
+    ).rejects.toThrow(/SIZES_NOT_APPLICABLE/);
+    // Off (or missing, like old products): sizes are kept as typed.
+    const plain = await a.mutation(api.products.create, await productArgs(t, { sizes: ["M"], sizesNotApplicable: false }));
+    expect(await a.query(api.products.getMine, { productId: plain })).toMatchObject({ sizes: ["M"] });
   });
 
   test("validates price, name, tags", async () => {
@@ -272,3 +289,14 @@ describe("product details: pieces, cost price, condition, audience, code", () =>
   });
 });
 
+
+describe("categories in use", () => {
+  test("the look, offers and codes editors list only categories the shop's products use, in central order", async () => {
+    const { t, a } = await twoSellers();
+    expect((await a.query(api.shopLooks.mine, {})).categories).toEqual([]);
+    await a.mutation(api.products.create, await productArgs(t, { category: "shoes", name: "Shoe" }));
+    await a.mutation(api.products.create, await productArgs(t, { category: "clothes", name: "Cloth" }));
+    expect((await a.query(api.shopLooks.mine, {})).categories).toEqual(["clothes", "shoes"]);
+    expect((await a.query(api.sales.editor, {})).categories).toEqual(["clothes", "shoes"]);
+  });
+});

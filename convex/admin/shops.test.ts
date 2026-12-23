@@ -22,22 +22,23 @@ async function world(t: T) {
     name: "Chez Amani",
     slug: "chez-amani",
     currency: "USD",
-    categories: ["clothes", "shoes"],
   });
   const bags = await sellerWithShop(t, "bea@shop.cd", {
     name: "Bea Bags",
     slug: "bea-bags",
     currency: "CDF",
-    categories: ["bags"],
   });
   const kito = await sellerWithShop(t, "kito@shop.ke", {
     name: "Kito Shoes",
     slug: "kito-shoes",
     currency: "KES",
-    categories: ["shoes"],
     whatsappNumber: "+254 712 345 678",
     country: "KE",
   });
+  // Categories in use come from products (CLAUDE.md "Categories").
+  for (const [seller, category] of [[amani, "clothes"], [amani, "shoes"], [bags, "bags"], [kito, "shoes"]] as const) {
+    await as(t, seller.userId).mutation(api.products.create, await productArgs(t, { category, code: undefined }));
+  }
   await t.run((ctx) => ctx.db.patch("shops", bags.shopId, { status: "suspended" }));
   await t.run(async (ctx) => {
     for (const s of [amani.shopId, kito.shopId]) await ctx.db.patch("shops", s, { status: "active" });
@@ -58,7 +59,6 @@ describe("admin.shops.list", () => {
       slug: "bea-bags",
       status: "suspended",
       currency: "CDF",
-      categories: ["bags"],
       ownerEmail: "bea@shop.cd",
     });
   });
@@ -125,13 +125,13 @@ describe("admin.shops.get / products", () => {
       status: "active",
       whatsappNumber: "+243812345678",
       owner: { _id: w.amani.userId, email: "amani@shop.cd" },
-      productCount: 2,
+      productCount: 4, // two from the world, two here
     });
     const products = await as(t, w.admin).query(api.admin.shops.products, {
       shopId: w.amani.shopId,
       paginationOpts: page,
     });
-    expect(products.page.map((p) => [p.name, p.hidden])).toEqual([["Jupe", true], ["Robe", false]]);
+    expect(products.page.filter((p) => ["Jupe", "Robe"].includes(p.name)).map((p) => [p.name, p.hidden])).toEqual([["Jupe", true], ["Robe", false]]);
   });
 
   test("null for unknown ids; needs shops.view", async () => {

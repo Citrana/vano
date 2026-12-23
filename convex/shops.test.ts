@@ -163,11 +163,10 @@ describe("shops.create", () => {
     await expect(me.mutation(api.shops.create, shopArgs({ slug: "taken-slug" }))).rejects.toThrow(/SLUG_TAKEN/);
   });
 
-  test("validates phone, categories, name, city, country", async () => {
+  test("validates phone, name, city, country", async () => {
     const t = setup();
     const me = as(t, await insertUser(t));
     await expect(me.mutation(api.shops.create, shopArgs({ whatsappNumber: "123" }))).rejects.toThrow(/PHONE_INVALID/);
-    await expect(me.mutation(api.shops.create, shopArgs({ categories: [] }))).rejects.toThrow(/CATEGORIES_REQUIRED/);
     await expect(me.mutation(api.shops.create, shopArgs({ name: " a " }))).rejects.toThrow(/NAME_INVALID/);
     await expect(me.mutation(api.shops.create, shopArgs({ city: "  " }))).rejects.toThrow(/CITY_INVALID/);
     await expect(me.mutation(api.shops.create, shopArgs({ country: "XX" }))).rejects.toThrow(/COUNTRY_INVALID/);
@@ -268,16 +267,6 @@ describe("shops.update", () => {
     expect((await me.query(api.shops.myShop, {}))?.logoId).toBeUndefined();
   });
 
-  test("cannot remove a category still used by a product", async () => {
-    const t = setup();
-    const { userId } = await sellerWithShop(t);
-    const me = as(t, userId);
-    await me.mutation(api.products.create, await productArgs(t, { category: "shoes" }));
-    await expect(
-      me.mutation(api.shops.update, settingsArgs({ categories: ["clothes"] })),
-    ).rejects.toThrow(/CATEGORY_IN_USE/);
-    await me.mutation(api.shops.update, settingsArgs({ categories: ["shoes", "bags"] }));
-  });
 });
 
 describe("shops.update", () => {

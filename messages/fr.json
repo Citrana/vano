@@ -71,9 +71,6 @@
     "CITY_INVALID": "Indiquez votre ville.",
     "COUNTRY_INVALID": "Choisissez votre pays.",
     "PHONE_INVALID": "Entrez un numéro WhatsApp valide avec l'indicatif du pays.",
-    "CATEGORIES_REQUIRED": "Choisissez au moins une catégorie.",
-    "CATEGORY_NOT_IN_SHOP": "Cette catégorie ne fait pas partie de votre boutique.",
-    "CATEGORY_IN_USE": "Une catégorie retirée contient encore des produits. Déplacez-les ou supprimez-les d'abord.",
     "PRICE_INVALID": "Entrez un prix valide.",
     "TAGS_INVALID": "Trop de tailles, ou l'une est trop longue.",
     "COLORS_INVALID": "Choisissez des couleurs dans la liste.",
@@ -203,7 +200,11 @@
     "CURRENCY_NOT_AVAILABLE": "Cette devise n'est pas encore disponible.",
     "CURRENCY_STALE": "La devise a changé entre-temps. Rechargez et réessayez.",
     "CURRENCY_TOO_LARGE": "Votre boutique a trop d'articles pour être convertie d'un coup. Contactez le support.",
-    "CURRENCY_RATE_INVALID": "Ce taux de change ne peut pas être utilisé. Vérifiez-le et réessayez."
+    "CURRENCY_RATE_INVALID": "Ce taux de change ne peut pas être utilisé. Vérifiez-le et réessayez.",
+    "SIZES_NOT_APPLICABLE": "Retirez les tailles, ou désactivez « Sans objet ».",
+    "CATEGORY_SUGGESTION_INVALID": "Saisissez un nom de catégorie (2 à 40 caractères).",
+    "CATEGORY_SUGGESTION_DUPLICATE": "Vous avez déjà suggéré cette catégorie. Nous la regarderons bientôt.",
+    "CATEGORY_SUGGESTION_RATE_LIMITED": "Vous avez déjà suggéré plusieurs catégories aujourd'hui. Réessayez demain."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -214,7 +215,6 @@
     "slugReserved": "Ce lien est réservé.",
     "slugTaken": "Ce lien est déjà pris.",
     "phoneInvalid": "Entrez un numéro valide, ex. +243 812 345 678.",
-    "categoriesRequired": "Choisissez au moins une catégorie.",
     "priceInvalid": "Entrez un prix supérieur à 0, ex. 25 ou 25,50.",
     "imagesRequired": "Ajoutez au moins une photo.",
     "imagesTooMany": "Vous pouvez ajouter jusqu'à {max} photos.",
@@ -239,27 +239,43 @@
     "bags": "Sacs",
     "underwear": "Sous-vêtements",
     "accessories": "Accessoires",
+    "jewelry": "Bijoux et montres",
+    "traditional": "Tenues traditionnelles et africaines",
+    "fabrics": "Tissus et couture",
+    "sportswear": "Vêtements de sport",
     "phones": "Téléphones et tablettes",
+    "phoneAccessories": "Accessoires téléphone",
     "computers": "Ordinateurs",
     "audio": "Audio",
     "cameras": "Appareils photo",
     "tv": "TV et jeux",
-    "home": "Maison et cuisine",
-    "beauty": "Beauté et cosmétiques",
-    "jewelry": "Bijoux et montres",
-    "furniture": "Meubles et déco",
     "appliances": "Électroménager",
+    "power": "Chargeurs, batteries externes et solaire",
+    "beauty": "Maquillage et cosmétiques",
+    "skincare": "Soins de la peau",
+    "hair": "Soins capillaires",
+    "wigs": "Perruques et rajouts",
+    "fragrance": "Parfums",
+    "bodycare": "Soins du corps",
+    "home": "Maison et cuisine",
+    "furniture": "Meubles et déco",
+    "bedding": "Linge de lit",
+    "lighting": "Luminaires",
     "kids": "Enfants et bébés",
     "sports": "Sport et plein air",
     "food": "Alimentation",
     "books": "Livres et papeterie",
+    "toys": "Jouets et jeux",
+    "health": "Santé et bien-être",
+    "pets": "Animaux",
+    "other": "Autre",
     "groups": {
       "fashion": "Mode",
       "electronics": "Électronique",
+      "beauty": "Beauté",
       "home": "Maison et vie",
-      "more": "Autres"
-    },
-    "other": "Autre"
+      "others": "Autres"
+    }
   },
   "Currencies": {
     "USD": "Dollar américain (USD)",
@@ -376,7 +392,6 @@
     "currencyHelp": "Tous vos prix sont dans cette devise.",
     "language": "Langue de la boutique",
     "languageHelp": "Vos clients voient la boutique dans cette langue.",
-    "categories": "Que vendez-vous ?",
     "description": "Courte description",
     "descriptionPlaceholder": "ex. Mode femme, nouveautés chaque semaine",
     "whatsapp": "Numéro WhatsApp",
@@ -559,7 +574,13 @@
     "codePlaceholder": "CLO-001",
     "suggestCode": "Proposer un code",
     "suggestCodeNeedsCategory": "Choisissez d’abord une catégorie.",
-    "missingStock": "Ajoutez les pièces en stock et le prix d’achat pour enregistrer ce produit."
+    "missingStock": "Ajoutez les pièces en stock et le prix d’achat pour enregistrer ce produit.",
+    "sizesNotApplicable": "Sans objet",
+    "sizesNotApplicableHint": "Activez si ce produit n'a pas de tailles.",
+    "sizesDisabledNote": "Pas de tailles pour ce produit.",
+    "categorySearch": "Rechercher une catégorie…",
+    "categoryNone": "Aucune catégorie ne correspond à « {query} ».",
+    "suggestCategory": "Suggérer une catégorie"
   },
   "TagInput": {
     "add": "Ajouter",
@@ -762,7 +783,8 @@
       "changeRequests": "Demandes de modification",
       "plans": "Formules et fonctionnalités",
       "templateRequests": "Demandes de modèle",
-      "emails": "Envoyer un e-mail"
+      "emails": "Envoyer un e-mail",
+      "categorySuggestions": "Suggestions de catégories"
     },
     "attention": {
       "title": "À traiter",
@@ -946,6 +968,11 @@
       "title": "Envoi d'e-mails",
       "view": "Voir les e-mails envoyés et programmés",
       "send": "Écrire, tester, envoyer et programmer des e-mails"
+    },
+    "categorySuggestions": {
+      "title": "Suggestions de catégories",
+      "view": "Voir les suggestions de catégories des vendeurs",
+      "manage": "Marquer les suggestions comme ajoutées ou refusées"
     }
   },
   "AdminRoles": {
@@ -1241,6 +1268,10 @@
       "approved": "Changement de modèle accepté",
       "rejected": "Changement de modèle refusé",
       "reverted": "Retour au modèle précédent"
+    },
+    "categorySuggestion": {
+      "done": "A marqué une suggestion de catégorie comme ajoutée",
+      "declined": "A refusé une suggestion de catégorie"
     },
     "support": {
       "enter": "Entrée dans une boutique en mode support",
@@ -2435,6 +2466,9 @@
       "support": {
         "edited": "Le support {brand} a modifié {shop}.",
         "grantEnded": "L'accès du support {brand} à {shop} est terminé."
+      },
+      "categorySuggestion": {
+        "submitted": "{shopName} suggère la catégorie « {name} »"
       }
     },
     "actions": {
@@ -4397,5 +4431,33 @@
     },
     "shownIn": "Affiché en",
     "shownInHint": "Les ventes passées restent dans la devise où elles ont été faites."
+  },
+  "CategorySuggest": {
+    "title": "Suggérer une catégorie",
+    "body": "Vous ne trouvez pas la bonne catégorie ? Dites-nous ce qui manque. Choisissez « Autre » pour l'instant ; nous examinerons votre demande.",
+    "name": "Nom de la catégorie",
+    "namePlaceholder": "ex. Robes de mariée",
+    "note": "Quelque chose à ajouter ? (facultatif)",
+    "submit": "Envoyer la suggestion",
+    "sending": "Envoi…",
+    "sent": "Merci ! Nous examinerons votre suggestion."
+  },
+  "AdminCategorySuggestions": {
+    "title": "Suggestions de catégories",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts",
+    "askedOn": "Suggérée le",
+    "shop": "Boutique",
+    "name": "Catégorie",
+    "note": "Note",
+    "actions": "Actions",
+    "new": "Nouvelle",
+    "done": "Ajoutée",
+    "declined": "Refusée",
+    "markDone": "Marquer ajoutée",
+    "markDeclined": "Refuser",
+    "emptyTitle": "Aucune suggestion",
+    "emptyBody": "Les catégories demandées par les vendeurs apparaissent ici. Ajoutez la catégorie à la liste centrale, puis marquez-la comme ajoutée.",
+    "noNote": "Pas de note"
   }
 }

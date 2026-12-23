@@ -71,9 +71,6 @@
     "CITY_INVALID": "Enter your city.",
     "COUNTRY_INVALID": "Choose your country.",
     "PHONE_INVALID": "Enter a valid WhatsApp number with country code.",
-    "CATEGORIES_REQUIRED": "Choose at least one category.",
-    "CATEGORY_NOT_IN_SHOP": "This category isn't one of your shop's categories.",
-    "CATEGORY_IN_USE": "A category you removed still has products. Move or delete them first.",
     "PRICE_INVALID": "Enter a valid price.",
     "TAGS_INVALID": "Too many sizes, or one is too long.",
     "COLORS_INVALID": "Pick colors from the list.",
@@ -203,7 +200,11 @@
     "CURRENCY_NOT_AVAILABLE": "This currency isn't available yet.",
     "CURRENCY_STALE": "The currency changed in the meantime. Reload and try again.",
     "CURRENCY_TOO_LARGE": "Your shop has too many items to convert at once. Contact support.",
-    "CURRENCY_RATE_INVALID": "That exchange rate can't be used. Check it and try again."
+    "CURRENCY_RATE_INVALID": "That exchange rate can't be used. Check it and try again.",
+    "SIZES_NOT_APPLICABLE": "Remove the sizes, or turn off “Doesn't apply”.",
+    "CATEGORY_SUGGESTION_INVALID": "Enter a category name (2 to 40 characters).",
+    "CATEGORY_SUGGESTION_DUPLICATE": "You already suggested this category. We'll look at it soon.",
+    "CATEGORY_SUGGESTION_RATE_LIMITED": "You've suggested several categories today. Try again tomorrow."
   },
   "Validation": {
     "required": "This field is required.",
@@ -214,7 +215,6 @@
     "slugReserved": "This link is reserved.",
     "slugTaken": "This link is already taken.",
     "phoneInvalid": "Enter a valid number, e.g. +243 812 345 678.",
-    "categoriesRequired": "Choose at least one category.",
     "priceInvalid": "Enter a price greater than 0, e.g. 25 or 25.50.",
     "imagesRequired": "Add at least one photo.",
     "imagesTooMany": "You can add up to {max} photos.",
@@ -239,27 +239,43 @@
     "bags": "Bags",
     "underwear": "Underwear",
     "accessories": "Accessories",
+    "jewelry": "Jewelry & watches",
+    "traditional": "Traditional & African wear",
+    "fabrics": "Fabrics & tailoring",
+    "sportswear": "Sportswear",
     "phones": "Phones & tablets",
+    "phoneAccessories": "Phone accessories",
     "computers": "Computers",
     "audio": "Audio",
     "cameras": "Cameras",
     "tv": "TV & gaming",
-    "home": "Home & kitchen",
-    "beauty": "Beauty & cosmetics",
-    "jewelry": "Jewelry & watches",
-    "furniture": "Furniture & decor",
     "appliances": "Appliances",
+    "power": "Chargers, power banks & solar",
+    "beauty": "Makeup & cosmetics",
+    "skincare": "Skincare",
+    "hair": "Hair care",
+    "wigs": "Wigs & extensions",
+    "fragrance": "Perfumes & fragrance",
+    "bodycare": "Body care",
+    "home": "Home & kitchen",
+    "furniture": "Furniture & decor",
+    "bedding": "Bedding & linen",
+    "lighting": "Lighting",
     "kids": "Kids & baby",
     "sports": "Sports & outdoors",
     "food": "Groceries & food",
     "books": "Books & stationery",
+    "toys": "Toys & games",
+    "health": "Health & wellness",
+    "pets": "Pet supplies",
+    "other": "Other",
     "groups": {
       "fashion": "Fashion",
       "electronics": "Electronics",
+      "beauty": "Beauty",
       "home": "Home & living",
-      "more": "More"
-    },
-    "other": "Other"
+      "others": "Others"
+    }
   },
   "Currencies": {
     "USD": "US dollar (USD)",
@@ -376,7 +392,6 @@
     "currencyHelp": "All your prices are in this currency.",
     "language": "Shop language",
     "languageHelp": "Customers see your shop in this language.",
-    "categories": "What do you sell?",
     "description": "Short description",
     "descriptionPlaceholder": "e.g. Women's fashion, new arrivals every week",
     "whatsapp": "WhatsApp number",
@@ -559,7 +574,13 @@
     "codePlaceholder": "CLO-001",
     "suggestCode": "Suggest code",
     "suggestCodeNeedsCategory": "Choose a category first.",
-    "missingStock": "Add the pieces in stock and the cost price to save this product."
+    "missingStock": "Add the pieces in stock and the cost price to save this product.",
+    "sizesNotApplicable": "Doesn't apply",
+    "sizesNotApplicableHint": "Turn on if this product has no sizes.",
+    "sizesDisabledNote": "No sizes for this product.",
+    "categorySearch": "Search categories…",
+    "categoryNone": "No category matches “{query}”.",
+    "suggestCategory": "Suggest a category"
   },
   "TagInput": {
     "add": "Add",
@@ -762,7 +783,8 @@
       "changeRequests": "Change requests",
       "plans": "Plans & features",
       "templateRequests": "Template requests",
-      "emails": "Send email"
+      "emails": "Send email",
+      "categorySuggestions": "Category suggestions"
     },
     "attention": {
       "title": "Needs attention",
@@ -946,6 +968,11 @@
       "title": "Send email",
       "view": "See sent and scheduled emails",
       "send": "Write, test, send and schedule emails"
+    },
+    "categorySuggestions": {
+      "title": "Category suggestions",
+      "view": "See sellers' category suggestions",
+      "manage": "Mark suggestions as added or declined"
     }
   },
   "AdminRoles": {
@@ -1241,6 +1268,10 @@
       "approved": "Approved a template switch",
       "rejected": "Rejected a template switch",
       "reverted": "Reverted a template switch"
+    },
+    "categorySuggestion": {
+      "done": "Marked a category suggestion as added",
+      "declined": "Declined a category suggestion"
     },
     "support": {
       "enter": "Entered a shop in support mode",
@@ -2435,6 +2466,9 @@
       "support": {
         "edited": "{brand} support made changes to {shop}.",
         "grantEnded": "{brand} support access to {shop} has ended."
+      },
+      "categorySuggestion": {
+        "submitted": "{shopName} suggests the category “{name}”"
       }
     },
     "actions": {
@@ -4966,5 +5000,33 @@
     },
     "shownIn": "Shown in",
     "shownInHint": "Earlier sales stay in the currency they were made in."
+  },
+  "CategorySuggest": {
+    "title": "Suggest a category",
+    "body": "Can't find the right category? Tell us what's missing. Pick “Other” for now; we'll review your request.",
+    "name": "Category name",
+    "namePlaceholder": "e.g. Wedding dresses",
+    "note": "Anything to add? (optional)",
+    "submit": "Send suggestion",
+    "sending": "Sending…",
+    "sent": "Thanks! We'll review your suggestion."
+  },
+  "AdminCategorySuggestions": {
+    "title": "Category suggestions",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "askedOn": "Suggested on",
+    "shop": "Shop",
+    "name": "Category",
+    "note": "Note",
+    "actions": "Actions",
+    "new": "New",
+    "done": "Added",
+    "declined": "Declined",
+    "markDone": "Mark added",
+    "markDeclined": "Decline",
+    "emptyTitle": "No suggestions",
+    "emptyBody": "Categories sellers ask for appear here. Add a category in the central list, then mark it added.",
+    "noNote": "No note"
   }
 }

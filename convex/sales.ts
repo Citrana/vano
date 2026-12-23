@@ -1,3 +1,4 @@
+import { shopCategoriesInUse } from "./lib/shopCategories";
 import { v, type Infer } from "convex/values";
 import type { Doc, Id } from "./_generated/dataModel";
 import { categoryValidator } from "./lib/catalog";
@@ -139,7 +140,7 @@ export const editor = sellerQuery({
     return {
       entitled: await hasFeature(ctx, shop, "salesPromotions"),
       currency: shop.currency,
-      categories: shop.categories,
+      categories: await shopCategoriesInUse(ctx, shop._id),
       salesCount: sales.length,
       products,
       others: sales.filter((s) => s._id !== sale?._id).map(toSale),
