@@ -19,6 +19,7 @@ separate: prod starts empty.
 | `EMAIL_FROM` | `Shopvano <hello@shopvano.com>` | domain verified in Resend |
 | `UNSUBSCRIBE_SECRET` | a random string of 32+ characters | signs the unsubscribe links of marketing / tips emails (`openssl rand -hex 32`); without it (or `SITE_URL`) those campaigns cannot be sent. Never change it once emails went out: old links stop working |
 | `EMAIL_REPLY_TO` | an inbox you read | optional |
+| `CONTACT_EMAIL` | support address in email footers | optional, default `support@shopvano.com`; keep equal to `NEXT_PUBLIC_CONTACT_EMAIL` |
 
 `CONVEX_SITE_URL` is set by Convex itself.
 

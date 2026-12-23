@@ -20,7 +20,21 @@
     "errorBody": "Vérifiez votre connexion et réessayez.",
     "notFoundTitle": "Page introuvable",
     "notFoundBody": "Cette page n'existe pas ou a été déplacée.",
-    "goHome": "Aller à l'accueil"
+    "goHome": "Aller à l'accueil",
+    "errorHelp": "Toujours bloqué ?"
+  },
+  "Support": {
+    "label": "Contacter le support",
+    "emailLabel": "Écrire au support",
+    "needHelp": "Besoin d’aide ?",
+    "subject": {
+      "help": "Support {brand} : j’ai besoin d’aide",
+      "footer": "Support {brand} : question",
+      "error": "Support {brand} : un problème est survenu",
+      "notFound": "Support {brand} : page introuvable",
+      "legal": "Support {brand} : question sur les pages légales",
+      "dashboard": "Support {brand} : aide pour ma boutique"
+    }
   },
   "Colors": {
     "black": "Noir",
@@ -319,7 +333,8 @@
       "plan": "Forfait",
       "team": "Équipe",
       "more": "Plus",
-      "activity": "Historique"
+      "activity": "Historique",
+      "support": "Contacter le support"
     },
     "groups": {
       "shop": "Boutique",
@@ -1348,7 +1363,8 @@
     "privacyS3Title": "Paiements",
     "privacyS3Body": "{brand} ne gère pas les paiements : nous ne voyons jamais vos coordonnées bancaires ou mobile money, ni celles de vos clients.",
     "privacyS4Title": "Contact",
-    "privacyS4Body": "Pour toute question sur vos données ou pour supprimer votre compte, utilisez le lien de contact en bas de la page."
+    "privacyS4Body": "Pour toute question sur vos données ou pour supprimer votre compte, utilisez le lien de contact en bas de la page.",
+    "contactNote": "Une question sur cette page ?"
   },
   "Marketing": {
     "navLabel": "Principal",
@@ -1373,7 +1389,6 @@
     "footerAccount": "Compte",
     "footerContact": "Contact",
     "footerWhatsapp": "Discuter sur WhatsApp",
-    "footerEmail": "Nous écrire",
     "footerLegal": "Mentions légales",
     "footerTerms": "Conditions",
     "footerPrivacy": "Confidentialité",
@@ -2008,8 +2023,6 @@
     "contactTitle": "Besoin d'aide ?",
     "contactBody": "Écrivez-nous, une vraie personne vous répondra.",
     "contactWhatsapp": "Discuter sur WhatsApp",
-    "contactEmail": "Nous écrire",
-    "contactSoon": "Les coordonnées seront ajoutées ici bientôt.",
     "legalTitle": "Conditions et confidentialité",
     "legalBody": "Comment fonctionne {brand} et ce que nous faisons de vos données.",
     "groups": {
@@ -3477,7 +3490,9 @@
   "Emails": {
     "layout": {
       "tagline": "Des boutiques en ligne pour la mode",
-      "footer": "Vous recevez cet e-mail parce que vous avez un compte {brand}."
+      "footer": "Vous recevez cet e-mail parce que vous avez un compte {brand}.",
+      "help": "Besoin d’aide ? Écrivez-nous à",
+      "helpSubject": "Support {brand} : j’ai besoin d’aide avec un email"
     },
     "test": {
       "subject": "E-mail de test {brand}",

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest"
-import { parseEmail, parseWhatsapp } from "./site-config"
+import { contactEmail, parseEmail, parseWhatsapp, supportHref, talkHref } from "./site-config"
 
 describe("site config", () => {
   test("WhatsApp number in international format", () => {
@@ -13,5 +13,12 @@ describe("site config", () => {
     expect(parseWhatsapp("12")).toBeNull()
     expect(parseEmail("")).toBeNull()
     expect(parseEmail("not an email@")).toBeNull()
+  })
+  test("support email is never empty and links carry a subject", () => {
+    expect(contactEmail).toMatch(/@/)
+    expect(supportHref("Help me")).toBe(`mailto:${contactEmail}?subject=Help%20me`)
+  })
+  test("Talk to us falls back to a plain mailto", () => {
+    if (!process.env.NEXT_PUBLIC_CONTACT_WHATSAPP) expect(talkHref("Hi")).toBe(`mailto:${contactEmail}`)
   })
 })
