@@ -10,11 +10,12 @@ import { codeByText } from "./lib/discountCodes/store";
 import type { CodeResult } from "./lib/discountCodes/validators";
 import { hasFeature, requireCan } from "./lib/entitlements";
 import { fail } from "./lib/errors";
+import { currencyValidator } from "./lib/money";
 import { urlOf } from "./lib/images";
 import { applyPieces, applyStock, notifySoldOut, piecesTracked, recordProductEvent } from "./lib/productStock";
 import { takePieces } from "./lib/stock";
 import { saleForProduct } from "./lib/sales/store";
-import { recordTotals, suggestedPrice, sumRecords } from "./lib/salesRecords/pricing";
+import { currenciesOf, recordTotals, suggestedPrice, sumRecords } from "./lib/salesRecords/pricing";
 import {
   cleanCustomerPhone,
   cleanOption,
@@ -98,6 +99,8 @@ async function recordView(
     source: record.source,
     customerName: withCustomer ? (record.customerName ?? null) : null,
     customerPhone: withCustomer ? (record.customerPhone ?? null) : null,
+    /** The currency the sale was made in (never changes with the shop's). */
+    currency: record.currency,
     soldAt: record.soldAt,
     day: record.day,
     markedSoldOut: record.markedSoldOut,
@@ -401,6 +404,8 @@ export const listMine = sellerQuery({
     productId: v.optional(v.string()),
     search: v.optional(v.string()),
     order: v.optional(sortOrderValidator),
+    /** Sales are listed and totalled in one currency; missing = the shop's current one. */
+    currency: v.optional(currencyValidator),
   },
   handler: async (ctx, args) => {
     const shop = await requireOwnShop(ctx);
@@ -434,7 +439,11 @@ export const listMine = sellerQuery({
             .take(LIST_MAX + 1);
     const truncated = loaded.length > LIST_MAX;
     const direction = args.order === "asc" ? 1 : -1;
-    const records = loaded.slice(0, LIST_MAX).sort((a, b) => direction * (a.soldAt - b.soldAt));
+    const all = loaded.slice(0, LIST_MAX);
+    // Earlier sales keep their currency; totals are never mixed (CLAUDE.md "Money").
+    const currency = args.currency ?? shop.currency;
+    const currencies = currenciesOf(all, shop.currency);
+    const records = all.filter((r) => r.currency === currency).sort((a, b) => direction * (a.soldAt - b.soldAt));
 
     const withCustomer = canSeeCustomers(ctx);
     const search = args.search?.trim().toLowerCase() ?? "";
@@ -459,7 +468,8 @@ export const listMine = sellerQuery({
       totals: sumRecords(shown),
       products: [...products].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)),
       truncated,
-      currency: shop.currency,
+      currency,
+      currencies,
       timeZone: shopTimeZone(shop),
       canSeeCustomers: withCustomer,
     };
