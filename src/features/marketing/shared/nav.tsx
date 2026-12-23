@@ -14,6 +14,7 @@ import { MARKETING_LINKS } from "./links"
 import { OpenShopCta } from "./open-shop-cta"
 
 
+// "/" matches only the home page itself, never every page below it.
 function isCurrent(href: string, pathname: string) {
   return pathname === href || pathname.startsWith(`${href}/`)
 }
