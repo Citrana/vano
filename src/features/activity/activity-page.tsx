@@ -79,11 +79,15 @@ function ActivityLine({ row }: { row: Row }) {
   const t = useTranslations("Activity")
   const format = useFormatter()
   const roleName = useRoleName()
+  const tShort = useTranslations("CurrencyChange.short")
   const who = row.actor.viaSupport ? t("support") : row.actor.isYou ? t("you") : row.actor.label
   const values = {
     target: row.targetLabel || t("someone"),
     role: row.details?.role ? roleName(row.details.role) : "",
     previousRole: row.details?.previousRole ? roleName(row.details.previousRole) : "",
+    from: row.details?.fromCurrency ? tShort(row.details.fromCurrency as "USD") : "",
+    to: row.details?.toCurrency ? tShort(row.details.toCurrency as "USD") : "",
+    rate: row.details?.rate !== undefined ? String(row.details.rate) : "none",
     field: row.details?.field ? t(`fields.${row.details.field as "name" | "slug" | "whatsapp"}`) : "",
   }
   return (
