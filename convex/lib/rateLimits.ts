@@ -22,6 +22,8 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   discountCodeVisitor: { kind: "token bucket", rate: 10, period: HOUR, capacity: 5 },
   discountCodeShop: { kind: "token bucket", rate: 100, period: HOUR, capacity: 30 },
   /** Admin "Send test email" (CLAUDE.md "Emails"), per admin: a burst of 3, then 10 an hour. */
+  /** Sellers' category suggestions (CLAUDE.md "Categories"), per shop: a burst of 3, then 5 a day. */
+  categorySuggestion: { kind: "token bucket", rate: 5, period: 24 * HOUR, capacity: 3 },
   testEmail: { kind: "token bucket", rate: 10, period: HOUR, capacity: 3 },
   /** Admin campaign "Send test to me" (CLAUDE.md "Campaign emails"), per admin: a burst of 5, then 20 an hour. */
   campaignTest: { kind: "token bucket", rate: 20, period: HOUR, capacity: 5 },

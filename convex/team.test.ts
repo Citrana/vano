@@ -444,7 +444,6 @@ describe("several shops", () => {
       slug: "mon-shop",
       currency: "USD",
       language: "fr",
-      categories: ["bags"],
       whatsappNumber: "+243 812 345 679",
       city: "Goma",
       country: "CD",

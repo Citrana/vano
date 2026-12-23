@@ -163,7 +163,8 @@ export default defineSchema({
     slug: v.string(),
     currency: currencyValidator,
     language: languageValidator,
-    categories: v.array(categoryValidator),
+    /** Legacy (before the central list): ignored, never read. Categories in use come from products. */
+    categories: v.optional(v.array(categoryValidator)),
     description: v.optional(v.string()),
     /** About and contact (lib/shopInfo.ts): free text, shown only when filled. */
     openingHours: v.optional(v.string()),
@@ -247,6 +248,8 @@ export default defineSchema({
     category: categoryValidator,
     description: v.optional(v.string()),
     sizes: v.array(v.string()),
+    /** Sizes "Doesn't apply" (sizes is empty). Missing = not said (old products). */
+    sizesNotApplicable: v.optional(v.boolean()),
     colors: v.array(v.string()),
     /** 1–6 images; the first one is the cover. */
     imageIds: v.array(v.id("_storage")),
@@ -483,6 +486,23 @@ export default defineSchema({
    * "Shop templates"). One pending per shop. `revertUntil` is set on approval
    * and cleared when the window ends (templateRequests.endRevert).
    */
+  /** A seller's "Suggest a category" request (CLAUDE.md "Categories"); admins mark it handled. Never creates a category. */
+  categorySuggestions: defineTable({
+    shopId: v.id("shops"),
+    userId: v.id("users"),
+    shopName: v.string(),
+    /** As typed (2–40 characters). */
+    name: v.string(),
+    /** Lower case, single spaces: the duplicate check per shop. */
+    nameKey: v.string(),
+    note: v.optional(v.string()),
+    status: v.union(v.literal("new"), v.literal("done"), v.literal("declined")),
+    decidedBy: v.optional(v.id("users")),
+    decidedAt: v.optional(v.number()),
+  })
+    .index("by_status", ["status"])
+    .index("by_shopId_and_nameKey", ["shopId", "nameKey"]),
+
   templateRequests: defineTable({
     shopId: v.id("shops"),
     requesterId: v.id("users"),

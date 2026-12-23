@@ -15,7 +15,7 @@ type TV = ReturnType<typeof useTranslations<"Validation">>
  * a new product). Images are validated by the images field (count +
  * uploads finished).
  */
-export function productSchema(tv: TV, shopCategories: readonly string[], options: { creating: boolean }) {
+export function productSchema(tv: TV, options: { creating: boolean }) {
   const tags = z.array(z.string()).refine((list) => tagsProblem(list) === null, tv("tagsInvalid"))
   return z.object({
     name: z
@@ -31,14 +31,15 @@ export function productSchema(tv: TV, shopCategories: readonly string[], options
       const minor = parseMoneyToMinor(text)
       return minor !== null && costPriceProblem(minor) === null
     }, tv("costPrice")),
-    category: z
-      .enum(CATEGORY_KEYS, { error: tv("required") })
-      .refine((c) => shopCategories.includes(c), tv("required")),
+    // Only a category of the central list (no free text).
+    category: z.enum(CATEGORY_KEYS, { error: tv("required") }),
     description: z
       .string()
       .trim()
       .max(LIMITS.productDescriptionMax, tv("tooLong", { max: LIMITS.productDescriptionMax })),
     sizes: tags,
+    /** "Doesn't apply": sent with empty sizes. */
+    sizesNotApplicable: z.boolean(),
     colors: z.array(z.string()).refine((list) => colorsProblem(list) === null, tv("colorsInvalid")),
     soldOut: z.boolean(),
     /** Pieces in stock as typed; lib/stock.ts checks the range. */

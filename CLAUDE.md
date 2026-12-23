@@ -276,7 +276,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 ## Shared validation
 
 - Rules shared by client and server live as pure helpers in `convex/lib/`
-  (`slug.ts`, `phone.ts`, `catalog.ts`, `money.ts`, `images.ts`). Client
+  (`slug.ts`, `phone.ts`, `catalog.ts` (see "Categories"), `money.ts`, `images.ts`). Client
   Zod schemas (`src/features/*/schemas.ts`) call them, server mutations
   call them again. Never duplicate a rule.
 - Slugs: lowercase `a-z 0-9 -`, 3–30 chars, unique, not in
@@ -284,6 +284,36 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `RESERVED_SLUGS` (a test checks it).
 - WhatsApp numbers are stored E.164 (`+243…`), validated with
   `libphonenumber-js`.
+
+## Categories
+
+- **One fixed list**: `CATEGORIES` in `convex/lib/catalog.ts` (key, group
+  `fashion | electronics | beauty | home | others`, `hasSizes`,
+  `codePrefix`). `CATEGORY_KEYS`, `categoryValidator`, `CATEGORY_GROUPS`,
+  `CODE_PREFIX` are derived from it; order = display order everywhere
+  (groups, then inside a group, `other` last). Names are
+  `Categories.<key>` / `Categories.groups.<group>` (EN + FR). Keys are
+  stable ids: never rename or remove one in use; a new category = a row,
+  both names, nothing else. Sellers never create categories.
+- **No per-shop list**: products may use any category. `shops.categories`
+  is legacy (optional, ignored, never written). What a shop "has" is
+  **derived from its products**: `shopCategoriesInUse` (seller editors:
+  Look sections, offers, codes; admin screens), `usedCategoriesOf`, and
+  `public.*` return only categories of visible products, in the central
+  order. Menus, filters, tiles and category sections show only those.
+- Product form: `CategoryCombobox` (searchable, grouped, no free text,
+  `category-search.ts` folds accents) + a "Suggest a category" link. A
+  suggestion is `categorySuggestions.suggest` (`ownProducts.manage`, 2–40
+  chars, one open per shop and name, `categorySuggestion` rate limit), it
+  notifies `categorySuggestions.view` admins (`/admin/category-suggestions`,
+  `decide` needs `.manage`, audited). It never changes the list.
+- **Sizes "Doesn't apply"** (`products.sizesNotApplicable`, optional): the
+  switch defaults from the category's `hasSizes` until the seller touches it
+  (never for a saved product); when on, `sizes` is stored empty and the
+  server refuses sizes (`SIZES_NOT_APPLICABLE`). A product without the field
+  keeps its sizes untouched.
+- Rollout: widening only, no data is rewritten (`migrations:categoriesV1Status`
+  reports products with an unknown key, expected 0).
 
 ## Images
 
@@ -561,7 +591,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 
 - The optional `sections` facet (`convex/lib/looks/sections.ts`): the
   ordered section list (`sale`, `newArrivals`, `featured`, `backInStock`,
-  one `category` per picked category, `all`), the product layout
+  one `category` per category in use, `all`), the product layout
   (`grid2 | grid3 | large`) and the About switch. A missing facet =
   `DEFAULT_SECTIONS` (All products, 2 columns, About on).
   `buildShopSections` is the one rule for what shows (off or empty
@@ -724,9 +754,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   "Volt"; never its name, logo, text or photos; credit-removal licence pending before
   release). It adds the `productTabs` section, the `bannerLeft` / `bannerRight` slots
   (`homeCards: ["pair"]` in the declaration), and reuses the spotlight facet as the card
-  beside its slider (`resolveLook` gates it on `editable`). Categories (electronics, home, beauty, jewelry…, `CATEGORY_KEYS` / `CATEGORY_GROUPS` in
-  `convex/lib/catalog.ts`) are shared by every template and shop; a new one needs a key, a
-  group, a `CODE_PREFIX` and EN/FR `Categories.*`, no template code.
+  beside its slider (`resolveLook` gates it on `editable`). Categories are the central list (see "Categories"), shared by every
+  template and shop; a new one is a row in `CATEGORIES` and EN/FR `Categories.*`, no template code.
 - Aura is rebuilt from an MIT template (docs/shop-templates.md "Aura";
   never its name, logo or branded photos).
 - Ember is rebuilt from an MIT template (docs/shop-templates.md "Ember";

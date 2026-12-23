@@ -31,6 +31,8 @@ const productInput = v.object({
   category: categoryValidator,
   description: v.optional(v.string()),
   sizes: v.array(v.string()),
+  /** The seller said sizes don't apply ("Doesn't apply" switch): then `sizes` must be empty. */
+  sizesNotApplicable: v.optional(v.boolean()),
   colors: v.array(v.string()),
   imageIds: v.array(v.id("_storage")),
   soldOut: v.boolean(),
@@ -48,13 +50,12 @@ const productInput = v.object({
 });
 type ProductInput = Infer<typeof productInput>;
 
-function cleanProductInput(shop: Doc<"shops">, input: ProductInput, options: { creating: boolean }): ProductInput {
+function cleanProductInput(input: ProductInput, options: { creating: boolean }): ProductInput {
   const name = input.name.trim();
   if (name.length < LIMITS.productNameMin || name.length > LIMITS.productNameMax) {
     fail("NAME_INVALID");
   }
   if (priceProblem(input.price) !== null) fail("PRICE_INVALID");
-  if (!shop.categories.includes(input.category)) fail("CATEGORY_NOT_IN_SHOP");
 
   const description = input.description?.trim() || undefined;
   if (description && description.length > LIMITS.productDescriptionMax) {
@@ -62,6 +63,7 @@ function cleanProductInput(shop: Doc<"shops">, input: ProductInput, options: { c
   }
   const sizes = cleanTags(input.sizes);
   if (tagsProblem(sizes) !== null) fail("TAGS_INVALID");
+  if (input.sizesNotApplicable === true && sizes.length > 0) fail("SIZES_NOT_APPLICABLE");
   if (colorsProblem(input.colors) !== null) fail("COLORS_INVALID");
   const colors = cleanColors(input.colors);
 
@@ -79,6 +81,7 @@ function cleanProductInput(shop: Doc<"shops">, input: ProductInput, options: { c
     category: input.category,
     description,
     sizes,
+    sizesNotApplicable: input.sizesNotApplicable === true ? true : undefined,
     colors,
     imageIds,
     soldOut: input.soldOut,
@@ -217,7 +220,7 @@ export const create = sellerMutation({
   returns: v.id("products"),
   handler: async (ctx, args) => {
     const shop = await requireOwnShop(ctx);
-    const input = cleanProductInput(shop, args, { creating: true });
+    const input = cleanProductInput(args, { creating: true });
     await assertCodeFree(ctx, shop, input.code);
     const existing = await ctx.db
       .query("products")
@@ -250,7 +253,7 @@ export const update = sellerMutation({
     const { shop, product } = await requireOwnProduct(ctx, productId);
     // Pieces and cost price are required here too, so an older product
     // without them gets them on its first save (CLAUDE.md "Sales tracking").
-    const input = cleanProductInput(shop, args, { creating: false });
+    const input = cleanProductInput(args, { creating: false });
     await assertCodeFree(ctx, shop, input.code, productId);
     await requireCan(ctx, shop, {
       kind: "setPhotos",

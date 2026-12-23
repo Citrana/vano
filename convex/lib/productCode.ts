@@ -1,4 +1,4 @@
-import type { Category } from "./catalog";
+import { CATEGORIES, type Category } from "./catalog";
 
 /**
  * Product codes (CLAUDE.md "Product details"): an optional short reference
@@ -11,29 +11,8 @@ import type { Category } from "./catalog";
 export const PRODUCT_CODE_MIN = 2;
 export const PRODUCT_CODE_MAX = 16;
 
-/** The prefix `suggestProductCode` uses per category. */
-export const CODE_PREFIX: Record<Category, string> = {
-  clothes: "CLO",
-  shoes: "SHO",
-  bags: "BAG",
-  underwear: "UND",
-  accessories: "ACC",
-  phones: "PHO",
-  computers: "COM",
-  audio: "AUD",
-  cameras: "CAM",
-  tv: "TVG",
-  home: "HOM",
-  beauty: "BEA",
-  jewelry: "JEW",
-  furniture: "FUR",
-  appliances: "APP",
-  kids: "KID",
-  sports: "SPO",
-  food: "FOO",
-  books: "BOO",
-  other: "OTH",
-};
+/** The prefix `suggestProductCode` uses per category (from the central list). */
+export const CODE_PREFIX = Object.fromEntries(CATEGORIES.map((c) => [c.key, c.codePrefix])) as Record<Category, string>;
 
 /** Trimmed, upper case, inner spaces as "-" ("clo 1" → "CLO-1"). */
 export function normalizeProductCode(raw: string): string {

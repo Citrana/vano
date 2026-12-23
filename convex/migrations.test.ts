@@ -385,3 +385,17 @@ describe("productColorsV1", () => {
     expect(await run(t)).toBe("already_done");
   });
 });
+
+describe("migrations:categoriesV1Status", () => {
+  test("counts products, finds none with an unknown category, and old shop category lists", async () => {
+    const t = newTest();
+    const { userId, shopId } = await sellerWithShop(t);
+    await as(t, userId).mutation(api.products.create, await productArgs(t, { category: "clothes" }));
+    await t.run((ctx) => ctx.db.patch("shops", shopId, { categories: ["clothes", "shoes"] }));
+    expect(await t.query(internal.migrations.categoriesV1Status, {})).toEqual({
+      products: 1,
+      unknownProducts: 0,
+      shopsWithLegacyCategories: 1,
+    });
+  });
+});

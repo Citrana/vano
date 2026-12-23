@@ -26,7 +26,6 @@ const FORM_CODES: readonly ErrorCode[] = [
   "PHONE_INVALID",
   "CITY_INVALID",
   "COUNTRY_INVALID",
-  "CATEGORIES_REQUIRED",
 ]
 
 type Step =

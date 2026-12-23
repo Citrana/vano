@@ -4,6 +4,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { renameOldBrand } from "./lib/brand";
+import { isCategory } from "./lib/catalog";
 import { COLOR_KEYS, normalizeLegacyColor, type ColorKey } from "./lib/colors";
 import { backfill, readPlatformTotals } from "./lib/platformStats";
 import { ensureBuiltInRoles } from "./lib/roles";
@@ -656,5 +657,34 @@ export const productColorsV1Status = internalQuery({
   handler: async (ctx) => {
     const run = await findRun(ctx, PRODUCT_COLORS_V1);
     return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null, counts: run?.counts ?? {} };
+  },
+});
+
+// ---------------------------------------------------------------------------
+// categoriesV1: read-only check for the central category list (CLAUDE.md
+// "Categories"). Nothing is rewritten: every old key stays valid, products
+// keep their category and `shops.categories` is just ignored. Run after the
+// deploy; `unknownProducts` should be 0 (a product whose stored category isn't
+// in the list would also have failed the schema push).
+
+export const categoriesV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    products: v.number(),
+    unknownProducts: v.number(),
+    shopsWithLegacyCategories: v.number(),
+  }),
+  handler: async (ctx) => {
+    let products = 0;
+    let unknownProducts = 0;
+    for await (const p of ctx.db.query("products")) {
+      products += 1;
+      if (!isCategory(p.category)) unknownProducts += 1;
+    }
+    let shopsWithLegacyCategories = 0;
+    for await (const s of ctx.db.query("shops")) {
+      if (s.categories !== undefined) shopsWithLegacyCategories += 1;
+    }
+    return { products, unknownProducts, shopsWithLegacyCategories };
   },
 });
