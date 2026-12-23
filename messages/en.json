@@ -1368,6 +1368,7 @@
   },
   "Marketing": {
     "navLabel": "Main",
+    "navHome": "Home",
     "navFeatures": "Features",
     "navPricing": "Pricing",
     "navTemplates": "Templates",
