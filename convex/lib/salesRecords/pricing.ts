@@ -45,19 +45,55 @@ export function discountPercent(normalUnitPrice: number, finalUnitPrice: number)
 
 export type RecordTotals = { count: number; items: number; revenue: number; discounts: number };
 
-/** Totals of a list: reversed sales are listed but never counted. */
+type Refundable = { quantity: number; total: number; refundedQuantity?: number; refundedAmount?: number };
+
+/** What is left of a sale after returns: items and money (never negative). */
+export function netOf(r: Refundable): { quantity: number; total: number } {
+  return {
+    quantity: Math.max(0, r.quantity - (r.refundedQuantity ?? 0)),
+    total: Math.max(0, r.total - (r.refundedAmount ?? 0)),
+  };
+}
+
+/**
+ * Totals of a list, after returns: reversed sales are listed but never
+ * counted, and a sale fully returned counts as no sale.
+ */
 export function sumRecords(
-  records: readonly { status: "recorded" | "reversed"; quantity: number; total: number; discount: number }[],
+  records: readonly ({ status: "recorded" | "reversed"; discount: number } & Refundable)[],
 ): RecordTotals {
   const totals: RecordTotals = { count: 0, items: 0, revenue: 0, discounts: 0 };
   for (const r of records) {
     if (r.status !== "recorded") continue;
+    const net = netOf(r);
+    if (net.quantity === 0) continue;
     totals.count += 1;
-    totals.items += r.quantity;
-    totals.revenue += r.total;
+    totals.items += net.quantity;
+    totals.revenue += net.total;
     totals.discounts += r.discount;
   }
   return totals;
+}
+
+/**
+ * Profit of the counted sales: what was paid minus the product's cost price
+ * (`unitCost`, copied when the sale was recorded). Sales without a cost
+ * price are left out and counted in `unknown`, so the figure is never
+ * invented. Pure.
+ */
+export function profitOf(
+  records: readonly ({ status: "recorded" | "reversed"; unitCost?: number } & Refundable)[],
+): { profit: number; unknown: number } {
+  let profit = 0;
+  let unknown = 0;
+  for (const r of records) {
+    if (r.status !== "recorded") continue;
+    const net = netOf(r);
+    if (net.quantity === 0) continue;
+    if (r.unitCost === undefined) unknown += 1;
+    else profit += net.total - r.unitCost * net.quantity;
+  }
+  return { profit, unknown };
 }
 
 /** The shop's current currency first, then the others found in `records`. */

@@ -156,6 +156,8 @@ const saleEnded = v.object({ type: v.literal("sale.ended"), saleId: v.id("sales"
 /** Last month's sales report is ready (reportJobs.monthly); `month` is "YYYY-MM" in the shop's zone. */
 const reportReady = v.object({ type: v.literal("report.ready"), month: v.string() });
 const productSoldOut = v.object({ type: v.literal("product.soldOut"), productId: v.id("products"), name: v.string() });
+/** Business low-stock alert: a recorded sale left only a few pieces (`lowStockAlerts`). */
+const productFewLeft = v.object({ type: v.literal("product.fewLeft"), productId: v.id("products"), name: v.string(), pieces: v.number() });
 
 /** To the seller: an admin paused or deleted one of their sales. */
 const saleAdminPaused = v.object({
@@ -246,6 +248,7 @@ export const notificationDataValidator = v.union(
   discountCodeAdminPaused,
   discountCodeAdminDeleted,
   productSoldOut,
+  productFewLeft,
   reportReady,
 );
 export type NotificationData = Infer<typeof notificationDataValidator>;
@@ -288,6 +291,7 @@ export const NOTIFICATION_TYPES: Record<NotificationType, TypeInfo> = {
   "sale.endingSoon": { category: "shop", audience: "user", shopPermission: "ownOffers.manage" },
   "sale.ended": { category: "shop", audience: "user", shopPermission: "ownOffers.manage" },
   "product.soldOut": { category: "shop", audience: "user", shopPermission: "ownProducts.view" },
+  "product.fewLeft": { category: "shop", audience: "user", shopPermission: "ownProducts.view" },
   "report.ready": { category: "shop", audience: "user", shopPermission: "ownReports.view" },
   "sale.adminPaused": { category: "shop", audience: "user", shopPermission: "ownOffers.manage" },
   "sale.adminDeleted": { category: "shop", audience: "user", shopPermission: "ownOffers.manage" },
@@ -345,6 +349,7 @@ export function notificationHref(data: NotificationData): string {
     case "discountCode.adminDeleted":
       return "/dashboard/discount-codes";
     case "product.soldOut":
+    case "product.fewLeft":
       return `/dashboard/products/${data.productId}`;
     case "report.ready":
       return `/dashboard/reports?month=${data.month}`;
