@@ -6,11 +6,26 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-22 14:10 CAT (UTC+02:00)**
+**Last updated: 2026-12-23 16:30 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-23 16:30 CAT (UTC+02:00)**: **recording sales is on every
+  plan**. `stockManagement` is now on every plan (seed Free = on);
+  `salesReports` keeps only Reports + CSV + the monthly email (Business).
+  New plan features (admin-editable, `convex/lib/planFeatures.ts`,
+  `planDefaults.ts`): `salesHistoryMonths` (limit; Free 2, Pro and up
+  unlimited; `PlanLimits.salesHistoryMonths`, also in `billing.mine` and
+  shop exceptions), `salesInsights` (Pro), `salesAttribution`,
+  `salesRefunds`, `lowStockAlerts` (Business); `customerList` is now
+  enforced (Business). Older sales are hidden, never deleted, past the
+  window. A deployed config needs `migrations:salesAllPlansV1` (idempotent,
+  run once per deployment, never changes prices). No price or trial changed.
+  Files: `convex/salesRecords.ts`, `convex/salesInsights.ts`,
+  `convex/customers.ts`, `convex/recordLink.ts`, `convex/migrations.ts`,
+  `convex/lib/salesRecords/*`, pricing-page rows from the config.
 
 - **2026-12-22 14:10 CAT (UTC+02:00)**: product renamed to **Shopvano**.
   The payment description sent to the provider is now `Shopvano <plan>`

@@ -933,7 +933,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   only on products saved before, which are never blocked on the shop but
   must get one on their next save), rules only in `convex/lib/stock.ts`
   (`stockFlags`, `takePieces`, `FEW_LEFT_MAX` = 3, `isTracked`). Tracked
-  = a count and the `stockManagement` plan feature (without it the count
+  = a count and the `stockManagement` plan feature (on every plan by default; without it the count
   is stored but ignored and the manual switches work, as after a downgrade).
   While tracked: "Few left" at 3 or fewer, "Sold out" at 0, each recorded
   sale takes its quantity (never more: `SALES_RECORD_STOCK`) and stores
@@ -983,9 +983,37 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 - A reversed sale stays listed (`status: "reversed"`) and is excluded
   from every total (`sumRecords`). Edits send `expectedVersion`
   (`SALES_RECORD_STALE`); a reversed sale can't change.
-- **Business only**: the `salesReports` plan feature. `requireCan` on
-  every write, `hasFeature` in every read (`locked`). A downgrade hides
-  sales, never deletes them.
+- **Every plan records sales** (no plan check on `record`, `update`,
+  `reverse`, `quote`, the list or the page). Plans only differ by:
+  `salesHistoryMonths` (limit: Free 2 calendar months, Pro+ all; older
+  sales are **kept, never deleted**, just not listed, totalled, edited or
+  undone: `lib/salesRecords/history.ts` `historyCutoffDay`, `SALES_HISTORY_LOCKED`,
+  `listMine.hiddenOlder`); `salesInsights` (Pro: `salesInsights.summary`,
+  totals by day / week / month, best sellers, profit from `unitCost`,
+  profit only with `ownProducts.manage`); `salesAttribution` (Business:
+  `recordedBy` is `null` without it); `salesRefunds` (Business: partial
+  returns, `salesRecords.refund`, `refundedQuantity` / `refundedAmount`,
+  `netOf`; every total, report, customer list and profit counts what is
+  left, a sale with a return can't be edited, only undone; `restock`
+  gives pieces back and lowers `piecesTaken`); `lowStockAlerts` (Business:
+  `product.fewLeft` notification from `notifyFewLeft`; the sold-out notice
+  is on every plan); `customerList` (Business: `customers.list`, built from
+  the sales' name / phone, `/dashboard/customers`); `discountCodes`
+  (Business: the code field of the dialog); `salesReports` (Business:
+  Reports page, CSV, monthly email only). `stockManagement` is on every
+  plan. Queries take a browser `now` (`useHistoryNow`, hourly) because they
+  never read the clock. A downgrade hides sales, never deletes them.
+  `migrations:salesAllPlansV1` moves a deployed `planConfig` to this.
+- **"Sold? Record it" link**: the WhatsApp order message ends with
+  `Public.orderRecord` + `recordSaleUrl` (`src/lib/site.ts`:
+  `/dashboard/sales/record?shop=<slug>&product=<id>&size=&color=&qty=&code=`,
+  never in demo messages, no secret, no price). The page
+  (`record-sale-page.tsx`) asks `recordLink.resolve` what the signed-in caller
+  may open (own shop or a team role with `ownSales.manage`; everything else
+  is the same `notAllowed`), switches shop with `team.switchShop`, pre-fills
+  the form and prices through `quote`; `record` checks everything again. A
+  signed-out visitor is sent to `/login?next=` (`SellerGate`). The sidebar
+  Sales item has a quick "Record a sale" action (`NavItem.action`).
 - **Dates**: each sale stores `soldAt` (UTC) and `day` ("YYYY-MM-DD" in
   the shop's time zone, `shops.timeZone`, IANA, `lib/timeZone.ts`; UTC
   until set). Reports group by `day` (`by_shopId_and_day`). The zone is
@@ -998,7 +1026,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   shop, through the `admin/salesRecords.revealCustomers` mutation, which
   logs `salesRecord.customersViewed` in the same transaction.
 - **Reports** (`/dashboard/reports`, `convex/reports.ts`, Business via
-  `salesReports`): one month ("YYYY-MM") in the shop's time zone — a day
+  `salesReports`, counted after returns): one month ("YYYY-MM") in the shop's time zone — a day
   range on each sale's stored `day`, so zone maths is never redone. Rules
   only in `convex/lib/salesRecords/report.ts` (`buildReport`, `change`,
   `monthRange`, `previousMonth`, `currentMonth`): confirmed sales only,
