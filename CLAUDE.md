@@ -261,6 +261,18 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `minorToInput`, `formatMoney`) and `<MoneyInput>` — never parse or format
   money by hand.
 
+- **Switching the shop's currency** (`convex/shopCurrency.ts`, rules in
+  `convex/lib/currencyChange.ts`): owner and Managers (`ownShop.manage`),
+  never support mode; `shops.update` never changes it. The seller picks
+  from `SWITCHABLE_CURRENCIES` (USD, KES; a new one = its code there, a
+  `Currencies.*` label and a rounding step), confirms a dialog and may tick
+  "Convert all my prices" with a typed rate (`convertMinor`: rounded to the
+  currency's step; prices, cost prices and the amount / price discounts of
+  offers and codes; percent untouched). One transaction, at most
+  `CONVERT_MAX_DOCS` documents, `shop.currencyChanged` in Activity.
+  Recorded sales keep their own `currency`: Sales and Reports total **one
+  currency at a time** (`CurrencySwitch`), never summed.
+
 ## Shared validation
 
 - Rules shared by client and server live as pure helpers in `convex/lib/`
