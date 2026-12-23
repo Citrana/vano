@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { as, newTest, productArgs, sellerWithShop, setSubscription, type T } from "./lib/test.utils";
+import { as, newTest, productArgs, sellerWithShop, setSubscription, stockManagementOff, type T } from "./lib/test.utils";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -223,6 +223,7 @@ describe("sales: products deleted, hidden or sold out", () => {
   test("a deleted product leaves the sale; a hidden one isn't shown; a sold-out one keeps its sale price", async () => {
     const t = newTest();
     const { me, slug, dress, bag } = await shopWithProducts(t);
+    await stockManagementOff(t);
     const saleId = await me.mutation(api.sales.create, saleArgs({ target: { kind: "products", productIds: [dress, bag] } }));
     await me.mutation(api.products.remove, { productId: bag });
     const sale = await saleRow(t, saleId);

@@ -10,6 +10,7 @@ const limits = (teamMembers: number, teams = true): PlanLimits => ({
   products: null,
   photosPerProduct: 6,
   teamMembers,
+  salesHistoryMonths: null,
   features: teams ? ["teamRoles"] : [],
 });
 const m = (id: string, joinedAt: number, status: "active" | "suspended" = "active") => ({

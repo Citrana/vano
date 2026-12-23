@@ -51,7 +51,13 @@ export const FEATURES = {
   qrShareImages: { kind: "flag", area: "sales", enforced: false },
   discountCodes: { kind: "flag", area: "sales", enforced: true },
   orderTracking: { kind: "flag", area: "sales", enforced: true },
-  customerList: { kind: "flag", area: "sales", enforced: false },
+  customerList: { kind: "flag", area: "sales", enforced: true },
+  /** Months of recorded sales the seller can see (null = all); older ones are kept. */
+  salesHistoryMonths: { kind: "limit", area: "sales", enforced: true, max: 120, unlimited: true },
+  salesInsights: { kind: "flag", area: "sales", enforced: true },
+  salesAttribution: { kind: "flag", area: "sales", enforced: true },
+  salesRefunds: { kind: "flag", area: "sales", enforced: true },
+  lowStockAlerts: { kind: "flag", area: "sales", enforced: true },
   shopStats: { kind: "flag", area: "sales", enforced: true },
   salesReports: { kind: "flag", area: "sales", enforced: true },
   advancedStats: { kind: "flag", area: "sales", enforced: false },
@@ -227,6 +233,7 @@ export function toPlanLimits(raw: {
   products: number | null;
   photosPerProduct: number;
   teamMembers: number;
+  salesHistoryMonths: number | null;
   features: readonly string[];
 }): PlanLimits {
   return { ...raw, features: FEATURE_FLAGS.filter((f) => raw.features.includes(f)) };
@@ -239,6 +246,8 @@ export type PlanLimits = {
   photosPerProduct: number;
   /** Extra team accounts (not built yet). */
   teamMembers: number;
+  /** Months of recorded sales shown (null = all of them; older ones are kept). */
+  salesHistoryMonths: number | null;
   features: readonly FeatureFlag[];
 };
 
@@ -251,6 +260,7 @@ function limitsFrom(value: (key: FeatureKey) => FeatureValue): PlanLimits {
     products: typeof products === "number" ? products : null,
     photosPerProduct: asNumber(value("photosPerProduct"), LIMITS.maxImages),
     teamMembers: asNumber(value("teamMembers"), 0),
+    salesHistoryMonths: ((v) => (typeof v === "number" ? v : null))(value("salesHistoryMonths")),
     features: FEATURE_FLAGS.filter((f) => value(f) === true),
   };
 }
@@ -268,6 +278,7 @@ export function applyExceptions(limits: PlanLimits, grants: readonly ExceptionGr
     if (key === "products") return limits.products;
     if (key === "photosPerProduct") return limits.photosPerProduct;
     if (key === "teamMembers") return limits.teamMembers;
+    if (key === "salesHistoryMonths") return limits.salesHistoryMonths;
     return (limits.features as readonly string[]).includes(key);
   };
   return limitsFrom((key) =>

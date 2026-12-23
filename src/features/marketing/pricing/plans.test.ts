@@ -20,6 +20,7 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
       "WhatsApp orders",
       "1 basic shop look",
       "1 basic shop template",
+      "Last 2 months of sales",
     ])
   })
   test("Pro adds to Free (no 'Everything in Free'), leading with sales", () => {
@@ -34,6 +35,8 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
       "Categories, sizes, and colors",
       "Shop stats (views, WhatsApp clicks, best-viewed products)",
       "Priority support",
+      "Full sales history",
+      "Sales totals by day, week and month, best sellers and profit",
     ])
   })
   test("Business and Enterprise say 'Everything in …' then what they add", () => {
@@ -43,7 +46,7 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
       "Discount codes for customers",
       "Team accounts with roles",
       "Order tracking (new, confirmed, delivered)",
-      "Sales tracking and monthly reports",
+      "Monthly sales reports and export",
     ])
     expect(labels("enterprise")).toEqual([
       "Everything in Business",
@@ -87,7 +90,7 @@ describe("addedFeatures (the upgrade dialog's unlocks)", () => {
       "Discount codes for customers",
       "Team accounts with roles",
       "Order tracking (new, confirmed, delivered)",
-      "Sales tracking and monthly reports",
+      "Monthly sales reports and export",
     ])
   })
   test("Free → Business includes the Pro features too, never something already there", () => {
