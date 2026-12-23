@@ -88,15 +88,16 @@ function NavLink<T extends NavItem>({
   onNavigate,
 }: SideNavProps<T> & { item: T }) {
   const pathname = usePathname()
-  const active = isNavActive(item, pathname)
+  const active = !item.external && isNavActive(item, pathname)
   const text = label(item)
   const count = countFor(item, counts)
   const isLocked = locked?.(item) ?? false
   const Icon = item.icon
+  const Anchor = item.external ? "a" : Link
 
   return (
     <li>
-      <Link
+      <Anchor
         href={item.href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
@@ -130,7 +131,7 @@ function NavLink<T extends NavItem>({
             {lockLabel ? <span className="sr-only">{lockLabel(item)}</span> : null}
           </>
         ) : null}
-      </Link>
+      </Anchor>
     </li>
   )
 }
