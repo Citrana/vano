@@ -5,7 +5,6 @@ import {
   EyeIcon,
   EyeOffIcon,
   ImageIcon,
-  LockIcon,
   MoreVerticalIcon,
   PencilIcon,
   PinIcon,
@@ -16,7 +15,6 @@ import {
 import type { OptimisticLocalStore } from "convex/browser"
 import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 import { cn } from "cn"
@@ -111,8 +109,6 @@ export function ProductRow({
   // A role that only views products (e.g. Seller) gets no edit controls (CLAUDE.md "Team accounts").
   const viewer = useQuery(api.users.viewer, {})
   const canEdit = viewer?.permissions.includes("ownProducts.manage") ?? false
-  const router = useRouter()
-  const tSales = useTranslations("SalesRecords")
   const [recording, setRecording] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const errorMessage = useErrorMessage()
@@ -164,15 +160,9 @@ export function ProductRow({
               </DropdownMenuTrigger>
               <DropdownMenuContent className="min-w-48">
                 {sales.allowed ? (
-                  sales.locked ? (
-                    <DropdownMenuItem className="min-h-11" onClick={() => router.push("/dashboard/sales")}>
-                      <LockIcon /> {tSales("lock.menuItem", { plan: sales.plan })}
-                    </DropdownMenuItem>
-                  ) : (
-                    <DropdownMenuItem className="min-h-11" onClick={() => setRecording(true)}>
-                      <ReceiptTextIcon /> {t("markAsSold")}
-                    </DropdownMenuItem>
-                  )
+                  <DropdownMenuItem className="min-h-11" onClick={() => setRecording(true)}>
+                    <ReceiptTextIcon /> {t("markAsSold")}
+                  </DropdownMenuItem>
                 ) : null}
                 {canEdit && !product.hidden ? (
                   <DropdownMenuItem className="min-h-11" onClick={toggleHidden}>

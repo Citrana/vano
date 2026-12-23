@@ -17,6 +17,7 @@ import { TablePagination } from "@/components/data-table/table-pagination"
 import { TableToolbar } from "@/components/data-table/table-toolbar"
 import { useLocalPages } from "@/components/data-table/use-table-pages"
 import { useTableState, type TableState } from "@/components/data-table/use-table-state"
+import { PlanLockCard } from "@/features/billing/plan-lock-card"
 import { PageTitle } from "@/components/shell/page-title"
 import { CurrencySwitch } from "@/components/stats/currency-switch"
 import { StatTile } from "@/components/stats/stat-tile"
@@ -26,20 +27,22 @@ import { PickProductDialog } from "./pick-product-dialog"
 import { RecordSaleDialog } from "./record-sale-dialog"
 import { SaleDetails } from "./sale-details"
 import { useSaleColumns } from "./sale-columns"
-import { SalesLock } from "./sales-lock"
+import { SalesInsights } from "./sales-insights"
+import { useHistoryNow } from "./use-history-now"
 import { SALES_SPEC } from "./table-spec"
 import { useRecordLabels } from "./use-record-labels"
 import { useSalesAccess } from "./use-sales-access"
 
 type ListResult = FunctionReturnType<typeof api.salesRecords.listMine>
-type Unlocked = Extract<ListResult, { locked: false }>
+type Unlocked = ListResult
 
 /**
  * The seller's Sales page (CLAUDE.md "Sales tracking"): the shared list
  * (search, Filters with chips, numbered pages, date sort, details drawer;
  * everything in the address), with the totals of the filtered list above
- * it. Days are in the shop's time zone. Without `salesReports`: the lock
- * card.
+ * it. Days are in the shop's time zone. On every plan, inside the plan's
+ * history window (older sales are kept; a card says so). Pro adds the
+ * insights panel.
  */
 export function SalesPage() {
   const shop = useQuery(api.shops.myShop, {})
@@ -52,12 +55,14 @@ export function SalesPage() {
 function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone: string; table: TableState }) {
   const t = useTranslations("SalesRecords")
   const access = useSalesAccess()
+  const now = useHistoryNow()
   const [picking, setPicking] = useState(false)
   const [recording, setRecording] = useState<Id<"products"> | null>(null)
   const { filters } = table
   // Totals are per currency; null = the shop's current one.
   const [picked, setPicked] = useState<Currency | null>(null)
   const data = useQuery(api.salesRecords.listMine, {
+    now,
     currency: picked ?? undefined,
     from: filters.from || undefined,
     to: filters.to || undefined,
@@ -71,7 +76,7 @@ function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone
   const [last, setLast] = useState<ListResult | undefined>(data)
   if (data !== undefined && data !== last) setLast(data)
   const shown = data ?? last
-  const unlocked = shown && !shown.locked ? shown : undefined
+  const unlocked = shown
 
   const filterList = useMemo(
     () =>
@@ -89,16 +94,8 @@ function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone
   )
 
   if (shown === undefined) return <LoadingState />
-  if (shown.locked) {
-    return (
-      <div className="flex flex-col gap-5">
-        <PageTitle title={t("title")} />
-        <SalesLock kept={shown.kept} currency={currency} />
-      </div>
-    )
-  }
 
-  const canRecord = access.allowed && !access.locked
+  const canRecord = access.allowed
   return (
     <div className="flex flex-col gap-4">
       <PageTitle
@@ -122,6 +119,15 @@ function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone
       />
       <CurrencySwitch currencies={shown.currencies} value={shown.currency} onChange={setPicked} />
       <Totals totals={shown.totals} currency={shown.currency} timeZone={timeZone} />
+      <SalesInsights now={now} currency={shown.currency} timeZone={timeZone} />
+      {shown.hiddenOlder && shown.historyMonths !== null ? (
+        <PlanLockCard
+          feature="salesInsights"
+          title={() => t("history.olderTitle", { count: shown.historyMonths ?? 0 })}
+          body={t("history.olderBody", { count: shown.historyMonths ?? 0 })}
+          action={(plan) => t("lock.action", { plan })}
+        />
+      ) : null}
       {shown.truncated ? <p className="text-xs text-muted-foreground">{t("truncated", { count: shown.rows.length })}</p> : null}
       <TableBoundary>
         <SalesTable data={shown} loading={data === undefined} table={table} />
@@ -146,7 +152,7 @@ function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone
 
 function SalesTable({ data, loading, table }: { data: Unlocked; loading: boolean; table: TableState }) {
   const t = useTranslations("SalesRecords")
-  const columns = useSaleColumns({ currency: data.currency, timeZone: data.timeZone, canSeeCustomers: data.canSeeCustomers })
+  const columns = useSaleColumns({ currency: data.currency, timeZone: data.timeZone, canSeeCustomers: data.canSeeCustomers, canSeeWho: data.canSeeWho })
   const pages = useLocalPages(loading ? undefined : data.rows, table)
   return (
     <DataTable

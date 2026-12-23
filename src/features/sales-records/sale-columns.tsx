@@ -11,7 +11,7 @@ import type { Column } from "@/components/data-table/types"
 import { useRecordLabels } from "./use-record-labels"
 import { useColorLabel } from "@/lib/use-color-label"
 
-type ListResult = Extract<FunctionReturnType<typeof api.salesRecords.listMine>, { locked: false }>
+type ListResult = FunctionReturnType<typeof api.salesRecords.listMine>
 export type SaleRecordRow = ListResult["rows"][number]
 
 /** The Sales page columns (the shared `DataTable`); customer only when the viewer may see it. */
@@ -19,10 +19,13 @@ export function useSaleColumns({
   currency,
   timeZone,
   canSeeCustomers,
+  canSeeWho,
 }: {
   currency: Currency
   timeZone: string
   canSeeCustomers: boolean
+  /** `salesAttribution` (Business): who recorded each sale. */
+  canSeeWho: boolean
 }): Column<SaleRecordRow>[] {
   const t = useTranslations("SalesRecords")
   const colorName = useColorLabel()
@@ -85,12 +88,17 @@ export function useSaleColumns({
       cell: (r) => (
         <span className={cn("font-semibold", r.status === "reversed" && "text-muted-foreground line-through")}>
           {labels.money(r.total)}
+          {r.refundedQuantity > 0 && r.status === "recorded" ? (
+            <span className="block text-xs font-normal text-muted-foreground">{t("row.returned", { count: r.refundedQuantity })}</span>
+          ) : null}
         </span>
       ),
     },
     { id: "status", header: t("details.status"), mobile: "trailing", cell: (r) => <StatusTag kind="salesRecord" status={r.status} /> },
-    // Who marked it (CLAUDE.md "Team accounts").
-    { id: "recordedBy", header: t("details.recordedBy"), muted: true, hideBelow: "xl", className: "max-w-40 truncate", cell: (r) => r.recordedBy },
+    // Who marked it (CLAUDE.md "Team accounts"), Business only.
+    ...(canSeeWho
+      ? [{ id: "recordedBy", header: t("details.recordedBy"), muted: true, hideBelow: "xl", className: "max-w-40 truncate", cell: (r: SaleRecordRow) => r.recordedBy ?? "—" } satisfies Column<SaleRecordRow>]
+      : []),
     ...customer,
   ]
 }

@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery } from "convex/react"
 import { ImageIcon, MinusIcon, PlusIcon, TagIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { useEffect, useId, useRef, useState } from "react"
+import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Controller, useForm, useWatch } from "react-hook-form"
 import { toast } from "sonner"
 import { cn } from "cn"
@@ -15,23 +15,28 @@ import { recordTotals } from "../../../convex/lib/salesRecords/pricing"
 import { QUANTITY_MAX, QUANTITY_MIN } from "../../../convex/lib/salesRecords/rules"
 import { SALE_SOURCES } from "../../../convex/lib/salesRecords/validators"
 import { LoadingState } from "@/components/states/states"
+import { NOTE_MAX } from "../../../convex/lib/salesRecords/rules"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { MoneyInput } from "@/components/ui/money-input"
 import { RequiredFieldsHint } from "@/components/ui/required-fields-hint"
-import { useUpgradePlanName } from "@/features/billing/use-plan-catalog"
 import { browserTimeZone, fromLocalInput, toLocalInput } from "@/lib/local-time"
 import { useErrorMessage } from "@/lib/use-error-message"
 import { clock, priceOf, recordSchema, type RecordFormValues } from "./schemas"
 import { useRecordLabels } from "./use-record-labels"
 import { useColorLabel } from "@/lib/use-color-label"
 
+/** What the WhatsApp "Sold? Record it" link pre-fills (all optional; the form still validates). */
+export type RecordDefaults = { size?: string; color?: string; quantity?: number; code?: string }
+
 /**
  * "Mark as sold" (CLAUDE.md "Sales tracking"): one confirmation dialog,
- * opened from the product list menu, the product page and the Sales page.
+ * opened from the product list menu, the product page and the Sales page;
+ * the same form is the "Record a sale" page (`RecordSaleBody`).
+ * Available on every plan.
  * The price is prefilled from the server (`salesRecords.quote`: running
  * sale or a code, best for the customer) and stays editable; the server
  * checks everything again on "Confirm sale".
@@ -47,6 +52,7 @@ export function RecordSaleDialog({
   onOpenChange: (open: boolean) => void
   onRecorded?: () => void
 }) {
+  const t = useTranslations("SalesRecords.dialog")
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg">
@@ -54,6 +60,7 @@ export function RecordSaleDialog({
         {productId ? (
           <RecordSaleBody
             productId={productId}
+            heading={<DialogTitle>{t("title")}</DialogTitle>}
             onDone={() => {
               onOpenChange(false)
               onRecorded?.()
@@ -65,41 +72,66 @@ export function RecordSaleDialog({
   )
 }
 
-function RecordSaleBody({ productId, onDone }: { productId: Id<"products">; onDone: () => void }) {
-  const t = useTranslations("SalesRecords.dialog")
-  const plan = useUpgradePlanName("salesReports")
-  // The clock the price is quoted at: fixed while the dialog is open.
+/**
+ * The form with its price quote, for the dialog and the "Record a sale"
+ * page. `onCancel` replaces the dialog's Cancel button (the page goes back).
+ */
+export function RecordSaleBody({
+  productId,
+  heading,
+  defaults,
+  onDone,
+  onCancel,
+}: {
+  productId: Id<"products">
+  heading?: ReactNode
+  defaults?: RecordDefaults
+  onDone: () => void
+  onCancel?: () => void
+}) {
+  // The clock the price is quoted at: fixed while the form is open.
   const [openedAt] = useState(clock)
-  const [code, setCode] = useState<string | undefined>(undefined)
+  const [code, setCode] = useState<string | undefined>(defaults?.code)
   const quote = useQuery(api.salesRecords.quote, { productId, code, now: openedAt })
   return (
     <>
-      <DialogTitle>{t("title")}</DialogTitle>
+      {heading}
       {quote === undefined ? (
         <LoadingState />
-      ) : quote.locked ? (
-        <DialogDescription>{t("locked", { plan })}</DialogDescription>
       ) : (
-        <RecordSaleForm key={quote.product._id} quote={quote} openedAt={openedAt} code={code} onCode={setCode} onDone={onDone} />
+        <RecordSaleForm
+          key={quote.product._id}
+          quote={quote}
+          openedAt={openedAt}
+          code={code}
+          defaults={defaults}
+          onCode={setCode}
+          onDone={onDone}
+          onCancel={onCancel}
+        />
       )}
     </>
   )
 }
 
-type Quote = Extract<NonNullable<ReturnType<typeof useQuery<typeof api.salesRecords.quote>>>, { locked: false }>
+type Quote = NonNullable<ReturnType<typeof useQuery<typeof api.salesRecords.quote>>>
 
 function RecordSaleForm({
   quote,
   openedAt,
   code,
+  defaults,
   onCode,
   onDone,
+  onCancel,
 }: {
   quote: Quote
   openedAt: number
   code: string | undefined
+  defaults?: RecordDefaults
   onCode: (code: string | undefined) => void
   onDone: () => void
+  onCancel?: () => void
 }) {
   const t = useTranslations("SalesRecords")
   const colorName = useColorLabel()
@@ -125,13 +157,14 @@ function RecordSaleForm({
       }),
     ),
     defaultValues: {
-      size: product.sizes.length === 1 ? product.sizes[0] : "",
-      color: product.colors.length === 1 ? product.colors[0] : "",
-      quantity: 1,
+      size: product.sizes.length === 1 ? product.sizes[0] : optionOf(defaults?.size, product.sizes),
+      color: product.colors.length === 1 ? product.colors[0] : optionOf(defaults?.color, product.colors),
+      quantity: startQuantity(defaults?.quantity, quote.pieces),
       price: minorToInput(quote.suggestedPrice),
       source: "whatsapp",
       customerName: "",
       customerPhone: "",
+      note: "",
       soldAt: toLocalInput(openedAt, quote.timeZone),
     },
   })
@@ -165,6 +198,7 @@ function RecordSaleForm({
         source: values.source,
         customerName: values.customerName.trim() || undefined,
         customerPhone: values.customerPhone.trim() || undefined,
+        note: values.note.trim() || undefined,
         soldAt: fromLocalInput(values.soldAt, quote.timeZone)!,
         timeZone: quote.hasTimeZone ? undefined : browserTimeZone(),
       })
@@ -263,12 +297,20 @@ function RecordSaleForm({
         </Field>
       </div>
       {quote.pieces !== null ? (
-        <p role="status" className={cn("-mt-2 text-xs", quote.pieces === 0 ? "font-medium text-destructive" : "text-muted-foreground")}>
+        <p
+          role="status"
+          className={cn(
+            "-mt-2 text-xs",
+            quote.pieces === 0 || quantity > quote.pieces ? "font-medium text-destructive" : "text-muted-foreground",
+          )}
+        >
           {quote.pieces === 0
             ? t("dialog.noPieces")
-            : `${t("dialog.piecesLeft", { count: quote.pieces })} · ${t("dialog.leaves", {
-                count: Math.max(0, quote.pieces - (Number.isFinite(quantity) ? quantity : 0)),
-              })}`}
+            : quantity > quote.pieces
+              ? t("dialog.notEnough", { count: quote.pieces })
+              : `${t("dialog.piecesLeft", { count: quote.pieces })} · ${t("dialog.leaves", {
+                  count: Math.max(0, quote.pieces - (Number.isFinite(quantity) ? quantity : 0)),
+                })}`}
         </p>
       ) : null}
       {offerNote ? (
@@ -278,6 +320,7 @@ function RecordSaleForm({
         </p>
       ) : null}
 
+      {quote.canUseCodes || code !== undefined ? (
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-code`}>{t("dialog.code")}</Label>
         <div className="flex gap-2">
@@ -310,6 +353,7 @@ function RecordSaleForm({
           {quote.codeStatus && quote.codeStatus !== "applied" ? t(`dialog.codeStatus.${quote.codeStatus}`) : t("dialog.codeHint")}
         </p>
       </div>
+      ) : null}
 
       <Controller
         control={form.control}
@@ -346,6 +390,9 @@ function RecordSaleForm({
           </Field>
         </div>
         <p className="text-xs text-muted-foreground">{t("dialog.customerHint")}</p>
+        <Field id={`${id}-note`} label={t("dialog.note")} help={t("dialog.noteHint", { max: NOTE_MAX })} error={errors.note?.message}>
+          {(props) => <Input autoComplete="off" maxLength={NOTE_MAX} {...props} {...form.register("note")} />}
+        </Field>
       </fieldset>
 
       <div className="flex items-baseline justify-between gap-3 border-t pt-3" aria-live="polite">
@@ -361,7 +408,13 @@ function RecordSaleForm({
       </div>
 
       <DialogFooter>
-        <DialogClose render={<Button type="button" variant="outline" />}>{tc("cancel")}</DialogClose>
+        {onCancel ? (
+          <Button type="button" variant="outline" onClick={onCancel}>
+            {tc("cancel")}
+          </Button>
+        ) : (
+          <DialogClose render={<Button type="button" variant="outline" />}>{tc("cancel")}</DialogClose>
+        )}
         <Button type="submit" disabled={isSubmitting || quote.pieces === 0}>
           {isSubmitting ? t("dialog.confirming") : t("dialog.confirm")}
         </Button>
@@ -490,4 +543,15 @@ export function QuantityField({
       ) : null}
     </div>
   )
+}
+
+/** A pre-filled size / colour, only when it is one the product has (the link is untrusted input). */
+function optionOf(value: string | undefined, options: readonly string[]): string {
+  return value !== undefined && options.includes(value) ? value : ""
+}
+
+/** The starting quantity: the link's (1 to 999), never more than the pieces left. */
+function startQuantity(requested: number | undefined, pieces: number | null): number {
+  const wanted = Number.isInteger(requested) && requested! >= QUANTITY_MIN ? Math.min(requested!, QUANTITY_MAX) : 1
+  return pieces !== null && pieces > 0 ? Math.min(wanted, pieces) : wanted
 }

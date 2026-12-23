@@ -204,7 +204,11 @@
     "SIZES_NOT_APPLICABLE": "Remove the sizes, or turn off “Doesn't apply”.",
     "CATEGORY_SUGGESTION_INVALID": "Enter a category name (2 to 40 characters).",
     "CATEGORY_SUGGESTION_DUPLICATE": "You already suggested this category. We'll look at it soon.",
-    "CATEGORY_SUGGESTION_RATE_LIMITED": "You've suggested several categories today. Try again tomorrow."
+    "CATEGORY_SUGGESTION_RATE_LIMITED": "You've suggested several categories today. Try again tomorrow.",
+    "SALES_RECORD_NOTE": "The note is too long.",
+    "SALES_RECORD_REFUND": "Check the quantity and the refund amount.",
+    "SALES_RECORD_REFUNDED": "A sale with a refund can't be edited. Undo it instead.",
+    "SALES_HISTORY_LOCKED": "This sale is older than your plan's sales history. It's kept; upgrade to see and change it."
   },
   "Validation": {
     "required": "This field is required.",
@@ -355,7 +359,8 @@
       "team": "Team",
       "more": "More",
       "activity": "Activity",
-      "support": "Contact support"
+      "support": "Contact support",
+      "recordSaleAction": "Record a sale"
     },
     "groups": {
       "shop": "Shop",
@@ -749,7 +754,8 @@
       "women": "Women",
       "men": "Men",
       "kids": "Kids"
-    }
+    },
+    "orderRecord": "Sold? Record it: {url}"
   },
   "NotFound": {
     "title": "Page not found",
@@ -2439,7 +2445,8 @@
         "adminDeleted": "An admin deleted your discount code {code}. Reason: {reason}"
       },
       "product": {
-        "soldOut": "{name} is sold out."
+        "soldOut": "{name} is sold out.",
+        "fewLeft": "Only {count, plural, one {# piece} other {# pieces}} left of {name}."
       },
       "report": {
         "ready": "Your {month} report is ready."
@@ -2818,7 +2825,7 @@
     },
     "stockManagement": {
       "name": "Stock management",
-      "description": "Pieces in stock: Few left at 3 or fewer, Sold out at 0, and a notification when the last piece sells."
+      "description": "Pieces in stock: Few left at 3 or fewer, Sold out at 0. Recording a sale takes pieces from stock."
     },
     "bulkUpload": {
       "name": "Bulk upload",
@@ -2874,15 +2881,15 @@
     },
     "customerList": {
       "name": "Customer list",
-      "description": "Customers with their order history. Not built yet."
+      "description": "Customers built from recorded sales, with what they bought."
     },
     "shopStats": {
       "name": "Shop stats",
       "description": "Views, WhatsApp clicks and best-viewed products on the dashboard."
     },
     "salesReports": {
-      "name": "Sales tracking",
-      "description": "Mark products as sold and see sales, revenue and discounts by date, source and product."
+      "name": "Sales reports",
+      "description": "Monthly sales reports with print and CSV export."
     },
     "advancedStats": {
       "name": "Advanced stats",
@@ -2927,6 +2934,26 @@
     "shopFilters": {
       "name": "Full shop filters",
       "description": "Customers search and filter by price, size, color, on sale and new. Free shops get category chips and sort."
+    },
+    "salesHistoryMonths": {
+      "name": "Sales history",
+      "description": "How many months of recorded sales a seller sees. Older sales are kept, never deleted."
+    },
+    "salesInsights": {
+      "name": "Sales insights",
+      "description": "Totals by day, week and month, best sellers and profit from cost prices."
+    },
+    "salesAttribution": {
+      "name": "Who recorded each sale",
+      "description": "Shows which team member recorded each sale."
+    },
+    "salesRefunds": {
+      "name": "Returns and refunds",
+      "description": "Record a partial or full return with a refund and put the pieces back in stock."
+    },
+    "lowStockAlerts": {
+      "name": "Low-stock alerts",
+      "description": "A notification when a product is down to a few pieces."
     }
   },
   "PlanAreas": {
@@ -3309,11 +3336,12 @@
       "confirming": "Saving…",
       "recorded": "Sale recorded",
       "recordedSoldOut": "Sale recorded. The product is now sold out.",
-      "locked": "Recording sales is available on {plan}.",
       "piecesLeft": "{count, plural, one {# piece left} other {# pieces left}}",
       "leaves": "This sale leaves {count, plural, =0 {no pieces: the product will show Sold out} one {# piece} other {# pieces}}.",
       "noPieces": "Sold out: add pieces to the product to record a sale.",
-      "notEnough": "Only {count, plural, one {# piece} other {# pieces}} left."
+      "notEnough": "Only {count, plural, one {# piece} other {# pieces}} left.",
+      "note": "Note (optional)",
+      "noteHint": "Only for you, up to {max} characters."
     },
     "sources": {
       "whatsapp": "WhatsApp",
@@ -3328,7 +3356,8 @@
       "option": "Pick one.",
       "date": "Pick a date in the last two years, not in the future.",
       "phone": "Enter a valid phone number.",
-      "name": "60 characters at most."
+      "name": "60 characters at most.",
+      "note": "200 characters at most."
     },
     "filters": {
       "range": "Period",
@@ -3354,7 +3383,8 @@
     "emptyFilter": "No sales match these filters.",
     "truncated": "Showing the latest {count} sales. Pick a shorter period to see them all.",
     "row": {
-      "quantity": "× {count}"
+      "quantity": "× {count}",
+      "returned": "{count, plural, one {# returned} other {# returned}}"
     },
     "details": {
       "title": "Sale",
@@ -3382,7 +3412,14 @@
       "productDeleted": "This product was deleted. The sale keeps what it was when sold.",
       "edit": "Edit",
       "reverse": "Reverse sale",
-      "recordedBy": "Recorded by"
+      "recordedBy": "Recorded by",
+      "refund": "Return or refund",
+      "refundLocked": "Returns and refunds are available on a higher plan.",
+      "refunded": "Returned",
+      "refundedLine": "{count, plural, one {# item} other {# items}}, {amount} refunded",
+      "kept": "Kept by the customer",
+      "keptLine": "{count, plural, one {# item} other {# items}}, {total}",
+      "note": "Note"
     },
     "edit": {
       "title": "Edit sale",
@@ -3401,17 +3438,7 @@
       "piecesBack": "{count, plural, one {# piece goes} other {# pieces go}} back to the product's stock."
     },
     "lock": {
-      "title": "Sales tracking is available on {plan}",
-      "body": "Mark products as sold in one tap and see your sales, revenue and discounts by date, source and product.",
-      "bodyKept": "{count, plural, one {Your # sale is kept.} other {Your # sales are kept.}} They show again when you upgrade.",
-      "action": "Upgrade to {plan}",
-      "menuItem": "Mark as sold (available on {plan})"
-    },
-    "sample": {
-      "label": "Example",
-      "dress": "Wax print dress",
-      "sandals": "Leather sandals",
-      "necklace": "Beaded necklace"
+      "action": "Upgrade to {plan}"
     },
     "history": {
       "title": "Sales and history",
@@ -3425,13 +3452,58 @@
         "sold": "Sold",
         "saleEdited": "Sale edited",
         "saleReversed": "Sale reversed",
-        "deleted": "Deleted"
+        "deleted": "Deleted",
+        "saleRefunded": "Sale refunded"
       },
-      "by": "by {name}"
+      "by": "by {name}",
+      "olderTitle": "Older sales are kept",
+      "olderBody": "Your plan shows the last {count, plural, one {# month} other {# months}} of sales. Older sales are not deleted: they show again when you upgrade."
     },
     "status": {
       "recorded": "Counted",
       "reversed": "Reversed"
+    },
+    "refund": {
+      "title": "Return or refund",
+      "body": "How many of the {count, plural, one {# item} other {# items}} came back?",
+      "quantity": "Items returned",
+      "decrease": "One less",
+      "increase": "One more",
+      "amount": "Money given back",
+      "amountHint": "At most {max}. Enter 0 if you gave nothing back.",
+      "restock": "Put the returned items back in stock",
+      "confirm": "Save return",
+      "done": "Return saved"
+    },
+    "insights": {
+      "title": "Insights",
+      "range": "{days, plural, =365 {12 months} other {# days}}",
+      "revenue": "Revenue",
+      "average": "Average sale",
+      "items": "Items sold",
+      "profit": "Profit",
+      "profitHidden": "Profit is shown to people who can see cost prices",
+      "profitUnknown": "{count, plural, one {# sale has no cost price and is left out.} other {# sales have no cost price and are left out.}}",
+      "group": {
+        "byDay": "By day",
+        "byWeek": "By week",
+        "byMonth": "By month"
+      },
+      "chartCaption": "Revenue over time",
+      "best": "Best sellers",
+      "bestLine": "{items, plural, one {# item} other {# items}} · {revenue}",
+      "empty": "No sales in this period.",
+      "truncated": "Showing the latest sales only. Pick a shorter period to see them all.",
+      "lockTitle": "Sales insights are available on {plan}",
+      "lockBody": "See your sales by day, week and month, your best sellers and your profit from cost prices, with your full sales history.",
+      "lockAction": "Upgrade to {plan}"
+    },
+    "link": {
+      "notAllowedTitle": "You can't record this sale",
+      "notAllowedBody": "This link is for a shop you can't record sales in. Ask the owner, or open your own Sales page.",
+      "productGoneTitle": "Product not found",
+      "productGoneBody": "This product doesn't exist anymore. You can still record a sale from your Sales page.",
+      "forShop": "For {shop}"
     }
   },
   "Reports": {
@@ -3968,7 +4040,8 @@
       "sale": {
         "recorded": "marked {target} as sold",
         "edited": "edited a sale of {target}",
-        "reversed": "reversed a sale of {target}"
+        "reversed": "reversed a sale of {target}",
+        "refunded": "refunded a sale of {target}"
       },
       "shop": {
         "settingsUpdated": "updated the shop settings",
@@ -5028,5 +5101,25 @@
     "emptyTitle": "No suggestions",
     "emptyBody": "Categories sellers ask for appear here. Add a category in the central list, then mark it added.",
     "noNote": "No note"
+  },
+  "Customers": {
+    "title": "Customers",
+    "search": "Search customers",
+    "name": "Name",
+    "noName": "No name",
+    "phone": "Phone",
+    "orders": "Purchases",
+    "ordersLine": "{orders, plural, one {# sale} other {# sales}} · {items, plural, one {# item} other {# items}}",
+    "spent": "Spent",
+    "last": "Last purchase",
+    "emptyTitle": "No customers yet",
+    "emptyBody": "When you record a sale with the customer's name or phone, they show here.",
+    "emptyFilter": "No customers match your search.",
+    "truncated": "Built from your latest sales only.",
+    "lock": {
+      "title": "The customer list is available on {plan}",
+      "body": "See who bought from you, how much they spent and when they last bought, built from the sales you record.",
+      "action": "Upgrade to {plan}"
+    }
   }
 }

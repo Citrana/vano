@@ -2,14 +2,15 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQuery } from "convex/react"
-import { ImageIcon, PencilIcon, Undo2Icon } from "lucide-react"
+import { CornerUpLeftIcon, ImageIcon, LockIcon, PencilIcon, Undo2Icon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useId, useState } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { toast } from "sonner"
 import { api } from "../../../convex/_generated/api"
-import { minorToInput } from "../../../convex/lib/money"
+import { minorToInput, parseMoneyToMinor } from "../../../convex/lib/money"
 import { recordTotals } from "../../../convex/lib/salesRecords/pricing"
+import { refundProblem } from "../../../convex/lib/salesRecords/rules"
 import { formatWhatsapp } from "../../../convex/lib/phone"
 import { LoadingState } from "@/components/states/states"
 import { Button } from "@/components/ui/button"
@@ -22,6 +23,7 @@ import { StatusTag } from "@/components/data-table/status-tag"
 import { fromLocalInput, toLocalInput } from "@/lib/local-time"
 import { useErrorMessage } from "@/lib/use-error-message"
 import { QuantityField } from "./record-sale-dialog"
+import { useHistoryNow } from "./use-history-now"
 import { clock, editSchema, priceOf, type EditFormValues } from "./schemas"
 import { useRecordLabels } from "./use-record-labels"
 import { useColorLabel } from "@/lib/use-color-label"
@@ -31,9 +33,11 @@ type Details = NonNullable<ReturnType<typeof useQuery<typeof api.salesRecords.ge
 /** One sale in the Sales page drawer: the snapshot, then Edit and Reverse. */
 export function SaleDetails({ recordId }: { recordId: string }) {
   const t = useTranslations("SalesRecords")
-  const sale = useQuery(api.salesRecords.get, { recordId })
+  const now = useHistoryNow()
+  const sale = useQuery(api.salesRecords.get, { recordId, now })
   const [editing, setEditing] = useState(false)
   const [reversing, setReversing] = useState(false)
+  const [refunding, setRefunding] = useState(false)
   if (sale === undefined) return <LoadingState />
   if (sale === null) return <p className="text-sm text-muted-foreground">{t("details.notFound")}</p>
   return (
@@ -41,9 +45,22 @@ export function SaleDetails({ recordId }: { recordId: string }) {
       <SaleSummary sale={sale} />
       {sale.status === "recorded" ? (
         <div className="flex flex-col gap-2 sm:flex-row">
-          <Button variant="outline" onClick={() => setEditing(true)}>
-            <PencilIcon /> {t("details.edit")}
-          </Button>
+          {sale.refundedQuantity === 0 ? (
+            <Button variant="outline" onClick={() => setEditing(true)}>
+              <PencilIcon /> {t("details.edit")}
+            </Button>
+          ) : null}
+          {sale.canRefund ? (
+            sale.netQuantity > 0 ? (
+              <Button variant="outline" onClick={() => setRefunding(true)}>
+                <CornerUpLeftIcon /> {t("details.refund")}
+              </Button>
+            ) : null
+          ) : (
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <LockIcon className="size-3.5" aria-hidden /> {t("details.refundLocked")}
+            </p>
+          )}
           <Button variant="ghost" onClick={() => setReversing(true)}>
             <Undo2Icon /> {t("details.reverse")}
           </Button>
@@ -51,6 +68,7 @@ export function SaleDetails({ recordId }: { recordId: string }) {
       ) : null}
       {editing ? <EditSaleDialog sale={sale} onClose={() => setEditing(false)} /> : null}
       <ReverseSaleDialog sale={sale} open={reversing} onOpenChange={setReversing} />
+      {refunding ? <RefundDialog sale={sale} onClose={() => setRefunding(false)} /> : null}
     </>
   )
 }
@@ -87,7 +105,19 @@ function SaleSummary({ sale }: { sale: Details }) {
           <span className="text-base font-bold tabular-nums">{labels.money(sale.total)}</span>
         </DetailItem>
         <DetailItem label={t("details.soldAt")}>{labels.dateTime(sale.soldAt)}</DetailItem>
-        <DetailItem label={t("details.recordedBy")}>{sale.recordedBy}</DetailItem>
+        {sale.recordedBy !== null ? <DetailItem label={t("details.recordedBy")}>{sale.recordedBy}</DetailItem> : null}
+        {sale.refundedQuantity > 0 ? (
+          <DetailItem label={t("details.refunded")}>
+            {t("details.refundedLine", { count: sale.refundedQuantity, amount: labels.money(sale.refundedAmount) })}
+          </DetailItem>
+        ) : null}
+        {sale.refundedQuantity > 0 ? (
+          <DetailItem label={t("details.kept")}>
+            <span className="tabular-nums">
+              {t("details.keptLine", { count: sale.netQuantity, total: labels.money(sale.netTotal) })}
+            </span>
+          </DetailItem>
+        ) : null}
         <DetailItem label={t("details.quantity")}>{sale.quantity}</DetailItem>
         <DetailItem label={t("details.unitPrice")}>{labels.money(sale.finalUnitPrice)}</DetailItem>
         <DetailItem label={t("details.normalPrice")}>{labels.money(sale.normalUnitPrice)}</DetailItem>
@@ -109,6 +139,7 @@ function SaleSummary({ sale }: { sale: Details }) {
             <span className="text-muted-foreground">{t("details.noCustomer")}</span>
           )}
         </DetailItem>
+        {sale.note ? <DetailItem label={t("details.note")}>{sale.note}</DetailItem> : null}
       </DetailList>
       {sale.markedSoldOut ? <p className="text-xs text-muted-foreground">{t("details.markedSoldOut")}</p> : null}
     </div>
@@ -254,4 +285,79 @@ function ReverseSaleDialog({ sale, open, onOpenChange }: { sale: Details; open: 
       </DialogContent>
     </Dialog>
   )
+}
+
+/**
+ * A return (Business): how many items came back, the money given back
+ * (starts at what was paid for them) and whether the pieces go back to the
+ * product's stock. The sale keeps its figures; totals count what is left.
+ */
+function RefundDialog({ sale, onClose }: { sale: Details; onClose: () => void }) {
+  const t = useTranslations("SalesRecords.refund")
+  const tv = useTranslations("SalesRecords.validation")
+  const tc = useTranslations("Common")
+  const id = useId()
+  const errorMessage = useErrorMessage()
+  const refund = useMutation(api.salesRecords.refund)
+  const labels = useRecordLabels(sale.currency, sale.timeZone)
+  const [pending, setPending] = useState(false)
+  const [quantity, setQuantity] = useState(1)
+  const [amount, setAmount] = useState(minorToInput(sale.finalUnitPrice))
+  const [restock, setRestock] = useState(sale.piecesTaken !== null && sale.productExists)
+  const minor = priceOrZero(amount)
+  const problem = refundProblem({ quantity, amount: minor ?? -1 }, { remaining: sale.netQuantity, remainingTotal: sale.netTotal })
+
+  async function save() {
+    if (problem !== null || minor === null) return
+    setPending(true)
+    try {
+      await refund({ recordId: sale._id, expectedVersion: sale.version, quantity, amount: minor, restock: restock && sale.piecesTaken !== null })
+      toast.success(t("done"))
+      onClose()
+    } catch (error) {
+      toast.error(errorMessage(error))
+    } finally {
+      setPending(false)
+    }
+  }
+
+  return (
+    <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto">
+        <DialogTitle>{t("title")}</DialogTitle>
+        <DialogDescription>{t("body", { count: sale.netQuantity })}</DialogDescription>
+        <QuantityField
+          id={`${id}-qty`}
+          label={t("quantity")}
+          value={quantity}
+          onChange={setQuantity}
+          error={problem === "quantity" ? tv("quantity") : undefined}
+          decreaseLabel={t("decrease")}
+          increaseLabel={t("increase")}
+          max={sale.netQuantity}
+        />
+        <Field id={`${id}-amount`} label={t("amount")} help={t("amountHint", { max: labels.money(sale.netTotal) })} error={problem === "amount" ? tv("price") : undefined}>
+          {(props) => <MoneyInput currency={sale.currency} {...props} value={amount} onChange={(e) => setAmount(e.target.value)} />}
+        </Field>
+        {sale.piecesTaken !== null && sale.productExists ? (
+          <label className="flex min-h-11 items-center gap-2 text-sm">
+            <input type="checkbox" checked={restock} onChange={(e) => setRestock(e.target.checked)} className="size-4" />
+            {t("restock")}
+          </label>
+        ) : null}
+        <DialogFooter>
+          <DialogClose render={<Button variant="outline" />}>{tc("cancel")}</DialogClose>
+          <Button onClick={save} disabled={pending || problem !== null}>
+            {t("confirm")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/** A refund amount in minor units: 0 is fine (unlike a sale price), null while it isn't a number. */
+function priceOrZero(text: string): number | null {
+  if (text.trim() === "") return 0
+  return parseMoneyToMinor(text)
 }

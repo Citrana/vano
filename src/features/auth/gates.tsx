@@ -8,6 +8,7 @@ import { LoadingState } from "@/components/states/states"
 import { AccountSuspended } from "./account-suspended"
 import { sellerGateTarget, type GateNeed } from "./gate-target"
 import { NoAccess } from "./no-access"
+import { nextParam, withNext } from "./next-param"
 import { MemberPaused } from "@/features/team/member-paused"
 
 /**
@@ -36,8 +37,13 @@ export function SellerGate({
   const target = need === "noShop" && gate === "/dashboard" && doneHref ? doneHref : gate
 
   useEffect(() => {
-    if (target.startsWith("/")) router.replace(target)
-  }, [target, router])
+    if (target === "/login" && need === "shop") {
+      // A dashboard link opened while signed out (e.g. the WhatsApp "Sold? Record it" link):
+      // come back to it after logging in. `nextParam` keeps only a safe internal path.
+      const here = nextParam(window.location.pathname + window.location.search)
+      router.replace(withNext("/login", here?.startsWith("/dashboard/") ? here : undefined))
+    } else if (target.startsWith("/")) router.replace(target)
+  }, [target, router, need])
 
   if (target === "show") return <>{children}</>
   // Onboarding already has its own top bar around the gate.

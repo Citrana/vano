@@ -317,8 +317,7 @@ function ReportActions({ data }: { data: Data }) {
     setPending(true)
     try {
       const { from, to } = monthRange(data.month)
-      const list = await convex.query(api.salesRecords.listMine, { from, to, status: "recorded", order: "asc", currency: data.currency })
-      if (list.locked) return
+      const list = await convex.query(api.salesRecords.listMine, { now: Date.now(), from, to, status: "recorded", order: "asc", currency: data.currency })
       const withCustomer = list.canSeeCustomers
       const headers = [
         t("csv.date"),

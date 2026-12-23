@@ -204,7 +204,11 @@
     "SIZES_NOT_APPLICABLE": "Retirez les tailles, ou désactivez « Sans objet ».",
     "CATEGORY_SUGGESTION_INVALID": "Saisissez un nom de catégorie (2 à 40 caractères).",
     "CATEGORY_SUGGESTION_DUPLICATE": "Vous avez déjà suggéré cette catégorie. Nous la regarderons bientôt.",
-    "CATEGORY_SUGGESTION_RATE_LIMITED": "Vous avez déjà suggéré plusieurs catégories aujourd'hui. Réessayez demain."
+    "CATEGORY_SUGGESTION_RATE_LIMITED": "Vous avez déjà suggéré plusieurs catégories aujourd'hui. Réessayez demain.",
+    "SALES_RECORD_NOTE": "La note est trop longue.",
+    "SALES_RECORD_REFUND": "Vérifiez la quantité et le montant remboursé.",
+    "SALES_RECORD_REFUNDED": "Une vente remboursée ne peut pas être modifiée. Annulez-la plutôt.",
+    "SALES_HISTORY_LOCKED": "Cette vente est plus ancienne que l'historique de votre offre. Elle est conservée ; passez à une offre supérieure pour la voir et la modifier."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -355,7 +359,8 @@
       "team": "Équipe",
       "more": "Plus",
       "activity": "Historique",
-      "support": "Contacter le support"
+      "support": "Contacter le support",
+      "recordSaleAction": "Enregistrer une vente"
     },
     "groups": {
       "shop": "Boutique",
@@ -749,7 +754,8 @@
       "women": "Femmes",
       "men": "Hommes",
       "kids": "Enfants"
-    }
+    },
+    "orderRecord": "Vendu ? Enregistrez-le : {url}"
   },
   "NotFound": {
     "title": "Page introuvable",
@@ -2439,7 +2445,8 @@
         "adminDeleted": "Un administrateur a supprimé votre code de réduction {code}. Motif : {reason}"
       },
       "product": {
-        "soldOut": "{name} est épuisé."
+        "soldOut": "{name} est épuisé.",
+        "fewLeft": "Il ne reste que {count, plural, one {# pièce} other {# pièces}} de {name}."
       },
       "report": {
         "ready": "Votre rapport de {month} est prêt."
@@ -2818,7 +2825,7 @@
     },
     "stockManagement": {
       "name": "Gestion du stock",
-      "description": "Pièces en stock : Stock faible à 3 ou moins, Épuisé à 0, et une notification quand la dernière pièce est vendue."
+      "description": "Pièces en stock : Stock faible à 3 ou moins, Épuisé à 0. Enregistrer une vente retire des pièces du stock."
     },
     "bulkUpload": {
       "name": "Import en masse",
@@ -2874,15 +2881,15 @@
     },
     "customerList": {
       "name": "Liste de clients",
-      "description": "Clients et historique de commandes. Pas encore construit."
+      "description": "Clients construits à partir des ventes enregistrées, avec leurs achats."
     },
     "shopStats": {
       "name": "Statistiques",
       "description": "Vues, clics WhatsApp et produits les plus vus dans le tableau de bord."
     },
     "salesReports": {
-      "name": "Suivi des ventes",
-      "description": "Marquer des produits comme vendus et voir ventes, chiffre d'affaires et réductions par date, source et produit."
+      "name": "Rapports de ventes",
+      "description": "Rapports mensuels des ventes avec impression et export CSV."
     },
     "advancedStats": {
       "name": "Statistiques avancées",
@@ -2927,6 +2934,26 @@
     "shopFilters": {
       "name": "Filtres complets",
       "description": "Vos clients cherchent et filtrent par prix, taille, couleur, promo et nouveautés. Les boutiques Free ont les catégories et le tri."
+    },
+    "salesHistoryMonths": {
+      "name": "Historique des ventes",
+      "description": "Nombre de mois de ventes visibles. Les ventes plus anciennes sont conservées, jamais supprimées."
+    },
+    "salesInsights": {
+      "name": "Analyses des ventes",
+      "description": "Totaux par jour, semaine et mois, meilleures ventes et bénéfice d'après les prix de revient."
+    },
+    "salesAttribution": {
+      "name": "Qui a enregistré chaque vente",
+      "description": "Montre quel membre de l'équipe a enregistré chaque vente."
+    },
+    "salesRefunds": {
+      "name": "Retours et remboursements",
+      "description": "Enregistrez un retour partiel ou total avec remboursement et remettez les pièces en stock."
+    },
+    "lowStockAlerts": {
+      "name": "Alertes de stock faible",
+      "description": "Une notification quand il ne reste que quelques pièces d'un produit."
     }
   },
   "PlanAreas": {
@@ -3309,11 +3336,12 @@
       "confirming": "Enregistrement…",
       "recorded": "Vente enregistrée",
       "recordedSoldOut": "Vente enregistrée. Le produit est maintenant épuisé.",
-      "locked": "L'enregistrement des ventes est disponible avec {plan}.",
       "piecesLeft": "{count, plural, one {# pièce restante} other {# pièces restantes}}",
       "leaves": "Après cette vente : {count, plural, =0 {plus aucune pièce, le produit sera Épuisé} one {# pièce} other {# pièces}}.",
       "noPieces": "Épuisé : ajoutez des pièces au produit pour enregistrer une vente.",
-      "notEnough": "Plus que {count, plural, one {# pièce} other {# pièces}}."
+      "notEnough": "Plus que {count, plural, one {# pièce} other {# pièces}}.",
+      "note": "Note (facultatif)",
+      "noteHint": "Rien que pour vous, {max} caractères au maximum."
     },
     "sources": {
       "whatsapp": "WhatsApp",
@@ -3328,7 +3356,8 @@
       "option": "Choisissez-en un.",
       "date": "Choisissez une date des deux dernières années, pas dans le futur.",
       "phone": "Saisissez un numéro valide.",
-      "name": "60 caractères au plus."
+      "name": "60 caractères au plus.",
+      "note": "200 caractères au maximum."
     },
     "filters": {
       "range": "Période",
@@ -3354,7 +3383,8 @@
     "emptyFilter": "Aucune vente ne correspond à ces filtres.",
     "truncated": "Affichage des {count} dernières ventes. Choisissez une période plus courte pour toutes les voir.",
     "row": {
-      "quantity": "× {count}"
+      "quantity": "× {count}",
+      "returned": "{count, plural, one {# retourné} other {# retournés}}"
     },
     "details": {
       "title": "Vente",
@@ -3382,7 +3412,14 @@
       "productDeleted": "Ce produit a été supprimé. La vente garde ce qu'il était au moment de la vente.",
       "edit": "Modifier",
       "reverse": "Annuler la vente",
-      "recordedBy": "Enregistrée par"
+      "recordedBy": "Enregistrée par",
+      "refund": "Retour ou remboursement",
+      "refundLocked": "Les retours et remboursements sont disponibles sur une offre supérieure.",
+      "refunded": "Retourné",
+      "refundedLine": "{count, plural, one {# article} other {# articles}}, {amount} remboursés",
+      "kept": "Gardé par le client",
+      "keptLine": "{count, plural, one {# article} other {# articles}}, {total}",
+      "note": "Note"
     },
     "edit": {
       "title": "Modifier la vente",
@@ -3401,17 +3438,7 @@
       "piecesBack": "{count, plural, one {# pièce revient} other {# pièces reviennent}} dans le stock du produit."
     },
     "lock": {
-      "title": "Le suivi des ventes est disponible avec {plan}",
-      "body": "Marquez vos produits comme vendus en un geste et voyez vos ventes, votre chiffre d'affaires et vos réductions par date, source et produit.",
-      "bodyKept": "{count, plural, one {Votre # vente est conservée.} other {Vos # ventes sont conservées.}} Elles réapparaissent quand vous passez au forfait supérieur.",
-      "action": "Passer à {plan}",
-      "menuItem": "Marquer comme vendu (disponible avec {plan})"
-    },
-    "sample": {
-      "label": "Exemple",
-      "dress": "Robe en wax",
-      "sandals": "Sandales en cuir",
-      "necklace": "Collier de perles"
+      "action": "Passer à {plan}"
     },
     "history": {
       "title": "Ventes et historique",
@@ -3425,13 +3452,58 @@
         "sold": "Vendu",
         "saleEdited": "Vente modifiée",
         "saleReversed": "Vente annulée",
-        "deleted": "Supprimé"
+        "deleted": "Supprimé",
+        "saleRefunded": "Vente remboursée"
       },
-      "by": "par {name}"
+      "by": "par {name}",
+      "olderTitle": "Les ventes plus anciennes sont conservées",
+      "olderBody": "Votre offre affiche {count, plural, one {le dernier mois} other {les # derniers mois}} de ventes. Les ventes plus anciennes ne sont pas supprimées : elles réapparaissent quand vous changez d'offre."
     },
     "status": {
       "recorded": "Comptée",
       "reversed": "Annulée"
+    },
+    "refund": {
+      "title": "Retour ou remboursement",
+      "body": "Combien d'articles sur {count} sont revenus ?",
+      "quantity": "Articles retournés",
+      "decrease": "Un de moins",
+      "increase": "Un de plus",
+      "amount": "Argent rendu",
+      "amountHint": "{max} au maximum. Saisissez 0 si vous n'avez rien rendu.",
+      "restock": "Remettre les articles retournés en stock",
+      "confirm": "Enregistrer le retour",
+      "done": "Retour enregistré"
+    },
+    "insights": {
+      "title": "Analyses",
+      "range": "{days, plural, =365 {12 mois} other {# jours}}",
+      "revenue": "Chiffre d'affaires",
+      "average": "Vente moyenne",
+      "items": "Articles vendus",
+      "profit": "Bénéfice",
+      "profitHidden": "Le bénéfice est visible pour les personnes qui voient les prix de revient",
+      "profitUnknown": "{count, plural, one {# vente sans prix de revient est exclue.} other {# ventes sans prix de revient sont exclues.}}",
+      "group": {
+        "byDay": "Par jour",
+        "byWeek": "Par semaine",
+        "byMonth": "Par mois"
+      },
+      "chartCaption": "Chiffre d'affaires dans le temps",
+      "best": "Meilleures ventes",
+      "bestLine": "{items, plural, one {# article} other {# articles}} · {revenue}",
+      "empty": "Aucune vente sur cette période.",
+      "truncated": "Seules les dernières ventes sont affichées. Choisissez une période plus courte pour tout voir.",
+      "lockTitle": "Les analyses de ventes sont disponibles sur {plan}",
+      "lockBody": "Voyez vos ventes par jour, semaine et mois, vos meilleures ventes et votre bénéfice d'après les prix de revient, avec tout l'historique.",
+      "lockAction": "Passer à {plan}"
+    },
+    "link": {
+      "notAllowedTitle": "Vous ne pouvez pas enregistrer cette vente",
+      "notAllowedBody": "Ce lien concerne une boutique où vous ne pouvez pas enregistrer de ventes. Demandez au propriétaire, ou ouvrez votre page Ventes.",
+      "productGoneTitle": "Produit introuvable",
+      "productGoneBody": "Ce produit n'existe plus. Vous pouvez quand même enregistrer une vente depuis votre page Ventes.",
+      "forShop": "Pour {shop}"
     }
   },
   "Reports": {
@@ -3968,7 +4040,8 @@
       "sale": {
         "recorded": "a marqué {target} comme vendu",
         "edited": "a modifié une vente de {target}",
-        "reversed": "a annulé une vente de {target}"
+        "reversed": "a annulé une vente de {target}",
+        "refunded": "a remboursé une vente de {target}"
       },
       "shop": {
         "settingsUpdated": "a modifié les réglages de la boutique",
@@ -4459,5 +4532,25 @@
     "emptyTitle": "Aucune suggestion",
     "emptyBody": "Les catégories demandées par les vendeurs apparaissent ici. Ajoutez la catégorie à la liste centrale, puis marquez-la comme ajoutée.",
     "noNote": "Pas de note"
+  },
+  "Customers": {
+    "title": "Clients",
+    "search": "Rechercher un client",
+    "name": "Nom",
+    "noName": "Sans nom",
+    "phone": "Téléphone",
+    "orders": "Achats",
+    "ordersLine": "{orders, plural, one {# vente} other {# ventes}} · {items, plural, one {# article} other {# articles}}",
+    "spent": "Dépensé",
+    "last": "Dernier achat",
+    "emptyTitle": "Aucun client pour le moment",
+    "emptyBody": "Quand vous enregistrez une vente avec le nom ou le téléphone du client, il apparaît ici.",
+    "emptyFilter": "Aucun client ne correspond à votre recherche.",
+    "truncated": "Construite à partir de vos dernières ventes uniquement.",
+    "lock": {
+      "title": "La liste de clients est disponible sur {plan}",
+      "body": "Voyez qui a acheté chez vous, combien et quand, d'après les ventes que vous enregistrez.",
+      "action": "Passer à {plan}"
+    }
   }
 }
