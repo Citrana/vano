@@ -6,13 +6,14 @@ import { Toaster } from "sonner"
 import { ConvexClientProvider } from "@/lib/convex-client-provider"
 import { siteUrl } from "@/lib/site"
 import "./globals.css"
+import { BRAND_NAME } from "../../convex/lib/brand"
 
 const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" })
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"], preload: false })
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: "Vano", template: "%s · Vano" },
+  title: { default: BRAND_NAME, template: `%s · ${BRAND_NAME}` },
   description: "Open your fashion shop online and get orders on WhatsApp.",
 }
 

@@ -1,6 +1,5 @@
 {
   "Common": {
-    "brand": "Vano",
     "close": "Close",
     "cancel": "Cancel",
     "save": "Save",
@@ -21,7 +20,21 @@
     "errorBody": "Check your connection and try again.",
     "notFoundTitle": "Page not found",
     "notFoundBody": "This page doesn't exist or was moved.",
-    "goHome": "Go to home page"
+    "goHome": "Go to home page",
+    "errorHelp": "Still stuck?"
+  },
+  "Support": {
+    "label": "Contact support",
+    "emailLabel": "Email support",
+    "needHelp": "Need help?",
+    "subject": {
+      "help": "{brand} support: I need help",
+      "footer": "{brand} support: question",
+      "error": "{brand} support: something went wrong",
+      "notFound": "{brand} support: page not found",
+      "legal": "{brand} support: question about the legal pages",
+      "dashboard": "{brand} support: help with my shop"
+    }
   },
   "Colors": {
     "black": "Black",
@@ -68,7 +81,7 @@
     "IMAGE_INVALID": "One of the photos couldn't be used. Upload it again.",
     "TOO_MANY_PRODUCTS": "You reached the maximum number of products.",
     "FORBIDDEN": "You don't have permission to do this.",
-    "ACCOUNT_SUSPENDED": "Your account is suspended. Contact Vano support.",
+    "ACCOUNT_SUSPENDED": "Your account is suspended. Contact {brand} support.",
     "SHOP_SUSPENDED": "Your shop is suspended, so it can't be changed for now.",
     "SIGNUP_DISABLED": "New sign-ups are closed for now.",
     "LAST_SUPER_ADMIN": "This is the last super admin. Add another one first.",
@@ -168,17 +181,24 @@
     "TEMPLATE_REQUEST_SAME": "Your shop already uses this template.",
     "TEMPLATE_REVIEW_NOT_NEEDED": "This change needs no review: publish it from the editor.",
     "TEMPLATE_REVERT_UNAVAILABLE": "You can no longer go back to the previous template this way.",
-    "SUPPORT_NOT_ALLOWED": "This shop isn't open to Vano support right now.",
+    "SUPPORT_NOT_ALLOWED": "This shop isn't open to {brand} support right now.",
     "ASSISTED_OWNER_HAS_SHOP": "This person already has a shop (or one is already waiting for this address).",
     "ASSISTED_OWNER_SUSPENDED": "This person's account is suspended.",
     "ASSISTED_OWNER_UNVERIFIED": "This email's account was never confirmed, so a shop can't be offered to it.",
     "ASSISTED_CREATION_CLOSED": "This account can't open a shop while sign-up is closed.",
     "ASSISTED_RATE_LIMITED": "Too many assisted shops in a short time. Try again later.",
     "CLAIM_INVALID": "This link isn't valid.",
-    "CLAIM_EXPIRED": "This link has expired. Ask Vano for a new one.",
+    "CLAIM_EXPIRED": "This link has expired. Ask {brand} for a new one.",
     "CLAIM_USED": "This link was already used.",
-    "CLAIM_REVOKED": "This link was cancelled. Ask Vano for a new one.",
-    "CLAIM_EMAIL_MISMATCH": "Sign in with the email address this link was sent to."
+    "CLAIM_REVOKED": "This link was cancelled. Ask {brand} for a new one.",
+    "CLAIM_EMAIL_MISMATCH": "Sign in with the email address this link was sent to.",
+    "CAMPAIGN_INVALID": "Some details of this email are not valid. Check the subject, the blocks and the audience.",
+    "CAMPAIGN_STALE": "This email or its audience changed. Review it and try again.",
+    "CAMPAIGN_LOCKED": "This email has already started and can't be changed.",
+    "CAMPAIGN_NO_RECIPIENTS": "Nobody would receive this email right now.",
+    "CAMPAIGN_SCHEDULE_INVALID": "Pick a time in the future, within 60 days.",
+    "CAMPAIGN_TEST_RATE_LIMITED": "Too many test emails. Please wait a few minutes and try again.",
+    "UNSUBSCRIBE_INVALID": "This unsubscribe link is not valid."
   },
   "Validation": {
     "required": "This field is required.",
@@ -247,8 +267,8 @@
     "fr": "Français"
   },
   "Auth": {
-    "loginTitle": "Sign in to Vano",
-    "signupTitle": "Create your Vano account",
+    "loginTitle": "Sign in to {brand}",
+    "signupTitle": "Create your {brand} account",
     "signupSubtitle": "Free. Your shop is ready in a few minutes.",
     "email": "Email",
     "password": "Password",
@@ -261,7 +281,7 @@
     "goLogin": "Sign in",
     "invalidCredentials": "Wrong email or password.",
     "noAccessTitle": "No access",
-    "noAccessBody": "Your account doesn't give access to a shop or to the admin. Contact Vano support.",
+    "noAccessBody": "Your account doesn't give access to a shop or to the admin. Contact {brand} support.",
     "signupClosedTitle": "Sign-ups are closed",
     "signupClosedBody": "New shops can't be created right now. Please come back later.",
     "goToLogin": "I already have an account",
@@ -313,7 +333,8 @@
       "plan": "Plan",
       "team": "Team",
       "more": "More",
-      "activity": "Activity"
+      "activity": "Activity",
+      "support": "Contact support"
     },
     "groups": {
       "shop": "Shop",
@@ -335,7 +356,7 @@
     "created": "Your shop is ready!",
     "closedTitle": "Opening a new shop is closed for now",
     "closedBody": "Your account was created with a team invite, so for now it can only join the shop that invited you. Open your invite link to join it.",
-    "closedAction": "Go to Vano"
+    "closedAction": "Go to {brand}"
   },
   "ShopForm": {
     "sectionShop": "Your shop",
@@ -465,7 +486,7 @@
     "copied": "Link copied",
     "whatsapp": "Share on WhatsApp",
     "open": "Open",
-    "message": "Discover my shop {shop} on Vano: {url}"
+    "message": "Discover my shop {shop} on {brand}: {url}"
   },
   "Stats": {
     "title": "Statistics",
@@ -516,7 +537,7 @@
     "notFoundTitle": "Product not found",
     "notFoundBody": "It may have been deleted.",
     "backToDashboard": "Back to dashboard",
-    "hiddenNotice": "An admin hid this product, so customers can't see it. Contact Vano support if you think this is a mistake.",
+    "hiddenNotice": "An admin hid this product, so customers can't see it. Contact {brand} support if you think this is a mistake.",
     "photosPlanHint": "Your plan allows {max} photos per product.",
     "pieces": "Pieces in stock",
     "piecesHelp": "Few left shows at {few} or fewer, Sold out at 0.",
@@ -567,7 +588,7 @@
     "unavailableTitle": "{shop} is temporarily unavailable",
     "unavailableBody": "This shop can't take orders right now. Please come back later.",
     "unavailableMetaTitle": "{shop} – temporarily unavailable",
-    "demoOrderNote": "(Demo order from the Vano demo shop.)",
+    "demoOrderNote": "(Demo order from the {brand} demo shop.)",
     "orderLabels": {
       "order": "Order on WhatsApp",
       "want": "I want this",
@@ -711,8 +732,8 @@
   },
   "Suspension": {
     "accountTitle": "Your account is suspended",
-    "accountBody": "You can't use your shop for now. Contact Vano support if you think this is a mistake.",
-    "shopBanner": "Your shop is suspended: customers see a \"temporarily unavailable\" page and you can't make changes for now. Contact Vano support if you think this is a mistake."
+    "accountBody": "You can't use your shop for now. Contact {brand} support if you think this is a mistake.",
+    "shopBanner": "Your shop is suspended: customers see a \"temporarily unavailable\" page and you can't make changes for now. Contact {brand} support if you think this is a mistake."
   },
   "Admin": {
     "title": "Admin",
@@ -735,7 +756,8 @@
       "payments": "Payments",
       "changeRequests": "Change requests",
       "plans": "Plans & features",
-      "templateRequests": "Template requests"
+      "templateRequests": "Template requests",
+      "emails": "Send email"
     },
     "attention": {
       "title": "Needs attention",
@@ -914,6 +936,11 @@
       "view": "View template switch requests",
       "decide": "Approve or reject template switches",
       "decideOwn": "Approve or reject requests for your own shop"
+    },
+    "emails": {
+      "title": "Send email",
+      "view": "See sent and scheduled emails",
+      "send": "Write, test, send and schedule emails"
     }
   },
   "AdminRoles": {
@@ -1218,6 +1245,14 @@
       "create": "Created an assisted shop",
       "claimRenewed": "Renewed a shop claim link",
       "claimRevoked": "Cancelled a shop claim link"
+    },
+    "campaign": {
+      "created": "Created an email campaign",
+      "updated": "Edited an email campaign",
+      "testSent": "Sent a campaign test email",
+      "sent": "Sent an email campaign",
+      "scheduled": "Scheduled an email campaign",
+      "cancelled": "Stopped an email campaign"
     }
   },
   "AuditDetails": {
@@ -1307,18 +1342,18 @@
     "templatesHelp": "A live shop’s template change waits for an admin’s approval. A new shop’s first template is always instant."
   },
   "Announcement": {
-    "label": "Announcement from Vano"
+    "label": "Announcement from {brand}"
   },
   "Legal": {
     "termsTitle": "Terms of use",
     "privacyTitle": "Privacy policy",
-    "placeholderNotice": "This is a short placeholder. The full version will be published before Vano's official launch.",
-    "termsS1Title": "Using Vano",
-    "termsS1Body": "Vano lets you open an online shop for your fashion business and share it with a link. You must give accurate information and keep your password safe.",
+    "placeholderNotice": "This is a short placeholder. The full version will be published before {brand}'s official launch.",
+    "termsS1Title": "Using {brand}",
+    "termsS1Body": "{brand} lets you open an online shop for your fashion business and share it with a link. You must give accurate information and keep your password safe.",
     "termsS2Title": "Your shop and products",
     "termsS2Body": "You are responsible for the products, photos, prices and descriptions you publish. Don't publish anything illegal, misleading or that you don't have the right to use. We may suspend a shop that breaks these rules.",
     "termsS3Title": "Orders and payments",
-    "termsS3Body": "Orders are agreed directly between you and your customers on WhatsApp. Vano doesn't take part in the sale, doesn't handle payments and isn't responsible for deliveries.",
+    "termsS3Body": "Orders are agreed directly between you and your customers on WhatsApp. {brand} doesn't take part in the sale, doesn't handle payments and isn't responsible for deliveries.",
     "termsS4Title": "Contact",
     "termsS4Body": "Questions about these terms? Use the contact link at the bottom of the page.",
     "privacyS1Title": "What we store",
@@ -1326,12 +1361,14 @@
     "privacyS2Title": "Visitor statistics",
     "privacyS2Body": "We count shop and product views and WhatsApp clicks per day. We don't store visitors' IP addresses, browser details or any personal data for these counts.",
     "privacyS3Title": "Payments",
-    "privacyS3Body": "Vano doesn't handle payments, so we never see your or your customers' card or mobile money details.",
+    "privacyS3Body": "{brand} doesn't handle payments, so we never see your or your customers' card or mobile money details.",
     "privacyS4Title": "Contact",
-    "privacyS4Body": "To ask about your data or delete your account, use the contact link at the bottom of the page."
+    "privacyS4Body": "To ask about your data or delete your account, use the contact link at the bottom of the page.",
+    "contactNote": "Questions about this page?"
   },
   "Marketing": {
     "navLabel": "Main",
+    "navHome": "Home",
     "navFeatures": "Features",
     "navPricing": "Pricing",
     "navTemplates": "Templates",
@@ -1349,15 +1386,14 @@
     "ctaBandTitle": "Stop sending 20 photos in every chat. Send <hl>one link</hl>.",
     "ctaBandSubtitle": "Your whole catalog, always up to date, in a link your customers can open on any phone.",
     "footerTagline": "Online shops for small fashion businesses. Share one link, get orders on WhatsApp.",
-    "footerPages": "Vano",
+    "footerPages": "{brand}",
     "footerAccount": "Account",
     "footerContact": "Contact",
     "footerWhatsapp": "Chat on WhatsApp",
-    "footerEmail": "Email us",
     "footerLegal": "Legal",
     "footerTerms": "Terms",
     "footerPrivacy": "Privacy",
-    "footerRights": "© {year} Vano. All rights reserved."
+    "footerRights": "© {year} {brand}. All rights reserved."
   },
   "ShopLooks": {
     "label": "Shop look",
@@ -1750,12 +1786,12 @@
     }
   },
   "Demo": {
-    "shopName": "Vano Demo",
-    "shopDescription": "Sample products to show what your Vano shop can look like.",
+    "shopName": "{brand} Demo",
+    "shopDescription": "Sample products to show what your {brand} shop can look like.",
     "bannerText": "This is a demo shop. Open yours in 2 minutes.",
     "themeLabel": "Try a look:",
-    "metaTitle": "Demo shop · Vano",
-    "metaDescription": "See a real Vano shop: products, filters, product pages and ordering on WhatsApp. Open yours in 2 minutes.",
+    "metaTitle": "Demo shop · {brand}",
+    "metaDescription": "See a real {brand} shop: products, filters, product pages and ordering on WhatsApp. Open yours in 2 minutes.",
     "backToShop": "Back to the demo shop",
     "products": {
       "slip-dress": {
@@ -1797,7 +1833,7 @@
     }
   },
   "Home": {
-    "metaTitle": "Vano · Design your shop, share one link, get orders on WhatsApp",
+    "metaTitle": "{brand} · Design your shop, share one link, get orders on WhatsApp",
     "metaDescription": "Pick your colors and style, add your products and share one link. Customers order straight on your WhatsApp. {months, plural, one {# month} other {# months}} free on {plan}, no payment method needed.",
     "badge": "Made for fashion sellers",
     "heroTitle": "Design your shop. Share one link. Get <hl>orders</hl>.",
@@ -1806,17 +1842,17 @@
     "trustTrial": "{months, plural, one {# month} other {# months}} free on {plan}",
     "trustNoPayment": "No payment method needed",
     "trustFast": "Ready in 2 minutes",
-    "mockupLabel": "Example of a Vano shop on a phone, changing between looks",
+    "mockupLabel": "Example of a {brand} shop on a phone, changing between looks",
     "themeLabel": "Shop look:",
     "floatOrderTitle": "New order on WhatsApp",
     "floatOrderBody": "Black slip dress · Size M",
     "floatViewers": "{count, plural, one {# person viewed your shop today} other {# people viewed your shop today}}",
     "floatLinkTitle": "Your shop link",
-    "floatLinkUrl": "vano.app/your-shop",
+    "floatLinkUrl": "{domain}/your-shop",
     "floatCopied": "Link copied",
     "floatConfirmedTitle": "Order confirmed",
     "floatConfirmedBody": "Blue block heels · Size 38",
-    "highlightsEyebrow": "Why Vano",
+    "highlightsEyebrow": "Why {brand}",
     "chatCustomer": "Customer",
     "chatOnline": "online",
     "chatTime": "10:24",
@@ -1830,10 +1866,10 @@
     "learnMore": "Learn more",
     "readyIn3Steps": "Ready in 3 steps",
     "demoTeaserEyebrow": "Demo shop",
-    "demoTeaserTitle": "Browse a shop built with Vano",
+    "demoTeaserTitle": "Browse a shop built with {brand}",
     "seeTheDemoShop": "See the demo shop",
     "buryTitle": "New stock shouldn't bury your old stock.",
-    "buryLead": "Instagram, TikTok and Facebook are great for new pieces, but every post pushes the older ones down. Keep posting there. Vano keeps your whole collection in one link.",
+    "buryLead": "Instagram, TikTok and Facebook are great for new pieces, but every post pushes the older ones down. Keep posting there. {brand} keeps your whole collection in one link.",
     "whySaleTitle": "Run a sale without posting it ten times.",
     "whySaleLine": "Start a sale once and prices update across your shop.",
     "whyFindTitle": "Customers find the size and price in seconds.",
@@ -1844,10 +1880,10 @@
     "whyDesignLine": "Your name, logo and story, ready to share.",
     "whyWhatsappTitle": "Orders on WhatsApp",
     "whyWhatsappLine": "Customers message you with the order already filled in.",
-    "whyPromise": "A new arrival doesn't make last week's product any less worth buying. With Vano, every piece stays visible, so you <accent>never miss a sale</accent>."
+    "whyPromise": "A new arrival doesn't make last week's product any less worth buying. With {brand}, every piece stays visible, so you <accent>never miss a sale</accent>."
   },
   "Features": {
-    "metaTitle": "Features · Vano",
+    "metaTitle": "Features · {brand}",
     "metaDescription": "Design your shop's look, get your own link, take orders on WhatsApp. Works on any phone, no website needed.",
     "eyebrow": "Features",
     "title": "Your shop, your style, your WhatsApp",
@@ -1902,7 +1938,7 @@
     "mockSample": "Sample",
     "mockEdit": "Edit",
     "mockSoldOut": "Sold out",
-    "phoneDetail": "Vano is made for phones first, for you and your customers. Pages stay light so they open quickly, even on a slow connection.",
+    "phoneDetail": "{brand} is made for phones first, for you and your customers. Pages stay light so they open quickly, even on a slow connection.",
     "phoneBullet1": "Photos compressed automatically",
     "phoneBullet2": "Works on slow connections",
     "phoneBullet3": "Nothing to install",
@@ -1923,7 +1959,7 @@
     "dashboardRowTitle": "Products under control"
   },
   "Pricing": {
-    "metaTitle": "Pricing · Vano",
+    "metaTitle": "Pricing · {brand}",
     "metaDescription": "Simple pricing in KSh. {months, plural, one {# month} other {# months}} free on {plan}, no payment method needed. {business} is paid when you choose it. Cancel anytime.",
     "eyebrow": "Pricing",
     "title": "Simple pricing. {months, plural, one {# month} other {# months}} free on {plan}.",
@@ -1946,7 +1982,7 @@
       "unlimited": "Unlimited"
     },
     "ctaTalk": "Talk to us",
-    "enterpriseMessage": "Hello Vano! I'd like to talk about a personalized plan for my shop.",
+    "enterpriseMessage": "Hello {brand}! I'd like to talk about a personalized plan for my shop.",
     "plans": {
       "free": {
         "tagline": "Just getting started"
@@ -1977,7 +2013,7 @@
     "buyNote": "Pay when you're ready. Cancel anytime."
   },
   "Help": {
-    "metaTitle": "Help · Vano",
+    "metaTitle": "Help · {brand}",
     "metaDescription": "Answers about opening your shop, adding products, WhatsApp orders, your shop link, pricing and your account.",
     "eyebrow": "Help",
     "title": "How can we help?",
@@ -1988,19 +2024,17 @@
     "contactTitle": "Still need help?",
     "contactBody": "Message us and a real person will answer.",
     "contactWhatsapp": "Chat on WhatsApp",
-    "contactEmail": "Email us",
-    "contactSoon": "Contact details will be added here soon.",
     "legalTitle": "Terms and privacy",
-    "legalBody": "How Vano works and what we do with your data.",
+    "legalBody": "How {brand} works and what we do with your data.",
     "groups": {
       "start": {
         "title": "Getting started",
         "q1": "How do I open my shop?",
         "a1": "Tap “Open my shop for free”, create your account with your email and a password, then fill in your shop name, link and WhatsApp number. It takes about 2 minutes.",
         "q2": "Do I need a website or technical skills?",
-        "a2": "No. Vano is your shop: no designer, no hosting, no code. If you can use WhatsApp, you can use Vano.",
+        "a2": "No. {brand} is your shop: no designer, no hosting, no code. If you can use WhatsApp, you can use {brand}.",
         "q3": "Does it work on my phone?",
-        "a3": "Yes. Vano is made for phones first, for you and for your customers, even on a slow connection."
+        "a3": "Yes. {brand} is made for phones first, for you and for your customers, even on a slow connection."
       },
       "products": {
         "title": "Products",
@@ -2018,12 +2052,12 @@
         "q2": "Do my customers need an account?",
         "a2": "No. They open your link, browse and order. Nothing to install, nothing to sign up for.",
         "q3": "How do customers pay?",
-        "a3": "Directly to you. You agree on payment in the chat: cash on delivery, mobile money or whatever you already use. Vano doesn't handle payments."
+        "a3": "Directly to you. You agree on payment in the chat: cash on delivery, mobile money or whatever you already use. {brand} doesn't handle payments."
       },
       "link": {
         "title": "Your shop link",
         "q1": "What does my link look like?",
-        "a1": "vano.app/your-shop-name. You choose it when you create your shop.",
+        "a1": "{domain}/your-shop-name. You choose it when you create your shop.",
         "q2": "Where should I share it?",
         "a2": "In your WhatsApp status and chats, your Instagram bio and your Facebook page. Anywhere your customers already are.",
         "q3": "Can I change my link later?",
@@ -2031,7 +2065,7 @@
       },
       "pricing": {
         "title": "Pricing and trial",
-        "q1": "Is Vano free?",
+        "q1": "Is {brand} free?",
         "a1": "Your first {months, plural, one {# month} other {# months}} are free on {plan}, and no payment method is needed. {business} has no free trial: you pay when you choose it. After the trial you can pick a plan or stay on {free}.",
         "q2": "What do the plans include?",
         "a2": "{free} gets you started with a few products. {plan} adds more products, every shop look, sales and shop stats. {business} adds unlimited products, discount codes and team accounts. See the Pricing page for the exact limits.",
@@ -2077,7 +2111,7 @@
     "upgrade": "Upgrade to {plan}",
     "switchTo": "Switch to {plan}",
     "talk": "Talk to us",
-    "talkMessage": "Hello Vano! I'd like to talk about the {plan} plan for my shop {shop}.",
+    "talkMessage": "Hello {brand}! I'd like to talk about the {plan} plan for my shop {shop}.",
     "paymentsOff": "Online payments aren't available yet. Talk to us to change your plan.",
     "openPayment": "You have a payment in progress.",
     "openPaymentLink": "Continue",
@@ -2387,15 +2421,15 @@
         "rejected": "Your switch to {template} wasn’t approved: {reason}"
       },
       "assistedShop": {
-        "offered": "Vano set up {shop} for you. Review it and accept or decline.",
+        "offered": "{brand} set up {shop} for you. Review it and accept or decline.",
         "claimed": "The owner took over {shop}.",
         "accepted": "The owner accepted {shop}.",
         "declined": "The owner declined {shop}: it was deleted.",
         "expired": "{shop} was never answered, so it was deleted."
       },
       "support": {
-        "edited": "Vano support made changes to {shop}.",
-        "grantEnded": "Vano support access to {shop} has ended."
+        "edited": "{brand} support made changes to {shop}.",
+        "grantEnded": "{brand} support access to {shop} has ended."
       }
     },
     "actions": {
@@ -2752,7 +2786,7 @@
       "description": "Add many products from a spreadsheet. Not built yet."
     },
     "shopLink": {
-      "name": "Vano link",
+      "name": "{brand} link",
       "description": "The shop's own link. Every shop has it."
     },
     "allLooks": {
@@ -2833,11 +2867,11 @@
     },
     "prioritySupport": {
       "name": "Priority support",
-      "description": "Faster answers from the Vano team."
+      "description": "Faster answers from the {brand} team."
     },
     "dedicatedSupport": {
       "name": "Dedicated contact",
-      "description": "One person at Vano who follows the shop."
+      "description": "One person at {brand} who follows the shop."
     },
     "personalizedSetup": {
       "name": "Personalized setup",
@@ -3457,19 +3491,21 @@
   "Emails": {
     "layout": {
       "tagline": "Online shops for fashion businesses",
-      "footer": "You received this email because you have a Vano account."
+      "footer": "You received this email because you have a {brand} account.",
+      "help": "Need help? Write to us at",
+      "helpSubject": "{brand} support: I need help with an email"
     },
     "test": {
-      "subject": "Vano test email",
+      "subject": "{brand} test email",
       "preheader": "Email sending works.",
       "heading": "Email sending works",
-      "body": "This is a test email sent from the Vano admin settings. If you can read it, emails are set up correctly.",
+      "body": "This is a test email sent from the {brand} admin settings. If you can read it, emails are set up correctly.",
       "sentAt": "Sent on {date} (UTC)."
     },
     "welcome": {
-      "subject": "Welcome to Vano, your shop is ready to set up",
+      "subject": "Welcome to {brand}, your shop is ready to set up",
       "preheader": "Three short steps to get your first orders on WhatsApp.",
-      "heading": "Welcome to Vano!",
+      "heading": "Welcome to {brand}!",
       "intro": "We're so happy you're here. Your shop is open, and a few minutes are enough to make it ready for your customers.",
       "trialOne": "Your first month on {plan} is free, and no payment method is needed.",
       "trialOther": "Your first {months} months on {plan} are free, and no payment method is needed.",
@@ -3493,36 +3529,36 @@
       "help": "Need help? Visit {url}."
     },
     "verifyCode": {
-      "subject": "{code} is your Vano code",
+      "subject": "{code} is your {brand} code",
       "preheader": "Enter this code to confirm your email. It works for {minutes} minutes.",
       "heading": "Confirm your email",
-      "intro": "Enter this code on the Vano sign-up screen to confirm your email address:",
+      "intro": "Enter this code on the {brand} sign-up screen to confirm your email address:",
       "expires": "The code works for {minutes} minutes and only once.",
-      "ignore": "Didn't create a Vano account? You can ignore this email."
+      "ignore": "Didn't create a {brand} account? You can ignore this email."
     },
     "resetCode": {
-      "subject": "{code} is your Vano password reset code",
+      "subject": "{code} is your {brand} password reset code",
       "preheader": "Enter this code to choose a new password. It works for {minutes} minutes.",
       "heading": "Reset your password",
-      "intro": "Enter this code on the Vano screen to choose a new password:",
+      "intro": "Enter this code on the {brand} screen to choose a new password:",
       "expires": "The code works for {minutes} minutes and only once. After the change, you'll be signed out on your other devices.",
       "ignore": "Didn't ask to reset your password? Ignore this email: your password stays the same."
     },
     "accountExists": {
-      "subject": "You already have a Vano account",
+      "subject": "You already have a {brand} account",
       "preheader": "Someone tried to sign up with this email. Log in or reset your password.",
-      "heading": "You already have a Vano account",
-      "intro": "Someone just tried to create a Vano account with this email address, but you already have one.",
+      "heading": "You already have a {brand} account",
+      "intro": "Someone just tried to create a {brand} account with this email address, but you already have one.",
       "whatNext": "If it was you, log in instead. Forgot your password? You can choose a new one.",
       "loginButton": "Log in",
       "resetButton": "Reset password",
       "ignore": "Didn't try to sign up? You can ignore this email: your account hasn't changed."
     },
     "teamInvite": {
-      "subject": "{inviter} invited you to join {shop} on Vano",
+      "subject": "{inviter} invited you to join {shop} on {brand}",
       "preheader": "Join the {shop} team as {role}.",
-      "heading": "Join {shop} on Vano",
-      "intro": "{inviter} invited you to help run {shop} on Vano, as {role}.",
+      "heading": "Join {shop} on {brand}",
+      "intro": "{inviter} invited you to help run {shop} on {brand}, as {role}.",
       "roleIntro": "What you'll be able to do:",
       "roles": {
         "manager": "Manager",
@@ -3666,24 +3702,29 @@
       "button": "Open Shop look"
     },
     "claimLink": {
-      "subject": "Your shop {shop} is ready on Vano",
+      "subject": "Your shop {shop} is ready on {brand}",
       "preheader": "Set your password to take over {shop}.",
       "heading": "{shop} is ready for you",
-      "intro": "Vano set up your shop {shop}. Create your password to become its owner.",
-      "whatNext": "Until you do, the Vano team looks after the shop for you. After that, it's yours alone.",
+      "intro": "{brand} set up your shop {shop}. Create your password to become its owner.",
+      "whatNext": "Until you do, the {brand} team looks after the shop for you. After that, it's yours alone.",
       "button": "Take over my shop",
       "expires": "This link works once and expires in {days} days.",
       "ignore": "Not expecting this? You can ignore this email."
     },
     "shopOffer": {
-      "subject": "Vano set up {shop} for you",
+      "subject": "{brand} set up {shop} for you",
       "preheader": "Review it and accept or decline.",
       "heading": "A shop is waiting for you",
-      "intro": "Vano set up the shop {shop} under your account. It isn't public until you accept it.",
+      "intro": "{brand} set up the shop {shop} under your account. It isn't public until you accept it.",
       "whatNext": "Sign in to review it. If you decline, it is deleted.",
       "button": "Review the shop",
       "expires": "If you don't answer within {days} days, it is deleted.",
       "ignore": "Not expecting this? You can decline it after signing in."
+    },
+    "campaign": {
+      "testPrefix": "[Test]",
+      "unsubscribe": "Unsubscribe",
+      "unsubscribeNote": "You get this email because you have a {brand} account."
     }
   },
   "TeamRoles": {
@@ -3707,8 +3748,8 @@
       "description": "Stats and reports only."
     },
     "support": {
-      "name": "Vano support",
-      "description": "The Vano team, helping with your shop."
+      "name": "{brand} support",
+      "description": "The {brand} team, helping with your shop."
     }
   },
   "Team": {
@@ -3774,7 +3815,7 @@
       "body": "Choose what they can do. You can change it any time.",
       "role": "Role",
       "email": "Their email (optional)",
-      "emailHelp": "Vano emails them the link. Leave empty to share it yourself.",
+      "emailHelp": "{brand} emails them the link. Leave empty to share it yourself.",
       "language": "Email language",
       "cancel": "Cancel",
       "submit": "Create invite link",
@@ -3783,9 +3824,9 @@
       "done": "Done"
     },
     "link": {
-      "emailed": "Vano sent the invite to {email}.",
+      "emailed": "{brand} sent the invite to {email}.",
       "once": "For your safety, this link is shown only now. You can make a new one from the Team page.",
-      "message": "Join my shop {shop} on Vano: {url}",
+      "message": "Join my shop {shop} on {brand}: {url}",
       "whatsapp": "Share on WhatsApp",
       "copy": "Copy link",
       "copied": "Copied"
@@ -3818,7 +3859,7 @@
       "home": "Go to the dashboard"
     },
     "join": {
-      "metaTitle": "Join a shop on Vano",
+      "metaTitle": "Join a shop on {brand}",
       "title": "Join {shop}",
       "invalidTitle": "This invite link doesn't work",
       "invalidBody": "It may have been cancelled or replaced. Ask the shop owner for a new link.",
@@ -3830,7 +3871,7 @@
       "revokedBody": "The shop owner cancelled this invite. Ask them for a new link.",
       "claimedTitle": "This invite link is already taken",
       "claimedBody": "It was used to create another account, and each link works for one person only. Ask the shop owner for a new link.",
-      "goDashboard": "Go to Vano",
+      "goDashboard": "Go to {brand}",
       "ownShop": "This is your own shop: you already have full access.",
       "alreadyMember": "You're already in this team: open the dashboard",
       "join": "Join {shop}",
@@ -3894,7 +3935,7 @@
         "settingsUpdated": "updated the shop settings",
         "changeRequested": "asked to change {field}",
         "claimed": "took over the shop",
-        "offerAccepted": "accepted the shop Vano set up"
+        "offerAccepted": "accepted the shop {brand} set up"
       },
       "look": {
         "published": "published a new shop look"
@@ -3920,11 +3961,11 @@
         "reverted": "went back to the previous template"
       },
       "support": {
-        "enabled": "turned on Vano support access",
-        "disabled": "turned off Vano support access"
+        "enabled": "turned on {brand} support access",
+        "disabled": "turned off {brand} support access"
       }
     },
-    "support": "Vano support"
+    "support": "{brand} support"
   },
   "TemplateShop": {
     "rowPrevious": "Previous products",
@@ -4496,8 +4537,8 @@
     }
   },
   "TemplatesPage": {
-    "metaTitle": "Shop templates · Vano",
-    "metaDescription": "See every Vano shop template with sample products: home, shop, product, about and contact pages.",
+    "metaTitle": "Shop templates · {brand}",
+    "metaDescription": "See every {brand} shop template with sample products: home, shop, product, about and contact pages.",
     "eyebrow": "Templates",
     "title": "Choose how your shop looks",
     "subtitle": "Open a template to see all its pages with sample products. Your own products, offers and settings work in every one.",
@@ -4518,9 +4559,9 @@
     "pictureLabel": "The {name} template's home page"
   },
   "TemplateRequests": {
-    "switchBody": "Vano reviews template changes. Your shop keeps its current look until the change is approved.",
+    "switchBody": "{brand} reviews template changes. Your shop keeps its current look until the change is approved.",
     "submit": "Submit for review",
-    "submitted": "Sent to Vano for review.",
+    "submitted": "Sent to {brand} for review.",
     "notAllowed": "Only the shop owner or a Manager can ask to change the template.",
     "onePending": "A change is already waiting for review. Cancel it to ask for another.",
     "needsPlan": "Your plan doesn’t include this template.",
@@ -4583,15 +4624,15 @@
   },
   "Assisted": {
     "banner": {
-      "title": "Vano support mode.",
-      "editing": "You're editing {shop}. Every change is logged as \"Vano support\" and the owner is told.",
+      "title": "{brand} support mode.",
+      "editing": "You're editing {shop}. Every change is logged as \"{brand} support\" and the owner is told.",
       "closed": "{shop} no longer lets support in. Leave support mode.",
       "exit": "Exit support mode"
     },
     "offer": {
       "noneTitle": "Nothing is waiting for you",
       "noneBody": "There is no shop to review right now.",
-      "body": "Vano set up this shop for you. It isn't visible to anyone until you accept it. If you decline, it is deleted.",
+      "body": "{brand} set up this shop for you. It isn't visible to anyone until you accept it. If you decline, it is deleted.",
       "expires": "Please answer by {date}, or it is deleted.",
       "accept": "Accept the shop",
       "decline": "Decline",
@@ -4604,28 +4645,28 @@
     "claim": {
       "metaTitle": "Take over your shop",
       "title": "{shop} is ready for you",
-      "body": "Vano set up this shop for you. Until you take it over, the Vano team looks after it. After that, it is yours alone.",
+      "body": "{brand} set up this shop for you. Until you take it over, the {brand} team looks after it. After that, it is yours alone.",
       "useAddress": "Use the email address this link was sent to ({email}).",
       "createAccount": "Create my account",
       "signIn": "I already have an account",
       "take": "Take over {shop}",
       "goDashboard": "Go to my dashboard",
       "invalidTitle": "This link isn't valid",
-      "invalidBody": "Check that you copied the whole link, or ask Vano for a new one.",
+      "invalidBody": "Check that you copied the whole link, or ask {brand} for a new one.",
       "expiredTitle": "This link has expired",
-      "expiredBody": "Ask Vano for a new link.",
+      "expiredBody": "Ask {brand} for a new link.",
       "usedTitle": "This link was already used",
       "usedBody": "The shop already has its owner.",
       "revokedTitle": "This link was cancelled",
-      "revokedBody": "Ask Vano for a new link."
+      "revokedBody": "Ask {brand} for a new link."
     },
     "access": {
-      "title": "Let Vano help me",
-      "body": "Lets the Vano team edit your shop for {days} days, for example to add products or fix your look. You can turn it off at any time.",
-      "enabled": "Vano support can now help with your shop.",
-      "disabled": "Vano support access is off.",
-      "until": "Vano can help until {date}.",
-      "rules": "Every change made by Vano support appears in your activity as \"Vano support\", and you are told. Vano never sees your password and can't change your plan, billing or team."
+      "title": "Let {brand} help me",
+      "body": "Lets the {brand} team edit your shop for {days} days, for example to add products or fix your look. You can turn it off at any time.",
+      "enabled": "{brand} support can now help with your shop.",
+      "disabled": "{brand} support access is off.",
+      "until": "{brand} can help until {date}.",
+      "rules": "Every change made by {brand} support appears in your activity as \"{brand} support\", and you are told. {brand} never sees your password and can't change your plan, billing or team."
     },
     "admin": {
       "open": "Create assisted shop",
@@ -4648,11 +4689,11 @@
       "copyLink": "Copy the link",
       "copied": "Copied",
       "shownOnce": "This link is shown once. You can make a new one from the shop's page.",
-      "supportTitle": "Vano support",
+      "supportTitle": "{brand} support",
       "stateUnclaimed": "Not claimed yet: you manage this shop until its owner takes it over.",
       "statePending": "Offered to its owner, hidden until they accept (answer due {date}).",
-      "stateGranted": "The owner lets Vano help until {date}.",
-      "stateClosed": "This shop doesn't let Vano support in. The owner can turn on \"Let Vano help me\" in Shop settings.",
+      "stateGranted": "The owner lets {brand} help until {date}.",
+      "stateClosed": "This shop doesn't let {brand} support in. The owner can turn on \"Let {brand} help me\" in Shop settings.",
       "openSupport": "Open in support mode",
       "inSupport": "In support mode",
       "claimPending": "Claim link sent to {email}, valid until {date}.",
@@ -4663,6 +4704,225 @@
       "renewed": "A new link was created.",
       "renewedEmailed": "A new link was created and emailed.",
       "revoked": "The link was cancelled."
+    }
+  },
+  "EmailPreferences": {
+    "title": "Emails from {brand}",
+    "help": "Choose which news and tips you want. Emails about your account (codes, receipts, team invites, plan reminders) always reach you.",
+    "saved": "Preferences saved.",
+    "marketing": {
+      "label": "Offers and news",
+      "help": "Promotions, new features and announcements."
+    },
+    "tips": {
+      "label": "Tips for your shop",
+      "help": "Advice to get more orders."
+    },
+    "unsubscribe": {
+      "metaTitle": "Unsubscribe",
+      "title": "Unsubscribe from these emails?",
+      "body": "You will stop receiving this kind of email from {brand}.",
+      "button": "Unsubscribe",
+      "doneTitle": "You're unsubscribed",
+      "done": {
+        "marketing": "You won't receive offers and news from {brand} anymore.",
+        "tips": "You won't receive tips from {brand} anymore."
+      },
+      "accountEmails": "You will still get emails about your account, like sign-in codes and receipts. You can change this any time in your shop settings.",
+      "previewNote": "This is a preview link."
+    }
+  },
+  "AdminEmails": {
+    "title": "Send email",
+    "new": "New email",
+    "newTitle": "New email",
+    "editTitle": "Edit email",
+    "detailsTitle": "Email",
+    "subject": "Subject",
+    "typeLabel": "Type",
+    "statusLabel": "Status",
+    "allStatuses": "All statuses",
+    "delivery": "Delivery",
+    "deliverySummary": "{sent} sent · {failed} failed · {queued} waiting · {skipped} skipped",
+    "created": "Created",
+    "emptyTitle": "No emails yet",
+    "emptyBody": "Write your first email to your sellers.",
+    "notFoundTitle": "Email not found",
+    "notFoundBody": "This email doesn't exist or the link is wrong.",
+    "types": {
+      "marketing": "Offers and news",
+      "tips": "Tips",
+      "notice": "Service notice"
+    },
+    "status": {
+      "draft": "Draft",
+      "scheduled": "Scheduled",
+      "sending": "Sending",
+      "done": "Done",
+      "cancelled": "Stopped"
+    },
+    "audienceKinds": {
+      "user": "One person",
+      "picked": "Hand-picked people",
+      "segment": "A segment"
+    },
+    "audienceLabel": "Audience",
+    "createdBy": "Sent by",
+    "scheduledAt": "Scheduled for",
+    "startedAt": "Started",
+    "finishedAt": "Finished",
+    "counts": {
+      "sent": "Sent",
+      "queued": "Waiting",
+      "failed": "Failed",
+      "skipped": "Skipped",
+      "cancelled": "Stopped"
+    },
+    "deliveryNote": "Sent means handed to the email provider, which retries for a while. Failed means it gave up. Opens and inbox delivery are not tracked.",
+    "skipReasons": {
+      "optedOut": "Unsubscribed",
+      "suspended": "Suspended account",
+      "noEmail": "No valid email"
+    },
+    "actions": "Actions",
+    "openEditor": "Open editor",
+    "unschedule": "Cancel schedule",
+    "stop": "Stop sending",
+    "duplicate": "Duplicate",
+    "cancelled": "Done.",
+    "recipients": "Recipients",
+    "recipientStatus": "Filter recipients",
+    "allRecipients": "All recipients",
+    "loadMore": "Show more",
+    "steps": "Steps",
+    "steps_audience": "Audience",
+    "steps_message": "Message",
+    "steps_preview": "Preview",
+    "steps_send": "Send",
+    "back": "Back",
+    "next": "Next",
+    "saveDraft": "Save draft",
+    "saved": "Draft saved.",
+    "fixFirst": "Complete the audience and the message first.",
+    "audience": {
+      "typeTitle": "What kind of email is it?",
+      "types": {
+        "marketing": "Offers and news",
+        "tips": "Tips",
+        "notice": "Service notice"
+      },
+      "typeHelp": {
+        "marketing": "Promotions and announcements. Has an unsubscribe link; people who unsubscribed are skipped.",
+        "tips": "Advice and how-tos. Has an unsubscribe link; people who unsubscribed are skipped.",
+        "notice": "Important information about the service. Reaches everyone and has no unsubscribe link: use it sparingly."
+      },
+      "whoTitle": "Who gets it?",
+      "kind": "Audience",
+      "kinds": {
+        "segment": "A segment of sellers",
+        "picked": "Hand-picked people",
+        "user": "One person"
+      },
+      "findOne": "Find a person by email",
+      "findMany": "Add people by email (up to {max})",
+      "searchPlaceholder": "name@example.com",
+      "picked": "Chosen people",
+      "removeUser": "Remove {email}",
+      "segment": {
+        "plan": "Plan",
+        "trial": "Trial",
+        "country": "Country",
+        "city": "City",
+        "language": "Shop language",
+        "inactive": "Not signed in for (days)",
+        "inactivePlaceholder": "e.g. 30",
+        "noProducts": "Shops with no products yet",
+        "any": "Any",
+        "plans": {
+          "free": "Free",
+          "pro": "Pro",
+          "business": "Business"
+        },
+        "trials": {
+          "trialing": "On a trial now",
+          "ended": "Trial ended",
+          "never": "Never had a trial"
+        }
+      },
+      "incomplete": "Choose who gets this email.",
+      "counting": "Counting…",
+      "count": "{count, plural, =0 {Nobody would get it} one {1 person would get it} other {# people would get it}}",
+      "days": "At the daily sending limit this takes about {days} days.",
+      "truncated": "Large audience: only the first part is counted. Narrow the segment.",
+      "sample": "For example: {emails}",
+      "excluded": "Suspended, unverified and unsubscribed accounts are left out."
+    },
+    "message": {
+      "language": "Language",
+      "englishHelp": "English is required. It is also what people get if there is no French version.",
+      "frenchHelp": "Optional. Sellers whose language is French get this version.",
+      "subject": "Subject",
+      "subjectHelp": "The subject is also the title of the email.",
+      "problem": {
+        "subject": "Write a subject (150 characters at most).",
+        "empty": "Add at least one block.",
+        "tooMany": "Too many blocks."
+      }
+    },
+    "blocks": {
+      "text": "Text",
+      "image": "Image",
+      "button": "Button",
+      "up": "Move up",
+      "down": "Move down",
+      "remove": "Remove",
+      "textHelp": "Leave an empty line between paragraphs. No formatting or HTML.",
+      "label": "Button text",
+      "url": "Link (https)",
+      "alt": "Describe the image",
+      "link": "Link when tapped (optional)",
+      "addText": "Text",
+      "addImage": "Image",
+      "addButton": "Button",
+      "notAnImage": "Choose an image file.",
+      "full": "You can have up to {max} blocks.",
+      "problem": {
+        "text": "Write some text (4,000 characters at most).",
+        "alt": "Describe the image (200 characters at most).",
+        "label": "Write the button text (40 characters at most).",
+        "url": "Use a link that starts with https://.",
+        "link": "Use a link that starts with https://.",
+        "tooMany": "Too many blocks."
+      }
+    },
+    "preview": {
+      "phone": "Phone width",
+      "desktop": "Computer width",
+      "fallback": "No version in this language: recipients get English.",
+      "subject": "Subject:",
+      "frameTitle": "Email preview",
+      "sendTest": "Send a test to me",
+      "testSent": "Test sent to {to}.",
+      "testLogged": "Test written to the server logs (no email provider set up)."
+    },
+    "send": {
+      "summary": "Before you send",
+      "limits": "Daily limit {limit} emails, {margin} kept for account emails. Left for campaigns today: {left}. Bigger audiences continue the next days, from 08:00 UTC.",
+      "logMode": "No email provider is set up: emails are written to the server logs, not sent.",
+      "needsUnsubscribe": "Offers and tips need a working unsubscribe link: set UNSUBSCRIBE_SECRET and SITE_URL on the server first.",
+      "noticeNote": "A service notice goes to everyone in the audience, even people who unsubscribed from offers and tips.",
+      "now": "Send now",
+      "sendNow": "Send now…",
+      "later": "Schedule",
+      "when": "Date and time",
+      "whenHelp": "In your time zone ({zone}). Within the next 60 days.",
+      "whenInvalid": "Pick a time in the future, within 60 days.",
+      "schedule": "Schedule",
+      "scheduledFor": "Will start on {date}.",
+      "confirmTitle": "Send to {count, plural, one {1 person} other {# people}}?",
+      "confirmBody": "The email goes out in small batches in the background. You can stop it from the list.",
+      "back": "Back",
+      "confirm": "Send to {count, plural, one {1 person} other {# people}}"
     }
   }
 }

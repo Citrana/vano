@@ -15,7 +15,7 @@ import { shopUrl } from "@/lib/site"
 import { useErrorMessage } from "@/lib/use-error-message"
 
 /**
- * The review screen of a shop Vano set up under the owner's account
+ * The review screen of a shop Shopvano set up under the owner's account
  * (CLAUDE.md "Assisted shops"): the shop is hidden from visitors until they
  * accept; declining deletes it.
  */

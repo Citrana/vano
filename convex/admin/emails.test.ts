@@ -31,10 +31,10 @@ describe("admin.emails", () => {
     const w = await world(t);
     expect(await as(t, w.viewer).query(api.admin.emails.status, {})).toEqual({ provider: "log", from: null });
     process.env.RESEND_API_KEY = "re_test";
-    process.env.EMAIL_FROM = "Vano <hello@vano.app>";
+    process.env.EMAIL_FROM = "Shopvano <hello@vano.app>";
     expect(await as(t, w.viewer).query(api.admin.emails.status, {})).toEqual({
       provider: "resend",
-      from: "Vano <hello@vano.app>",
+      from: "Shopvano <hello@vano.app>",
     });
   });
 
@@ -56,7 +56,7 @@ describe("admin.emails", () => {
       provider: "log",
     });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
-    expect(console.log).toHaveBeenCalledWith(expect.stringContaining("Subject: E-mail de test Vano"));
+    expect(console.log).toHaveBeenCalledWith(expect.stringContaining("Subject: E-mail de test Shopvano"));
     const [row] = await audit(t);
     expect(row).toMatchObject({
       action: "settings.testEmail",

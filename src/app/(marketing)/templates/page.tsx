@@ -13,6 +13,7 @@ import { PageIntro } from "@/features/marketing/shared/page-intro"
 import { ShopLocaleProvider } from "@/features/public/shop-locale-provider"
 import { NO_FILTERS } from "@/features/public/filters/shop-filters"
 import { buildShopModel } from "@/features/shop-templates/page-model"
+import { BRAND_NAME } from "../../../../convex/lib/brand"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("TemplatesPage")
@@ -22,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: "/templates" },
-    openGraph: { type: "website", siteName: "Vano", url: "/templates", title, description },
+    openGraph: { type: "website", siteName: BRAND_NAME, url: "/templates", title, description },
     twitter: { card: "summary_large_image", title, description },
   }
 }

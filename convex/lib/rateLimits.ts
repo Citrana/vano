@@ -23,6 +23,8 @@ export const rateLimiter = new RateLimiter(components.rateLimiter, {
   discountCodeShop: { kind: "token bucket", rate: 100, period: HOUR, capacity: 30 },
   /** Admin "Send test email" (CLAUDE.md "Emails"), per admin: a burst of 3, then 10 an hour. */
   testEmail: { kind: "token bucket", rate: 10, period: HOUR, capacity: 3 },
+  /** Admin campaign "Send test to me" (CLAUDE.md "Campaign emails"), per admin: a burst of 5, then 20 an hour. */
+  campaignTest: { kind: "token bucket", rate: 20, period: HOUR, capacity: 5 },
   /**
    * Sign-up / reset code emails (CLAUDE.md "Auth codes"), per email
    * address: the first code plus one quick resend, then one a minute, and

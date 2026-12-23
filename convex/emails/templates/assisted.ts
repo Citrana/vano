@@ -3,7 +3,7 @@ import { renderEmail } from "../layout";
 import type { EmailContent } from "../send";
 import { emailTexts, fill } from "../texts";
 
-/** The claim link of a shop Vano set up for someone with no account (`sendClaimEmail`). */
+/** The claim link of a shop Shopvano set up for someone with no account (`sendClaimEmail`). */
 export function claimLinkEmail(
   language: Language,
   { shopName, claimUrl, days }: { shopName: string; claimUrl: string; days: number },
@@ -21,7 +21,7 @@ export function claimLinkEmail(
   return { subject: fill(t.subject, values), html, text };
 }
 
-/** A shop Vano set up under an existing account, waiting for its owner's answer (`sendShopOfferEmail`). */
+/** A shop Shopvano set up under an existing account, waiting for its owner's answer (`sendShopOfferEmail`). */
 export function shopOfferEmail(
   language: Language,
   { shopName, reviewUrl, days }: { shopName: string; reviewUrl: string; days: number },

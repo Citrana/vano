@@ -5,6 +5,7 @@ import {
   CreditCardIcon,
   FileBarChartIcon,
   HouseIcon,
+  LifeBuoyIcon,
   PackageIcon,
   PaletteIcon,
   ReceiptTextIcon,
@@ -15,6 +16,7 @@ import {
   UsersRoundIcon,
 } from "lucide-react"
 import type { PermissionRequirement } from "../../../convex/lib/access"
+import { contactEmail } from "../marketing/shared/site-config"
 import type { NavItem } from "../../components/shell/nav/nav-model"
 
 /**
@@ -50,6 +52,7 @@ export type SellerNavKey =
   | "plan"
   | "team"
   | "activity"
+  | "support"
 
 export type SellerNavItem = NavItem<SellerNavKey, SellerNavGroup, SellerNavBadge>
 
@@ -70,6 +73,8 @@ export const SELLER_NAV: readonly SellerNavItem[] = [
   { key: "plan", href: "/dashboard/billing", icon: CreditCardIcon, group: "account", permission: "ownBilling.manage", ready: true },
   { key: "team", href: "/dashboard/team", icon: UsersRoundIcon, group: "account", permission: "ownTeam.manage", feature: "teamRoles", ready: true },
   { key: "activity", href: "/dashboard/activity", icon: HistoryIcon, group: "account", permission: "ownActivity.view", feature: "teamRoles", ready: true },
+  // A mailto, not a page: `useSellerNav` adds the translated subject. Open to every role.
+  { key: "support", href: `mailto:${contactEmail}`, icon: LifeBuoyIcon, group: "account", external: true, ready: true },
 ]
 
 /** Seller pages not in the menu that need more than their menu item (CLAUDE.md "Team accounts"). */

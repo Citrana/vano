@@ -44,4 +44,7 @@ crons.interval("end support grants, expire offered shops", { hours: 1 }, interna
 
 crons.interval("clean up team invites and activity", { hours: 24 }, internal.teamJobs.cleanup, {});
 
+// Admin campaign emails: due scheduled campaigns start, a quiet sending chain restarts (CLAUDE.md "Campaign emails").
+crons.interval("run campaign emails", { hours: 1 }, internal.campaignJobs.sweep, {});
+
 export default crons;

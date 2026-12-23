@@ -21,7 +21,7 @@ function setEnv(values: Partial<Record<(typeof ENV_KEYS)[number], string>>) {
   }
 }
 
-const RESEND = { RESEND_API_KEY: "re_test", EMAIL_FROM: "Vano <hello@vano.app>" };
+const RESEND = { RESEND_API_KEY: "re_test", EMAIL_FROM: "Shopvano <hello@vano.app>" };
 const email = { to: "amani@gmail.com", subject: "Hi", html: "<p>Hi</p>", text: "Hi", idempotencyKey: "k1" };
 
 function jsonResponse(status: number, body: unknown) {
@@ -45,8 +45,8 @@ describe("layout", () => {
   test("EN and FR texts, plum brand bar, plain-text version", () => {
     const en = testEmail("en", { sentAt: Date.UTC(2026, 10, 26, 9, 30) });
     const fr = testEmail("fr", { sentAt: Date.UTC(2026, 10, 26, 9, 30) });
-    expect(en.subject).toBe("Vano test email");
-    expect(fr.subject).toBe("E-mail de test Vano");
+    expect(en.subject).toBe("Shopvano test email");
+    expect(fr.subject).toBe("E-mail de test Shopvano");
     expect(en.html).toContain('lang="en"');
     expect(fr.html).toContain('lang="fr"');
     expect(fr.html).toContain("L&#39;envoi d&#39;e-mails fonctionne");
@@ -112,10 +112,10 @@ describe("registry", () => {
     expect(emailMode()).toEqual({ provider: "log", from: null });
     setEnv({ RESEND_API_KEY: "re_test" });
     expect(activeEmailProviderId()).toBe("log");
-    setEnv({ EMAIL_FROM: "Vano <hello@vano.app>" });
+    setEnv({ EMAIL_FROM: "Shopvano <hello@vano.app>" });
     expect(activeEmailProviderId()).toBe("log");
     setEnv(RESEND);
-    expect(emailMode()).toEqual({ provider: "resend", from: "Vano <hello@vano.app>" });
+    expect(emailMode()).toEqual({ provider: "resend", from: "Shopvano <hello@vano.app>" });
   });
 });
 
@@ -129,7 +129,7 @@ describe("resend provider", () => {
     expect(url).toBe("https://api.resend.com/emails");
     expect(init.headers).toMatchObject({ Authorization: "Bearer re_test", "Idempotency-Key": "k1" });
     expect(JSON.parse(init.body as string)).toEqual({
-      from: "Vano <hello@vano.app>",
+      from: "Shopvano <hello@vano.app>",
       to: ["amani@gmail.com"],
       subject: "Hi",
       html: "<p>Hi</p>",
@@ -222,6 +222,28 @@ describe("sendEmail + deliver", () => {
   });
 });
 
+describe("layout: support footer", () => {
+  const base = { preheader: "p", heading: "h", paragraphs: ["x"] };
+  test("every email ends with a support mailto with a translated subject (EN, FR)", () => {
+    const en = renderEmail({ ...base, language: "en" });
+    const fr = renderEmail({ ...base, language: "fr" });
+    expect(en.html).toContain('href="mailto:support@shopvano.com?subject=Shopvano%20support%3A%20I%20need%20help%20with%20an%20email"');
+    expect(en.text).toContain("Need help? Write to us at support@shopvano.com");
+    expect(fr.html).toContain("mailto:support@shopvano.com?subject=Support%20Shopvano");
+    expect(fr.text).toContain("Besoin d’aide ? Écrivez-nous à support@shopvano.com");
+  });
+  test("the Convex env var CONTACT_EMAIL overrides the default; invalid values fall back", () => {
+    process.env.CONTACT_EMAIL = "help@example.com";
+    expect(renderEmail({ ...base, language: "en" }).text).toContain("help@example.com");
+    process.env.CONTACT_EMAIL = "nope";
+    expect(renderEmail({ ...base, language: "en" }).text).toContain("support@shopvano.com");
+    delete process.env.CONTACT_EMAIL;
+  });
+  test("real templates carry it too", () => {
+    expect(testEmail("fr", { sentAt: 0 }).html).toContain("mailto:support@shopvano.com");
+  });
+});
+
 describe("layout: secondary button", () => {
   test("sits beside the main button, outlined, escaped, http(s) only, and in the text version", () => {
     const both = renderEmail({
@@ -256,7 +278,7 @@ describe("account exists email", () => {
 
   test("EN and FR, Log in and Reset password buttons, no code", () => {
     const en = accountExistsEmail("en", urls);
-    expect(en.subject).toBe("You already have a Vano account");
+    expect(en.subject).toBe("You already have a Shopvano account");
     expect(en.html).toContain("Log in");
     expect(en.html).toContain("Reset password");
     expect(en.text).toContain("Log in: https://vano.app/login");
@@ -264,14 +286,16 @@ describe("account exists email", () => {
     expect(en.text).not.toMatch(/^\d{6}$/m);
 
     const fr = accountExistsEmail("fr", urls);
-    expect(fr.subject).toBe("Vous avez déjà un compte Vano");
+    expect(fr.subject).toBe("Vous avez déjà un compte Shopvano");
     expect(fr.text).toContain("Se connecter: https://vano.app/login");
     expect(fr.text).toContain("Réinitialiser le mot de passe:");
   });
 
   test("without SITE_URL links it still explains, with no buttons", () => {
     const mail = accountExistsEmail("en", { loginUrl: null, resetUrl: null });
-    expect(mail.html).not.toContain("<a ");
+    // No buttons: the only link left is the support footer.
+    expect(mail.html.match(/<a /g)).toHaveLength(1);
+    expect(mail.html).toContain("mailto:support@shopvano.com");
     expect(mail.text).toContain("log in instead");
   });
 });
@@ -279,13 +303,13 @@ describe("account exists email", () => {
 describe("auth code email", () => {
   test("verify and reset, EN and FR, code in the subject and shown large, escaped", () => {
     const en = authCodeEmail("en", { kind: "verify", code: "042917", minutes: 15 });
-    expect(en.subject).toBe("042917 is your Vano code");
+    expect(en.subject).toBe("042917 is your Shopvano code");
     expect(en.html).toContain(">042917</p>");
     expect(en.html).toContain("letter-spacing:8px");
     expect(en.text).toMatch(/^042917$/m);
     expect(en.text).toContain("15 minutes");
     const fr = authCodeEmail("fr", { kind: "reset", code: "123456", minutes: 15 });
-    expect(fr.subject).toBe("123456 est votre code de réinitialisation Vano");
+    expect(fr.subject).toBe("123456 est votre code de réinitialisation Shopvano");
     expect(fr.html).toContain('lang="fr"');
     expect(fr.text).toContain("déconnecté sur vos autres appareils");
     const odd = authCodeEmail("en", { kind: "verify", code: "<b>", minutes: 15 });

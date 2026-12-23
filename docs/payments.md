@@ -1,16 +1,23 @@
 # Payments, plans and billing
 
-The reference for how Vano's subscriptions and payments work. **Keep it in
+The reference for how Shopvano's subscriptions and payments work. **Keep it in
 sync with the code**: any change to payments, plans, trials, limits,
 providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-11-27 07:40 CAT (UTC+02:00)**
+**Last updated: 2026-12-22 14:10 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-22 14:10 CAT (UTC+02:00)**: product renamed to **Shopvano**.
+  The payment description sent to the provider is now `Shopvano <plan>`
+  (`convex/payments/core.ts`, from `convex/lib/brand.ts`); the seeded plan
+  text "Your Shopvano link" (`planDefaults.ts`) and `migrations:brandRenameV1`,
+  which renames the same text in a stored `planConfig`. No prices, limits or
+  flows changed. A real provider's statement descriptor may need its own approval.
 
 - **2026-11-27 07:40 CAT (UTC+02:00)**: **plan emails** to the shop
   owner, in the shop's language (section 15). `applyEvent` sends the
@@ -176,7 +183,7 @@ Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
   bar, with the saved choices kept. The trial counts as Pro. Existing
   `planConfig` documents get the new key from the seed (`mergeConfig`, no
   migration). No change to prices, trials or payments; there is no
-  "Vano badge" feature in any plan (`convex/lib/planFeatures.ts`,
+  "Shopvano badge" feature in any plan (`convex/lib/planFeatures.ts`,
   `convex/lib/planDefaults.ts`, `convex/shopLooks.ts`,
   `convex/lib/looks/store.ts`).
 

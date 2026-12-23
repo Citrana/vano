@@ -12,6 +12,7 @@ import { CtaBand } from "@/features/marketing/shared/cta-band"
 import { FaqList } from "@/features/marketing/shared/faq-list"
 import { PageIntro } from "@/features/marketing/shared/page-intro"
 import { Section } from "@/features/marketing/shared/section"
+import { BRAND_NAME } from "../../../../convex/lib/brand"
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("Pricing")
@@ -21,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: title },
     description,
     alternates: { canonical: "/pricing" },
-    openGraph: { type: "website", siteName: "Vano", url: "/pricing", title, description },
+    openGraph: { type: "website", siteName: BRAND_NAME, url: "/pricing", title, description },
     twitter: { card: "summary_large_image", title, description },
   }
 }

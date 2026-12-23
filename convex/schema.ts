@@ -14,6 +14,14 @@ import { assistedStateValidator, claimStatusValidator } from "./lib/assisted";
 import { notificationKindValidator } from "./notifications/kinds";
 import { notificationCategoryValidator, notificationDataValidator } from "./notifications/types";
 import { currencyValidator } from "./lib/money";
+import {
+  campaignAudienceValidator,
+  campaignStatusValidator,
+  campaignTypeValidator,
+  contentValidator,
+  recipientStatusValidator,
+  skipReasonValidator,
+} from "./lib/campaigns/types";
 import { trialEmailKindValidator } from "./lib/trialEmails";
 import { storedLookValidator } from "./lib/looks/validators";
 import { saleDiscountValidator, saleDisplayValidator, saleTargetValidator } from "./lib/sales/validators";
@@ -190,7 +198,7 @@ export default defineSchema({
     assistedBy: v.optional(v.id("users")),
     /** `pendingAcceptance` only: the owner's answer is due by then (the offer is deleted after). */
     offerExpiresAt: v.optional(v.number()),
-    /** "Let Vano help me": support may edit until then (lib/assisted.ts). */
+    /** "Let Shopvano help me": support may edit until then (lib/assisted.ts). */
     supportUntil: v.optional(v.number()),
   })
     .index("by_ownerId", ["ownerId"])
@@ -404,7 +412,7 @@ export default defineSchema({
     shopId: v.id("shops"),
     role: teamRoleValidator,
     tokenHash: v.string(),
-    /** Where Vano emailed the link, if the owner typed an address. */
+    /** Where Shopvano emailed the link, if the owner typed an address. */
     email: v.optional(v.string()),
     language: languageValidator,
     createdBy: v.id("users"),
@@ -463,7 +471,7 @@ export default defineSchema({
     targetId: v.optional(v.string()),
     targetLabel: v.string(),
     details: v.optional(activityDetailsValidator),
-    /** Done by Vano support (shown as "Vano support", never as the admin). */
+    /** Done by Shopvano support (shown as "Shopvano support", never as the admin). */
     viaSupport: v.optional(v.boolean()),
     at: v.number(),
   })
@@ -471,7 +479,7 @@ export default defineSchema({
     .index("by_at", ["at"]),
 
   /**
-   * Template switches of live shops, approved by Vano admins (CLAUDE.md
+   * Template switches of live shops, approved by Shopvano admins (CLAUDE.md
    * "Shop templates"). One pending per shop. `revertUntil` is set on approval
    * and cleared when the window ends (templateRequests.endRevert).
    */
@@ -501,6 +509,8 @@ export default defineSchema({
     /** Template switches need an admin's approval (missing = on). */
     templateApproval: v.optional(v.boolean()),
     announcement: v.optional(v.object({ en: v.string(), fr: v.string() })),
+    /** Resend's daily sending limit for campaign planning (missing = `DEFAULT_DAILY_EMAIL_LIMIT`). */
+    emailDailyLimit: v.optional(v.number()),
   }),
 
   /**
@@ -665,6 +675,70 @@ export default defineSchema({
   })
     .index("by_shopId_and_kind_and_trialEnd", ["shopId", "kind", "trialEnd"])
     .index("by_day", ["day"]),
+
+  /**
+   * Admin campaign emails (CLAUDE.md "Campaign emails"). Written only by
+   * convex/admin/campaigns.ts and convex/campaignJobs.ts. `counts` is kept
+   * up to date with every recipient change (no scans).
+   */
+  emailCampaigns: defineTable({
+    createdBy: v.id("users"),
+    type: campaignTypeValidator,
+    status: campaignStatusValidator,
+    audience: campaignAudienceValidator,
+    content: contentValidator,
+    /** UTC ms; set while `scheduled`. */
+    scheduledFor: v.optional(v.number()),
+    startedAt: v.optional(v.number()),
+    finishedAt: v.optional(v.number()),
+    /** When the next sending tick is due (the hourly sweep restarts a chain that went quiet). */
+    tickAt: v.optional(v.number()),
+    /** Bumped by every edit (`CAMPAIGN_STALE`). */
+    version: v.number(),
+    counts: v.object({
+      queued: v.number(),
+      sent: v.number(),
+      failed: v.number(),
+      skipped: v.number(),
+      cancelled: v.number(),
+    }),
+  })
+    .index("by_status_and_scheduledFor", ["status", "scheduledFor"])
+    .index("by_status", ["status"]),
+
+  /** One row per recipient, frozen when sending starts (so the history is exact). */
+  campaignRecipients: defineTable({
+    campaignId: v.id("emailCampaigns"),
+    userId: v.id("users"),
+    email: v.string(),
+    language: languageValidator,
+    status: recipientStatusValidator,
+    reason: v.optional(skipReasonValidator),
+    /** UTC day it was handed to the email sender (the daily limit counts these). */
+    sentDay: v.optional(v.string()),
+    sentAt: v.optional(v.number()),
+    /** Short provider / failure note once delivery gave up. */
+    error: v.optional(v.string()),
+  })
+    .index("by_campaignId_and_status", ["campaignId", "status"])
+    .index("by_sentDay", ["sentDay"]),
+
+  /** Images uploaded by admins for campaign emails (kept apart from shop `uploads`). */
+  campaignImages: defineTable({
+    storageId: v.id("_storage"),
+    uploadedBy: v.id("users"),
+    campaignId: v.optional(v.id("emailCampaigns")),
+  })
+    .index("by_storageId", ["storageId"])
+    .index("by_campaignId", ["campaignId"]),
+
+  /** Seller opt-outs for campaign emails (missing row = receives everything). Written only by convex/emailPreferences.ts. */
+  emailPreferences: defineTable({
+    userId: v.id("users"),
+    marketing: v.boolean(),
+    tips: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_userId", ["userId"]),
 
   /** Per shop per UTC day. No personal data. */
   shopDailyStats: defineTable({

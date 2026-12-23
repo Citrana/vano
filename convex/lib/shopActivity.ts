@@ -21,7 +21,7 @@ export async function logShopActivity(
     details?: ActivityDetails;
   },
 ): Promise<Id<"shopActivity">> {
-  // An admin acting in support mode is shown as "Vano support", never by name.
+  // An admin acting in support mode is shown as "Shopvano support", never by name.
   const actor = await ctx.db.get("users", entry.actor._id);
   const viaSupport = actor?.supportShopId === shop._id && (await isSupportSession(ctx, actor, shop._id));
   return await ctx.db.insert("shopActivity", {

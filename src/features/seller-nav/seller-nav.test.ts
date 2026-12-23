@@ -10,10 +10,23 @@ const ready = SELLER_NAV.filter((i) => i.ready)
 const find = (key: string) => SELLER_NAV.find((i) => i.key === key)!
 
 describe("seller nav", () => {
-  test("keys and links are unique, all under /dashboard", () => {
+  test("keys and links are unique, pages under /dashboard, support is a mailto", () => {
     expect(new Set(SELLER_NAV.map((i) => i.key)).size).toBe(SELLER_NAV.length)
     expect(new Set(SELLER_NAV.map((i) => i.href)).size).toBe(SELLER_NAV.length)
-    for (const item of SELLER_NAV) expect(item.href.startsWith("/dashboard")).toBe(true)
+    for (const item of SELLER_NAV) {
+      expect(item.href.startsWith(item.external ? "mailto:" : "/dashboard")).toBe(true)
+    }
+  })
+
+  test("Contact support is open to every role and is not a page", () => {
+    const support = find("support")
+    expect(support.external).toBe(true)
+    expect(support.permission).toBeUndefined()
+    for (const permissions of Object.values(TEAM_ROLES)) {
+      expect(visibleNav(permissions, SELLER_NAV).map((i) => i.key)).toContain("support")
+    }
+    expect(visibleNav([], SELLER_NAV).map((i) => i.key)).toContain("support")
+    expect(pagePermission("/dashboard/support")).toBeNull()
   })
 
   test("every item has a group and an EN/FR label", () => {
@@ -35,16 +48,17 @@ describe("seller nav", () => {
 
   test("items need their permission", () => {
     const keys = visibleNav(["ownShop.view", "ownShop.manage"], SELLER_NAV).map((i) => i.key)
-    expect(keys).toEqual(["home", "settings"])
-    expect(visibleNav([], SELLER_NAV)).toEqual([])
+    expect(keys).toEqual(["home", "settings", "support"])
+    // Contact support is the one item with no permission.
+    expect(visibleNav([], SELLER_NAV).map((i) => i.key)).toEqual(["support"])
   })
 
   test("each team role sees its own menu (CLAUDE.md \"Team accounts\")", () => {
     const menu = (role: keyof typeof TEAM_ROLES) => visibleNav(TEAM_ROLES[role], SELLER_NAV).map((i) => i.key)
-    expect(menu("manager")).toEqual(["home", "products", "look", "settings", "offers", "discountCodes", "sales", "stats", "reports", "activity"])
-    expect(menu("seller")).toEqual(["home", "products", "sales"])
-    expect(menu("editor")).toEqual(["home", "products", "look", "offers", "discountCodes"])
-    expect(menu("viewer")).toEqual(["home", "stats", "reports"])
+    expect(menu("manager")).toEqual(["home", "products", "look", "settings", "offers", "discountCodes", "sales", "stats", "reports", "activity", "support"])
+    expect(menu("seller")).toEqual(["home", "products", "sales", "support"])
+    expect(menu("editor")).toEqual(["home", "products", "look", "offers", "discountCodes", "support"])
+    expect(menu("viewer")).toEqual(["home", "stats", "reports", "support"])
   })
 
   test("pagePermission: the menu item's, or the stricter product form rule", () => {
@@ -61,7 +75,7 @@ describe("seller nav", () => {
   test("phones: Home, Products, Look and Offers tabs, the rest in More", () => {
     const { tabs, more } = splitForMobile(ready)
     expect(tabs.map((i) => i.key).sort()).toEqual(["home", "look", "offers", "products"])
-    expect(more.map((i) => i.key)).toEqual(["settings", "discountCodes", "sales", "stats", "reports", "plan", "team", "activity"])
+    expect(more.map((i) => i.key)).toEqual(["settings", "discountCodes", "sales", "stats", "reports", "plan", "team", "activity", "support"])
   })
 
   test("the current page is highlighted, sub-pages included", () => {

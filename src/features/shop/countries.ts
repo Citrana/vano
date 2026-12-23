@@ -1,6 +1,6 @@
 import { getCountries, getCountryCallingCode, type CountryCode } from "libphonenumber-js"
 
-/** Countries shown first: where Vano's sellers mostly are. */
+/** Countries shown first: where Shopvano's sellers mostly are. */
 export const PRIORITY_COUNTRIES: CountryCode[] = ["CD", "KE", "RW", "UG", "TZ", "BI", "CG", "FR", "BE"]
 
 export type CountryOption = { code: CountryCode; name: string; dial: string }

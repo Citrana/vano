@@ -2,7 +2,7 @@ import { v, type Infer } from "convex/values";
 import { formatMoney, type Currency } from "./money";
 
 /**
- * Vano plans (CLAUDE.md "Billing"): plan ids, validators, statuses and the
+ * Shopvano plans (CLAUDE.md "Billing"): plan ids, validators, statuses and the
  * fixed rules (period length, grant rules). Prices, limits, features and
  * the trial length are NOT here: they live in the `planConfig` table,
  * edited on the admin "Plans & features" page (`convex/lib/planConfig.ts`;

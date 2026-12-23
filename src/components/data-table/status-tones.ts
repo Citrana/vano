@@ -5,6 +5,7 @@ import type { SaleStatus } from "../../../convex/lib/sales/active"
 import type { CodeStatus } from "../../../convex/lib/discountCodes/active"
 import type { RecordStatus } from "../../../convex/lib/salesRecords/validators"
 import type { MemberState } from "../../../convex/lib/team"
+import type { CampaignStatus } from "../../../convex/lib/campaigns/types"
 
 /**
  * One color per meaning across every admin list (CLAUDE.md "UI"):
@@ -25,6 +26,7 @@ export type StatusKind =
   | "salesRecord"
   | "member"
   | "invite"
+  | "campaign"
 
 type ActiveStatus = "active" | "suspended"
 
@@ -54,6 +56,8 @@ export const STATUS_TONES = {
   /** Team members (CLAUDE.md "Team accounts"): paused = waiting on a plan change. */
   member: { active: "success", paused: "warning", suspended: "danger" } satisfies Record<MemberState, StatusTone>,
   invite: { pending: "warning", expired: "muted" } satisfies Record<"pending" | "expired", StatusTone>,
+  /** Admin campaign emails (CLAUDE.md "Campaign emails"). */
+  campaign: { draft: "muted", scheduled: "info", sending: "warning", done: "success", cancelled: "muted" } satisfies Record<CampaignStatus, StatusTone>,
 } as const
 
 export type StatusOf<K extends StatusKind> = keyof (typeof STATUS_TONES)[K] & string

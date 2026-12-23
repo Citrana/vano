@@ -190,7 +190,7 @@ function ShareRow({ productId, name }: { productId: string; name: string }) {
   )
 }
 
-/** The original's badge (ink, 92×35, text-base semibold, darker on hover), for every Vano badge. */
+/** The original's badge (ink, 92×35, text-base semibold, darker on hover), for every Shopvano badge. */
 export function MetroBadge({ badge }: { badge: CardBadge }) {
   const t = useTranslations("Public")
   const label = (() => {

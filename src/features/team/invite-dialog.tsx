@@ -23,7 +23,7 @@ export type MadeLink = { token: string; email: string | null }
 
 /**
  * "Invite a member": pick a role (each with what it can do), optionally an
- * email Vano sends the link to, then the one-time link to copy or share on
+ * email Shopvano sends the link to, then the one-time link to copy or share on
  * WhatsApp. `made` opens straight on the link (a renewed invite).
  */
 export function InviteDialog({

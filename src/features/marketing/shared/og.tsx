@@ -3,6 +3,7 @@ import { join } from "node:path"
 import { createTranslator } from "next-intl"
 import { ImageResponse } from "next/og"
 import en from "../../../../messages/en.json"
+import { applyBrand, BRAND_DOT, BRAND_WORDMARK } from "../../../../convex/lib/brand"
 
 /*
  * Shared share-preview image (1200×630) for the marketing pages. Link
@@ -13,7 +14,7 @@ export const OG_SIZE = { width: 1200, height: 630 }
 export const OG_CONTENT_TYPE = "image/png"
 
 /** English translator for OG routes (same messages as the pages). */
-export const ogT = createTranslator({ locale: "en", messages: en })
+export const ogT = createTranslator({ locale: "en", messages: applyBrand(en) })
 
 const CORAL = "#F4511E"
 const CORAL_STRONG = "#D63E0F"
@@ -53,7 +54,7 @@ export async function renderOgImage({ title, eyebrow, footer }: { title: string;
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 0 0 80px", width: 760, gap: 28 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
             <div style={{ display: "flex", fontSize: 44, fontWeight: 800, color: INK, letterSpacing: -1 }}>
-              vano<span style={{ color: CORAL }}>.</span>
+              {BRAND_WORDMARK}<span style={{ color: CORAL }}>{BRAND_DOT}</span>
             </div>
             {eyebrow ? (
               <div style={{ display: "flex", fontSize: 24, fontWeight: 800, color: "#5B1F4A", textTransform: "uppercase", letterSpacing: 2 }}>

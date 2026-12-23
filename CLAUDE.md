@@ -1,6 +1,6 @@
 @AGENTS.md
 
-# Vano — online shops for small fashion businesses
+# Shopvano — online shops for small fashion businesses
 
 Sellers (clothes, shoes, bags, underwear, accessories) open a shop with a
 shareable link (`/<slug>`); buyers order on WhatsApp. Stack: Next.js 16
@@ -71,7 +71,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   don't bypass it:
   - `signUp`: an email that already has an account gets exactly the
     new-email answer (no session, the code step), padded to
-    `SIGNUP_MIN_RESPONSE_MS`; its owner gets the "You already have a Vano
+    `SIGNUP_MIN_RESPONSE_MS`; its owner gets the "You already have a Shopvano
     account" email (`sendAccountExistsEmail`, template `accountExists`,
     Log in + Reset password, owner's language, same send budget and errors
     as a code). Signing up again on your own unverified account (password
@@ -233,7 +233,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `OFFER_TTL_DAYS`. One shop owned per user, a suspended or unconfirmed
   account and closed shop creation are refused, with admin-facing codes
   (`ASSISTED_*`). The creating admin is told the outcome.
-- **Let Vano help me** (Shop settings, owner only): `shops.supportUntil`,
+- **Let Shopvano help me** (Shop settings, owner only): `shops.supportUntil`,
   7 days, revocable (`enableSupport` / `disableSupport`, logged); expires by a
   scheduled `assistedJobs.endGrant` (queries never read the clock) with the
   hourly sweep as the safety net, and the owner is told.
@@ -248,7 +248,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   the admin: no session, password or impersonation. Name, link and WhatsApp
   changes stay the owner's (`requireNotSupport`).
 - **Everything is visible**: `logShopActivity` marks rows `viaSupport` and the
-  Activity page shows "Vano support", never the admin; the owner gets
+  Activity page shows "Shopvano support", never the admin; the owner gets
   `support.edited` once a day (`noteSupportEdit`, from `sellerMutation`);
   support takes no team seat (no `shopMembers` row). The seller shell shows
   `SupportBanner` while an admin is in support mode.
@@ -300,7 +300,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   shops/products return a real HTTP 404 — a `notFound()` thrown under a
   `loading.tsx` can only stream a 200. Keep `loading.tsx` files inside the
   `(shop)` group / product segment so they never wrap a child's check.
-- Shop pages carry **no Vano badge or "Create your shop" footer, in any
+- Shop pages carry **no Shopvano badge or "Create your shop" footer, in any
   plan**. Don't add one back.
 - Product page (`/[slug]/[productId]`, shared by `/demo/[productId]`):
   one main photo (swipeable) with prev / next arrows and small
@@ -314,6 +314,22 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `ProductSection`s, shown only when filled (Shop info also follows the
   look's About switch). Photos, size chips and sections use 0–2px
   corners; buttons follow the look's shape.
+
+## Brand
+
+- The product is **Shopvano** (`shopvano.com`; the logo is the lowercase
+  `shopvano` + a coral dot). The name, wordmark and domain are written
+  **only** in `convex/lib/brand.ts` (`BRAND_NAME`, `BRAND_WORDMARK`,
+  `BRAND_DOT`, `BRAND_DOMAIN`). Messages use the `{brand}` / `{domain}`
+  placeholders, filled by `applyBrand` where messages load (`loadMessages`,
+  `emailTexts`, the OG translator); components, emails, metadata and
+  payment text import the constants. A test (`src/lib/brand-guard.test.ts`)
+  fails if the name is typed in code or messages. Never write it by hand.
+- Internal identifiers keep the old name on purpose (package, repo, Convex
+  project, `vano.*` storage keys, `why-vano.tsx`); renaming them would only
+  reset saved state. The sender name is the `EMAIL_FROM` env var
+  (`Shopvano <hello@shopvano.com>`). `migrations:brandRenameV1` renames
+  the stored plan texts once.
 
 ## Marketing site
 
@@ -330,6 +346,14 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   name, price, limit or trial length in marketing text: pass it in.
 - Contact values come from `shared/site-config.ts`
   (`NEXT_PUBLIC_CONTACT_WHATSAPP`, `NEXT_PUBLIC_CONTACT_EMAIL`).
+- **Support email**: one setting, default `support@shopvano.com`
+  (`convex/lib/support.ts`: `parseSupportEmail`, `supportMailto`; UI env
+  `NEXT_PUBLIC_CONTACT_EMAIL`, emails Convex env `CONTACT_EMAIL`). Shown only
+  through `<SupportLink context>` (`src/components/support/`, subject
+  `Support.subject.<context>`) on Help, the marketing footer, Terms / Privacy,
+  error and not-found pages, the seller menu ("Contact support", an `external`
+  `SELLER_NAV` item) and the `renderEmail` footer. **Not** on shop pages / template footers (they
+  carry no Shopvano contact; buyers talk to the seller).
 - Sign-up buttons always use `OpenShopCta` (sign-up closed note, signed-in
   → dashboard). Coral stays the one main action per screen.
 - The demo shop (`/demo`, `/demo/shop|about|contact|<productId>`) is the
@@ -1045,7 +1069,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   idempotency key, so a retry never sends twice; other errors are logged
   once. Logs mask addresses (`maskEmail`).
 - One layout, `renderEmail` (`emails/layout.ts`): table layout, inline
-  styles, plum Vano bar, plain-text version, every value escaped, http(s)
+  styles, plum Shopvano bar, plain-text version, every value escaped, http(s)
   buttons only. `EMAIL_COLORS` mirrors `globals.css` (tested). A new email
   = a template in `convex/emails/templates/` (`(language, values) →
   { subject, html, text }`) + EN/FR texts in `Emails.<name>.*`, read with
@@ -1081,6 +1105,53 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   (set by `expireIfDue`). Content comes from real data and the plan config
   (`includedCardLines`, `shopDowngradeImpact`, `formatPlanPrice`), never
   hard-coded.
+
+## Campaign emails
+
+- Admins with `emails.send` write and send emails to sellers (admin "Send
+  email", `/admin/emails`; reads need `emails.view`). **Account emails**
+  (codes, receipts, invites, trial reminders, welcome) never go through it
+  and are never affected by opt-outs. Reference: `docs/campaigns.md`.
+- Server pieces: `convex/admin/campaigns.ts` (the only writer of
+  `emailCampaigns`), `convex/campaignJobs.ts` (start, `tick`, `sweep`,
+  `markFailed`), `convex/emailPreferences.ts` (the only writer of
+  `emailPreferences`), rules **only** in `convex/lib/campaigns/`
+  (`types`, `rules`, `audience`, `budget`, `counts`, `render`, `token`).
+  The admin form uses the same pure rules (`blockProblem`, `contentProblem`).
+- Three types: `marketing` and `tips` (opt-out-able, always carry the
+  unsubscribe link, skipped for people who unsubscribed) and `notice`
+  (service announcement: ignores opt-outs, no link). Marketing / tips can't
+  start without `UNSUBSCRIBE_SECRET` and `SITE_URL` (`canSendOptOutEmails`).
+- The email is always built by `buildCampaignEmail` (`render.ts`) through
+  `renderEmail` (`blocks`, `unsubscribe`), so the preview, the test and the
+  real send are identical. Blocks: text, image (admin upload, own
+  `campaignImages` table), button (https only). English required, French
+  optional (recipients without it get English).
+- Audience = one resolver, `resolveAudience`: one user, hand-picked, or a
+  segment (plan, trial, no products, inactive days from `authSessions`,
+  country, city, language). Verified, active, non-placeholder accounts only.
+  It is **frozen into `campaignRecipients` when sending starts** and each
+  recipient is checked again at send time (`skipReasonFor`).
+- Sending: `tick` sends at most `BATCH_SIZE` a minute, only from 08:00 UTC,
+  within `campaignBudget` = daily limit (`platformSettings.emailDailyLimit`,
+  default 100) − `ACCOUNT_EMAIL_MARGIN` − trial reminders − campaign emails
+  sent today. The email is handed to `sendEmail` and recorded in the same
+  transaction (a rerun never sends twice). Delivery status: `sent` = handed
+  to the provider, `failed` = it gave up (`deliver` → `markFailed`). Opens
+  are not tracked.
+- Opt-out: `/unsubscribe/<token>` (HMAC-signed, no login, a button confirms,
+  `unsubscribe` is reserved) and the seller's "Emails from Shopvano" switches
+  in Settings. Admin writes are audited (`campaign.*`); test sends go only to
+  the caller's own address.
+
+## Backups
+
+- `pnpm backup` (`scripts/backup.mjs`, pure rules in `scripts/backup-lib.mjs`) is the one way to
+  back up Convex: database + file storage, prod by default (asks first), `--dev` for dev. Each backup gets its own folder
+  (`<date>_<env>_<commit>/backup.zip` + `manifest.json`) in
+  `~/Documents/personal projects/vano-backup-history/`. **Never delete or overwrite
+  old backups**; never run it on prod without the person's go-ahead. Reference and restore steps:
+  `docs/backup.md`.
 
 ## Stats
 
@@ -1141,7 +1212,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   forms with several fields show `<RequiredFieldsHint />`.
 - Components are small and grouped by feature in `src/features/<feature>/`
   (`auth`, `shop`, `product`, `public`, `stats`, `i18n`, `marketing/*`,
-  `shop-looks`, `shop-templates`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `assisted`, `admin/*`).
+  `shop-looks`, `shop-templates`, `email-preferences`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `assisted`, `admin/*`).
   Generic primitives live in `src/components/ui/`.
 - Admin pages live under `src/app/admin/` and wrap their content in
   `<RequirePermission permission="…">`. Sidebar sections are defined only

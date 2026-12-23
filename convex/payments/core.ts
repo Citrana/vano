@@ -24,6 +24,7 @@ import {
   type ProviderEvent,
   type ProviderId,
 } from "./types";
+import { BRAND_NAME } from "../lib/brand";
 
 /**
  * The payment engine (CLAUDE.md "Billing"). Provider results (webhooks,
@@ -229,7 +230,7 @@ export const startWithProvider = internalAction({
         paymentId,
         amountMinor: payment.amountMinor,
         currency: "KES",
-        description: `Vano ${payment.plan}`,
+        description: `${BRAND_NAME} ${payment.plan}`,
       });
       await ctx.runMutation(internal.payments.core.markPending, {
         paymentId,

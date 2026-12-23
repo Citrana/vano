@@ -1,8 +1,9 @@
-import { MailIcon, MessageCircleIcon } from "lucide-react"
+import { MessageCircleIcon } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import Link from "next/link"
 import { buttonVariants } from "@/components/ui/button"
-import { contactEmail, whatsappHref } from "@/features/marketing/shared/site-config"
+import { SupportLink } from "@/components/support/support-link"
+import { whatsappHref } from "@/features/marketing/shared/site-config"
 
 /** Help contact (anchor #contact) + Terms/Privacy links. Values from site-config. */
 export async function ContactCard() {
@@ -18,24 +19,15 @@ export async function ContactCard() {
           </h2>
           <p className="text-base text-foreground/80">{t("contactBody")}</p>
         </div>
-        {whatsapp || contactEmail ? (
-          <div className="flex flex-col gap-3 sm:flex-row">
-            {whatsapp ? (
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "whatsapp", size: "lg" })}>
-                <MessageCircleIcon aria-hidden />
-                {t("contactWhatsapp")}
-              </a>
-            ) : null}
-            {contactEmail ? (
-              <a href={`mailto:${contactEmail}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
-                <MailIcon aria-hidden />
-                {t("contactEmail")}
-              </a>
-            ) : null}
-          </div>
-        ) : (
-          <p className="text-base text-muted-foreground">{t("contactSoon")}</p>
-        )}
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {whatsapp ? (
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "whatsapp", size: "lg" })}>
+              <MessageCircleIcon aria-hidden />
+              {t("contactWhatsapp")}
+            </a>
+          ) : null}
+          <SupportLink context="help" variant="button" />
+        </div>
       </div>
       <div className="flex flex-col gap-2 rounded-xl bg-card p-6 border">
         <h2 className="text-lg font-bold">{t("legalTitle")}</h2>

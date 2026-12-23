@@ -1,7 +1,7 @@
 import { FREE_TEMPLATE, type TemplateId } from "./registry";
 
 /**
- * Template switches that Vano admins approve (CLAUDE.md "Shop templates",
+ * Template switches that Shopvano admins approve (CLAUDE.md "Shop templates",
  * "Switching and review"). Pure rules shared by the server and the editor.
  */
 

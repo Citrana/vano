@@ -1,4 +1,4 @@
-# Vano
+# Shopvano
 
 Online shops for small fashion businesses (clothes, shoes, bags, underwear,
 accessories). A seller opens a shop, adds products and shares one link
@@ -131,6 +131,14 @@ npx convex run migrations:billingV1          # "started" (or "already_done")
 npx convex run migrations:billingV1Status    # status: "done"
 ```
 
+Rename: the plan texts stored before the product became Shopvano
+("Your Vano link") are renamed once:
+
+```bash
+npx convex run migrations:brandRenameV1          # "renamed" / "nothing_to_rename"
+npx convex run migrations:brandRenameV1Status    # status: "done"
+```
+
 Notifications: change-request decisions stored in the old
 `sellerNotifications` table move into the new inbox:
 
@@ -244,6 +252,17 @@ deployment URL) and `NEXT_PUBLIC_SITE_URL` (your domain). On Vercel you can
 instead set `CONVEX_DEPLOY_KEY` and use the build command
 `npx convex deploy --cmd 'pnpm build'`.
 
+### Backups
+
+```bash
+pnpm backup          # production: database + file storage, asks you to type "yes"
+pnpm backup --dev    # the dev deployment
+```
+
+Each run creates its own folder in `~/Documents/personal projects/vano-backup-history/`
+with `backup.zip` and a `manifest.json` (time, deployment, git commit, size, record counts). Old backups are
+never deleted. How to restore (`npx convex import`): `docs/backup.md`.
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -263,7 +282,7 @@ throwaway local backend instead (then run step 4 against it too).
 | Where | Variable | Purpose |
 |---|---|---|
 | `.env.local` | `NEXT_PUBLIC_CONVEX_URL` | Convex deployment URL (written by `convex dev`) |
-| `.env.local` | `NEXT_PUBLIC_SITE_URL` | Public origin for share links and OG tags, e.g. `https://vano.app` (defaults to the browser origin / `http://localhost:3000`) |
+| `.env.local` | `NEXT_PUBLIC_SITE_URL` | Public origin for share links and OG tags, e.g. `https://shopvano.com` (defaults to the browser origin / `http://localhost:3000`) |
 | Convex | `SITE_URL` | Same origin, used by Convex Auth |
 | Convex | `JWT_PRIVATE_KEY`, `JWKS` | Convex Auth signing keys (`npx @convex-dev/auth`) |
 | Convex | `PAYMENTS_PROVIDER` | Payment provider id (`mock` for now). Unset = online payments off |
@@ -278,6 +297,7 @@ throwaway local backend instead (then run step 4 against it too).
 | `pnpm test` | Vitest: Convex functions (convex-test) + client helpers |
 | `pnpm lint` | ESLint |
 | `pnpm typecheck` | `tsc` for the app and for `convex/` |
+| `pnpm backup` | Export prod (or `--dev`) data + files to its own folder in `vano-backup-history/` (see `docs/backup.md`) |
 
 ## Workflow
 

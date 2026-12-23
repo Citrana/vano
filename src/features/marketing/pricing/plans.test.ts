@@ -16,7 +16,7 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
     expect(labels("free")).toEqual([
       "Up to 10 products",
       "Up to 3 photos per product",
-      "Your Vano link",
+      "Your Shopvano link",
       "WhatsApp orders",
       "1 basic shop look",
       "1 basic shop template",
@@ -138,7 +138,7 @@ describe("comparison table", () => {
     expect(new Set(keys).size).toBe(keys.length)
     expect(keys).not.toContain("teamMembers")
   })
-  test("no 'Made with Vano' feature anywhere", () => {
+  test("no 'Made with Shopvano' feature anywhere", () => {
     for (const k of rows().map((r) => r.key)) expect(k).not.toMatch(/madeWith|badge/i)
   })
 })

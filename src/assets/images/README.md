@@ -1,6 +1,6 @@
 # UI images & illustrations
 
-Design assets used by the Vano interface. Components **statically import**
+Design assets used by the Shopvano interface. Components **statically import**
 them and render them with `next/image`:
 
 ```tsx
@@ -52,13 +52,13 @@ file is a build error. Use `public/` only for files that need a fixed URL
 
 | File | Source | License |
 |---|---|---|
-| `brand/vano-mobile.png` | Vano design team (not used right now: the Home phone renders the live demo shop) | Own work |
-| `icons/whatsapp.png` | Vano design team (WhatsApp mark; landing hero and the shop order buttons, via `WhatsAppIcon`) | WhatsApp brand guidelines |
-| `icons/link.png` | Vano design team | Own work |
+| `brand/vano-mobile.png` | Shopvano design team (not used right now: the Home phone renders the live demo shop) | Own work |
+| `icons/whatsapp.png` | Shopvano design team (WhatsApp mark; landing hero and the shop order buttons, via `WhatsAppIcon`) | WhatsApp brand guidelines |
+| `icons/link.png` | Shopvano design team | Own work |
 | `icons/facebook.png`, `icons/instagram.png`, `icons/tiktok.png` | Added by the project owner (the platforms' marks; Metro's Contact page, linking to the shop's own profile only) | Each platform's brand guidelines |
 | `icons/location.png` | Added by the project owner (Metro's Contact page) | To confirm: add the source and its licence (or attribution) |
-| `stickers/*.svg` | Vano design team, simple geometric motifs (see `stickers/README.md`) | Own work |
-| `patterns/banners/*.svg` (kitenge-diamonds, kitenge-waves, petals, gold-arcs, soft-dots) | Vano design team, original geometric and floral motifs | Own work |
+| `stickers/*.svg` | Shopvano design team, simple geometric motifs (see `stickers/README.md`) | Own work |
+| `patterns/banners/*.svg` (kitenge-diamonds, kitenge-waves, petals, gold-arcs, soft-dots) | Shopvano design team, original geometric and floral motifs | Own work |
 | `photos/products/demo/slip-dress.webp` | https://unsplash.com/photos/PTFAGC9Whmg | Unsplash License |
 | `photos/products/demo/slip-dress-2.webp` | https://unsplash.com/photos/qZRrpXgCio8 | Unsplash License |
 | `photos/products/demo/kente-shirt.webp` | https://unsplash.com/photos/5buvyK3DPsI | Unsplash License |

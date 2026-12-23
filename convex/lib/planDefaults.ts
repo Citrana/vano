@@ -7,6 +7,7 @@ import {
   type PlanConfigData,
   type PlanSettings,
 } from "./planFeatures";
+import { BRAND_NAME } from "./brand";
 
 /**
  * The SEED of the plan configuration (CLAUDE.md "Billing"). The live
@@ -81,7 +82,7 @@ const FEATURES: Record<FeatureKey, Seed> = {
       cardLabel: { en: "Up to {count} photos per product", fr: "Jusqu'à {count} photos par produit" },
     },
   },
-  shopLink: { values: ALL, pricing: both(40, "Your Vano link", "Votre lien Vano") },
+  shopLink: { values: ALL, pricing: both(40, `Your ${BRAND_NAME} link`, `Votre lien ${BRAND_NAME}`) },
   whatsappOrders: { values: ALL, pricing: both(50, "WhatsApp orders", "Commandes sur WhatsApp") },
   allLooks: {
     values: PRO,

@@ -20,7 +20,7 @@ const GRID = "grid gap-4 md:grid-cols-2 md:gap-6 lg:grid-cols-3"
 const LAST_SPANS = "md:last:col-span-2 lg:last:col-span-1"
 
 /**
- * Home's "Why Vano", between the hero text and the phone: the problem (new
+ * Home's "Why Shopvano", between the hero text and the phone: the problem (new
  * posts bury older stock), the three answers (stronger cards), then the
  * three original reasons (lighter cards, each linking to its Features row)
  * and a link to how it works. A blush band so it stands apart from the hero.

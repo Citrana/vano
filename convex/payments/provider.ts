@@ -17,7 +17,7 @@ export type StartInput = {
   paymentId: Id<"payments">;
   amountMinor: number;
   currency: Currency;
-  /** E.g. "Vano Pro – 30 days". */
+  /** E.g. "Shopvano Pro – 30 days". */
   description: string;
   /** E.164, for providers that push a prompt to a phone (M-Pesa STK). */
   phone?: string;

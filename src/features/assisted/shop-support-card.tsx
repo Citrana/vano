@@ -16,7 +16,7 @@ import { ClaimLink } from "./claim-link"
 
 /**
  * In the admin shop drawer (CLAUDE.md "Assisted shops"): whether the shop
- * lets Vano support in (waiting for its owner, or "Let Vano help me" on),
+ * lets Shopvano support in (waiting for its owner, or "Let Shopvano help me" on),
  * the claim link of an unclaimed shop, and the way into support mode. The
  * server checks again (`enterSupport`); never on a shop the admin owns.
  */

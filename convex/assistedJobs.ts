@@ -11,7 +11,7 @@ import { deleteShopNow } from "./lib/shopDelete";
 const BATCH = 100;
 const DAY_MS = 86_400_000;
 
-/** Ends an elapsed "Let Vano help me" grant and tells the owner (idempotent). */
+/** Ends an elapsed "Let Shopvano help me" grant and tells the owner (idempotent). */
 async function endGrantIfDue(ctx: MutationCtx, shop: Doc<"shops">, now: number): Promise<boolean> {
   if (shop.supportUntil === undefined || shop.supportUntil > now) return false;
   await ctx.db.patch("shops", shop._id, { supportUntil: undefined });
