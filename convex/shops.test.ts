@@ -246,15 +246,13 @@ describe("shops.update", () => {
     expect(await me.query(api.shops.myShop, {})).toMatchObject({ name: "Chez Amani", slug: "chez-amani" });
   });
 
-  test("currency is locked once the shop has products", async () => {
+  test("update never switches the currency (shopCurrency.change does)", async () => {
     const t = setup();
     const { userId } = await sellerWithShop(t);
     const me = as(t, userId);
-    await me.mutation(api.shops.update, settingsArgs({ currency: "CDF" }));
-    await me.mutation(api.products.create, await productArgs(t));
-    await expect(me.mutation(api.shops.update, settingsArgs({ currency: "USD" }))).rejects.toThrow(/CURRENCY_LOCKED/);
+    await expect(me.mutation(api.shops.update, settingsArgs({ currency: "KES" }))).rejects.toThrow(/CURRENCY_LOCKED/);
     // Saving with the same currency still works.
-    await me.mutation(api.shops.update, settingsArgs({ currency: "CDF", city: "Bukavu" }));
+    await me.mutation(api.shops.update, settingsArgs({ currency: "USD", city: "Bukavu" }));
   });
 
   test("replacing or removing the logo deletes the old file", async () => {

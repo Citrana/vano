@@ -96,7 +96,7 @@ export function ShopForm({
   initialLogoUrl?: string | null
   /** Edit mode: renders a protected field (name, link, WhatsApp). */
   protectedField?: (field: ProtectedField) => ReactNode
-  /** Edit mode: the shop has products, so the currency can't change. */
+  /** Edit mode: the currency is shown read-only (changed in the Currency card). */
   currencyLocked?: boolean
   /** Replaces the button's text (an admin creating an assisted shop). */
   submitLabel?: string

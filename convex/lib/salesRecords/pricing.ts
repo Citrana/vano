@@ -59,3 +59,8 @@ export function sumRecords(
   }
   return totals;
 }
+
+/** The shop's current currency first, then the others found in `records`. */
+export function currenciesOf<C extends string>(records: readonly { currency: C }[], current: C): C[] {
+  return [current, ...new Set(records.map((r) => r.currency).filter((c) => c !== current))];
+}

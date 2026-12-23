@@ -8,6 +8,7 @@ import Link from "next/link"
 import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
+import { CurrencySwitch } from "@/components/stats/currency-switch"
 import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
 import type { Category } from "../../../convex/lib/catalog"
@@ -73,7 +74,9 @@ function Report({ currency, timeZone }: { currency: Currency; timeZone: string }
   const [thisMonth] = useState(() => currentMonth(Date.now(), timeZone))
   const raw = params.get("month")
   const month = raw && isMonth(raw) && raw <= thisMonth ? raw : thisMonth
-  const data = useQuery(api.reports.month, { month })
+  // Totals are per currency; null = the shop's current one.
+  const [picked, setPicked] = useState<Currency | null>(null)
+  const data = useQuery(api.reports.month, { month, currency: picked ?? undefined })
   // Keep the last report on screen while another month loads.
   const [last, setLast] = useState<Result | undefined>(data)
   if (data !== undefined && data !== last) setLast(data)
@@ -116,6 +119,7 @@ function Report({ currency, timeZone }: { currency: Currency; timeZone: string }
             ))}
           </NativeSelect>
         </label>
+        <CurrencySwitch currencies={shown.currencies} value={shown.currency} onChange={setPicked} />
         {empty ? (
           <EmptyState
             icon={<ReceiptTextIcon />}
@@ -313,7 +317,7 @@ function ReportActions({ data }: { data: Data }) {
     setPending(true)
     try {
       const { from, to } = monthRange(data.month)
-      const list = await convex.query(api.salesRecords.listMine, { from, to, status: "recorded", order: "asc" })
+      const list = await convex.query(api.salesRecords.listMine, { from, to, status: "recorded", order: "asc", currency: data.currency })
       if (list.locked) return
       const withCustomer = list.canSeeCustomers
       const headers = [

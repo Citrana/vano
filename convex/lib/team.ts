@@ -151,6 +151,7 @@ export const ACTIVITY_KINDS = [
   "sale.edited",
   "sale.reversed",
   "shop.settingsUpdated",
+  "shop.currencyChanged",
   "shop.changeRequested",
   "look.published",
   "template.requested",
@@ -198,6 +199,7 @@ export const activityKindValidator = v.union(
   v.literal("sale.edited"),
   v.literal("sale.reversed"),
   v.literal("shop.settingsUpdated"),
+  v.literal("shop.currencyChanged"),
   v.literal("shop.changeRequested"),
   v.literal("look.published"),
   v.literal("template.requested"),
@@ -226,5 +228,9 @@ export const activityDetailsValidator = v.object({
   previousRole: v.optional(teamRoleValidator),
   /** A protected field (change request). */
   field: v.optional(v.string()),
+  /** A currency switch: the codes, whether prices were converted, the rate. */
+  fromCurrency: v.optional(v.string()),
+  toCurrency: v.optional(v.string()),
+  rate: v.optional(v.number()),
 });
 export type ActivityDetails = Infer<typeof activityDetailsValidator>;

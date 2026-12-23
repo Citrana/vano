@@ -18,6 +18,7 @@ import { TableToolbar } from "@/components/data-table/table-toolbar"
 import { useLocalPages } from "@/components/data-table/use-table-pages"
 import { useTableState, type TableState } from "@/components/data-table/use-table-state"
 import { PageTitle } from "@/components/shell/page-title"
+import { CurrencySwitch } from "@/components/stats/currency-switch"
 import { StatTile } from "@/components/stats/stat-tile"
 import { LoadingState } from "@/components/states/states"
 import { Button } from "@/components/ui/button"
@@ -54,7 +55,10 @@ function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone
   const [picking, setPicking] = useState(false)
   const [recording, setRecording] = useState<Id<"products"> | null>(null)
   const { filters } = table
+  // Totals are per currency; null = the shop's current one.
+  const [picked, setPicked] = useState<Currency | null>(null)
   const data = useQuery(api.salesRecords.listMine, {
+    currency: picked ?? undefined,
     from: filters.from || undefined,
     to: filters.to || undefined,
     source: (filters.source || undefined) as SaleSource | undefined,
@@ -116,7 +120,8 @@ function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone
           placeholder: shown.canSeeCustomers ? t("filters.searchPlaceholder") : t("filters.searchPlaceholderProduct"),
         }}
       />
-      <Totals totals={shown.totals} currency={currency} timeZone={timeZone} />
+      <CurrencySwitch currencies={shown.currencies} value={shown.currency} onChange={setPicked} />
+      <Totals totals={shown.totals} currency={shown.currency} timeZone={timeZone} />
       {shown.truncated ? <p className="text-xs text-muted-foreground">{t("truncated", { count: shown.rows.length })}</p> : null}
       <TableBoundary>
         <SalesTable data={shown} loading={data === undefined} table={table} />

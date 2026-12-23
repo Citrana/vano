@@ -198,7 +198,12 @@
     "CAMPAIGN_NO_RECIPIENTS": "Personne ne recevrait cet e-mail pour le moment.",
     "CAMPAIGN_SCHEDULE_INVALID": "Choisissez une heure dans le futur, dans les 60 jours.",
     "CAMPAIGN_TEST_RATE_LIMITED": "Trop d'e-mails de test. Attendez quelques minutes et réessayez.",
-    "UNSUBSCRIBE_INVALID": "Ce lien de désabonnement n'est pas valide."
+    "UNSUBSCRIBE_INVALID": "Ce lien de désabonnement n'est pas valide.",
+    "CURRENCY_SAME": "Votre boutique utilise déjà cette devise.",
+    "CURRENCY_NOT_AVAILABLE": "Cette devise n'est pas encore disponible.",
+    "CURRENCY_STALE": "La devise a changé entre-temps. Rechargez et réessayez.",
+    "CURRENCY_TOO_LARGE": "Votre boutique a trop d'articles pour être convertie d'un coup. Contactez le support.",
+    "CURRENCY_RATE_INVALID": "Ce taux de change ne peut pas être utilisé. Vérifiez-le et réessayez."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -394,7 +399,7 @@
     "lookLabel": "Style de la boutique",
     "lookLink": "Personnaliser le style",
     "lookHelp": "Couleurs, boutons et bannière de votre boutique publique. Modifiez-les sur la page Style de la boutique.",
-    "currencyLocked": "Verrouillée car votre boutique a des produits : leurs prix sont dans cette devise.",
+    "currencyLocked": "Modifiez-la dans la section Devise ci-dessous.",
     "sectionAbout": "À propos et contact",
     "aboutHelp": "Affiché sur votre boutique dans un bloc « À propos et contact » quand au moins un de ces champs est rempli. Activez ou désactivez le bloc dans Style de la boutique › Sections.",
     "openingHours": "Horaires",
@@ -3935,7 +3940,8 @@
         "settingsUpdated": "a modifié les réglages de la boutique",
         "changeRequested": "a demandé à changer {field}",
         "claimed": "a repris la boutique",
-        "offerAccepted": "a accepté la boutique préparée par {brand}"
+        "offerAccepted": "a accepté la boutique préparée par {brand}",
+        "currencyChanged": "a changé la devise de la boutique de {from} à {to}{rate, select, none {} other { et converti les prix (1 {from} = {rate} {to})}}"
       },
       "look": {
         "published": "a publié une nouvelle apparence"
@@ -4355,5 +4361,41 @@
       "back": "Retour",
       "confirm": "Envoyer à {count, plural, one {1 personne} other {# personnes}}"
     }
+  },
+  "CurrencyChange": {
+    "title": "Devise",
+    "body": "La devise dans laquelle vos prix s'affichent sur votre boutique, vos offres, vos codes et vos messages WhatsApp.",
+    "label": "Devise de la boutique",
+    "save": "Enregistrer",
+    "done": "Votre boutique utilise maintenant {currency}.",
+    "short": {
+      "USD": "USD",
+      "KES": "KSh",
+      "CDF": "CDF",
+      "EUR": "EUR"
+    },
+    "dialog": {
+      "title": "Passer de {from} à {to} ?",
+      "intro": "Vérifiez ce qui change avant de confirmer.",
+      "changes": {
+        "shop": "Vos pages de boutique, cartes produit, filtres, offres, codes de réduction et commandes WhatsApp afficheront les prix en {to}.",
+        "offers": "Les offres et codes à montant fixe gardent leur chiffre, sauf si vous convertissez."
+      },
+      "keeps": {
+        "sales": "Vos ventes passées et vos rapports restent en {from}. Elles ne sont jamais converties ni mélangées à d'autres totaux."
+      },
+      "convert": "Convertir tous mes prix",
+      "convertOn": "Les prix, prix d'achat et offres et codes à montant fixe sont multipliés par votre taux. Les offres en pourcentage ne changent pas.",
+      "convertOff": "Les prix gardent les mêmes chiffres : 25 reste 25 en {to}. Vérifiez-les ensuite.",
+      "rate": "Taux de change ({from} vers {to})",
+      "rateInvalid": "Saisissez un nombre supérieur à 0, avec 4 décimales au plus.",
+      "tooHigh": "Certains prix convertis seraient trop élevés. Vérifiez le taux.",
+      "counts": "{products, plural, one {# produit} other {# produits}}, {offers, plural, one {# offre} other {# offres}} et {codes, plural, one {# code} other {# codes}} seront convertis.",
+      "warnSame": "Vos prix ne seront pas convertis : un produit à 25 {from} coûtera 25 {to}.",
+      "cancel": "Annuler",
+      "confirm": "Passer en {to}"
+    },
+    "shownIn": "Affiché en",
+    "shownInHint": "Les ventes passées restent dans la devise où elles ont été faites."
   }
 }

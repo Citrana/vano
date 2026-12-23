@@ -1,10 +1,11 @@
 "use client"
 
 import { useQuery } from "convex/react"
-import { useTranslations } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
 import { api } from "../../../convex/_generated/api"
 import type { Id } from "../../../convex/_generated/dataModel"
+import { formatMoney } from "../../../convex/lib/money"
 import { Card } from "@/components/ui/card"
 import { StatusTag } from "@/components/data-table/status-tag"
 import { saleHref } from "./table-spec"
@@ -28,6 +29,7 @@ type History = Extract<NonNullable<ReturnType<typeof useQuery<typeof api.salesRe
 
 function HistoryContent({ history }: { history: History }) {
   const t = useTranslations("SalesRecords")
+  const locale = useLocale()
   const labels = useRecordLabels(history.currency, history.timeZone)
   const empty = history.sales.length === 0 && history.events.length === 0
   return (
@@ -53,7 +55,7 @@ function HistoryContent({ history }: { history: History }) {
                     {labels.dateTime(s.soldAt)} · {t("row.quantity", { count: s.quantity })} · {t(`sources.${s.source}`)}
                   </span>
                   {s.status === "reversed" ? <StatusTag kind="salesRecord" status="reversed" /> : null}
-                  <span className="font-semibold tabular-nums">{labels.money(s.total)}</span>
+                  <span className="font-semibold tabular-nums">{formatMoney(s.total, s.currency, locale)}</span>
                 </Link>
               </li>
             ))}

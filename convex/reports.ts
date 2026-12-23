@@ -4,6 +4,8 @@ import type { QueryCtx } from "./_generated/server";
 import { hasFeature } from "./lib/entitlements";
 import { fail } from "./lib/errors";
 import { urlOf } from "./lib/images";
+import { currencyValidator } from "./lib/money";
+import { currenciesOf } from "./lib/salesRecords/pricing";
 import { LIST_MAX } from "./lib/salesRecords/rules";
 import {
   buildReport,
@@ -36,7 +38,11 @@ async function monthRecords(ctx: QueryCtx, shopId: Id<"shops">, month: string): 
 
 export const month = sellerQuery({
   permission: "ownReports.view",
-  args: { month: v.string() },
+  args: {
+    month: v.string(),
+    /** One currency at a time, never summed; missing = the shop's current one. */
+    currency: v.optional(currencyValidator),
+  },
   handler: async (ctx, args) => {
     const shop = await requireOwnShop(ctx);
     if (!(await hasFeature(ctx, shop, "salesReports"))) {
@@ -48,8 +54,13 @@ export const month = sellerQuery({
     }
     if (!isMonth(args.month)) fail("REPORT_INVALID");
 
-    const current = await monthRecords(ctx, shop._id, args.month);
-    const before = await monthRecords(ctx, shop._id, previousMonth(args.month));
+    const currency = args.currency ?? shop.currency;
+    const all = await monthRecords(ctx, shop._id, args.month);
+    const allBefore = await monthRecords(ctx, shop._id, previousMonth(args.month));
+    // Sales made in another currency are reported on their own (CLAUDE.md "Money").
+    const currencies = currenciesOf([...all, ...allBefore], shop.currency);
+    const current = all.filter((r) => r.currency === currency);
+    const before = allBefore.filter((r) => r.currency === currency);
     const report = buildReport(current.slice(0, REPORT_MAX), args.month);
     const previous = summarize(before.slice(0, REPORT_MAX).filter((r) => r.status === "recorded"));
 
@@ -77,7 +88,8 @@ export const month = sellerQuery({
       month: args.month,
       shopName: shop.name,
       slug: shop.slug,
-      currency: shop.currency,
+      currency,
+      currencies,
       timeZone: shopTimeZone(shop),
       firstMonth: first ? monthOf(first.day) : null,
       truncated: current.length > REPORT_MAX,

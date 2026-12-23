@@ -10,20 +10,20 @@ import { ChangeRequestHistory } from "@/features/change-requests/change-request-
 import { ProtectedField } from "@/features/change-requests/protected-field"
 import { SupportAccessCard } from "@/features/assisted/support-access-card"
 import { EmailPreferencesCard } from "@/features/email-preferences/email-preferences-card"
+import { CurrencyCard } from "@/features/shop/currency-card"
 import { ShopForm } from "@/features/shop/shop-form"
 
 export default function SettingsPage() {
   const t = useTranslations("Seller")
   const tf = useTranslations("ShopForm")
   const shop = useQuery(api.shops.myShop, {})
-  const products = useQuery(api.products.listMine, {})
   const update = useMutation(api.shops.update)
   const viewer = useQuery(api.users.viewer, {})
   // Shopvano support sets the name, link and number when it creates the shop, never later.
   const supporting = viewer?.shop?.role === "support"
   const suspended = shop?.status === "suspended"
 
-  if (shop === undefined || products === undefined) return <LoadingState />
+  if (shop === undefined) return <LoadingState />
   if (shop === null) return null
 
   const labels = { name: tf("name"), slug: tf("slug"), whatsapp: tf("whatsapp") } as const
@@ -36,7 +36,7 @@ export default function SettingsPage() {
         key={shop._id}
         mode="edit"
         initialLogoUrl={shop.logoUrl}
-        currencyLocked={products.length > 0}
+        currencyLocked
         protectedField={(field) => (
           <ProtectedField
             field={field}
@@ -82,6 +82,7 @@ export default function SettingsPage() {
           toast.success(tf("saved"))
         }}
       />
+      <CurrencyCard currency={shop.currency} disabled={suspended} />
       <SupportAccessCard disabled={suspended} />
       <EmailPreferencesCard />
       <ChangeRequestHistory />

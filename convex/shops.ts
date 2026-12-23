@@ -206,8 +206,7 @@ export const create = accountMutation({
  * Saves the directly editable settings. Name, link and WhatsApp number
  * aren't accepted here (change requests). A replaced or removed logo is
  * deleted from storage; a category still used by a product can't be
- * removed; the currency is locked once the shop has products (their
- * prices are in it).
+ * removed; the currency is never changed here (`shopCurrency.change`).
  */
 export const update = sellerMutation({
   permission: "ownShop.manage",
@@ -217,13 +216,9 @@ export const update = sellerMutation({
     const shop = await requireOwnShop(ctx);
     const input = cleanSettings(args);
 
-    if (input.currency !== shop.currency) {
-      const anyProduct = await ctx.db
-        .query("products")
-        .withIndex("by_shopId", (q) => q.eq("shopId", shop._id))
-        .first();
-      if (anyProduct) fail("CURRENCY_LOCKED");
-    }
+    // The currency changes only through `shopCurrency.change` (confirmation,
+    // optional conversion, activity); this call never switches it.
+    if (input.currency !== shop.currency) fail("CURRENCY_LOCKED");
 
     const removed = shop.categories.filter((c) => !input.categories.includes(c));
     for (const category of removed) {

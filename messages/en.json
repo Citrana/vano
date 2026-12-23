@@ -198,7 +198,12 @@
     "CAMPAIGN_NO_RECIPIENTS": "Nobody would receive this email right now.",
     "CAMPAIGN_SCHEDULE_INVALID": "Pick a time in the future, within 60 days.",
     "CAMPAIGN_TEST_RATE_LIMITED": "Too many test emails. Please wait a few minutes and try again.",
-    "UNSUBSCRIBE_INVALID": "This unsubscribe link is not valid."
+    "UNSUBSCRIBE_INVALID": "This unsubscribe link is not valid.",
+    "CURRENCY_SAME": "Your shop already uses this currency.",
+    "CURRENCY_NOT_AVAILABLE": "This currency isn't available yet.",
+    "CURRENCY_STALE": "The currency changed in the meantime. Reload and try again.",
+    "CURRENCY_TOO_LARGE": "Your shop has too many items to convert at once. Contact support.",
+    "CURRENCY_RATE_INVALID": "That exchange rate can't be used. Check it and try again."
   },
   "Validation": {
     "required": "This field is required.",
@@ -394,7 +399,7 @@
     "lookLabel": "Shop look",
     "lookLink": "Design your shop look",
     "lookHelp": "Colors, buttons and banner of your public shop. Edit them on the Shop look page.",
-    "currencyLocked": "Locked because your shop has products: their prices are in this currency.",
+    "currencyLocked": "Change it in the Currency section below.",
     "sectionAbout": "About and contact",
     "aboutHelp": "Shown on your shop in an “About and contact” block when you fill at least one of these. Turn the block on or off in Shop look › Sections.",
     "openingHours": "Opening hours",
@@ -3935,7 +3940,8 @@
         "settingsUpdated": "updated the shop settings",
         "changeRequested": "asked to change {field}",
         "claimed": "took over the shop",
-        "offerAccepted": "accepted the shop {brand} set up"
+        "offerAccepted": "accepted the shop {brand} set up",
+        "currencyChanged": "changed the shop currency from {from} to {to}{rate, select, none {} other { and converted prices (1 {from} = {rate} {to})}}"
       },
       "look": {
         "published": "published a new shop look"
@@ -4924,5 +4930,41 @@
       "back": "Back",
       "confirm": "Send to {count, plural, one {1 person} other {# people}}"
     }
+  },
+  "CurrencyChange": {
+    "title": "Currency",
+    "body": "The currency your prices are shown in on your shop, offers, codes and WhatsApp messages.",
+    "label": "Shop currency",
+    "save": "Save",
+    "done": "Your shop now uses {currency}.",
+    "short": {
+      "USD": "USD",
+      "KES": "KSh",
+      "CDF": "CDF",
+      "EUR": "EUR"
+    },
+    "dialog": {
+      "title": "Switch from {from} to {to}?",
+      "intro": "Please check what changes before you confirm.",
+      "changes": {
+        "shop": "Your shop pages, product cards, filters, offers, discount codes and WhatsApp orders will show prices in {to}.",
+        "offers": "Offers and discount codes with a fixed amount keep their number, unless you convert."
+      },
+      "keeps": {
+        "sales": "Your past sales and reports stay in {from}. They are never converted or mixed into other totals."
+      },
+      "convert": "Convert all my prices",
+      "convertOn": "Prices, cost prices and fixed-amount offers and codes are multiplied by your rate. Percent offers don't change.",
+      "convertOff": "Prices keep the same numbers: 25 becomes 25 in {to}. Check them afterwards.",
+      "rate": "Exchange rate ({from} to {to})",
+      "rateInvalid": "Enter a number above 0, with up to 4 decimals.",
+      "tooHigh": "Some converted prices would be too high. Check the rate.",
+      "counts": "{products, plural, one {# product} other {# products}}, {offers, plural, one {# offer} other {# offers}} and {codes, plural, one {# code} other {# codes}} will be converted.",
+      "warnSame": "Your prices will not be converted: a product at 25 {from} will cost 25 {to}.",
+      "cancel": "Cancel",
+      "confirm": "Switch to {to}"
+    },
+    "shownIn": "Shown in",
+    "shownInHint": "Earlier sales stay in the currency they were made in."
   }
 }
