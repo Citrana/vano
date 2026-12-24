@@ -222,3 +222,23 @@ export async function insertProducts(
   }
   return ids;
 }
+
+/**
+ * Takes `stockManagement` off every plan (the admin can): the pieces count is
+ * stored but ignored and the manual Sold out / Few left switches work, as for
+ * products saved before counts existed. Stock management is on every plan by default.
+ */
+export async function stockManagementOff(t: T): Promise<void> {
+  await t.run(async (ctx) => {
+    const { readPlanConfig, writePlanConfig } = await import("./planConfig");
+    const config = await readPlanConfig(ctx);
+    const stock = config.features.stockManagement;
+    const off = { free: false, pro: false, business: false, enterprise: false };
+    await writePlanConfig(
+      ctx,
+      { plans: config.plans, features: { ...config.features, stockManagement: { ...stock, values: off } } },
+      config.version,
+      null,
+    );
+  });
+}

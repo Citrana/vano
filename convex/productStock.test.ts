@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { as, builtInRoles, insertUserWithRole, newTest, productArgs, sellerWithShop, setSubscription, type T } from "./lib/test.utils";
+import { as, builtInRoles, insertUserWithRole, newTest, productArgs, sellerWithShop, setSubscription, stockManagementOff, type T } from "./lib/test.utils";
 
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 10, 19, 12);
@@ -75,6 +75,7 @@ describe("pieces in stock on the product form", () => {
 
   test("without stockManagement the count is required and saved, but the switches decide", async () => {
     const t = newTest();
+    await stockManagementOff(t);
     const pro = await shop(t, "pro");
     const id = await pro.me.mutation(api.products.create, await plain(t, { pieces: 2 }));
     expect(await productRow(t, id)).toMatchObject({ pieces: 2, soldOut: false });

@@ -115,6 +115,7 @@ export function SellerBottomBar({ nav }: { nav: ReturnType<typeof useSellerNav> 
                   badgeLabel={(count) => t("badge", { count })}
                   locked={nav.locked}
                   lockLabel={nav.lockLabel}
+                  actionLabel={nav.actionLabel}
                   onNavigate={() => setOpen(false)}
                 />
               </SheetContent>

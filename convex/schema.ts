@@ -334,6 +334,8 @@ export default defineSchema({
     customerName: v.optional(v.string()),
     /** E.164. */
     customerPhone: v.optional(v.string()),
+    /** Optional private note (personal data, like the customer). */
+    note: v.optional(v.string()),
     soldAt: v.number(),
     /** "YYYY-MM-DD" of `soldAt` in the shop's time zone (reports). */
     day: v.string(),
@@ -347,6 +349,9 @@ export default defineSchema({
      */
     unitCost: v.optional(v.number()),
     status: recordStatusValidator,
+    /** Returned items and the money given back (Business "returns and refunds"); the sale keeps its original figures. */
+    refundedQuantity: v.optional(v.number()),
+    refundedAmount: v.optional(v.number()),
     reversedAt: v.optional(v.number()),
     createdBy: v.id("users"),
     updatedAt: v.number(),

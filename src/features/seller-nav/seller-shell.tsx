@@ -66,6 +66,7 @@ export function SellerShell({ children }: { children: ReactNode }) {
             badgeLabel={(count) => t("badge", { count })}
             locked={nav.locked}
             lockLabel={nav.lockLabel}
+            actionLabel={nav.actionLabel}
             collapsed={collapsed}
           />
           <Button

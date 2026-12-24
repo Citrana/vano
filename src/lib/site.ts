@@ -27,6 +27,26 @@ export function displayShopUrl(slug: string, origin: string = siteUrl()): string
   return url.replace(/^https?:\/\//, "").replace(/^www\./, "")
 }
 
+/**
+ * The seller-only "Record a sale" link carried by the WhatsApp order
+ * message: product, size, colour (key) and quantity pre-filled. It carries
+ * no secret and no price: opening it needs a signed-in seller who may
+ * record sales (the page switches to the right shop and the server checks
+ * everything again).
+ */
+export function recordSaleUrl(
+  slug: string,
+  productId: string,
+  options: { size?: string; color?: string; quantity?: number; code?: string } = {},
+): string {
+  const params = new URLSearchParams({ shop: slug, product: productId })
+  if (options.size) params.set("size", options.size)
+  if (options.color) params.set("color", options.color)
+  params.set("qty", String(options.quantity ?? 1))
+  if (options.code) params.set("code", options.code)
+  return `${siteUrl()}/dashboard/sales/record?${params.toString()}`
+}
+
 export function productUrl(slug: string, productId: string): string {
   return `${siteUrl()}/${slug}/${productId}`
 }

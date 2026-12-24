@@ -27,16 +27,18 @@ describe("the seed = the plans as they were in code", () => {
     expect(Object.keys(SEED.features).sort()).toEqual([...FEATURE_KEYS].sort());
   });
   test("limits and features per plan", () => {
-    expect(resolvePlanLimits(SEED, "free")).toEqual({ products: 10, photosPerProduct: 3, teamMembers: 0, features: [] });
-    expect(resolvePlanLimits(SEED, "pro")).toEqual({
+    expect(resolvePlanLimits(SEED, "free")).toEqual({ products: 10, photosPerProduct: 3, teamMembers: 0, salesHistoryMonths: 2, features: ["stockManagement"] });
+    const pro = resolvePlanLimits(SEED, "pro");
+    expect({ ...pro, features: [...pro.features].sort() }).toEqual({
       products: 50,
       photosPerProduct: 6,
       teamMembers: 0,
-      features: ["allLooks", "allTemplates", "featuredSections", "announcementBar", "shopFilters", "salesPromotions", "shopStats"],
+      salesHistoryMonths: null,
+      features: ["allLooks", "allTemplates", "featuredSections", "announcementBar", "shopFilters", "salesPromotions", "shopStats", "salesInsights", "stockManagement"].sort(),
     });
     const business = resolvePlanLimits(SEED, "business");
     expect(business).toMatchObject({ products: null, photosPerProduct: 6, teamMembers: 5 });
-    expect([...business.features].sort()).toEqual(["allLooks", "allTemplates", "announcementBar", "discountCodes", "featuredSections", "orderTracking", "salesPromotions", "salesReports", "shopFilters", "shopStats", "stockManagement", "teamRoles"]);
+    expect([...business.features].sort()).toEqual(["allLooks", "allTemplates", "announcementBar", "discountCodes", "featuredSections", "orderTracking", "salesPromotions", "salesReports", "shopFilters", "salesAttribution", "salesInsights", "salesRefunds", "customerList", "lowStockAlerts", "shopStats", "stockManagement", "teamRoles"].sort());
     const enterprise = resolvePlanLimits(SEED, "enterprise");
     expect(enterprise).toMatchObject({ products: null, teamMembers: 20 });
     expect(enterprise.features).toContain("multiShop");
@@ -110,7 +112,7 @@ describe("shop exceptions", () => {
       { feature: "products", value: 40 },
       { feature: "photosPerProduct", value: 1 },
     ]);
-    expect(out.features).toEqual(["allLooks"]);
+    expect(out.features).toEqual(["stockManagement", "allLooks"]);
     expect(out.products).toBe(40);
     expect(out.photosPerProduct).toBe(3);
     expect(applyExceptions(FREE, [{ feature: "products", value: null }]).products).toBeNull();
@@ -158,7 +160,7 @@ describe("validation (shared by the admin form and the server)", () => {
 describe("the free trial is Pro only", () => {
   test("Pro → Business gains exactly the Business-only features", () => {
     expect(gainedFeatures(SEED, "pro", "business")).toEqual(
-      expect.arrayContaining(["discountCodes", "teamRoles", "orderTracking", "salesReports", "customDomain", "stockManagement"]),
+      expect.arrayContaining(["discountCodes", "teamRoles", "orderTracking", "salesReports", "customDomain", "salesAttribution", "salesRefunds", "lowStockAlerts", "customerList"]),
     );
     expect(gainedFeatures(SEED, "pro", "business")).not.toContain("salesPromotions");
     expect(gainedFeatures(SEED, "business", "pro")).toEqual([]);

@@ -55,6 +55,7 @@ const ICONS: Record<NotificationType, { icon: LucideIcon; tone: string }> = {
   "sale.adminDeleted": { icon: Trash2Icon, tone: "text-destructive" },
   "discountCode.adminPaused": { icon: TicketPercentIcon, tone: "text-destructive" },
   "discountCode.adminDeleted": { icon: Trash2Icon, tone: "text-destructive" },
+  "product.fewLeft": { icon: PackageXIcon, tone: "text-muted-foreground" },
   "product.soldOut": { icon: PackageXIcon, tone: "text-muted-foreground" },
   "report.ready": { icon: ChartColumnIcon, tone: "text-success" },
   "team.memberJoined": { icon: UserPlusIcon, tone: "text-success" },

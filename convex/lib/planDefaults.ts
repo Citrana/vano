@@ -120,7 +120,7 @@ const FEATURES: Record<FeatureKey, Seed> = {
   },
   salesReports: {
     values: BUSINESS,
-    pricing: both(130, "Sales tracking and monthly reports", "Suivi des ventes et rapports mensuels"),
+    pricing: both(130, "Monthly sales reports and export", "Rapports mensuels des ventes et export"),
   },
   multiShop: {
     values: ENTERPRISE,
@@ -172,12 +172,40 @@ const FEATURES: Record<FeatureKey, Seed> = {
   },
   stockLabels: { values: PRO, pricing: tableOnly(250, "Low-stock and Sold out labels", "Étiquettes Stock faible et Épuisé") },
   stockManagement: {
+    values: ALL,
+    pricing: tableOnly(260, "Stock goes down automatically when you record a sale", "Le stock baisse automatiquement quand vous enregistrez une vente"),
+  },
+  salesHistoryMonths: {
+    values: [2, null, null, null],
+    pricing: {
+      ...both(125, "Sales history", "Historique des ventes"),
+      cardLabel: { en: "Last {count} months of sales", fr: "Les {count} derniers mois de ventes" },
+      unlimitedLabel: { en: "Full sales history", fr: "Historique complet des ventes" },
+    },
+  },
+  salesInsights: {
+    values: PRO,
+    pricing: both(
+      126,
+      "Sales totals by day, week and month, best sellers and profit",
+      "Totaux des ventes par jour, semaine et mois, meilleures ventes et bénéfice",
+    ),
+  },
+  salesAttribution: {
     values: BUSINESS,
-    pricing: tableOnly(260, "Stock management with low-stock alerts", "Gestion du stock avec alertes de stock faible"),
+    pricing: tableOnly(131, "See which team member recorded each sale", "Voyez quel membre de l'équipe a enregistré chaque vente"),
+  },
+  salesRefunds: {
+    values: BUSINESS,
+    pricing: tableOnly(132, "Returns and refunds on sales", "Retours et remboursements sur les ventes"),
+  },
+  lowStockAlerts: {
+    values: BUSINESS,
+    pricing: tableOnly(133, "Low-stock alerts", "Alertes de stock faible"),
   },
   customerList: {
     values: BUSINESS,
-    pricing: tableOnly(270, "Customer list with order history", "Liste de clients avec historique des commandes"),
+    pricing: tableOnly(270, "Customer list built from your sales", "Liste de clients construite à partir de vos ventes"),
   },
   advancedStats: {
     values: BUSINESS,

@@ -501,8 +501,7 @@ describe("activity and notifications", () => {
       source: "whatsapp",
       soldAt: Date.now() - 1000,
     });
-    const list = await owner.query(api.salesRecords.listMine, {});
-    if (list.locked) throw new Error("locked");
+    const list = await owner.query(api.salesRecords.listMine, { now: Date.now() });
     expect(list.rows[0].recordedBy).toBe("vendeur@team.cd");
   });
 

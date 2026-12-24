@@ -53,6 +53,7 @@ export function useSellerNav() {
     counts,
     locked,
     label: (item: SellerNavItem) => t(`nav.${item.key}`),
+    actionLabel: () => t("nav.recordSaleAction"),
     lockLabel: (item: SellerNavItem) => (item.feature ? t("locked", { plan: upgradePlan(item.feature) }) : ""),
     groupLabel: (group: NonNullable<SellerNavItem["group"]>) => t(`groups.${group}`),
   }

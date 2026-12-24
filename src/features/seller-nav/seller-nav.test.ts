@@ -55,8 +55,8 @@ describe("seller nav", () => {
 
   test("each team role sees its own menu (CLAUDE.md \"Team accounts\")", () => {
     const menu = (role: keyof typeof TEAM_ROLES) => visibleNav(TEAM_ROLES[role], SELLER_NAV).map((i) => i.key)
-    expect(menu("manager")).toEqual(["home", "products", "look", "settings", "offers", "discountCodes", "sales", "stats", "reports", "activity", "support"])
-    expect(menu("seller")).toEqual(["home", "products", "sales", "support"])
+    expect(menu("manager")).toEqual(["home", "products", "look", "settings", "offers", "discountCodes", "sales", "customers", "stats", "reports", "activity", "support"])
+    expect(menu("seller")).toEqual(["home", "products", "sales", "customers", "support"])
     expect(menu("editor")).toEqual(["home", "products", "look", "offers", "discountCodes", "support"])
     expect(menu("viewer")).toEqual(["home", "stats", "reports", "support"])
   })
@@ -69,13 +69,15 @@ describe("seller nav", () => {
     expect(pagePermission("/dashboard/offers/xyz")).toBe("ownOffers.manage")
     expect(pagePermission("/dashboard/billing/checkout/p1")).toBe("ownBilling.manage")
     expect(pagePermission("/dashboard/team")).toBe("ownTeam.manage")
+    // The "Sold? Record it" link page follows the Sales page: owner and roles that can sell only.
+    expect(pagePermission("/dashboard/sales/record")).toBe("ownSales.manage")
     expect(pagePermission("/dashboard/notifications")).toBeNull()
   })
 
   test("phones: Home, Products, Look and Offers tabs, the rest in More", () => {
     const { tabs, more } = splitForMobile(ready)
     expect(tabs.map((i) => i.key).sort()).toEqual(["home", "look", "offers", "products"])
-    expect(more.map((i) => i.key)).toEqual(["settings", "discountCodes", "sales", "stats", "reports", "plan", "team", "activity", "support"])
+    expect(more.map((i) => i.key)).toEqual(["settings", "discountCodes", "sales", "customers", "stats", "reports", "plan", "team", "activity", "support"])
   })
 
   test("the current page is highlighted, sub-pages included", () => {
@@ -86,6 +88,8 @@ describe("seller nav", () => {
     expect(active("/dashboard/products/abc")).toEqual(["products"])
     expect(active("/dashboard/offers/xyz")).toEqual(["offers"])
     expect(active("/dashboard/sales")).toEqual(["sales"])
+    expect(active("/dashboard/sales/record")).toEqual(["sales"])
+    expect(active("/dashboard/customers")).toEqual(["customers"])
     expect(active("/dashboard/billing/checkout/p1")).toEqual(["plan"])
     expect(active("/dashboard/look")).toEqual(["look"])
     expect(active("/dashboard/settings")).toEqual(["settings"])
@@ -93,9 +97,15 @@ describe("seller nav", () => {
     expect(active("/dashboard/notifications")).toEqual([])
   })
 
+  test("Sales has a quick Record a sale action", () => {
+    expect(find("sales").action?.href).toBe("/dashboard/sales/record")
+  })
+
   test("locked pages name a plan feature", () => {
     expect(find("offers").feature).toBe("salesPromotions")
-    expect(find("sales").feature).toBe("salesReports")
+    // Recording sales is on every plan: the Sales page is never locked.
+    expect(find("sales").feature).toBeUndefined()
+    expect(find("customers").feature).toBe("customerList")
     expect(find("reports").feature).toBe("salesReports")
     expect(find("stats").feature).toBe("shopStats")
     expect(find("look").feature).toBeUndefined()

@@ -10,22 +10,24 @@ import { Card } from "@/components/ui/card"
 import { StatusTag } from "@/components/data-table/status-tag"
 import { saleHref } from "./table-spec"
 import { useRecordLabels } from "./use-record-labels"
+import { useHistoryNow } from "./use-history-now"
 import { useSalesAccess } from "./use-sales-access"
 
-/** The product page's "Sales and history" card (Business, with `ownSales.manage`). */
+/** The product page's "Sales and history" card (every plan, inside its history window; needs `ownSales.manage`). */
 export function ProductSalesHistory({ productId }: { productId: Id<"products"> }) {
   const access = useSalesAccess()
-  if (!access.ready || !access.allowed || access.locked) return null
+  if (!access.ready || !access.allowed) return null
   return <HistoryCard productId={productId} />
 }
 
 function HistoryCard({ productId }: { productId: Id<"products"> }) {
-  const history = useQuery(api.salesRecords.productHistory, { productId })
-  if (history === undefined || history.locked) return null
+  const now = useHistoryNow()
+  const history = useQuery(api.salesRecords.productHistory, { productId, now })
+  if (history === undefined) return null
   return <HistoryContent history={history} />
 }
 
-type History = Extract<NonNullable<ReturnType<typeof useQuery<typeof api.salesRecords.productHistory>>>, { locked: false }>
+type History = NonNullable<ReturnType<typeof useQuery<typeof api.salesRecords.productHistory>>>
 
 function HistoryContent({ history }: { history: History }) {
   const t = useTranslations("SalesRecords")

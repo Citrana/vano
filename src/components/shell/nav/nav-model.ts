@@ -29,6 +29,8 @@ export type NavItem<K extends string = string, G extends string = string, B exte
   exact?: boolean
   /** Other address prefixes that also highlight this item. */
   match?: readonly string[]
+  /** A small shortcut button beside the item (e.g. "Record a sale" next to Sales). Label: `SideNavProps.actionLabel`. */
+  action?: { href: string; icon: LucideIcon }
   /** Phones: a bottom-bar tab. Everything else goes in the "More" sheet. */
   mobile?: "tab"
 }

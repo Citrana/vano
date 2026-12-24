@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { api } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { as, insertUser, productArgs, sellerWithShop, setSubscription, storeFile, newTest } from "./lib/test.utils";
+import { as, insertUser, productArgs, sellerWithShop, setSubscription, storeFile, newTest, stockManagementOff } from "./lib/test.utils";
 
 const setup = newTest;
 
@@ -164,6 +164,7 @@ describe("products.update / setSoldOut / remove", () => {
 
   test("setSoldOut toggles", async () => {
     const { t, a } = await twoSellers();
+    await stockManagementOff(t);
     const productId = await a.mutation(api.products.create, await productArgs(t));
     await a.mutation(api.products.setSoldOut, { productId, soldOut: true });
     expect((await a.query(api.products.listMine, {}))[0].soldOut).toBe(true);

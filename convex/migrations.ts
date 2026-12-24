@@ -13,7 +13,8 @@ import type { PresetId } from "./lib/looks/validators";
 import { loggedValue } from "./lib/shopChanges";
 import { notify } from "./lib/notify";
 import { readPlanConfig, seedPlanConfig, writePlanConfig } from "./lib/planConfig";
-import { gainedFeatures } from "./lib/planFeatures";
+import { DEFAULT_PLAN_CONFIG } from "./lib/planDefaults";
+import { gainedFeatures, withFeatureValue, type PlanConfigData } from "./lib/planFeatures";
 import { startTrial, subscriptionDoc } from "./lib/subscriptions";
 
 /**
@@ -423,6 +424,61 @@ export const plansV1Status = internalQuery({
   }),
   handler: async (ctx) => {
     const run = await findRun(ctx, PLANS_V1);
+    return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
+  },
+});
+
+// ---------------------------------------------------------------------------
+// salesAllPlansV1: recording sales moves to every plan. Stock counting is
+// now on every plan, the new sales features (history, insights, refunds…)
+// are stored with their seed values, and the reworded rows are refreshed.
+//   npx convex run migrations:salesAllPlansV1
+//   npx convex run migrations:salesAllPlansV1Status
+
+const SALES_ALL_PLANS_V1 = "salesAllPlansV1";
+const SALES_V1_KEYS = [
+  "stockManagement",
+  "salesHistoryMonths",
+  "salesInsights",
+  "salesAttribution",
+  "salesRefunds",
+  "lowStockAlerts",
+  "customerList",
+  "salesReports",
+] as const;
+
+export const salesAllPlansV1 = internalMutation({
+  args: {},
+  returns: v.union(v.literal("updated"), v.literal("no_config"), v.literal("already_done")),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, SALES_ALL_PLANS_V1);
+    if (run?.status === "done") return "already_done" as const;
+    const live = await readPlanConfig(ctx);
+    let next: PlanConfigData = live;
+    for (const key of SALES_V1_KEYS) {
+      const seed = DEFAULT_PLAN_CONFIG.features[key];
+      for (const plan of ["free", "pro", "business", "enterprise"] as const) {
+        next = withFeatureValue(next, key, plan, seed.values[plan]);
+      }
+      next = { ...next, features: { ...next.features, [key]: { ...next.features[key], pricing: seed.pricing } } };
+    }
+    const stored = live.updatedAt !== null;
+    if (stored) await writePlanConfig(ctx, next, live.version, null);
+    const now = Date.now();
+    if (run) await ctx.db.patch("migrations", run._id, { status: "done", doneAt: now });
+    else await ctx.db.insert("migrations", { name: SALES_ALL_PLANS_V1, status: "done", startedAt: now, doneAt: now });
+    return stored ? ("updated" as const) : ("no_config" as const);
+  },
+});
+
+export const salesAllPlansV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    status: v.union(v.literal("not_started"), v.literal("running"), v.literal("done")),
+    doneAt: v.union(v.number(), v.null()),
+  }),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, SALES_ALL_PLANS_V1);
     return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
   },
 });

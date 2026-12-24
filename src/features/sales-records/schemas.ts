@@ -6,6 +6,7 @@ import {
   cleanOption,
   customerNameProblem,
   finalPriceProblem,
+  noteProblem,
   quantityProblem,
   soldAtProblem,
 } from "../../../convex/lib/salesRecords/rules"
@@ -50,6 +51,7 @@ export function recordSchema(
       source: z.enum(SALE_SOURCES),
       customerName: z.string(),
       customerPhone: z.string(),
+      note: z.string(),
       soldAt: z.string(),
     })
     .superRefine((v, issue) => {
@@ -64,6 +66,7 @@ export function recordSchema(
       if (cleanCustomerPhone(v.customerPhone, ctx.country) === null) {
         issue.addIssue({ code: "custom", path: ["customerPhone"], message: tv("phone") })
       }
+      if (noteProblem(v.note) !== null) issue.addIssue({ code: "custom", path: ["note"], message: tv("note") })
       const soldAt = fromLocalInput(v.soldAt, ctx.timeZone)
       if (soldAt === undefined || soldAtProblem(soldAt, ctx.now()) !== null) {
         issue.addIssue({ code: "custom", path: ["soldAt"], message: tv("date") })

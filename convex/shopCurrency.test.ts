@@ -116,11 +116,11 @@ describe("shopCurrency.change", () => {
     await me.mutation(api.shopCurrency.change, { currency: "KES", expectedCurrency: "USD", rate: 130 });
     await sale(325_000);
 
-    const now = await me.query(api.salesRecords.listMine, {});
-    expect(now).toMatchObject({ locked: false, currency: "KES", currencies: ["KES", "USD"], totals: { count: 1, revenue: 325_000 } });
-    const before = await me.query(api.salesRecords.listMine, { currency: "USD" });
+    const now = await me.query(api.salesRecords.listMine, { now: Date.now() });
+    expect(now).toMatchObject({ currency: "KES", currencies: ["KES", "USD"], totals: { count: 1, revenue: 325_000 } });
+    const before = await me.query(api.salesRecords.listMine, { now: Date.now(), currency: "USD" });
     expect(before).toMatchObject({ currency: "USD", totals: { count: 1, revenue: 2500 } });
-    expect(before.locked ? [] : before.rows.map((r) => r.currency)).toEqual(["USD"]);
+    expect(before.rows.map((r) => r.currency)).toEqual(["USD"]);
 
     const month = "2026-11";
     expect(await me.query(api.reports.month, { month })).toMatchObject({

@@ -22,6 +22,8 @@ export type SideNavProps<T extends NavItem> = {
   /** Whether the item needs a plan feature the shop doesn't have. */
   locked?: (item: T) => boolean
   lockLabel?: (item: T) => string
+  /** Accessible name of an item's `action` shortcut. */
+  actionLabel?: (item: T) => string
   /** Icon rail: labels become tooltips (and stay for screen readers). */
   collapsed?: boolean
   onNavigate?: () => void
@@ -84,6 +86,7 @@ function NavLink<T extends NavItem>({
   badgeLabel,
   locked,
   lockLabel,
+  actionLabel,
   collapsed,
   onNavigate,
 }: SideNavProps<T> & { item: T }) {
@@ -94,9 +97,10 @@ function NavLink<T extends NavItem>({
   const isLocked = locked?.(item) ?? false
   const Icon = item.icon
   const Anchor = item.external ? "a" : Link
+  const Action = item.action?.icon
 
   return (
-    <li>
+    <li className="relative">
       <Anchor
         href={item.href}
         onClick={onNavigate}
@@ -106,6 +110,7 @@ function NavLink<T extends NavItem>({
           "focus-ring relative flex min-h-11 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:min-h-9 [&_svg]:size-4 [&_svg]:shrink-0",
           active && "bg-secondary font-semibold text-foreground hover:bg-secondary",
           collapsed && "justify-center px-0",
+          Action && !collapsed && "pr-11",
         )}
       >
         <Icon aria-hidden />
@@ -132,6 +137,17 @@ function NavLink<T extends NavItem>({
           </>
         ) : null}
       </Anchor>
+      {item.action && Action && !collapsed ? (
+        <Link
+          href={item.action.href}
+          onClick={onNavigate}
+          aria-label={actionLabel?.(item)}
+          title={actionLabel?.(item)}
+          className="focus-ring absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:size-7 [&_svg]:size-4"
+        >
+          <Action aria-hidden />
+        </Link>
+      ) : null}
     </li>
   )
 }

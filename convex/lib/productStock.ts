@@ -105,3 +105,19 @@ export async function notifySoldOut(ctx: MutationCtx, shop: Doc<"shops">, produc
     dedupeKey: `product.soldOut:${product._id}:${now}`,
   });
 }
+
+/**
+ * Business low-stock alert (`lowStockAlerts`): a sale left only a few
+ * pieces ("Few left", never at 0: that is the sold-out notice). One per
+ * product and piece count, so a retry never sends twice.
+ */
+export async function notifyFewLeft(ctx: MutationCtx, shop: Doc<"shops">, product: Doc<"products">, pieces: number) {
+  if (!stockFlags(pieces).fewLeft) return;
+  const { limits } = await getEntitlements(ctx, shop, Date.now());
+  if (!limits.features.includes("lowStockAlerts")) return;
+  await notify(ctx, {
+    data: { type: "product.fewLeft", productId: product._id, name: product.name, pieces },
+    to: { shop },
+    dedupeKey: `product.fewLeft:${product._id}:${pieces}:${Date.now()}`,
+  });
+}

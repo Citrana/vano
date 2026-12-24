@@ -399,3 +399,32 @@ describe("migrations:categoriesV1Status", () => {
     });
   });
 });
+
+describe("migrations:salesAllPlansV1", () => {
+  test("an old Business-only config gets sales on every plan; runs once", async () => {
+    const t = newTest();
+    await t.mutation(internal.migrations.plansV1, {});
+    // The config as stored before: stock management Business-only, no sales keys.
+    await t.run(async (ctx) => {
+      const doc = (await ctx.db.query("planConfig").first())!;
+      const features = { ...doc.features } as Record<string, unknown>;
+      for (const key of ["salesHistoryMonths", "salesInsights", "salesAttribution", "salesRefunds", "lowStockAlerts"]) delete features[key];
+      const stock = doc.features.stockManagement;
+      features.stockManagement = { ...stock, values: { free: false, pro: false, business: true, enterprise: true } };
+      await ctx.db.replace("planConfig", doc._id, { ...doc, features: features as typeof doc.features });
+    });
+    expect(await t.query(internal.migrations.salesAllPlansV1Status, {})).toMatchObject({ status: "not_started" });
+    expect(await t.mutation(internal.migrations.salesAllPlansV1, {})).toBe("updated");
+    const doc = (await t.run((ctx) => ctx.db.query("planConfig").first()))!;
+    expect(doc.features.stockManagement.values.free).toBe(true);
+    expect(doc.features.salesHistoryMonths.values).toEqual({ free: 2, pro: null, business: null, enterprise: null });
+    expect(doc.features.salesRefunds.values.business).toBe(true);
+    expect(doc.features.salesInsights.values).toMatchObject({ free: false, pro: true });
+    expect(await t.mutation(internal.migrations.salesAllPlansV1, {})).toBe("already_done");
+    expect(await t.query(internal.migrations.salesAllPlansV1Status, {})).toMatchObject({ status: "done" });
+  });
+  test("without a stored config there is nothing to change", async () => {
+    const t = newTest();
+    expect(await t.mutation(internal.migrations.salesAllPlansV1, {})).toBe("no_config");
+  });
+});

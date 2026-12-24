@@ -61,7 +61,7 @@ const events = (t: T, productId: Id<"products">) =>
     ).map((e) => e.kind),
   );
 const list = (me: Me, extra: Record<string, unknown> = {}) =>
-  me.query(api.salesRecords.listMine, { from: "2026-11-01", to: "2026-11-30", ...extra });
+  me.query(api.salesRecords.listMine, { now: NOW, from: "2026-11-01", to: "2026-11-30", ...extra });
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -132,11 +132,10 @@ describe("recorded sales: snapshot", () => {
     expect(await recordRow(t, id)).toMatchObject({ productName: "Robe", total: 4000, status: "recorded" });
     expect(await t.run((ctx) => ctx.db.system.get("_storage", product.imageIds[0]))).not.toBeNull();
     const page = await list(me);
-    if (page.locked) throw new Error("locked");
     expect(page.rows).toHaveLength(1);
     expect(page.rows[0]).toMatchObject({ productName: "Robe", total: 4000 });
     expect(page.rows[0].photoUrl).not.toBeNull();
-    const details = await me.query(api.salesRecords.get, { recordId: id });
+    const details = await me.query(api.salesRecords.get, { recordId: id, now: NOW });
     expect(details).toMatchObject({ productExists: false, piecesTaken: null });
     expect(await events(t, dress)).toEqual(["sold", "deleted"]);
   });
@@ -153,7 +152,7 @@ describe("recorded sales: snapshot", () => {
       steepConfirmed: false,
     });
     const quote = await me.query(api.salesRecords.quote, { productId: bag, now: NOW });
-    expect(quote).toMatchObject({ locked: false, suggestedPrice: 8000, offer: { kind: "sale", percent: 20 }, pieces: null });
+    expect(quote).toMatchObject({ suggestedPrice: 8000, offer: { kind: "sale", percent: 20 }, pieces: null });
 
     await me.mutation(api.discountCodes.create, {
       code: "vip40",
@@ -235,7 +234,8 @@ describe("recorded sales: pieces in stock", () => {
     const id = await me.mutation(api.salesRecords.record, recordArgs(shoes, { quantity: 3, finalUnitPrice: 5000 }));
     expect(await productRow(t, shoes)).toMatchObject({ pieces: 3, fewLeft: true, soldOut: false });
     expect(await recordRow(t, id)).toMatchObject({ piecesTaken: 3, markedSoldOut: false });
-    expect(await inbox(t, userId)).toEqual([]);
+    // Business has low-stock alerts: told once the count is down to a few.
+    expect((await inbox(t, userId)).map((n) => n.data)).toEqual([{ type: "product.fewLeft", productId: shoes, name: "Sandales", pieces: 3 }]);
   });
 
   test("the last piece: Sold out, in the history, and the seller is told once", async () => {
@@ -278,7 +278,7 @@ describe("recorded sales: pieces in stock", () => {
     await edit(2, 5);
     expect(await productRow(t, shoes)).toMatchObject({ pieces: 0, soldOut: true });
     expect(await recordRow(t, id)).toMatchObject({ piecesTaken: 5, markedSoldOut: true });
-    expect((await inbox(t, userId)).map((n) => n.data.type)).toEqual(["product.soldOut"]);
+    expect((await inbox(t, userId)).map((n) => n.data.type)).toContain("product.soldOut");
   });
 
   test("reversing gives the pieces back and ends Sold out", async () => {
@@ -286,7 +286,7 @@ describe("recorded sales: pieces in stock", () => {
     const { me } = await businessShop(t);
     const shoes = await counted(t, me, 2);
     const id = await me.mutation(api.salesRecords.record, recordArgs(shoes, { quantity: 2 }));
-    expect(await me.query(api.salesRecords.get, { recordId: id })).toMatchObject({ piecesTaken: 2 });
+    expect(await me.query(api.salesRecords.get, { recordId: id, now: NOW })).toMatchObject({ piecesTaken: 2 });
     await me.mutation(api.salesRecords.reverse, { recordId: id, expectedVersion: 1 });
     expect(await productRow(t, shoes)).toMatchObject({ pieces: 2, soldOut: false, fewLeft: true, backInStock: true, restockedAt: NOW });
     expect(await events(t, shoes)).toEqual(["sold", "soldOut", "saleReversed", "backOnSale"]);
@@ -306,14 +306,14 @@ describe("recorded sales: pieces in stock", () => {
     const t = newTest();
     const { me, shopId } = await businessShop(t);
     const shoes = await counted(t, me, 1);
-    // The admin takes stock management off Business (sales tracking stays).
+    // The admin takes stock management off every plan (recording sales stays).
     await t.run(async (ctx) => {
       const { readPlanConfig, writePlanConfig } = await import("./lib/planConfig");
       const config = await readPlanConfig(ctx);
       const stock = config.features.stockManagement;
       await writePlanConfig(
         ctx,
-        { plans: config.plans, features: { ...config.features, stockManagement: { ...stock, values: { ...stock.values, business: false, enterprise: false } } } },
+        { plans: config.plans, features: { ...config.features, stockManagement: { ...stock, values: { free: false, pro: false, business: false, enterprise: false } } } },
         config.version,
         null,
       );
@@ -345,8 +345,7 @@ describe("product history", () => {
     await me.mutation(api.products.update, { productId: dress, ...(await productArgs(t, { name: "Robe", soldOut: false })) });
     expect(await events(t, dress)).toEqual(["soldOut", "backOnSale"]);
     expect((await productRow(t, dress))!.backInStock).toBe(true);
-    const history = await me.query(api.salesRecords.productHistory, { productId: dress });
-    if (history.locked) throw new Error("locked");
+    const history = await me.query(api.salesRecords.productHistory, { productId: dress, now: NOW });
     expect(history.events.map((e) => e.kind)).toEqual(["backOnSale", "soldOut"]);
   });
 });
@@ -382,7 +381,6 @@ describe("recorded sales: edit and reverse", () => {
     expect(await recordRow(t, id)).toMatchObject({ status: "reversed", reversedAt: NOW });
 
     const page = await list(me);
-    if (page.locked) throw new Error("locked");
     expect(page.rows.map((r) => r.status).sort()).toEqual(["recorded", "reversed"]);
     expect(page.totals).toEqual({ count: 1, items: 1, revenue: 2000, discounts: 500 });
 
@@ -412,8 +410,7 @@ describe("recorded sales: the list", () => {
     const old = await me.mutation(api.salesRecords.record, dressSale(dress, { soldAt: Date.UTC(2026, 9, 30, 12) }));
 
     const rows = async (args: Record<string, unknown>) => {
-      const page = await me.query(api.salesRecords.listMine, args);
-      if (page.locked) throw new Error("locked");
+      const page = await me.query(api.salesRecords.listMine, { now: NOW, ...args });
       return page;
     };
 
@@ -447,35 +444,197 @@ describe("recorded sales: the list", () => {
   });
 });
 
-describe("recorded sales: plan", () => {
-  test("Free, Pro and the trial can't record, edit or reverse; sales are kept and come back", async () => {
+describe("recorded sales: every plan", () => {
+  async function shopOn(t: T, plan: "free" | "pro" | "business", email = "amani@shop.cd", slug = "chez-amani") {
+    const { userId, shopId } = await sellerWithShop(t, email, { slug });
+    await setSubscription(
+      t,
+      shopId,
+      plan === "free" ? { plan: "free", status: "free" } : { plan, status: "active", periodEnd: NOW + 60 * DAY },
+    );
+    const me = as(t, userId);
+    const shoes = await me.mutation(api.products.create, { ...(await productArgs(t, { name: "Sandales", price: 5000, sizes: [], colors: [] })), pieces: 5 });
+    return { userId, shopId, me, shoes };
+  }
+  const inbox = (t: T, userId: Id<"users">) => as(t, userId).query(api.notifications.inbox.latest, {});
+
+  test("Free records, edits and undoes; stock goes down and comes back; Few left follows", async () => {
     const t = newTest();
-    const { me, shopId, bag } = await businessShop(t);
-    const id = await me.mutation(api.salesRecords.record, recordArgs(bag));
-    for (const state of [
-      { plan: "pro", status: "trialing" },
-      { plan: "pro", status: "active" },
-      { plan: "free", status: "free" },
-    ] as const) {
-      await setSubscription(t, shopId, { ...state, periodEnd: state.plan === "free" ? undefined : NOW + DAY });
-      await expect(me.mutation(api.salesRecords.record, recordArgs(bag))).rejects.toThrow(/PLAN_FEATURE_LOCKED/);
-      await expect(
-        me.mutation(api.salesRecords.update, { recordId: id, expectedVersion: 1, finalUnitPrice: 1, quantity: 1, soldAt: NOW }),
-      ).rejects.toThrow(/PLAN_FEATURE_LOCKED/);
-      await expect(me.mutation(api.salesRecords.reverse, { recordId: id, expectedVersion: 1 })).rejects.toThrow(
-        /PLAN_FEATURE_LOCKED/,
-      );
-      expect(await list(me)).toEqual({ locked: true, kept: 1 });
-      expect(await me.query(api.salesRecords.quote, { productId: bag, now: NOW })).toEqual({ locked: true });
-      expect(await me.query(api.salesRecords.get, { recordId: id })).toBeNull();
-    }
-    expect(await recordRow(t, id)).not.toBeNull();
-    await setSubscription(t, shopId, { plan: "business", status: "active", periodEnd: NOW + DAY });
-    const back = await list(me);
-    if (back.locked) throw new Error("locked");
-    expect(back.rows).toHaveLength(1);
+    const { me, shoes, userId } = await shopOn(t, "free");
+    const id = await me.mutation(api.salesRecords.record, recordArgs(shoes, { quantity: 2, finalUnitPrice: 4000 }));
+    expect(await productRow(t, shoes)).toMatchObject({ pieces: 3, fewLeft: true });
+    await me.mutation(api.salesRecords.update, { recordId: id, expectedVersion: 1, finalUnitPrice: 6000, quantity: 1, soldAt: NOW });
+    expect(await productRow(t, shoes)).toMatchObject({ pieces: 4 });
+    await me.mutation(api.salesRecords.reverse, { recordId: id, expectedVersion: 2 });
+    expect(await productRow(t, shoes)).toMatchObject({ pieces: 5 });
+    // Free has no low-stock alerts.
+    expect(await inbox(t, userId)).toEqual([]);
+  });
+
+  test("the price is open (lower or higher) and the sale keeps its price and currency", async () => {
+    const t = newTest();
+    const { me, shopId, shoes } = await shopOn(t, "free");
+    const low = await me.mutation(api.salesRecords.record, recordArgs(shoes, { finalUnitPrice: 100 }));
+    const high = await me.mutation(api.salesRecords.record, recordArgs(shoes, { finalUnitPrice: 99_999 }));
+    expect(await recordRow(t, low)).toMatchObject({ finalUnitPrice: 100, normalUnitPrice: 5000, currency: "USD", discount: 4900 });
+    expect(await recordRow(t, high)).toMatchObject({ finalUnitPrice: 99_999, discount: 0 });
+    await t.run(async (ctx) => {
+      await ctx.db.patch("shops", shopId, { currency: "KES" });
+      await ctx.db.patch("products", shoes, { price: 7 });
+    });
+    expect(await recordRow(t, low)).toMatchObject({ finalUnitPrice: 100, normalUnitPrice: 5000, currency: "USD" });
+  });
+
+  test("never below zero: the warning is the server's SALES_RECORD_STOCK", async () => {
+    const t = newTest();
+    const { me, shoes } = await shopOn(t, "free");
+    await expect(me.mutation(api.salesRecords.record, recordArgs(shoes, { quantity: 6, finalUnitPrice: 5000 }))).rejects.toThrow(/SALES_RECORD_STOCK/);
+    expect(await productRow(t, shoes)).toMatchObject({ pieces: 5 });
+  });
+
+  test("deleting the product keeps its sales", async () => {
+    const t = newTest();
+    const { me, shoes } = await shopOn(t, "free");
+    const id = await me.mutation(api.salesRecords.record, recordArgs(shoes, { finalUnitPrice: 5000 }));
+    await me.mutation(api.products.remove, { productId: shoes });
+    const page = await list(me);
+    expect(page.rows.map((r) => r._id)).toEqual([id]);
+  });
+
+  test("Free sees the last 2 months; older sales are kept, hidden and locked; Pro sees everything", async () => {
+    const t = newTest();
+    const { me, shopId, shoes } = await shopOn(t, "free");
+    const old = await me.mutation(api.salesRecords.record, recordArgs(shoes, { finalUnitPrice: 5000, soldAt: Date.UTC(2026, 7, 10) }));
+    const recent = await me.mutation(api.salesRecords.record, recordArgs(shoes, { finalUnitPrice: 5000, soldAt: Date.UTC(2026, 9, 5) }));
+    const all = await me.query(api.salesRecords.listMine, { now: NOW });
+    expect(all.rows.map((r) => r._id)).toEqual([recent]);
+    expect(all).toMatchObject({ hiddenOlder: true, historyMonths: 2 });
+    expect(all.totals.count).toBe(1);
+    expect(await me.query(api.salesRecords.get, { recordId: old, now: NOW })).toBeNull();
+    await expect(me.mutation(api.salesRecords.reverse, { recordId: old, expectedVersion: 1 })).rejects.toThrow(/SALES_HISTORY_LOCKED/);
+    await expect(
+      me.mutation(api.salesRecords.update, { recordId: old, expectedVersion: 1, finalUnitPrice: 1, quantity: 1, soldAt: NOW }),
+    ).rejects.toThrow(/SALES_HISTORY_LOCKED/);
+    expect(await recordRow(t, old)).toMatchObject({ status: "recorded" });
+    await setSubscription(t, shopId, { plan: "pro", status: "active", periodEnd: NOW + DAY });
+    const pro = await me.query(api.salesRecords.listMine, { now: NOW });
+    expect(pro.rows).toHaveLength(2);
+    expect(pro.hiddenOlder).toBe(false);
+  });
+
+  test("who recorded a sale is only shown with salesAttribution (Business)", async () => {
+    const t = newTest();
+    const free = await shopOn(t, "free");
+    await free.me.mutation(api.salesRecords.record, recordArgs(free.shoes, { finalUnitPrice: 5000 }));
+    expect((await list(free.me)).rows[0].recordedBy).toBeNull();
+    const biz = await shopOn(t, "business", "bea@shop.cd", "chez-bea");
+    await biz.me.mutation(api.salesRecords.record, recordArgs(biz.shoes, { finalUnitPrice: 5000 }));
+    expect((await list(biz.me)).rows[0].recordedBy).toBeTruthy();
+  });
+
+  test("the note is private to ownCustomers.view and limited to 200 characters", async () => {
+    const t = newTest();
+    const { me, shoes } = await shopOn(t, "free");
+    const id = await me.mutation(api.salesRecords.record, recordArgs(shoes, { finalUnitPrice: 5000, note: "  Pays Friday  " }));
+    expect(await recordRow(t, id)).toMatchObject({ note: "Pays Friday" });
+    expect((await list(me)).rows[0].note).toBe("Pays Friday");
+    await expect(me.mutation(api.salesRecords.record, recordArgs(shoes, { finalUnitPrice: 5000, note: "x".repeat(201) }))).rejects.toThrow(
+      /SALES_RECORD_NOTE/,
+    );
   });
 });
+
+describe("recorded sales: returns and refunds (Business)", () => {
+  test("a partial return restocks, shows what is left, and blocks edits", async () => {
+    const t = newTest();
+    const { me, dress, bag } = await businessShop(t);
+    const shoes = await me.mutation(api.products.create, { ...(await productArgs(t, { name: "Sandales", price: 5000, sizes: [], colors: [] })), pieces: 5 });
+    const id = await me.mutation(api.salesRecords.record, recordArgs(shoes, { quantity: 3, finalUnitPrice: 5000 }));
+    expect(await productRow(t, shoes)).toMatchObject({ pieces: 2 });
+    await me.mutation(api.salesRecords.refund, { recordId: id, expectedVersion: 1, quantity: 1, amount: 5000, restock: true });
+    expect(await productRow(t, shoes)).toMatchObject({ pieces: 3 });
+    expect(await recordRow(t, id)).toMatchObject({ refundedQuantity: 1, refundedAmount: 5000, piecesTaken: 2, version: 2 });
+    const page = await list(me);
+    expect(page.rows[0]).toMatchObject({ netQuantity: 2, netTotal: 10_000, quantity: 3, total: 15_000 });
+    expect(page.totals).toMatchObject({ count: 1, items: 2, revenue: 10_000 });
+    await expect(
+      me.mutation(api.salesRecords.update, { recordId: id, expectedVersion: 2, finalUnitPrice: 1, quantity: 1, soldAt: NOW }),
+    ).rejects.toThrow(/SALES_RECORD_REFUNDED/);
+    // Undoing gives back only what is still out (the returned piece is already back).
+    await me.mutation(api.salesRecords.reverse, { recordId: id, expectedVersion: 2 });
+    expect(await productRow(t, shoes)).toMatchObject({ pieces: 5 });
+    expect(await events(t, shoes)).toContain("saleRefunded");
+    expect([dress, bag]).toHaveLength(2);
+  });
+
+  test("without restock the pieces stay out; bad quantities and amounts are refused; a full return counts as no sale", async () => {
+    const t = newTest();
+    const { me } = await businessShop(t);
+    const shoes = await me.mutation(api.products.create, { ...(await productArgs(t, { name: "Sandales", price: 5000, sizes: [], colors: [] })), pieces: 5 });
+    const id = await me.mutation(api.salesRecords.record, recordArgs(shoes, { quantity: 2, finalUnitPrice: 5000 }));
+    const base = { recordId: id, restock: false };
+    await expect(me.mutation(api.salesRecords.refund, { ...base, expectedVersion: 1, quantity: 3, amount: 0 })).rejects.toThrow(/SALES_RECORD_REFUND/);
+    await expect(me.mutation(api.salesRecords.refund, { ...base, expectedVersion: 1, quantity: 1, amount: 10_001 })).rejects.toThrow(/SALES_RECORD_REFUND/);
+    await expect(me.mutation(api.salesRecords.refund, { ...base, expectedVersion: 9, quantity: 1, amount: 1 })).rejects.toThrow(/SALES_RECORD_STALE/);
+    await me.mutation(api.salesRecords.refund, { ...base, expectedVersion: 1, quantity: 2, amount: 10_000 });
+    expect(await productRow(t, shoes)).toMatchObject({ pieces: 3 });
+    expect((await list(me)).totals).toMatchObject({ count: 0, items: 0, revenue: 0 });
+    await expect(me.mutation(api.salesRecords.refund, { ...base, expectedVersion: 2, quantity: 1, amount: 0 })).rejects.toThrow(/SALES_RECORD_REFUND/);
+  });
+
+  test("Free and Pro can't refund; another shop's sale is NOT_FOUND", async () => {
+    const t = newTest();
+    const a = await businessShop(t);
+    const id = await a.me.mutation(api.salesRecords.record, recordArgs(a.bag));
+    const refundArgs = { recordId: id, expectedVersion: 1, quantity: 1, amount: 0, restock: false };
+    for (const plan of ["pro", "free"] as const) {
+      await setSubscription(t, a.shopId, plan === "free" ? { plan, status: "free" } : { plan, status: "active", periodEnd: NOW + DAY });
+      await expect(a.me.mutation(api.salesRecords.refund, refundArgs)).rejects.toThrow(/PLAN_FEATURE_LOCKED/);
+    }
+    const b = await businessShop(t, "bea@shop.cd", "chez-bea");
+    await expect(b.me.mutation(api.salesRecords.refund, refundArgs)).rejects.toThrow(/NOT_FOUND/);
+  });
+});
+
+describe("sales insights (Pro) and customers (Business)", () => {
+  test("insights: Free is locked; Pro gets totals by day / week / month, best sellers and profit from cost prices", async () => {
+    const t = newTest();
+    const { me, shopId, bag } = await businessShop(t);
+    await t.run((ctx) => ctx.db.patch("products", bag, { costPrice: 6000 }));
+    await me.mutation(api.salesRecords.record, recordArgs(bag, { quantity: 2, finalUnitPrice: 10_000, soldAt: Date.UTC(2026, 10, 3, 9) }));
+    await me.mutation(api.salesRecords.record, recordArgs(bag, { finalUnitPrice: 9000, soldAt: Date.UTC(2026, 10, 12, 9) }));
+    const args = { now: NOW, from: "2026-11-01", to: "2026-11-30" };
+    for (const plan of ["pro", "business"] as const) {
+      await setSubscription(t, shopId, { plan, status: "active", periodEnd: NOW + DAY });
+      const out = await me.query(api.salesInsights.summary, args);
+      if (out.locked) throw new Error("locked");
+      expect(out.summary).toMatchObject({ count: 2, items: 3, revenue: 29_000 });
+      // (10000-6000)*2 + (9000-6000)
+      expect(out).toMatchObject({ profit: 11_000, profitUnknown: 0 });
+      expect(out.byDay.map((d) => d.key)).toEqual(["2026-11-03", "2026-11-12"]);
+      expect(out.byWeek.map((d) => d.key)).toEqual(["2026-11-02", "2026-11-09"]);
+      expect(out.byMonth).toEqual([{ key: "2026-11", revenue: 29_000, sales: 2, items: 3 }]);
+      expect(out.topByRevenue[0]).toMatchObject({ name: "Sac", items: 3 });
+    }
+    await setSubscription(t, shopId, { plan: "free", status: "free" });
+    expect(await me.query(api.salesInsights.summary, args)).toEqual({ locked: true });
+  });
+
+  test("customers: Business only, grouped by phone, after returns", async () => {
+    const t = newTest();
+    const { me, shopId, bag } = await businessShop(t);
+    await me.mutation(api.salesRecords.record, recordArgs(bag, { customerName: "Neema", customerPhone: "+243 812 345 678" }));
+    await me.mutation(api.salesRecords.record, recordArgs(bag, { customerName: "Neema K.", customerPhone: "+243812345678", soldAt: NOW - 2 * HOUR }));
+    await me.mutation(api.salesRecords.record, recordArgs(bag));
+    const out = await me.query(api.customers.list, {});
+    if (out.locked) throw new Error("locked");
+    expect(out.customers).toHaveLength(1);
+    expect(out.customers[0]).toMatchObject({ name: "Neema", orders: 2, items: 2, spent: 20_000 });
+    await setSubscription(t, shopId, { plan: "pro", status: "active", periodEnd: NOW + DAY });
+    expect(await me.query(api.customers.list, {})).toEqual({ locked: true });
+  });
+});
+
 
 describe("recorded sales: ownership and permissions", () => {
   test("another seller's sale or product is NOT_FOUND / null", async () => {
@@ -488,10 +647,9 @@ describe("recorded sales: ownership and permissions", () => {
       bea.me.mutation(api.salesRecords.update, { recordId: id, expectedVersion: 1, finalUnitPrice: 1, quantity: 1, soldAt: NOW }),
     ).rejects.toThrow(/NOT_FOUND/);
     await expect(bea.me.mutation(api.salesRecords.reverse, { recordId: id, expectedVersion: 1 })).rejects.toThrow(/NOT_FOUND/);
-    expect(await bea.me.query(api.salesRecords.get, { recordId: id })).toBeNull();
+    expect(await bea.me.query(api.salesRecords.get, { recordId: id, now: NOW })).toBeNull();
     await expect(bea.me.query(api.salesRecords.quote, { productId: amani.bag, now: NOW })).rejects.toThrow(/NOT_FOUND/);
     const beaList = await list(bea.me);
-    if (beaList.locked) throw new Error("locked");
     expect(beaList.rows).toEqual([]);
   });
 
@@ -499,7 +657,7 @@ describe("recorded sales: ownership and permissions", () => {
     const t = newTest();
     const { me, shopId, bag } = await businessShop(t);
     await expect(t.mutation(api.salesRecords.record, recordArgs(bag))).rejects.toThrow(/NOT_AUTHENTICATED/);
-    await expect(t.query(api.salesRecords.listMine, { from: "2026-11-01", to: "2026-11-30" })).rejects.toThrow(/NOT_AUTHENTICATED/);
+    await expect(t.query(api.salesRecords.listMine, { now: NOW, from: "2026-11-01", to: "2026-11-30" })).rejects.toThrow(/NOT_AUTHENTICATED/);
     await t.run((ctx) => ctx.db.patch("shops", shopId, { status: "suspended" }));
     await expect(me.mutation(api.salesRecords.record, recordArgs(bag))).rejects.toThrow(/SHOP_SUSPENDED/);
   });
@@ -508,14 +666,13 @@ describe("recorded sales: ownership and permissions", () => {
     const t = newTest();
     const { userId, me, bag } = await businessShop(t);
     const id = await me.mutation(api.salesRecords.record, recordArgs(bag, { customerName: "Neema", customerPhone: "+243812345678" }));
-    expect(await me.query(api.salesRecords.get, { recordId: id })).toMatchObject({ customerName: "Neema", customerPhone: "+243812345678" });
+    expect(await me.query(api.salesRecords.get, { recordId: id, now: NOW })).toMatchObject({ customerName: "Neema", customerPhone: "+243812345678" });
 
     await builtInRoles(t);
     const helper = await insertRole(t, "Helper", ["ownShop.manage", "ownProducts.manage", "ownSales.manage"]);
     await t.run((ctx) => ctx.db.patch("users", userId, { roleId: helper }));
-    expect(await me.query(api.salesRecords.get, { recordId: id })).toMatchObject({ customerName: null, customerPhone: null });
+    expect(await me.query(api.salesRecords.get, { recordId: id, now: NOW })).toMatchObject({ customerName: null, customerPhone: null });
     const page = await list(me, { search: "neema" });
-    if (page.locked) throw new Error("locked");
     expect(page.rows).toEqual([]);
     expect(page.canSeeCustomers).toBe(false);
 

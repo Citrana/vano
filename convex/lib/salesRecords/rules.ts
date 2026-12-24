@@ -10,6 +10,7 @@ import { normalizeWhatsapp } from "../phone";
 export const QUANTITY_MIN = 1;
 export const QUANTITY_MAX = 999;
 export const CUSTOMER_NAME_MAX = 60;
+export const NOTE_MAX = 200;
 /** How far back a sale can be dated. */
 export const SOLD_AT_MAX_AGE_DAYS = 730;
 /** A little clock drift between the browser and the server is fine. */
@@ -61,4 +62,22 @@ export function cleanCustomerPhone(phone: string | undefined, country: string): 
   const text = phone?.trim() ?? "";
   if (text === "") return undefined;
   return normalizeWhatsapp(text, country as CountryCode);
+}
+
+export function noteProblem(note: string | undefined): "tooLong" | null {
+  return (note?.trim().length ?? 0) > NOTE_MAX ? "tooLong" : null;
+}
+
+/**
+ * A return: some of the items still kept by the customer (`remaining`),
+ * and the money given back, at most what they paid for what is left
+ * (`remainingTotal`). Both whole numbers; the amount may be 0.
+ */
+export function refundProblem(
+  input: { quantity: number; amount: number },
+  left: { remaining: number; remainingTotal: number },
+): "quantity" | "amount" | null {
+  if (!Number.isInteger(input.quantity) || input.quantity < 1 || input.quantity > left.remaining) return "quantity";
+  if (!Number.isInteger(input.amount) || input.amount < 0 || input.amount > left.remainingTotal) return "amount";
+  return null;
 }
