@@ -38,7 +38,7 @@ export function SupportBanner() {
   }
 
   return (
-    <div role="status" data-print-hide className="bg-plum text-white">
+    <div role="status" className="bg-plum text-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 text-sm">
         <p className="flex min-w-0 items-center gap-2">
           <LifeBuoyIcon className="size-4 shrink-0" aria-hidden />

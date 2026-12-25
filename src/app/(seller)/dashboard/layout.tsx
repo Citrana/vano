@@ -9,7 +9,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
   return (
     <SellerGate need="shop">
       <SellerShell>
-        <div data-print-hide>
+        <div>
           <AnnouncementBanner />
           <ShopSuspendedBanner />
           <BillingBanner />

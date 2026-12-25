@@ -55,10 +55,10 @@ describe("seller nav", () => {
 
   test("each team role sees its own menu (CLAUDE.md \"Team accounts\")", () => {
     const menu = (role: keyof typeof TEAM_ROLES) => visibleNav(TEAM_ROLES[role], SELLER_NAV).map((i) => i.key)
-    expect(menu("manager")).toEqual(["home", "products", "look", "settings", "offers", "discountCodes", "sales", "customers", "stats", "reports", "activity", "support"])
-    expect(menu("seller")).toEqual(["home", "products", "sales", "customers", "support"])
+    expect(menu("manager")).toEqual(["home", "products", "look", "settings", "offers", "discountCodes", "sales", "customers", "analytics", "activity", "support"])
+    expect(menu("seller")).toEqual(["home", "products", "sales", "customers", "analytics", "support"])
     expect(menu("editor")).toEqual(["home", "products", "look", "offers", "discountCodes", "support"])
-    expect(menu("viewer")).toEqual(["home", "stats", "reports", "support"])
+    expect(menu("viewer")).toEqual(["home", "analytics", "support"])
   })
 
   test("pagePermission: the menu item's, or the stricter product form rule", () => {
@@ -71,13 +71,20 @@ describe("seller nav", () => {
     expect(pagePermission("/dashboard/team")).toBe("ownTeam.manage")
     // The "Sold? Record it" link page follows the Sales page: owner and roles that can sell only.
     expect(pagePermission("/dashboard/sales/record")).toBe("ownSales.manage")
+    expect(pagePermission("/dashboard/analytics")).toEqual(["ownSales.manage", "ownReports.view", "ownStats.view"])
     expect(pagePermission("/dashboard/notifications")).toBeNull()
+  })
+
+  test("Analytics: Editors never see it; Seller, Viewer and Manager do", () => {
+    const sees = (role: keyof typeof TEAM_ROLES) => visibleNav(TEAM_ROLES[role], SELLER_NAV).some((i) => i.key === "analytics")
+    expect({ manager: sees("manager"), seller: sees("seller"), editor: sees("editor"), viewer: sees("viewer") }).toEqual({ manager: true, seller: true, editor: false, viewer: true })
+    expect(SELLER_NAV.some((i) => i.href.includes("/stats") || i.href.includes("/reports"))).toBe(false)
   })
 
   test("phones: Home, Products, Look and Offers tabs, the rest in More", () => {
     const { tabs, more } = splitForMobile(ready)
     expect(tabs.map((i) => i.key).sort()).toEqual(["home", "look", "offers", "products"])
-    expect(more.map((i) => i.key)).toEqual(["settings", "discountCodes", "sales", "customers", "stats", "reports", "plan", "team", "activity", "support"])
+    expect(more.map((i) => i.key)).toEqual(["settings", "discountCodes", "sales", "customers", "analytics", "plan", "team", "activity", "support"])
   })
 
   test("the current page is highlighted, sub-pages included", () => {
@@ -93,7 +100,7 @@ describe("seller nav", () => {
     expect(active("/dashboard/billing/checkout/p1")).toEqual(["plan"])
     expect(active("/dashboard/look")).toEqual(["look"])
     expect(active("/dashboard/settings")).toEqual(["settings"])
-    expect(active("/dashboard/stats")).toEqual(["stats"])
+    expect(active("/dashboard/analytics")).toEqual(["analytics"])
     expect(active("/dashboard/notifications")).toEqual([])
   })
 
@@ -106,8 +113,8 @@ describe("seller nav", () => {
     // Recording sales is on every plan: the Sales page is never locked.
     expect(find("sales").feature).toBeUndefined()
     expect(find("customers").feature).toBe("customerList")
-    expect(find("reports").feature).toBe("salesReports")
-    expect(find("stats").feature).toBe("shopStats")
+    // Analytics has a free part: each of its sections is locked on its own, never the page.
+    expect(find("analytics").feature).toBeUndefined()
     expect(find("look").feature).toBeUndefined()
   })
 })

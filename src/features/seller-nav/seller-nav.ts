@@ -4,7 +4,6 @@ import {
   ContactIcon,
   PlusIcon,
   CreditCardIcon,
-  FileBarChartIcon,
   HouseIcon,
   LifeBuoyIcon,
   PackageIcon,
@@ -48,8 +47,7 @@ export type SellerNavKey =
   | "sales"
   | "orders"
   | "customers"
-  | "stats"
-  | "reports"
+  | "analytics"
   | "plan"
   | "team"
   | "activity"
@@ -69,8 +67,8 @@ export const SELLER_NAV: readonly SellerNavItem[] = [
   { key: "sales", href: "/dashboard/sales", icon: ReceiptTextIcon, group: "sell", permission: "ownSales.manage", action: { href: "/dashboard/sales/record", icon: PlusIcon }, ready: true },
   { key: "orders", href: "/dashboard/orders", icon: ShoppingBagIcon, group: "sell", permission: "ownSales.manage", feature: "orderTracking", ready: false },
   { key: "customers", href: "/dashboard/customers", icon: ContactIcon, group: "sell", permission: "ownCustomers.view", feature: "customerList", ready: true },
-  { key: "stats", href: "/dashboard/stats", icon: ChartColumnIcon, group: "insights", permission: "ownStats.view", feature: "shopStats", ready: true },
-  { key: "reports", href: "/dashboard/reports", icon: FileBarChartIcon, group: "insights", permission: "ownReports.view", feature: "salesReports", ready: true },
+  // Sales, stats and reports in one page; each part checks its own permission and plan on the server.
+  { key: "analytics", href: "/dashboard/analytics", icon: ChartColumnIcon, group: "insights", permission: ["ownSales.manage", "ownReports.view", "ownStats.view"], ready: true },
   { key: "plan", href: "/dashboard/billing", icon: CreditCardIcon, group: "account", permission: "ownBilling.manage", ready: true },
   { key: "team", href: "/dashboard/team", icon: UsersRoundIcon, group: "account", permission: "ownTeam.manage", feature: "teamRoles", ready: true },
   { key: "activity", href: "/dashboard/activity", icon: HistoryIcon, group: "account", permission: "ownActivity.view", feature: "teamRoles", ready: true },

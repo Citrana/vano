@@ -1,6 +1,5 @@
 "use client"
 
-import { LockIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { cn } from "cn"
 import type { Currency } from "../../../convex/lib/money"
@@ -8,15 +7,14 @@ import { CurrencySwitch } from "@/components/stats/currency-switch"
 import type { FunctionReturnType } from "convex/server"
 import type { api } from "../../../convex/_generated/api"
 import { PERIODS, type Period } from "./period"
-import { useSalesInsights } from "./sales-insights"
 import { useRecordLabels } from "./use-record-labels"
 
 type Totals = FunctionReturnType<typeof api.salesRecords.listMine>["totals"]
 
 /**
- * The one calm stats row: Sales, Items, Revenue, Discounts from the list,
- * plus Average and Profit when the plan has insights, all for the one
- * period chosen above it (the same days as the list's date filter).
+ * The one calm stats row: Revenue, Sales, Items, Discounts from the list,
+ * for the period chosen above it (the same days as the list's date filter).
+ * Averages, trends and profit live on the Analytics page.
  */
 export function SalesSummary({
   totals,
@@ -24,8 +22,6 @@ export function SalesSummary({
   currencies,
   onCurrency,
   timeZone,
-  now,
-  range,
   period,
   onPeriod,
 }: {
@@ -34,30 +30,17 @@ export function SalesSummary({
   currencies: readonly Currency[]
   onCurrency: (c: Currency) => void
   timeZone: string
-  now: number
-  range: { from: string; to: string }
   period: Period | null
   onPeriod: (p: Period) => void
 }) {
   const t = useTranslations("SalesRecords")
   const labels = useRecordLabels(currency, timeZone)
-  const insights = useSalesInsights(now, range, currency)
-  const unlocked = insights !== undefined && !insights.locked ? insights : null
   const stats: { label: string; value: React.ReactNode; extra?: string }[] = [
     { label: t("totals.revenue"), value: labels.money(totals.revenue) },
     { label: t("totals.sales"), value: String(totals.count) },
     { label: t("totals.items"), value: String(totals.items) },
     { label: t("totals.discounts"), value: labels.money(totals.discounts) },
   ]
-  if (unlocked) {
-    stats.push({ label: t("insights.average"), value: labels.money(unlocked.summary.average) })
-    stats.push({
-      label: t("insights.profit"),
-      value:
-        unlocked.profit === null ? <LockIcon className="size-4" aria-label={t("insights.profitHidden")} /> : labels.money(unlocked.profit),
-      extra: unlocked.profitUnknown ? t("insights.profitUnknown", { count: unlocked.profitUnknown }) : undefined,
-    })
-  }
   return (
     <section aria-label={t("totals.label")} className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center gap-2">
