@@ -1,8 +1,8 @@
 "use client"
 
-import { ArrowDownIcon, ArrowUpIcon, ChevronRightIcon } from "lucide-react"
+import { ArrowDownIcon, ArrowUpIcon, ChevronDownIcon, ChevronRightIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import { Fragment, type KeyboardEvent, type ReactNode } from "react"
+import { Fragment, useId, useState, type KeyboardEvent, type ReactNode } from "react"
 import { cn } from "cn"
 import { EmptyState, ErrorState } from "@/components/states/states"
 import { QueryBoundary } from "@/components/states/query-boundary"
@@ -47,6 +47,13 @@ export type DataTableProps<Row> = {
   footer?: ReactNode
   /** Off for small tables inside a drawer (the header sticks under the page header). */
   stickyHeader?: boolean
+  /**
+   * Rows expand in place instead of opening the drawer: the row (and its
+   * chevron) toggles this panel. Optional; other lists are unchanged.
+   */
+  renderExpanded?: (row: Row) => ReactNode
+  /** Calmer look: no frame or header tint on phones, soft dividers, each phone row a card. */
+  calm?: boolean
 }
 
 const HIDE_BELOW = { lg: "hidden lg:table-cell", xl: "hidden xl:table-cell" } as const
@@ -81,7 +88,7 @@ export function DataTable<Row>(props: DataTableProps<Row>) {
   return (
     <div className="flex flex-col gap-3">
       {props.selection && props.selection.selected.size > 0 ? <BulkBar selection={props.selection} /> : null}
-      <div className="rounded-xl border bg-card overflow-x-clip">
+      <div className={cn("overflow-x-clip", props.calm ? "md:rounded-xl md:border md:bg-card" : "rounded-xl border bg-card")}>
         <DesktopTable {...props} />
         <MobileList {...props} />
       </div>
@@ -129,8 +136,12 @@ function DesktopTable<Row>({
   sort,
   selection,
   stickyHeader = true,
+  renderExpanded,
+  calm,
 }: DataTableProps<Row>) {
   const t = useTranslations("DataTable")
+  const [expanded, setExpanded] = useState<string | null>(null)
+  const panelId = useId()
   const tableColumns = columns.filter((c) => !c.mobileOnly)
   const pageIds = rows.map(getRowId)
   const selectedOnPage = selection ? pageIds.filter((id) => selection.selected.has(id)).length : 0
@@ -139,7 +150,7 @@ function DesktopTable<Row>({
     <table className="hidden w-full text-sm md:table">
       <caption className="sr-only">{label}</caption>
       <thead className={cn("bg-card", stickyHeader && "sticky top-14 z-10")}>
-        <tr className="border-b text-left text-xs text-muted-foreground">
+        <tr className={cn("text-left text-xs text-muted-foreground", calm ? "border-b border-border/60" : "border-b")}>
           {selection ? (
             <th scope="col" className="w-11 px-3">
               <Checkbox
@@ -165,7 +176,7 @@ function DesktopTable<Row>({
           </th>
         </tr>
       </thead>
-      <tbody className="divide-y" onKeyDown={moveFocus}>
+      <tbody className={cn("divide-y", calm && "divide-border/60")} onKeyDown={moveFocus}>
         {loading
           ? Array.from({ length: Math.min(skeletonRows, 10) }, (_, i) => (
               <tr key={i} className="h-12">
@@ -181,9 +192,11 @@ function DesktopTable<Row>({
           : rows.map((row) => {
               const id = getRowId(row)
               const selected = selection?.selected.has(id) ?? false
+              const isOpen = renderExpanded !== undefined && expanded === id
+              const activate = () => (renderExpanded ? setExpanded(isOpen ? null : id) : onRowOpen(row))
               return (
+                <Fragment key={id}>
                 <tr
-                  key={id}
                   aria-selected={selection ? selected : undefined}
                   className={cn(
                     "group relative h-12 transition-colors hover:bg-muted/50 has-[[data-row-button]:focus-visible]:bg-muted/50",
@@ -219,7 +232,9 @@ function DesktopTable<Row>({
                         <button
                           type="button"
                           data-row-button
-                          onClick={() => onRowOpen(row)}
+                          onClick={activate}
+                          aria-expanded={renderExpanded ? isOpen : undefined}
+                          aria-controls={renderExpanded && isOpen ? `${panelId}-${id}` : undefined}
                           className="block max-w-full truncate text-left font-medium outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
                         >
                           {col.cell(row)}
@@ -230,9 +245,17 @@ function DesktopTable<Row>({
                     </td>
                   ))}
                   <td className="w-8 pr-3 text-muted-foreground">
-                    <ChevronRightIcon className="size-4" aria-hidden />
+                    {renderExpanded ? <ChevronDownIcon className={cn("size-4 transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden /> : <ChevronRightIcon className="size-4" aria-hidden />}
                   </td>
                 </tr>
+                {isOpen && renderExpanded ? (
+                  <tr className="bg-muted/30">
+                    <td colSpan={tableColumns.length + (selection ? 2 : 1)} className="px-3 py-3">
+                      <div id={`${panelId}-${id}`}>{renderExpanded(row)}</div>
+                    </td>
+                  </tr>
+                ) : null}
+                </Fragment>
               )
             })}
       </tbody>
@@ -274,15 +297,17 @@ function HeaderCell<Row>({ column, sort }: { column: Column<Row>; sort?: DataTab
   )
 }
 
-function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, onRowOpen, activeRowId, selection }: DataTableProps<Row>) {
+function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, onRowOpen, activeRowId, selection, renderExpanded, calm }: DataTableProps<Row>) {
   const t = useTranslations("DataTable")
+  const [expanded, setExpanded] = useState<string | null>(null)
+  const panelId = useId()
   const pick = (slot: NonNullable<Column<Row>["mobile"]>) => columns.filter((c) => c.mobile === slot)
 
   if (loading) {
     return (
-      <ul className="divide-y md:hidden" aria-hidden>
+      <ul className={cn("md:hidden", calm ? "flex flex-col gap-2" : "divide-y")} aria-hidden>
         {Array.from({ length: Math.min(skeletonRows, 6) }, (_, i) => (
-          <li key={i} className="flex flex-col gap-2 px-4 py-3">
+          <li key={i} className={cn("flex flex-col gap-2 px-4 py-3", calm && "rounded-xl bg-card")}>
             <Skeleton className="h-4 w-1/2 rounded-sm" />
             <Skeleton className="h-3 w-3/4 rounded-sm" />
           </li>
@@ -293,12 +318,15 @@ function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, 
 
   const [title, subtitle, meta, trailing] = (["title", "subtitle", "meta", "trailing"] as const).map(pick)
   return (
-    <ul className="divide-y md:hidden" onKeyDown={moveFocus}>
+    <ul className={cn("md:hidden", calm ? "flex flex-col gap-2" : "divide-y")} onKeyDown={moveFocus}>
       {rows.map((row) => {
         const id = getRowId(row)
         const selected = selection?.selected.has(id) ?? false
+        const isOpen = renderExpanded !== undefined && expanded === id
+        const activate = () => (renderExpanded ? setExpanded(isOpen ? null : id) : onRowOpen(row))
         return (
-          <li key={id} className={cn("flex items-stretch", (id === activeRowId || selected) && "bg-secondary/60")}>
+          <li key={id} className={cn(calm && "overflow-hidden rounded-xl bg-card", (id === activeRowId || selected) && "bg-secondary/60")}>
+            <div className="flex items-stretch">
             {selection ? (
               <label className="flex w-11 shrink-0 items-center justify-center">
                 <Checkbox
@@ -316,7 +344,9 @@ function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, 
             <button
               type="button"
               data-row-button
-              onClick={() => onRowOpen(row)}
+              onClick={activate}
+              aria-expanded={renderExpanded ? isOpen : undefined}
+              aria-controls={renderExpanded && isOpen ? `${panelId}-${id}` : undefined}
               className={cn(
                 "flex min-h-14 min-w-0 flex-1 items-center gap-3 py-2.5 pr-3 text-left outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                 selection ? "pl-1" : "pl-4",
@@ -334,8 +364,18 @@ function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, 
               {trailing.length > 0 ? (
                 <span className="flex shrink-0 items-center gap-1.5">{trailing.map((c) => <Fragment key={c.id}>{c.cell(row)}</Fragment>)}</span>
               ) : null}
-              <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              {renderExpanded ? (
+                <ChevronDownIcon className={cn("size-4 shrink-0 text-muted-foreground transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden />
+              ) : (
+                <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+              )}
             </button>
+            </div>
+            {isOpen && renderExpanded ? (
+              <div id={`${panelId}-${id}`} className="bg-muted/30 px-4 py-3">
+                {renderExpanded(row)}
+              </div>
+            ) : null}
           </li>
         )
       })}
