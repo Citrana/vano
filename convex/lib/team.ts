@@ -34,7 +34,7 @@ export const inviteStatusValidator = v.union(
 );
 
 /**
- * The preset roles. Manager: everything but plan / billing / team. Seller:
+ * The preset roles. Manager: everything but plan / billing / team (profit included). Seller:
  * record sales, customers, view products. Editor: products, offers, shop
  * look (no sales or reports). Viewer: stats and reports only.
  */
@@ -50,6 +50,7 @@ export const TEAM_ROLES: Record<TeamRole, readonly Permission[]> = {
     "ownSales.manage",
     "ownCustomers.view",
     "ownReports.view",
+    "ownProfit.view",
     "ownActivity.view",
   ],
   seller: ["ownShop.view", "ownProducts.view", "ownSales.manage", "ownCustomers.view"],

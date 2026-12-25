@@ -38,7 +38,7 @@ describe("the seed = the plans as they were in code", () => {
     });
     const business = resolvePlanLimits(SEED, "business");
     expect(business).toMatchObject({ products: null, photosPerProduct: 6, teamMembers: 5 });
-    expect([...business.features].sort()).toEqual(["allLooks", "allTemplates", "announcementBar", "discountCodes", "featuredSections", "orderTracking", "salesPromotions", "salesReports", "shopFilters", "salesAttribution", "salesInsights", "salesRefunds", "customerList", "lowStockAlerts", "shopStats", "stockManagement", "teamRoles"].sort());
+    expect([...business.features].sort()).toEqual(["allLooks", "allTemplates", "announcementBar", "discountCodes", "featuredSections", "orderTracking", "salesPromotions", "salesReports", "shopFilters", "salesAttribution", "salesInsights", "salesRefunds", "customerList", "lowStockAlerts", "offerResults", "shopStats", "stockManagement", "teamRoles"].sort());
     const enterprise = resolvePlanLimits(SEED, "enterprise");
     expect(enterprise).toMatchObject({ products: null, teamMembers: 20 });
     expect(enterprise.features).toContain("multiShop");

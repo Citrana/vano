@@ -484,6 +484,56 @@ export const salesAllPlansV1Status = internalQuery({
 });
 
 // ---------------------------------------------------------------------------
+// analyticsPlansV1: Stats and Reports became one Analytics page. The unbuilt
+// "advanced stats" promise is gone (a stored row is simply ignored), the new
+// `offerResults` feature gets its seed values and the reworded rows are
+// refreshed (CLAUDE.md "Analytics").
+//   npx convex run migrations:analyticsPlansV1
+//   npx convex run migrations:analyticsPlansV1Status
+
+const ANALYTICS_PLANS_V1 = "analyticsPlansV1";
+const ANALYTICS_V1_KEYS = ["shopStats", "salesReports", "salesInsights", "offerResults"] as const;
+
+export const analyticsPlansV1 = internalMutation({
+  args: {},
+  returns: v.union(v.literal("updated"), v.literal("no_config"), v.literal("already_done")),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, ANALYTICS_PLANS_V1);
+    if (run?.status === "done") return "already_done" as const;
+    const live = await readPlanConfig(ctx);
+    let next: PlanConfigData = live;
+    for (const key of ANALYTICS_V1_KEYS) {
+      const seed = DEFAULT_PLAN_CONFIG.features[key];
+      // Only the new feature takes the seed values; the others keep what the admin set.
+      if (key === "offerResults") {
+        for (const plan of ["free", "pro", "business", "enterprise"] as const) {
+          next = withFeatureValue(next, key, plan, seed.values[plan]);
+        }
+      }
+      next = { ...next, features: { ...next.features, [key]: { ...next.features[key], pricing: seed.pricing } } };
+    }
+    const stored = live.updatedAt !== null;
+    if (stored) await writePlanConfig(ctx, next, live.version, null);
+    const now = Date.now();
+    if (run) await ctx.db.patch("migrations", run._id, { status: "done", doneAt: now });
+    else await ctx.db.insert("migrations", { name: ANALYTICS_PLANS_V1, status: "done", startedAt: now, doneAt: now });
+    return stored ? ("updated" as const) : ("no_config" as const);
+  },
+});
+
+export const analyticsPlansV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    status: v.union(v.literal("not_started"), v.literal("running"), v.literal("done")),
+    doneAt: v.union(v.number(), v.null()),
+  }),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, ANALYTICS_PLANS_V1);
+    return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
+  },
+});
+
+// ---------------------------------------------------------------------------
 // brandRenameV1: the product was renamed; the plan config keeps its own
 // copy of the pricing-page texts ("Your Shopvano link"), so they are renamed once.
 

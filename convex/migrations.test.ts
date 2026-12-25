@@ -428,3 +428,31 @@ describe("migrations:salesAllPlansV1", () => {
     expect(await t.mutation(internal.migrations.salesAllPlansV1, {})).toBe("no_config");
   });
 });
+
+describe("migrations:analyticsPlansV1", () => {
+  test("a stored config gets offerResults, the reworded rows and drops advancedStats; runs once", async () => {
+    const t = newTest();
+    await t.mutation(internal.migrations.plansV1, {});
+    // The config as stored before: an advancedStats row, old texts, no offerResults.
+    await t.run(async (ctx) => {
+      const doc = (await ctx.db.query("planConfig").first())!;
+      const features = { ...doc.features } as Record<string, unknown>;
+      delete features.offerResults;
+      features.advancedStats = doc.features.salesAttribution;
+      features.shopStats = { ...doc.features.shopStats, pricing: { ...doc.features.shopStats.pricing, en: "Shop stats (views, WhatsApp clicks, best-viewed products)" } };
+      await ctx.db.replace("planConfig", doc._id, { ...doc, features: features as typeof doc.features });
+    });
+    expect(await t.query(internal.migrations.analyticsPlansV1Status, {})).toMatchObject({ status: "not_started" });
+    expect(await t.mutation(internal.migrations.analyticsPlansV1, {})).toBe("updated");
+    const doc = (await t.run((ctx) => ctx.db.query("planConfig").first()))!;
+    expect(doc.features.offerResults.values).toEqual({ free: false, pro: false, business: true, enterprise: true });
+    expect(JSON.stringify(doc.features.shopStats.pricing)).toContain("Shop views and WhatsApp taps in Analytics");
+    expect("advancedStats" in doc.features).toBe(false);
+    expect(await t.mutation(internal.migrations.analyticsPlansV1, {})).toBe("already_done");
+    expect(await t.query(internal.migrations.analyticsPlansV1Status, {})).toMatchObject({ status: "done" });
+  });
+  test("without a stored config there is nothing to change", async () => {
+    const t = newTest();
+    expect(await t.mutation(internal.migrations.analyticsPlansV1, {})).toBe("no_config");
+  });
+});

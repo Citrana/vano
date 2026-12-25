@@ -352,7 +352,7 @@ export function notificationHref(data: NotificationData): string {
     case "product.fewLeft":
       return `/dashboard/products/${data.productId}`;
     case "report.ready":
-      return `/dashboard/reports?month=${data.month}`;
+      return `/dashboard/analytics?period=month&date=${data.month}-15`;
     case "team.memberJoined":
       return "/dashboard/team";
     case "team.accessChanged":
