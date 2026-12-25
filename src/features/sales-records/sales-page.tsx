@@ -2,14 +2,13 @@
 
 import { useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
-import { PlusIcon, ReceiptTextIcon } from "lucide-react"
+import { ReceiptTextIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
 import { api } from "../../../convex/_generated/api"
-import type { Id } from "../../../convex/_generated/dataModel"
 import type { Currency } from "../../../convex/lib/money"
 import type { RecordStatus, SaleSource } from "../../../convex/lib/salesRecords/validators"
-import { shopTimeZone } from "../../../convex/lib/timeZone"
+import { localDay, shopTimeZone } from "../../../convex/lib/timeZone"
 import { DataTable, TableBoundary } from "@/components/data-table/data-table"
 import { DetailsDrawer } from "@/components/data-table/details-drawer"
 import { filterDefs } from "@/components/data-table/filters"
@@ -19,19 +18,15 @@ import { useLocalPages } from "@/components/data-table/use-table-pages"
 import { useTableState, type TableState } from "@/components/data-table/use-table-state"
 import { PlanLockCard } from "@/features/billing/plan-lock-card"
 import { PageTitle } from "@/components/shell/page-title"
-import { CurrencySwitch } from "@/components/stats/currency-switch"
-import { StatTile } from "@/components/stats/stat-tile"
 import { LoadingState } from "@/components/states/states"
-import { Button } from "@/components/ui/button"
-import { PickProductDialog } from "./pick-product-dialog"
-import { RecordSaleDialog } from "./record-sale-dialog"
 import { SaleDetails } from "./sale-details"
 import { useSaleColumns } from "./sale-columns"
+import { activePeriod, insightsRange, periodRange, type Period } from "./period"
+import { SaleRowDetail } from "./sale-row-detail"
 import { SalesInsights } from "./sales-insights"
+import { SalesSummary } from "./sales-summary"
 import { useHistoryNow } from "./use-history-now"
 import { SALES_SPEC } from "./table-spec"
-import { useRecordLabels } from "./use-record-labels"
-import { useSalesAccess } from "./use-sales-access"
 
 type ListResult = FunctionReturnType<typeof api.salesRecords.listMine>
 type Unlocked = ListResult
@@ -52,12 +47,9 @@ export function SalesPage() {
   return <SalesList currency={shop.currency} timeZone={shopTimeZone(shop)} table={table} />
 }
 
-function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone: string; table: TableState }) {
+function SalesList({ timeZone, table }: { currency: Currency; timeZone: string; table: TableState }) {
   const t = useTranslations("SalesRecords")
-  const access = useSalesAccess()
   const now = useHistoryNow()
-  const [picking, setPicking] = useState(false)
-  const [recording, setRecording] = useState<Id<"products"> | null>(null)
   const { filters } = table
   // Totals are per currency; null = the shop's current one.
   const [picked, setPicked] = useState<Currency | null>(null)
@@ -95,19 +87,21 @@ function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone
 
   if (shown === undefined) return <LoadingState />
 
-  const canRecord = access.allowed
+  const range = insightsRange(filters, localDay(now, timeZone))
+  const choosePeriod = (p: Period) => table.setFilters(periodRange(p, now, timeZone))
   return (
-    <div className="flex flex-col gap-4">
-      <PageTitle
-        title={t("title")}
-        action={
-          canRecord ? (
-            <Button onClick={() => setPicking(true)}>
-              <PlusIcon />
-              {t("record")}
-            </Button>
-          ) : null
-        }
+    <div className="flex flex-col gap-5">
+      <PageTitle title={t("title")} />
+      <SalesSummary
+        totals={shown.totals}
+        currency={shown.currency}
+        currencies={shown.currencies}
+        onCurrency={setPicked}
+        timeZone={timeZone}
+        now={now}
+        range={range}
+        period={activePeriod(filters, now, timeZone)}
+        onPeriod={choosePeriod}
       />
       <TableToolbar
         table={table}
@@ -117,9 +111,7 @@ function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone
           placeholder: shown.canSeeCustomers ? t("filters.searchPlaceholder") : t("filters.searchPlaceholderProduct"),
         }}
       />
-      <CurrencySwitch currencies={shown.currencies} value={shown.currency} onChange={setPicked} />
-      <Totals totals={shown.totals} currency={shown.currency} timeZone={timeZone} />
-      <SalesInsights now={now} currency={shown.currency} timeZone={timeZone} />
+      <SalesInsights now={now} range={range} currency={shown.currency} timeZone={timeZone} />
       {shown.hiddenOlder && shown.historyMonths !== null ? (
         <PlanLockCard
           feature="salesInsights"
@@ -136,23 +128,13 @@ function SalesList({ currency, timeZone, table }: { currency: Currency; timeZone
       <DetailsDrawer openId={table.open} onClose={table.closeRow} title={t("details.title")}>
         {(id) => <SaleDetails recordId={id} />}
       </DetailsDrawer>
-      <PickProductDialog
-        open={picking}
-        onOpenChange={setPicking}
-        currency={currency}
-        onPick={(id) => {
-          setPicking(false)
-          setRecording(id)
-        }}
-      />
-      <RecordSaleDialog productId={recording} open={recording !== null} onOpenChange={(open) => (open ? null : setRecording(null))} />
     </div>
   )
 }
 
 function SalesTable({ data, loading, table }: { data: Unlocked; loading: boolean; table: TableState }) {
   const t = useTranslations("SalesRecords")
-  const columns = useSaleColumns({ currency: data.currency, timeZone: data.timeZone, canSeeCustomers: data.canSeeCustomers, canSeeWho: data.canSeeWho })
+  const columns = useSaleColumns({ currency: data.currency, timeZone: data.timeZone })
   const pages = useLocalPages(loading ? undefined : data.rows, table)
   return (
     <DataTable
@@ -169,35 +151,13 @@ function SalesTable({ data, loading, table }: { data: Unlocked; loading: boolean
       }}
       onClearFilters={table.filtered ? table.clearFilters : undefined}
       onRowOpen={(r) => table.openRow(r._id)}
+      calm
+      renderExpanded={(r) => (
+        <SaleRowDetail row={r} canSeeWho={data.canSeeWho} canSeeCustomers={data.canSeeCustomers} onOpenDetails={() => table.openRow(r._id)} />
+      )}
       activeRowId={table.open}
       sort={{ columnId: "date", order: table.order, onChange: table.setOrder }}
       footer={<TablePagination pages={pages} page={table.page} size={table.size} onPage={table.setPage} onSize={table.setSize} />}
     />
-  )
-}
-
-function Totals({
-  totals,
-  currency,
-  timeZone,
-}: {
-  totals: Unlocked["totals"]
-  currency: Currency
-  timeZone: string
-}) {
-  const t = useTranslations("SalesRecords.totals")
-  const labels = useRecordLabels(currency, timeZone)
-  const tiles = [
-    [t("sales"), String(totals.count)],
-    [t("items"), String(totals.items)],
-    [t("revenue"), labels.money(totals.revenue)],
-    [t("discounts"), labels.money(totals.discounts)],
-  ]
-  return (
-    <dl aria-label={t("label")} className="grid grid-cols-2 gap-2 md:grid-cols-4">
-      {tiles.map(([label, value]) => (
-        <StatTile key={label} tone="card" label={label} value={value} />
-      ))}
-    </dl>
   )
 }

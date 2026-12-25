@@ -1,34 +1,37 @@
 "use client"
 
 import { useQuery } from "convex/react"
-import { LockIcon } from "lucide-react"
+import { ChevronDownIcon } from "lucide-react"
 import { useFormatter, useTranslations } from "next-intl"
 import { useState } from "react"
 import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
 import type { Currency } from "../../../convex/lib/money"
-import { daysBefore, type Bar } from "../../../convex/lib/salesRecords/insights"
-import { localDay } from "../../../convex/lib/timeZone"
-import { StatTile } from "@/components/stats/stat-tile"
+import type { Bar } from "../../../convex/lib/salesRecords/insights"
 import { PlanLockCard } from "@/features/billing/plan-lock-card"
 import { useRecordLabels } from "./use-record-labels"
 
-const RANGES = [7, 30, 90, 365] as const
 const GROUPS = ["byDay", "byWeek", "byMonth"] as const
 type Group = (typeof GROUPS)[number]
 
+type Range = { from: string; to: string }
+
+/** The insights for the page's period (Pro, `salesInsights`); `locked` without the plan. */
+export function useSalesInsights(now: number, range: Range, currency: Currency) {
+  return useQuery(api.salesInsights.summary, { now, from: range.from, to: range.to, currency })
+}
+
 /**
- * Sales insights on the Sales page (Pro, `salesInsights`): totals by day,
- * week or month, best sellers and profit from cost prices (only for people
- * who may see cost prices). Without the plan: the lock card. Chart rules:
- * one hue, thin bars, a hidden table with the same numbers.
+ * Trends and best sellers (Pro, `salesInsights`): totals by day, week or
+ * month and best sellers for the page's period, collapsed by default and
+ * absent when the period has no sales. Without the plan: the lock card.
+ * Chart rules: one hue, thin bars, a hidden table with the same numbers.
  */
-export function SalesInsights({ now, currency, timeZone }: { now: number; currency: Currency; timeZone: string }) {
+export function SalesInsights({ now, range, currency, timeZone }: { now: number; range: Range; currency: Currency; timeZone: string }) {
   const t = useTranslations("SalesRecords.insights")
-  const [range, setRange] = useState<(typeof RANGES)[number]>(30)
+  const [open, setOpen] = useState(false)
   const [group, setGroup] = useState<Group>("byDay")
-  const to = localDay(now, timeZone)
-  const data = useQuery(api.salesInsights.summary, { now, from: daysBefore(to, range - 1), to, currency })
+  const data = useSalesInsights(now, range, currency)
   const labels = useRecordLabels(currency, timeZone)
   if (data === undefined) return null
   if (data.locked) {
@@ -41,54 +44,49 @@ export function SalesInsights({ now, currency, timeZone }: { now: number; curren
       />
     )
   }
+  if (data.summary.count === 0) return null
   return (
-    <section aria-labelledby="sales-insights" className="flex flex-col gap-3 rounded-xl border bg-card p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="sales-insights" className="font-heading text-lg font-bold">
+    <section aria-labelledby="sales-insights" className="flex flex-col gap-3">
+      <h2 id="sales-insights" className="text-sm font-semibold">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls="sales-insights-body"
+          onClick={() => setOpen(!open)}
+          className="focus-ring -mx-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-md px-1.5 text-muted-foreground hover:text-foreground md:min-h-9"
+        >
           {t("title")}
-        </h2>
-        <div className="flex flex-wrap gap-1.5">
-          {RANGES.map((r) => (
-            <Chip key={r} active={range === r} onClick={() => setRange(r)}>
-              {t("range", { days: r })}
-            </Chip>
-          ))}
-        </div>
-      </div>
-      <dl className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        <StatTile label={t("revenue")} value={labels.money(data.summary.revenue)} />
-        <StatTile label={t("average")} value={labels.money(data.summary.average)} />
-        <StatTile label={t("items")} value={String(data.summary.items)} />
-        <StatTile
-          label={t("profit")}
-          value={data.profit === null ? <LockIcon className="size-4" aria-label={t("profitHidden")} /> : labels.money(data.profit)}
-          extra={data.profitUnknown ? t("profitUnknown", { count: data.profitUnknown }) : undefined}
-        />
-      </dl>
-      <div className="flex gap-1.5">
-        {GROUPS.map((g) => (
-          <Chip key={g} active={group === g} onClick={() => setGroup(g)}>
-            {t(`group.${g}`)}
-          </Chip>
-        ))}
-      </div>
-      <TrendBars bars={data[group]} group={group} money={labels.money} caption={t("chartCaption")} empty={t("empty")} />
-      {data.topByRevenue.length > 0 ? (
-        <div className="flex flex-col gap-2">
-          <h3 className="text-sm font-semibold">{t("best")}</h3>
-          <ol className="flex flex-col divide-y rounded-lg border">
-            {data.topByRevenue.map((p) => (
-              <li key={p.productId} className="flex items-center justify-between gap-3 px-3 py-2 text-sm">
-                <span className="min-w-0 truncate font-medium">{p.name}</span>
-                <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                  {t("bestLine", { items: p.items, revenue: labels.money(p.revenue) })}
-                </span>
-              </li>
+          <ChevronDownIcon className={cn("size-4 transition-transform motion-reduce:transition-none", open && "rotate-180")} aria-hidden />
+        </button>
+      </h2>
+      {open ? (
+        <div id="sales-insights-body" className="flex flex-col gap-4">
+          <div className="flex gap-1.5">
+            {GROUPS.map((g) => (
+              <Chip key={g} active={group === g} onClick={() => setGroup(g)}>
+                {t(`group.${g}`)}
+              </Chip>
             ))}
-          </ol>
+          </div>
+          <TrendBars bars={data[group]} group={group} money={labels.money} caption={t("chartCaption")} empty={t("empty")} />
+          {data.topByRevenue.length > 0 ? (
+            <div className="flex flex-col gap-1">
+              <h3 className="text-sm font-semibold">{t("best")}</h3>
+              <ol className="flex flex-col divide-y divide-border/60">
+                {data.topByRevenue.map((p) => (
+                  <li key={p.productId} className="flex items-center justify-between gap-3 py-2 text-sm">
+                    <span className="min-w-0 truncate font-medium">{p.name}</span>
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      {t("bestLine", { items: p.items, revenue: labels.money(p.revenue) })}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          ) : null}
+          {data.truncated ? <p className="text-xs text-muted-foreground">{t("truncated")}</p> : null}
         </div>
       ) : null}
-      {data.truncated ? <p className="text-xs text-muted-foreground">{t("truncated")}</p> : null}
     </section>
   )
 }

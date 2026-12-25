@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { SupportBanner } from "@/features/assisted/support-banner"
 import { NotificationBell } from "@/features/notifications/notification-bell"
 import { ShopSwitcher } from "@/features/team/shop-switcher"
+import { RecordSaleFab } from "@/features/sales-records/record-sale-fab"
 import { SellerBottomBar } from "./seller-bottom-bar"
 import { SELLER_HOME, SELLER_NAV_GROUPS } from "./seller-nav"
 import { useSellerNav, useSidebarCollapsed } from "./use-seller-nav"
@@ -19,6 +20,9 @@ import { useSellerNav, useSidebarCollapsed } from "./use-seller-nav"
  * Seller frame. Top bar: logo, shop switcher (team accounts), bell, avatar
  * menu (admin, language, sign out). From `md`: a grouped, collapsible left sidebar. Phones: a bottom
  * bar + "More" sheet. All three menus come from `SELLER_NAV`.
+ *
+ * `RecordSaleFab` floats bottom right on every page; `--fab-lift` raises it above a phone's sticky
+ * footer (`data-sticky-footer`).
  *
  * `--bottom-bar` is the bottom bar's height (0 from `md`): sticky footers
  * and the page's bottom padding use it so nothing hides under the bar.
@@ -30,7 +34,7 @@ export function SellerShell({ children }: { children: ReactNode }) {
   const { viewer } = nav
 
   return (
-    <div className="flex flex-1 flex-col [--bottom-bar:calc(4rem+env(safe-area-inset-bottom))] md:[--bottom-bar:0px]">
+    <div className="flex flex-1 flex-col [--bottom-bar:calc(4rem+env(safe-area-inset-bottom))] max-sm:has-[[data-sticky-footer]]:[--fab-lift:4.25rem] md:[--bottom-bar:0px]">
       <SupportBanner />
       <header data-print-hide className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
         <div className="flex h-14 items-center justify-between gap-2 px-4">
@@ -87,6 +91,7 @@ export function SellerShell({ children }: { children: ReactNode }) {
       </div>
 
       <SellerBottomBar nav={nav} />
+      <RecordSaleFab />
     </div>
   )
 }
