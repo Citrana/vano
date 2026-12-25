@@ -35,16 +35,33 @@ export function SaleDetails({ recordId }: { recordId: string }) {
   const t = useTranslations("SalesRecords")
   const now = useHistoryNow()
   const sale = useQuery(api.salesRecords.get, { recordId, now })
-  const [editing, setEditing] = useState(false)
-  const [reversing, setReversing] = useState(false)
-  const [refunding, setRefunding] = useState(false)
   if (sale === undefined) return <LoadingState />
   if (sale === null) return <p className="text-sm text-muted-foreground">{t("details.notFound")}</p>
   return (
     <>
       <SaleSummary sale={sale} />
+      <SaleActionsFor sale={sale} />
+    </>
+  )
+}
+
+/** Edit / Return / Reverse for a sale, loaded by id (the expanded Sales row). */
+export function SaleActions({ recordId }: { recordId: string }) {
+  const now = useHistoryNow()
+  const sale = useQuery(api.salesRecords.get, { recordId, now })
+  if (!sale) return null
+  return <SaleActionsFor sale={sale} />
+}
+
+function SaleActionsFor({ sale }: { sale: Details }) {
+  const t = useTranslations("SalesRecords")
+  const [editing, setEditing] = useState(false)
+  const [reversing, setReversing] = useState(false)
+  const [refunding, setRefunding] = useState(false)
+  return (
+    <>
       {sale.status === "recorded" ? (
-        <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="flex flex-wrap gap-2">
           {sale.refundedQuantity === 0 ? (
             <Button variant="outline" onClick={() => setEditing(true)}>
               <PencilIcon /> {t("details.edit")}

@@ -3384,7 +3384,8 @@
     "truncated": "Affichage des {count} dernières ventes. Choisissez une période plus courte pour toutes les voir.",
     "row": {
       "quantity": "× {count}",
-      "returned": "{count, plural, one {# retourné} other {# retournés}}"
+      "returned": "{count, plural, one {# retourné} other {# retournés}}",
+      "fullDetails": "Voir le détail"
     },
     "details": {
       "title": "Vente",
@@ -3476,7 +3477,7 @@
       "done": "Retour enregistré"
     },
     "insights": {
-      "title": "Analyses",
+      "title": "Tendances et meilleures ventes",
       "range": "{days, plural, =365 {12 mois} other {# jours}}",
       "revenue": "Chiffre d'affaires",
       "average": "Vente moyenne",
@@ -3504,6 +3505,12 @@
       "productGoneTitle": "Produit introuvable",
       "productGoneBody": "Ce produit n'existe plus. Vous pouvez quand même enregistrer une vente depuis votre page Ventes.",
       "forShop": "Pour {shop}"
+    },
+    "period": {
+      "last7": "7 jours",
+      "last30": "30 jours",
+      "thisMonth": "Ce mois-ci",
+      "all": "Tout"
     }
   },
   "Reports": {
