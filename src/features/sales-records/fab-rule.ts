@@ -10,3 +10,11 @@ export function fabVisible(pathname: string | null, access: { ready: boolean; al
   if (!access.ready || !access.allowed) return false
   return !(pathname === RECORD_PAGE || pathname?.startsWith(`${RECORD_PAGE}/`))
 }
+
+/** `localStorage` key: the floating button shrunk to its icon. */
+export const FAB_COLLAPSED_KEY = "vano.recordFabCollapsed"
+
+/** A stored value means collapsed only when it is exactly "1"; anything else is expanded. Pure. */
+export function parseCollapsed(stored: string | null | undefined): boolean {
+  return stored === "1"
+}

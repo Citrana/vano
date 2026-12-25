@@ -3511,6 +3511,9 @@
       "last30": "30 jours",
       "thisMonth": "Ce mois-ci",
       "all": "Tout"
+    },
+    "fab": {
+      "hideLabel": "Masquer le texte"
     }
   },
   "Reports": {

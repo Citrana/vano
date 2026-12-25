@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { fabVisible } from "./fab-rule"
+import { fabVisible, parseCollapsed } from "./fab-rule"
 
 const yes = { ready: true, allowed: true }
 
@@ -15,5 +15,15 @@ describe("fabVisible", () => {
   it("hides without permission or while unknown", () => {
     expect(fabVisible("/dashboard", { ready: true, allowed: false })).toBe(false)
     expect(fabVisible("/dashboard", { ready: false, allowed: false })).toBe(false)
+  })
+})
+
+describe("parseCollapsed", () => {
+  it("is collapsed only for the stored 1", () => {
+    expect(parseCollapsed("1")).toBe(true)
+    expect(parseCollapsed("0")).toBe(false)
+    expect(parseCollapsed("true")).toBe(false)
+    expect(parseCollapsed(null)).toBe(false)
+    expect(parseCollapsed(undefined)).toBe(false)
   })
 })
