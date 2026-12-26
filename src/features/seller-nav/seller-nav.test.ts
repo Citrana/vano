@@ -4,117 +4,142 @@ import fr from "../../../messages/fr.json"
 import { SELLER_PERMISSIONS } from "../../../convex/lib/permissions"
 import { TEAM_ROLES } from "../../../convex/lib/team"
 import { isNavActive, splitForMobile, visibleNav } from "../../components/shell/nav/nav-model"
-import { pagePermission, SELLER_NAV, SELLER_NAV_GROUPS } from "./seller-nav"
+import { pagePermission, sectionHref, sectionOfTab, SELLER_NAV, SELLER_TABS, visibleTabs } from "./seller-nav"
 
 const ready = SELLER_NAV.filter((i) => i.ready)
 const find = (key: string) => SELLER_NAV.find((i) => i.key === key)!
+const menu = (permissions: readonly string[]) =>
+  visibleNav(permissions, SELLER_NAV)
+    .filter((i) => !i.external)
+    .map((i) => i.key)
+const role = (r: keyof typeof TEAM_ROLES) => TEAM_ROLES[r]
+const tabs = (section: keyof typeof SELLER_TABS, permissions: readonly string[]) =>
+  visibleTabs(section, permissions).map((t) => t.key)
 
 describe("seller nav", () => {
-  test("keys and links are unique, pages under /dashboard, support is a mailto", () => {
-    expect(new Set(SELLER_NAV.map((i) => i.key)).size).toBe(SELLER_NAV.length)
-    expect(new Set(SELLER_NAV.map((i) => i.href)).size).toBe(SELLER_NAV.length)
-    for (const item of SELLER_NAV) {
-      expect(item.href.startsWith(item.external ? "mailto:" : "/dashboard")).toBe(true)
-    }
+  test("one flat list in the agreed order, Help last, no group titles", () => {
+    expect(SELLER_NAV.map((i) => i.key)).toEqual(["home", "analytics", "products", "sales", "promotions", "look", "settings", "support"])
+    expect(SELLER_NAV.some((i) => "group" in i)).toBe(false)
+    expect((en.Seller as Record<string, unknown>).groups).toBeUndefined()
   })
 
-  test("Contact support is open to every role and is not a page", () => {
+  test("links are unique, pages under /dashboard, Help is a mailto open to every role", () => {
+    expect(new Set(SELLER_NAV.map((i) => i.href)).size).toBe(SELLER_NAV.length)
+    for (const item of SELLER_NAV) expect(item.href.startsWith(item.external ? "mailto:" : "/dashboard")).toBe(true)
     const support = find("support")
     expect(support.external).toBe(true)
     expect(support.permission).toBeUndefined()
-    for (const permissions of Object.values(TEAM_ROLES)) {
-      expect(visibleNav(permissions, SELLER_NAV).map((i) => i.key)).toContain("support")
-    }
-    expect(visibleNav([], SELLER_NAV).map((i) => i.key)).toContain("support")
+    expect(visibleNav([], SELLER_NAV).map((i) => i.key)).toEqual(["support"])
     expect(pagePermission("/dashboard/support")).toBeNull()
   })
 
-  test("every item has a group and an EN/FR label", () => {
+  test("every item and tab has an EN/FR label", () => {
     for (const item of SELLER_NAV) {
-      expect(SELLER_NAV_GROUPS).toContain(item.group)
       expect(en.Seller.nav[item.key]).toBeTruthy()
       expect(fr.Seller.nav[item.key]).toBeTruthy()
     }
-    for (const group of SELLER_NAV_GROUPS) {
-      expect(en.Seller.groups[group]).toBeTruthy()
-      expect(fr.Seller.groups[group]).toBeTruthy()
+    expect(en.Seller.nav.help).toBeTruthy()
+    expect(fr.Seller.nav.help).toBeTruthy()
+    for (const tab of Object.values(SELLER_TABS).flat()) {
+      expect(en.Seller.tabs[tab.key]).toBeTruthy()
+      expect(fr.Seller.tabs[tab.key]).toBeTruthy()
     }
   })
 
-  test("a shop owner sees every ready page, and only ready pages", () => {
+  test("a shop owner sees every item", () => {
     expect(visibleNav(SELLER_PERMISSIONS, SELLER_NAV)).toEqual(ready)
-    expect(visibleNav(SELLER_PERMISSIONS, SELLER_NAV).map((i) => i.key)).toContain("team")
   })
 
-  test("items need their permission", () => {
-    const keys = visibleNav(["ownShop.view", "ownShop.manage"], SELLER_NAV).map((i) => i.key)
-    expect(keys).toEqual(["home", "settings", "support"])
-    // Contact support is the one item with no permission.
-    expect(visibleNav([], SELLER_NAV).map((i) => i.key)).toEqual(["support"])
+  test("each team role sees its own menu", () => {
+    expect(menu(role("manager"))).toEqual(["home", "analytics", "products", "sales", "promotions", "look", "settings"])
+    expect(menu(role("seller"))).toEqual(["home", "analytics", "products", "sales"])
+    expect(menu(role("editor"))).toEqual(["home", "products", "promotions", "look"])
+    // Viewers see analytics only: no Sales.
+    expect(menu(role("viewer"))).toEqual(["home", "analytics"])
+    expect(menu(["ownShop.view", "ownShop.manage"])).toEqual(["home", "settings"])
   })
 
-  test("each team role sees its own menu (CLAUDE.md \"Team accounts\")", () => {
-    const menu = (role: keyof typeof TEAM_ROLES) => visibleNav(TEAM_ROLES[role], SELLER_NAV).map((i) => i.key)
-    expect(menu("manager")).toEqual(["home", "products", "look", "settings", "offers", "discountCodes", "sales", "customers", "analytics", "activity", "support"])
-    expect(menu("seller")).toEqual(["home", "products", "sales", "customers", "analytics", "support"])
-    expect(menu("editor")).toEqual(["home", "products", "look", "offers", "discountCodes", "support"])
-    expect(menu("viewer")).toEqual(["home", "analytics", "support"])
+  test("tabs keep each old page's role limits", () => {
+    expect(tabs("sales", SELLER_PERMISSIONS)).toEqual(["sales", "customers"])
+    expect(tabs("sales", role("viewer"))).toEqual([])
+    expect(tabs("promotions", SELLER_PERMISSIONS)).toEqual(["offers", "discountCodes"])
+    expect(tabs("settings", SELLER_PERMISSIONS)).toEqual(["shop", "plan", "team", "activity"])
+    // Plan and Team are owner only; Activity is for Managers.
+    expect(tabs("settings", role("manager"))).toEqual(["shop", "activity"])
+    expect(tabs("settings", role("editor"))).toEqual([])
+    expect(tabs("settings", role("seller"))).toEqual([])
   })
 
-  test("pagePermission: the menu item's, or the stricter product form rule", () => {
+  test("Customers stays Business-only, the others keep their plan feature", () => {
+    const feature = (key: string) => Object.values(SELLER_TABS).flat().find((t) => t.key === key)?.feature
+    expect(feature("customers")).toBe("customerList")
+    expect(feature("sales")).toBeUndefined()
+    expect(feature("offers")).toBe("salesPromotions")
+    expect(feature("discountCodes")).toBe("discountCodes")
+    expect(feature("team")).toBe("teamRoles")
+    expect(feature("activity")).toBe("teamRoles")
+  })
+
+  test("a tabbed item opens its first tab the viewer can open", () => {
+    expect(sectionHref("settings", SELLER_PERMISSIONS)).toBe("/dashboard/settings/shop")
+    expect(sectionHref("settings", ["ownActivity.view"])).toBe("/dashboard/settings/activity")
+    expect(sectionHref("sales", ["ownCustomers.view"])).toBe("/dashboard/sales/customers")
+  })
+
+  test("the tab bar belongs to a tab's own address only", () => {
+    expect(sectionOfTab("/dashboard/promotions/offers")).toBe("promotions")
+    expect(sectionOfTab("/dashboard/sales/customers/")).toBe("sales")
+    expect(sectionOfTab("/dashboard/promotions/offers/new")).toBeNull()
+    expect(sectionOfTab("/dashboard/sales/record")).toBeNull()
+    expect(sectionOfTab("/dashboard/settings/plan/checkout/p1")).toBeNull()
+  })
+
+  test("pagePermission: each page keeps its own permission", () => {
     expect(pagePermission("/dashboard")).toBe("ownShop.view")
     expect(pagePermission("/dashboard/products")).toBe("ownProducts.view")
     expect(pagePermission("/dashboard/products/new")).toBe("ownProducts.manage")
-    expect(pagePermission("/dashboard/products/abc")).toBe("ownProducts.manage")
-    expect(pagePermission("/dashboard/offers/xyz")).toBe("ownOffers.manage")
-    expect(pagePermission("/dashboard/billing/checkout/p1")).toBe("ownBilling.manage")
-    expect(pagePermission("/dashboard/team")).toBe("ownTeam.manage")
-    // The "Sold? Record it" link page follows the Sales page: owner and roles that can sell only.
+    expect(pagePermission("/dashboard/promotions/offers/xyz")).toBe("ownOffers.manage")
+    expect(pagePermission("/dashboard/promotions/discount-codes/new")).toBe("ownOffers.manage")
+    expect(pagePermission("/dashboard/settings/plan")).toBe("ownBilling.manage")
+    expect(pagePermission("/dashboard/settings/plan/checkout/p1")).toBe("ownBilling.manage")
+    expect(pagePermission("/dashboard/settings/team")).toBe("ownTeam.manage")
+    expect(pagePermission("/dashboard/settings/activity")).toBe("ownActivity.view")
+    expect(pagePermission("/dashboard/settings/shop")).toBe("ownShop.manage")
+    expect(pagePermission("/dashboard/sales")).toBe("ownSales.manage")
     expect(pagePermission("/dashboard/sales/record")).toBe("ownSales.manage")
+    expect(pagePermission("/dashboard/sales/customers")).toBe("ownCustomers.view")
     expect(pagePermission("/dashboard/analytics")).toEqual(["ownSales.manage", "ownReports.view", "ownStats.view"])
     expect(pagePermission("/dashboard/notifications")).toBeNull()
   })
 
   test("Analytics: Editors never see it; Seller, Viewer and Manager do", () => {
-    const sees = (role: keyof typeof TEAM_ROLES) => visibleNav(TEAM_ROLES[role], SELLER_NAV).some((i) => i.key === "analytics")
+    const sees = (r: keyof typeof TEAM_ROLES) => menu(role(r)).includes("analytics")
     expect({ manager: sees("manager"), seller: sees("seller"), editor: sees("editor"), viewer: sees("viewer") }).toEqual({ manager: true, seller: true, editor: false, viewer: true })
-    expect(SELLER_NAV.some((i) => i.href.includes("/stats") || i.href.includes("/reports"))).toBe(false)
   })
 
-  test("phones: Home, Products, Look and Offers tabs, the rest in More", () => {
-    const { tabs, more } = splitForMobile(ready)
-    expect(tabs.map((i) => i.key).sort()).toEqual(["home", "look", "offers", "products"])
-    expect(more.map((i) => i.key)).toEqual(["settings", "discountCodes", "sales", "customers", "analytics", "plan", "team", "activity", "support"])
+  test("phones: Home, Products, Sales and Promotions tabs, the rest in More", () => {
+    const { tabs: bar, more } = splitForMobile(ready)
+    expect(bar.map((i) => i.key)).toEqual(["home", "products", "sales", "promotions"])
+    expect(more.map((i) => i.key)).toEqual(["analytics", "look", "settings", "support"])
   })
 
   test("the current page is highlighted, sub-pages included", () => {
     const active = (path: string) => ready.filter((i) => isNavActive(i, path)).map((i) => i.key)
     expect(active("/dashboard")).toEqual(["home"])
-    expect(active("/dashboard/products")).toEqual(["products"])
-    expect(active("/dashboard/products/new")).toEqual(["products"])
     expect(active("/dashboard/products/abc")).toEqual(["products"])
-    expect(active("/dashboard/offers/xyz")).toEqual(["offers"])
+    expect(active("/dashboard/promotions/offers/xyz")).toEqual(["promotions"])
+    expect(active("/dashboard/promotions/discount-codes")).toEqual(["promotions"])
     expect(active("/dashboard/sales")).toEqual(["sales"])
     expect(active("/dashboard/sales/record")).toEqual(["sales"])
-    expect(active("/dashboard/customers")).toEqual(["customers"])
-    expect(active("/dashboard/billing/checkout/p1")).toEqual(["plan"])
+    expect(active("/dashboard/sales/customers")).toEqual(["sales"])
+    expect(active("/dashboard/settings/plan/checkout/p1")).toEqual(["settings"])
+    expect(active("/dashboard/settings/team")).toEqual(["settings"])
     expect(active("/dashboard/look")).toEqual(["look"])
-    expect(active("/dashboard/settings")).toEqual(["settings"])
     expect(active("/dashboard/analytics")).toEqual(["analytics"])
     expect(active("/dashboard/notifications")).toEqual([])
   })
 
   test("Sales has a quick Record a sale action", () => {
     expect(find("sales").action?.href).toBe("/dashboard/sales/record")
-  })
-
-  test("locked pages name a plan feature", () => {
-    expect(find("offers").feature).toBe("salesPromotions")
-    // Recording sales is on every plan: the Sales page is never locked.
-    expect(find("sales").feature).toBeUndefined()
-    expect(find("customers").feature).toBe("customerList")
-    // Analytics has a free part: each of its sections is locked on its own, never the page.
-    expect(find("analytics").feature).toBeUndefined()
-    expect(find("look").feature).toBeUndefined()
   })
 })

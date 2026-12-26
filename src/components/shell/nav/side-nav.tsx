@@ -3,7 +3,7 @@
 import { LockIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useId, type ReactNode } from "react"
+import { Fragment, useId, type ReactNode } from "react"
 import { cn } from "cn"
 import { CountBadge, countLabel } from "@/features/notifications/count-badge"
 import { countFor, groupNav, isNavActive, type NavCounts, type NavItem } from "./nav-model"
@@ -24,6 +24,8 @@ export type SideNavProps<T extends NavItem> = {
   lockLabel?: (item: T) => string
   /** Accessible name of an item's `action` shortcut. */
   actionLabel?: (item: T) => string
+  /** A thin divider is drawn before this item (flat lists). */
+  separatorBefore?: (item: T) => boolean
   /** Icon rail: labels become tooltips (and stay for screen readers). */
   collapsed?: boolean
   onNavigate?: () => void
@@ -51,7 +53,12 @@ export function SideNav<T extends NavItem>(props: SideNavProps<T>) {
       ) : (
         <ul className="flex flex-col gap-1">
           {items.map((item) => (
-            <NavLink key={item.key} item={item} {...props} />
+            <Fragment key={item.key}>
+              {props.separatorBefore?.(item) ? (
+                <li role="separator" aria-hidden className="mx-3 my-1 border-t border-border" />
+              ) : null}
+              <NavLink item={item} {...props} />
+            </Fragment>
           ))}
         </ul>
       )}

@@ -1,20 +1,16 @@
 import {
   ChartColumnIcon,
-  HistoryIcon,
-  ContactIcon,
-  PlusIcon,
-  CreditCardIcon,
   HouseIcon,
   LifeBuoyIcon,
   PackageIcon,
   PaletteIcon,
+  PlusIcon,
   ReceiptTextIcon,
   SettingsIcon,
-  ShoppingBagIcon,
   TagIcon,
-  TicketPercentIcon,
-  UsersRoundIcon,
 } from "lucide-react"
+import type { FeatureFlag } from "../../../convex/lib/planFeatures"
+import type { Permission } from "../../../convex/lib/permissions"
 import type { PermissionRequirement } from "../../../convex/lib/access"
 import { contactEmail } from "../marketing/shared/site-config"
 import type { NavItem } from "../../components/shell/nav/nav-model"
@@ -23,6 +19,8 @@ import type { NavItem } from "../../components/shell/nav/nav-model"
  * The seller menu (CLAUDE.md "UI"): the only list of seller pages. The
  * desktop sidebar, the phone bottom bar and its "More" sheet are all built
  * from it. Adding a page = one line here + `Seller.nav.<key>` in EN and FR.
+ * One flat list (no group titles); Sales, Promotions and Settings hold tabs
+ * (`SELLER_TABS`) that reuse the old pages with their own permission / plan.
  *
  * - `ready: false` until the page ships (never shown).
  * - `permission`: hidden from users without it.
@@ -31,50 +29,84 @@ import type { NavItem } from "../../components/shell/nav/nav-model"
  * - `mobile: "tab"`: one of the phone bottom-bar tabs (keep it to 4).
  * - `badge`: a live count from `useSellerNavCounts`.
  */
-export const SELLER_NAV_GROUPS = ["shop", "sell", "insights", "account"] as const
-export type SellerNavGroup = (typeof SELLER_NAV_GROUPS)[number]
-
 /** Live counts that can badge a seller item (none yet: add a key and its source in `useSellerNavCounts`). */
 export type SellerNavBadge = never
 
-export type SellerNavKey =
-  | "home"
-  | "products"
-  | "look"
-  | "settings"
-  | "offers"
-  | "discountCodes"
-  | "sales"
-  | "orders"
-  | "customers"
-  | "analytics"
-  | "plan"
-  | "team"
-  | "activity"
-  | "support"
+export type SellerNavKey = "home" | "analytics" | "products" | "sales" | "promotions" | "look" | "settings" | "support"
 
-export type SellerNavItem = NavItem<SellerNavKey, SellerNavGroup, SellerNavBadge>
+export type SellerTabKey = "sales" | "customers" | "offers" | "discountCodes" | "shop" | "plan" | "team" | "activity"
+
+export type SellerNavItem = NavItem<SellerNavKey, never, SellerNavBadge>
+
+/** A tab of a merged page: it reuses the old page's permission and plan feature as they were. */
+export type SellerTab = {
+  key: SellerTabKey
+  href: string
+  permission: Permission
+  feature?: FeatureFlag
+}
+
+export type SellerSection = "sales" | "promotions" | "settings"
 
 export const SELLER_HOME = "/dashboard"
 
+/** Tabs of the merged pages, in order. The menu item, the guard and the tab bar all read this. */
+export const SELLER_TABS: Record<SellerSection, readonly SellerTab[]> = {
+  sales: [
+    { key: "sales", href: "/dashboard/sales", permission: "ownSales.manage" },
+    { key: "customers", href: "/dashboard/sales/customers", permission: "ownCustomers.view", feature: "customerList" },
+  ],
+  promotions: [
+    { key: "offers", href: "/dashboard/promotions/offers", permission: "ownOffers.manage", feature: "salesPromotions" },
+    { key: "discountCodes", href: "/dashboard/promotions/discount-codes", permission: "ownOffers.manage", feature: "discountCodes" },
+  ],
+  settings: [
+    { key: "shop", href: "/dashboard/settings/shop", permission: "ownShop.manage" },
+    { key: "plan", href: "/dashboard/settings/plan", permission: "ownBilling.manage" },
+    { key: "team", href: "/dashboard/settings/team", permission: "ownTeam.manage", feature: "teamRoles" },
+    { key: "activity", href: "/dashboard/settings/activity", permission: "ownActivity.view", feature: "teamRoles" },
+  ],
+}
+
+const tabPermissions = (section: SellerSection) => SELLER_TABS[section].map((tab) => tab.permission)
+
+/** Tabs the viewer may open, in order. */
+export function visibleTabs(section: SellerSection, permissions: readonly string[]): SellerTab[] {
+  return SELLER_TABS[section].filter((tab) => permissions.includes(tab.permission))
+}
+
+/** Where a tabbed menu item opens: its first tab the viewer may open (else its first tab). */
+export function sectionHref(section: SellerSection, permissions: readonly string[]): string {
+  return (visibleTabs(section, permissions)[0] ?? SELLER_TABS[section][0]).href
+}
+
+/** The section a page belongs to (the tab bar shows only on a tab's own address), else null. */
+export function sectionOfTab(pathname: string): SellerSection | null {
+  const path = pathname.replace(/\/+$/, "")
+  for (const section of Object.keys(SELLER_TABS) as SellerSection[]) {
+    if (SELLER_TABS[section].some((tab) => tab.href === path)) return section
+  }
+  return null
+}
+
 export const SELLER_NAV: readonly SellerNavItem[] = [
-  { key: "home", href: SELLER_HOME, icon: HouseIcon, group: "shop", permission: "ownShop.view", exact: true, mobile: "tab", ready: true },
-  { key: "products", href: "/dashboard/products", icon: PackageIcon, group: "shop", permission: "ownProducts.view", mobile: "tab", ready: true },
-  { key: "look", href: "/dashboard/look", icon: PaletteIcon, group: "shop", permission: "ownLook.manage", mobile: "tab", ready: true },
-  { key: "settings", href: "/dashboard/settings", icon: SettingsIcon, group: "shop", permission: "ownShop.manage", ready: true },
-  { key: "offers", href: "/dashboard/offers", icon: TagIcon, group: "sell", permission: "ownOffers.manage", feature: "salesPromotions", mobile: "tab", ready: true },
-  { key: "discountCodes", href: "/dashboard/discount-codes", icon: TicketPercentIcon, group: "sell", permission: "ownOffers.manage", feature: "discountCodes", ready: true },
-  { key: "sales", href: "/dashboard/sales", icon: ReceiptTextIcon, group: "sell", permission: "ownSales.manage", action: { href: "/dashboard/sales/record", icon: PlusIcon }, ready: true },
-  { key: "orders", href: "/dashboard/orders", icon: ShoppingBagIcon, group: "sell", permission: "ownSales.manage", feature: "orderTracking", ready: false },
-  { key: "customers", href: "/dashboard/customers", icon: ContactIcon, group: "sell", permission: "ownCustomers.view", feature: "customerList", ready: true },
+  { key: "home", href: SELLER_HOME, icon: HouseIcon, permission: "ownShop.view", exact: true, mobile: "tab", ready: true },
   // Sales, stats and reports in one page; each part checks its own permission and plan on the server.
-  { key: "analytics", href: "/dashboard/analytics", icon: ChartColumnIcon, group: "insights", permission: ["ownSales.manage", "ownReports.view", "ownStats.view"], ready: true },
-  { key: "plan", href: "/dashboard/billing", icon: CreditCardIcon, group: "account", permission: "ownBilling.manage", ready: true },
-  { key: "team", href: "/dashboard/team", icon: UsersRoundIcon, group: "account", permission: "ownTeam.manage", feature: "teamRoles", ready: true },
-  { key: "activity", href: "/dashboard/activity", icon: HistoryIcon, group: "account", permission: "ownActivity.view", feature: "teamRoles", ready: true },
-  // A mailto, not a page: `useSellerNav` adds the translated subject. Open to every role.
-  { key: "support", href: `mailto:${contactEmail}`, icon: LifeBuoyIcon, group: "account", external: true, ready: true },
+  { key: "analytics", href: "/dashboard/analytics", icon: ChartColumnIcon, permission: ["ownSales.manage", "ownReports.view", "ownStats.view"], ready: true },
+  { key: "products", href: "/dashboard/products", icon: PackageIcon, permission: "ownProducts.view", mobile: "tab", ready: true },
+  { key: "sales", href: "/dashboard/sales", icon: ReceiptTextIcon, permission: tabPermissions("sales"), match: ["/dashboard/sales"], action: { href: "/dashboard/sales/record", icon: PlusIcon }, mobile: "tab", ready: true },
+  { key: "promotions", href: "/dashboard/promotions/offers", icon: TagIcon, permission: tabPermissions("promotions"), match: ["/dashboard/promotions"], mobile: "tab", ready: true },
+  { key: "look", href: "/dashboard/look", icon: PaletteIcon, permission: "ownLook.manage", ready: true },
+  { key: "settings", href: "/dashboard/settings/shop", icon: SettingsIcon, permission: tabPermissions("settings"), match: ["/dashboard/settings"], ready: true },
+  // A mailto, not a page ("Help" at the bottom of the menu): `useSellerNav` adds the translated subject. Open to every role.
+  { key: "support", href: `mailto:${contactEmail}`, icon: LifeBuoyIcon, external: true, ready: true },
 ]
+
+/** The menu item a tabbed section hangs under. */
+export const SECTION_ITEM: Record<SellerSection, SellerNavKey> = { sales: "sales", promotions: "promotions", settings: "settings" }
+
+/** The list items start a new block with a thin divider before them. */
+export const DIVIDER_BEFORE: SellerNavKey = "settings"
 
 /** Seller pages not in the menu that need more than their menu item (CLAUDE.md "Team accounts"). */
 const EXTRA_PAGES: readonly { prefix: string; permission: PermissionRequirement }[] = [
@@ -91,7 +123,13 @@ const EXTRA_PAGES: readonly { prefix: string; permission: PermissionRequirement 
 export function pagePermission(pathname: string): PermissionRequirement | null {
   const path = pathname.replace(/\/+$/, "") || "/"
   const rules = [
-    ...SELLER_NAV.map((item) => ({ prefix: item.href, exact: item.exact === true, permission: item.permission })),
+    ...SELLER_NAV.filter((item) => !item.external && !(item.key in SECTION_ITEM)).map((item) => ({
+      prefix: item.href,
+      exact: item.exact === true,
+      permission: item.permission,
+    })),
+    // Each tab's page needs its own permission (the menu item holds any of them).
+    ...Object.values(SELLER_TABS).flatMap((tabs) => tabs.map((tab) => ({ prefix: tab.href, exact: false, permission: tab.permission }))),
     ...EXTRA_PAGES.map((page) => ({ ...page, exact: false })),
   ]
   let best: { length: number; permission: PermissionRequirement | undefined } | null = null

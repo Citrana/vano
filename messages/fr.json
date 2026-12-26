@@ -347,31 +347,31 @@
       "home": "Accueil",
       "products": "Produits",
       "look": "Style",
-      "settings": "Paramètres de la boutique",
-      "offers": "Offres",
-      "discountCodes": "Codes promo",
+      "settings": "Paramètres",
       "sales": "Ventes",
-      "orders": "Commandes",
-      "customers": "Clients",
-      "plan": "Forfait",
-      "team": "Équipe",
       "more": "Plus",
-      "activity": "Historique",
       "support": "Contacter le support",
       "recordSaleAction": "Enregistrer une vente",
-      "analytics": "Analytics"
-    },
-    "groups": {
-      "shop": "Boutique",
-      "sell": "Vendre",
-      "insights": "Analyses",
-      "account": "Compte"
+      "analytics": "Analytics",
+      "help": "Aide",
+      "promotions": "Promotions"
     },
     "collapse": "Réduire le menu",
     "expand": "Agrandir le menu",
     "locked": "Disponible avec {plan}",
     "moreTitle": "Plus",
-    "badge": "{count} nouveau(x)"
+    "badge": "{count} nouveau(x)",
+    "tabs": {
+      "sales": "Ventes",
+      "customers": "Clients",
+      "offers": "Offres",
+      "discountCodes": "Codes promo",
+      "shop": "Boutique",
+      "plan": "Forfait",
+      "team": "Équipe",
+      "activity": "Historique"
+    },
+    "tabsLabel": "Onglets de la section"
   },
   "Onboarding": {
     "title": "Créez votre boutique",
