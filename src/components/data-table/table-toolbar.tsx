@@ -3,13 +3,14 @@
 import { SearchIcon, SlidersHorizontalIcon, XIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useEffect, useRef, useState } from "react"
+import { cn } from "cn"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
 import { DateRangeFilter, useRangeLabel } from "./date-range-filter"
-import type { FilterDef } from "./types"
+import type { FilterDef, SelectOption } from "./types"
 import type { TableState } from "./use-table-state"
 import { ALL, PAGE_SIZES, defaultFilters } from "./url-state"
 
@@ -23,16 +24,25 @@ export function TableToolbar({
   table,
   filters,
   search,
+  inlineFilters = false,
 }: {
   table: TableState
   filters: readonly FilterDef[]
   search?: { label: string; placeholder: string }
+  /** Select filters sit in the row beside the search from `sm` up (the Filters button stays on phones). */
+  inlineFilters?: boolean
 }) {
+  const inline = inlineFilters ? filters.filter((f) => f.kind === "select") : []
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-center gap-2">
         {search ? <SearchBox table={table} {...search} /> : <div className="flex-1" />}
-        {filters.length > 0 ? <FiltersButton table={table} filters={filters} /> : null}
+        {inline.map((f) => (
+          <div key={f.key} className="hidden w-48 shrink-0 sm:block">
+            <FilterField filter={f} table={table} bare />
+          </div>
+        ))}
+        {filters.length > 0 ? <FiltersButton table={table} filters={filters} className={inlineFilters ? "sm:hidden" : undefined} /> : null}
       </div>
       <FilterChips table={table} filters={filters} />
     </div>
@@ -77,12 +87,12 @@ function SearchBox({ table, label, placeholder }: { table: TableState; label: st
   )
 }
 
-function FiltersButton({ table, filters }: { table: TableState; filters: readonly FilterDef[] }) {
+function FiltersButton({ table, filters, className }: { table: TableState; filters: readonly FilterDef[]; className?: string }) {
   const t = useTranslations("DataTable")
   const count = table.activeFilters
   return (
     <Popover>
-      <PopoverTrigger render={<Button variant="outline" className="ml-auto shrink-0" />}>
+      <PopoverTrigger render={<Button variant="outline" className={cn("ml-auto shrink-0", className)} />}>
         <SlidersHorizontalIcon />
         <span className="sr-only sm:not-sr-only">{t("filters")}</span>
         {count > 0 ? (
@@ -120,21 +130,38 @@ function FiltersButton({ table, filters }: { table: TableState; filters: readonl
   )
 }
 
-function FilterField({ filter, table }: { filter: FilterDef; table: TableState }) {
+/** The options of a select; options with a `group` go under a heading. */
+function SelectOptions({ options }: { options: readonly SelectOption[] }) {
+  const groups = [...new Set(options.flatMap((o) => (o.group ? [o.group] : [])))]
+  const option = (o: SelectOption) => (
+    <option key={o.value} value={o.value}>
+      {o.label}
+    </option>
+  )
+  return (
+    <>
+      {options.filter((o) => !o.group).map(option)}
+      {groups.map((g) => (
+        <optgroup key={g} label={g}>
+          {options.filter((o) => o.group === g).map(option)}
+        </optgroup>
+      ))}
+    </>
+  )
+}
+
+/** `bare`: no label above (inline in the toolbar; the label is read by screen readers). */
+function FilterField({ filter, table, bare = false }: { filter: FilterDef; table: TableState; bare?: boolean }) {
   if (filter.kind === "select") {
     return (
       <label className="flex flex-col gap-1.5">
-        <span className="text-xs font-medium text-muted-foreground">{filter.label}</span>
+        <span className={bare ? "sr-only" : "text-xs font-medium text-muted-foreground"}>{filter.label}</span>
         <NativeSelect
           value={table.filters[filter.key] || ALL}
           onChange={(e) => table.setFilters({ [filter.key]: e.target.value === ALL ? "" : e.target.value })}
         >
           <option value={ALL}>{filter.allLabel}</option>
-          {filter.options.map((o) => (
-            <option key={o.value} value={o.value}>
-              {o.label}
-            </option>
-          ))}
+          <SelectOptions options={filter.options} />
         </NativeSelect>
       </label>
     )

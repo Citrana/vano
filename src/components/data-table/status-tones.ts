@@ -6,6 +6,7 @@ import type { CodeStatus } from "../../../convex/lib/discountCodes/active"
 import type { RecordStatus } from "../../../convex/lib/salesRecords/validators"
 import type { MemberState } from "../../../convex/lib/team"
 import type { SuggestionStatus } from "../../../convex/lib/categorySuggestions"
+import type { ProductStatus } from "../../features/product/table-spec"
 import type { CampaignStatus } from "../../../convex/lib/campaigns/types"
 
 /**
@@ -29,6 +30,7 @@ export type StatusKind =
   | "invite"
   | "campaign"
   | "categorySuggestion"
+  | "product"
 
 type ActiveStatus = "active" | "suspended"
 
@@ -62,6 +64,8 @@ export const STATUS_TONES = {
   campaign: { draft: "muted", scheduled: "info", sending: "warning", done: "success", cancelled: "muted" } satisfies Record<CampaignStatus, StatusTone>,
   /** Sellers' category suggestions (CLAUDE.md "Categories"). */
   categorySuggestion: { new: "warning", done: "success", declined: "muted" } satisfies Record<SuggestionStatus, StatusTone>,
+  /** The seller's Products list (`productStatus`). */
+  product: { active: "success", soldOut: "danger", hidden: "muted", overLimit: "warning" } satisfies Record<ProductStatus, StatusTone>,
 } as const
 
 export type StatusOf<K extends StatusKind> = keyof (typeof STATUS_TONES)[K] & string

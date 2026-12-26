@@ -1375,6 +1375,13 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `StatusTag` (one tone map in `status-tones.ts`). A list whose days are
   in the shop's time zone (recorded sales) passes `timeZone` to its date
   filter; admin lists stay in UTC.
+- **Products list** (`src/features/product/`): the shared `DataTable` (photo + name, category, price, status;
+  "View details" + "⋯" menu per row), search by name / code, category (the fixed grouped list) and status
+  filters (`PRODUCTS_SPEC`, `matchesProduct`, `productStatus` in `table-spec.ts`), 10 rows a page, all
+  client-side over `products.listMine`. A row opens `ProductDetailsPanel` (`?open=`, full screen on phones):
+  photos, every stored detail, the Sold out / Few left / Featured switches, pin button, Edit, Mark as sold,
+  show / hide, delete (actions shared with the menu in `product-actions.tsx`). Cost price and profit show
+  only with `ownProfit.view`. No stock UI beyond the existing pieces count.
 - Pure modules imported by Vitest use relative imports (Vitest has no `@/`
   alias).
 

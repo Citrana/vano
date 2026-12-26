@@ -9,11 +9,14 @@ export function PageTitle({
   backHref,
   backLabel,
   action,
+  subtitle,
 }: {
   title: string
   backHref?: string
   backLabel?: string
   action?: ReactNode
+  /** A short line under the title. */
+  subtitle?: string
 }) {
   return (
     <div className="mb-5 flex items-center gap-2">
@@ -22,7 +25,10 @@ export function PageTitle({
           <ArrowLeftIcon />
         </Link>
       ) : null}
-      <h1 className="min-w-0 flex-1 font-heading text-2xl font-bold tracking-tight">{title}</h1>
+      <div className="min-w-0 flex-1">
+        <h1 className="font-heading text-2xl font-bold tracking-tight">{title}</h1>
+        {subtitle ? <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p> : null}
+      </div>
       {action}
     </div>
   )

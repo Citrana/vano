@@ -13,7 +13,7 @@ import { toPlanLimits } from "../../../convex/lib/planFeatures"
 import { EmptyState } from "@/components/states/states"
 import { buttonVariants } from "@/components/ui/button"
 import { useShopLimits } from "@/features/billing/use-billing"
-import { ProductRow } from "./product-row"
+import { ProductsTable } from "./products-table"
 
 type Shop = NonNullable<FunctionReturnType<typeof api.shops.myShop>>
 type Products = FunctionReturnType<typeof api.products.listMine>
@@ -65,7 +65,7 @@ export function ProductsSection({ shop, products, canEdit }: { shop: Shop; produ
   const seesStats = viewer?.permissions.includes("ownStats.view") ?? false
   const result = useQuery(api.stats.summary, seesStats ? { today } : "skip")
   const summary = result && !result.locked ? result : undefined
-  const perProduct = useMemo(() => new Map(summary?.products.map((p) => [p.productId, p]) ?? []), [summary])
+  const perProduct = useMemo(() => new Map<string, { views: number; whatsappClicks: number }>(summary?.products.map((p) => [p.productId, p]) ?? []), [summary])
   const overLimitCount = products.filter((p) => p.overLimit).length
 
   return (
@@ -80,17 +80,12 @@ export function ProductsSection({ shop, products, canEdit }: { shop: Shop; produ
           action={canEdit ? <AddProductButton productCount={0} /> : undefined}
         />
       ) : (
-        <ul className="flex flex-col gap-3">
-          {products.map((product) => (
-            <ProductRow
-              key={product._id}
-              product={product}
-              currency={shop.currency}
-              stats={summary ? (perProduct.get(product._id) ?? { views: 0, whatsappClicks: 0 }) : undefined}
-              overLimitMode={overLimitCount > 0}
-            />
-          ))}
-        </ul>
+        <ProductsTable
+          products={products}
+          currency={shop.currency}
+          stats={perProduct}
+          overLimitMode={overLimitCount > 0}
+        />
       )}
     </div>
   )
