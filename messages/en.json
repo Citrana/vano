@@ -2852,7 +2852,7 @@
     },
     "allTemplates": {
       "name": "All shop templates",
-      "description": "Every shop template (page layout and design). Without it a shop shows the Classic template; a saved template comes back after an upgrade."
+      "description": "Every shop template (page layout and design). Without it a shop keeps the template it has published, but can't switch to another one."
     },
     "colorsLogoBanner": {
       "name": "Colors, logo and banner",
@@ -4332,8 +4332,7 @@
     "previewLabel": "Your shop in the {name} template",
     "cancel": "Cancel",
     "switchConfirm": "Use {name}",
-    "hiddenByPlan": "Your shop's template isn't in your plan, so customers see the Classic template. Your template and its settings are saved and come back when you upgrade.",
-    "publishLocked": "This template isn't in your plan. Pick Classic or upgrade to publish.",
+    "publishLocked": "Switching to this template isn't in your plan. Keep your current template, pick Classic or upgrade to publish.",
     "sectionLabels": {
       "templates": "Template",
       "templatesHint": "The layout of your shop page and product pages.",

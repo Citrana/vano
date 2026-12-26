@@ -232,7 +232,6 @@ export function useLookEditor(mine: MineLook) {
         decorationShown: mine.decorationLive,
         sectionsEntitled: mine.sectionsEntitled,
         announcementShown: mine.announcementLive && mine.announcementEntitled,
-        templateEntitled: mine.templatesEntitled,
       }),
     [
       mine.entitled,
@@ -243,7 +242,6 @@ export function useLookEditor(mine: MineLook) {
       mine.sectionsEntitled,
       mine.announcementLive,
       mine.announcementEntitled,
-      mine.templatesEntitled,
     ],
   )
   const unpublished = !sameLook(withBar, mine.published ?? FREE_LOOK)

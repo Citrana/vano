@@ -2852,7 +2852,7 @@
     },
     "allTemplates": {
       "name": "Tous les modèles de boutique",
-      "description": "Tous les modèles de boutique (mise en page et design). Sans cela, la boutique affiche le modèle Classique ; un modèle enregistré revient après une mise à niveau."
+      "description": "Tous les modèles de boutique (mise en page et design). Sans cela, la boutique garde le modèle qu’elle a publié, mais ne peut pas en changer."
     },
     "colorsLogoBanner": {
       "name": "Couleurs, logo et bannière",

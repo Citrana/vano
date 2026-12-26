@@ -37,7 +37,7 @@ import { SectionPanel } from "./section-panel"
 import { PREVIEW_SECTIONS_MAX, previewProducts } from "./section-state"
 import { SectionTabs, type SectionFlags } from "./section-tabs"
 import { LOOK_SECTIONS, SECTION_KEYS, sectionsFor, type SectionKey, type SectionProps } from "./sections"
-import { needsTemplatePlan, templateDeclaration, templateOf } from "../../../../convex/lib/templates/registry"
+import { canUseTemplate, templateDeclaration, templateOf } from "../../../../convex/lib/templates/registry"
 import { heroCardsComplete } from "../../../../convex/lib/looks/heroCards"
 import { useIsDesktop } from "@/lib/use-is-desktop"
 import { filterAccess } from "../../../../convex/lib/looks/filters"
@@ -143,7 +143,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
   const hasWarnings = editor.problems.some((p) => p.level === "warn")
   const promoLocked = !mine.promoEntitled && editor.draft.overrides.promo !== undefined
   const sectionsLocked = !mine.sectionsEntitled && !isFreeSections(editor.draft.overrides.sections)
-  const templateLocked = !mine.templatesEntitled && needsTemplatePlan(editor.draft)
+  const templateLocked = !canUseTemplate(mine.templatesEntitled, mine.templateSwitch.live, templateOf(editor.draft))
   const planLocked = (!mine.entitled && !isFreeLook(withoutPromo(editor.draft))) || promoLocked || sectionsLocked || templateLocked
   // CLAUDE.md "Shop templates": a card hero needs all three cards to publish.
   // A shop already live without them (an approved switch) can still publish other changes.
@@ -156,7 +156,6 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
     editor.unpublished ||
     mine.hiddenByPlan ||
     mine.sectionsHiddenByPlan ||
-    mine.templateHiddenByPlan ||
     (mine.published?.overrides.promo !== undefined && !(mine.promoLive && mine.promoEntitled))
   const unsaved = editor.saveState === "dirty" || editor.saveState === "saving" || editor.saveState === "error"
   useLeaveGuard(unsaved, t("leave"))
@@ -345,14 +344,6 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
       {mine.hiddenByPlan ? (
         <Notice tone="warn">
           <p>{t("notices.hiddenByPlan")}</p>
-          <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
-            {t("actions.upgrade")}
-          </Link>
-        </Notice>
-      ) : null}
-      {mine.templateHiddenByPlan ? (
-        <Notice tone="warn">
-          <p>{tt("hiddenByPlan")}</p>
           <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
             {t("actions.upgrade")}
           </Link>
