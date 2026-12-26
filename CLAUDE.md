@@ -1022,6 +1022,17 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   until set). Reports group by `day` (`by_shopId_and_day`). The zone is
   set from the browser at sign-up or on the first sale, and edited in
   Shop settings; `src/lib/local-time.ts` shares its maths.
+- **Customers table**: a customer is a `customers` row (`name?`, `phone?` E.164 unique per
+  shop, `nameKey` for phone-less ones), written only through `lib/customerStore.ts`
+  (`findOrCreateCustomer`: phone, else name; a typed name never overwrites) and
+  `customers.update`. A new sale stores `customerId` only, so editing a customer reaches every
+  sale; readers join through `loadCustomers` / `customerOfRecord` / `withCustomerDetails`
+  (legacy sales keep `customerName` / `customerPhone` until `migrations:customersV1` links
+  them). **Every plan**: `customers.search` (while recording: name or phone digits, phone shown
+  small under the name; `CustomerPicker`) and `customers.update` (`EditCustomerDialog`, from
+  the record dialog and the Customers page; `CUSTOMER_PHONE_TAKEN`, activity
+  `customer.updated`); both need `ownSales.manage` + `ownCustomers.view`. The Customers
+  page / list stay Business (`customerList`). Purged with the shop.
 - **Customer data** (name, phone): returned to sellers only with
   `ownCustomers.view` (a future team role may lack it); recording needs
   `ownSales.manage`. Admins see totals with `shops.view`; names and
