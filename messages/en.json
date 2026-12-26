@@ -1475,7 +1475,7 @@
     "comingSoon": "Coming soon",
     "ctaBandTitle": "Stop sending 20 photos in every chat. Send <hl>one link</hl>.",
     "ctaBandSubtitle": "Your whole catalog, always up to date, in a link your customers can open on any phone.",
-    "footerTagline": "Online shops for small fashion businesses. Share one link, get orders on WhatsApp.",
+    "footerTagline": "Your shop on one link. Customers order straight on WhatsApp.",
     "footerPages": "{brand}",
     "footerAccount": "Account",
     "footerContact": "Contact",
@@ -1925,7 +1925,7 @@
   "Home": {
     "metaTitle": "{brand} · Design your shop, share one link, get orders on WhatsApp",
     "metaDescription": "Pick your colors and style, add your products and share one link. Customers order straight on your WhatsApp. {months, plural, one {# month} other {# months}} free on {plan}, no payment method needed.",
-    "badge": "Made for fashion sellers",
+    "badge": "A shop for every seller",
     "heroTitle": "Design your shop. Share one link. Get <hl>orders</hl>.",
     "heroSubtitle": "Pick your colors and style, add your products, and share one link. Customers order straight on your WhatsApp.",
     "seeDemo": "See a demo shop",

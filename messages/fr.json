@@ -1475,7 +1475,7 @@
     "comingSoon": "Bientôt",
     "ctaBandTitle": "Arrêtez d'envoyer 20 photos dans chaque discussion. Envoyez <hl>un seul lien</hl>.",
     "ctaBandSubtitle": "Tout votre catalogue, toujours à jour, dans un lien que vos clients ouvrent sur n'importe quel téléphone.",
-    "footerTagline": "Des boutiques en ligne pour les petits commerces de mode. Un seul lien, des commandes sur WhatsApp.",
+    "footerTagline": "Votre boutique sur un seul lien. Vos clients commandent directement sur WhatsApp.",
     "footerPages": "{brand}",
     "footerAccount": "Compte",
     "footerContact": "Contact",
@@ -1925,7 +1925,7 @@
   "Home": {
     "metaTitle": "{brand} · Créez votre boutique, partagez un lien, recevez vos commandes sur WhatsApp",
     "metaDescription": "Choisissez vos couleurs et votre style, ajoutez vos produits et partagez un seul lien. Vos clients commandent directement sur votre WhatsApp. {months, plural, one {# mois} other {# mois}} offerts sur {plan}, sans moyen de paiement.",
-    "badge": "Conçu pour les vendeurs de mode",
+    "badge": "Une boutique pour chaque vendeur",
     "heroTitle": "Créez votre boutique. Partagez un lien. Recevez des <hl>commandes</hl>.",
     "heroSubtitle": "Choisissez vos couleurs et votre style, ajoutez vos produits et partagez un seul lien. Vos clients commandent directement sur votre WhatsApp.",
     "seeDemo": "Voir une boutique démo",
