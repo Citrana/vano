@@ -20,6 +20,9 @@ import { PlanLockCard } from "@/features/billing/plan-lock-card"
 import { CUSTOMERS_SPEC } from "./table-spec"
 import { useState } from "react"
 import { CurrencySwitch } from "@/components/stats/currency-switch"
+import { Button } from "@/components/ui/button"
+import { PencilIcon } from "lucide-react"
+import { EditCustomerDialog, type PickedCustomer } from "./edit-customer-dialog"
 
 type Data = Extract<NonNullable<ReturnType<typeof useQuery<typeof api.customers.list>>>, { locked: false }>
 type Row = Data["customers"][number]
@@ -66,6 +69,7 @@ function CustomersTable({ data, table }: { data: Data; table: TableState }) {
     .filter((c) => needle === "" || (c.name ?? "").toLowerCase().includes(needle) || (c.phone ?? "").includes(needle))
     .sort((a, b) => (table.order === "asc" ? 1 : -1) * (a.lastAt - b.lastAt))
   const pages = useLocalPages(rows, table)
+  const [editing, setEditing] = useState<PickedCustomer | null>(null)
   const columns: Column<Row>[] = [
     { id: "name", header: t("name"), mobile: "title", className: "max-w-56 truncate", cell: (c) => c.name ?? t("noName") },
     {
@@ -87,8 +91,30 @@ function CustomersTable({ data, table }: { data: Data; table: TableState }) {
       className: "whitespace-nowrap",
       cell: (c) => `${date.format(c.lastAt)} · ${c.lastProduct}`,
     },
+    {
+      id: "edit",
+      header: "",
+      className: "w-12",
+      cell: (c) =>
+        c.customerId && data.canEdit ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label={t("edit.action", { name: c.name ?? c.phone ?? t("noName") })}
+            // The row opens the customer's sales; this only edits.
+            onClick={(event) => {
+              event.stopPropagation()
+              setEditing({ _id: c.customerId as PickedCustomer["_id"], name: c.name, phone: c.phone })
+            }}
+          >
+            <PencilIcon aria-hidden />
+          </Button>
+        ) : null,
+    },
   ]
   return (
+    <>
     <DataTable
       label={t("title")}
       columns={columns}
@@ -103,5 +129,7 @@ function CustomersTable({ data, table }: { data: Data; table: TableState }) {
       sort={{ columnId: "last", order: table.order, onChange: table.setOrder }}
       footer={<TablePagination pages={pages} page={table.page} size={table.size} onPage={table.setPage} onSize={table.setSize} />}
     />
+    <EditCustomerDialog customer={editing} country={data.country} onClose={() => setEditing(null)} />
+    </>
   )
 }
