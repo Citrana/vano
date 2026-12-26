@@ -901,7 +901,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 
 - **Naming**: "sales" in code means promotions (`sales` table,
   `convex/sales.ts`, `Sales.*` texts), shown to sellers as **Offers**
-  (`/dashboard/offers`). A sale a seller *made* is a **recorded sale**:
+  (`/dashboard/promotions/offers`). A sale a seller *made* is a **recorded sale**:
   the `salesRecords` table, `convex/salesRecords.ts`,
   `convex/lib/salesRecords/`, `src/features/sales-records/`,
   `SalesRecords.*` texts, shown as **Sales** (`/dashboard/sales`). Never
@@ -998,7 +998,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   gives pieces back and lowers `piecesTaken`); `lowStockAlerts` (Business:
   `product.fewLeft` notification from `notifyFewLeft`; the sold-out notice
   is on every plan); `customerList` (Business: `customers.list`, built from
-  the sales' name / phone, `/dashboard/customers`); `discountCodes`
+  the sales' name / phone, `/dashboard/sales/customers`); `discountCodes`
   (Business: the code field of the dialog); `salesReports` (Business:
   the monthly report email only; the Reports page is Analytics now). `stockManagement` is on every
   plan. Queries take a browser `now` (`useHistoryNow`, hourly) because they
@@ -1327,13 +1327,25 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `<RequirePermission permission="…">`. Sidebar sections are defined only
   in `src/features/admin/shell/nav.ts` (flip `ready` when a page ships).
   Hiding a link or button is never security — the Convex function checks.
-- **Seller menu**: one list, `SELLER_NAV` (`src/features/seller-nav/seller-nav.ts`:
-  key, icon, link, group, permission, plan `feature`, `badge`, `mobile`, `ready`)
-  with labels in `Seller.nav.<key>`. The desktop sidebar, the phone bottom bar
-  and its "More" sheet all read it; adding a page = one line. `ready: false`
-  items never show; a `feature` the plan lacks shows a lock and still opens the
-  page (which explains the plan). Badges come from real tables
-  (`useSellerNavCounts`), never from notifications. Menus are drawn by the
+- **Seller menu**: one flat list, `SELLER_NAV` (`src/features/seller-nav/seller-nav.ts`:
+  key, icon, link, permission, `match`, plan `feature`, `badge`, `mobile`, `ready`; no
+  group titles) in the order Home, Analytics, Products, Sales, Promotions, Look, then a
+  thin divider and Settings (`DIVIDER_BEFORE`); labels in `Seller.nav.<key>`. Sales,
+  Promotions and Settings hold **tabs**, declared only in `SELLER_TABS` (Sales: Sales |
+  Customers; Promotions: Offers | Discount codes; Settings: Shop | Plan | Team | Activity;
+  each tab carries its old page's permission and plan `feature`, labels
+  `Seller.tabs.<key>`). The item's permission is "any of its tabs", its link opens the
+  first tab the viewer may open (`sectionHref`), `pagePermission` checks each tab's own
+  page, `SectionTabs` (section layouts) draws the tab bar only on a tab's own address and
+  hides tabs the role can't open (a lock marks a plan-locked tab, which still opens its
+  page). Pages live at `/dashboard/sales[/customers]`, `/dashboard/promotions/offers|discount-codes`,
+  `/dashboard/settings/shop|plan|team|activity`; the old addresses redirect
+  (`src/lib/legacy-redirects.ts`). "Help" (the support mailto, `HelpLink`) sits at the
+  bottom above "Collapse menu" and in the phone "More" sheet. The desktop sidebar, the
+  phone bottom bar (Home, Products, Sales, Promotions + More) and its sheet all read the
+  list; adding a page = one line. `ready: false` items never show; a `feature` the plan
+  lacks shows a lock and still opens the page (which explains the plan). Badges come from
+  real tables (`useSellerNavCounts`), never from notifications. Menus are drawn by the
   shared `SideNav` (`src/components/shell/nav/`), also used by the admin
   sidebar. Phones reserve the bottom bar with `--bottom-bar`: sticky footers
   use `bottom-[var(--bottom-bar,0px)]`, never `bottom-0`.
