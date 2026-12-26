@@ -39,7 +39,8 @@ export async function resolveWithUrl(ctx: QueryCtx, look: StoredLook): Promise<P
  * decoration only while live (`decorationLive`). Sections and layout
  * need `featuredSections` (else the Free ones); the announcement bar shows
  * only while live (`announcementLive`) and the plan includes `announcementBar`.
- * A template other than Classic needs `allTemplates` (else Classic shows).
+ * The published template shows on every plan (only choosing another one
+ * needs `allTemplates`).
  */
 export async function visibleLook(ctx: QueryCtx, shop: Doc<"shops">): Promise<StoredLook> {
   const row = await lookRow(ctx, shop._id);
@@ -59,7 +60,6 @@ export async function shownFor(
     decorationShown: row?.decorationLive === true,
     sectionsEntitled: await hasFeature(ctx, shop, "featuredSections"),
     announcementShown: row?.announcementLive === true && (await hasFeature(ctx, shop, "announcementBar")),
-    templateEntitled: await hasFeature(ctx, shop, "allTemplates"),
   });
 }
 

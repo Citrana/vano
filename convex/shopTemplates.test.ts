@@ -35,7 +35,7 @@ describe("shop templates", () => {
     const mine = await as(t, userId).query(api.shopLooks.mine, {});
     expect(mine.editing.template).toBeUndefined();
     expect(mine.templatesEntitled).toBe(true); // trial
-    expect(mine.templateHiddenByPlan).toBe(false);
+    expect(mine.templatesUsable).toBe(true);
     const page = await t.query(api.public.shopBySlug, { slug });
     expect(page && !page.suspended && page.shop.look.template).toBe("classic");
   });
@@ -82,7 +82,7 @@ describe("shop templates", () => {
     expect((await rowOf(t, shopId))?.draft?.template).toBe("metro");
   });
 
-  test("a downgrade shows Classic, keeps the saved template, and an upgrade brings it back", async () => {
+  test("a downgrade keeps the published template for visitors and the seller", async () => {
     const t = newTest();
     const { userId, shopId } = await sellerWithShop(t);
     const slug = SLUG;
@@ -92,20 +92,25 @@ describe("shop templates", () => {
     await seller.mutation(api.shopLooks.publish, {});
 
     await setSubscription(t, shopId, { plan: "free", status: "free" });
-    let page = await t.query(api.public.shopBySlug, { slug });
-    if (!page || page.suspended) throw new Error("expected a shop");
-    expect(page.shop.look.template).toBe("classic");
-    expect(page.shop.look.slides).toEqual([]);
-    expect(page.shop.look.highlights).toEqual([]);
-    expect((await seller.query(api.shopLooks.mine, {})).templateHiddenByPlan).toBe(true);
-    expect((await rowOf(t, shopId))?.published?.template).toBe("metro");
-    expect(await fileExists(t, photo)).toBe(true);
-
-    await setSubscription(t, shopId, { plan: "pro", status: "active" });
-    page = await t.query(api.public.shopBySlug, { slug });
+    const page = await t.query(api.public.shopBySlug, { slug });
     if (!page || page.suspended) throw new Error("expected a shop");
     expect(page.shop.look.template).toBe("metro");
     expect(page.shop.look.slides).toHaveLength(1);
+    expect(page.shop.look.highlights.length).toBeGreaterThan(0);
+    const mine = await seller.query(api.shopLooks.mine, {});
+    expect(mine.templatesEntitled).toBe(false);
+    expect(mine.templatesUsable).toBe(true);
+    expect((await rowOf(t, shopId))?.published?.template).toBe("metro");
+    expect(await fileExists(t, photo)).toBe(true);
+
+    // Still editable and publishable on Free; another template needs the plan.
+    await seller.mutation(api.shopLooks.saveDraft, { look: metroLook([photo]) });
+    await seller.mutation(api.shopLooks.publish, {});
+    // A different template is a reviewed switch: refused without the plan, and a publish keeps the live one.
+    await expect(seller.mutation(api.templateRequests.submit, { template: "aura" })).rejects.toThrow(/PLAN_FEATURE_LOCKED/);
+    await seller.mutation(api.shopLooks.saveDraft, { look: { ...metroLook([photo]), template: "aura" } });
+    await seller.mutation(api.shopLooks.publish, {});
+    expect((await rowOf(t, shopId))?.published?.template).toBe("metro");
   });
 
   test("switching back to Classic keeps the slides (and their photos) for later", async () => {
@@ -206,7 +211,7 @@ describe("Metro spotlight and offers (public data)", () => {
     ).rejects.toThrow(/NOT_FOUND/);
   });
 
-  test("Free shows Classic: no spotlight; a running sale gives an offer tile with its name and discount", async () => {
+  test("Free keeps the spotlight; a running sale gives an offer tile with its name and discount (offers need the sales plan)", async () => {
     const t = newTest();
     const { userId, shopId } = await sellerWithShop(t);
     const seller = as(t, userId);
@@ -226,7 +231,7 @@ describe("Metro spotlight and offers (public data)", () => {
 
     await setSubscription(t, shopId, { plan: "free", status: "free" });
     const free = await pageOf(t);
-    expect(free.spotlight).toBeNull();
+    expect(free.spotlight).not.toBeNull();
     expect(free.offers).toEqual([]);
   });
 });
