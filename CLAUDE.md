@@ -785,10 +785,13 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   reverts (7 days). `saveDraft` / `publish` keep the live template while a
   switch needs review: never write a published template any other way.
   Onboarding has a "Choose a template" step (`/onboarding/template`).
-- Plans: Classic on every plan; the others (with their slides and
-  highlights) need `allTemplates` (`shopLooks.publish` →
-  `PLAN_FEATURE_LOCKED`); visitors see Classic without it (`shownLook`
-  `templateEntitled`), the saved template comes back on upgrade.
+- Plans: Classic on every plan; `allTemplates` gates only **choosing a
+  different template** (`canUseTemplate`, registry; `shopLooks.publish` and
+  `templateRequests.submit` → `PLAN_FEATURE_LOCKED`). A shop **keeps the
+  template it has published** when its plan ends: visitors still see it with
+  its slides, highlights and cards (`shownLook` never reads the plan for it),
+  the seller can still edit and re-publish it (`shopLooks.mine.templatesUsable`),
+  and the downgrade dialog doesn't list it.
 - Scope: the home (`/[slug]`) and product pages, plus only the pages a
   template declares in `pages` (the owner's decision: Metro, Aura, Volt and
   Ember have `/shop`, `/about`, `/contact`; routes share `shop-templates/menu-page.tsx`, and a
