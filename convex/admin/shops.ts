@@ -306,6 +306,16 @@ export const purgeShop = internalMutation({
       return null;
     }
 
+    const customers = await ctx.db
+      .query("customers")
+      .withIndex("by_shopId_and_updatedAt", (q) => q.eq("shopId", shopId))
+      .take(STATS_PER_BATCH);
+    if (customers.length > 0) {
+      for (const customer of customers) await ctx.db.delete("customers", customer._id);
+      await again();
+      return null;
+    }
+
     const events = await ctx.db
       .query("productEvents")
       .withIndex("by_shopId", (q) => q.eq("shopId", shopId))

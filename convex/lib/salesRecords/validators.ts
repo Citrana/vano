@@ -48,6 +48,8 @@ export const recordInputFields = {
   /** A discount code the customer used (optional; recomputed here). */
   code: v.optional(v.string()),
   source: saleSourceValidator,
+  /** A customer picked from the search (typed name / phone are then ignored). */
+  customerId: v.optional(v.id("customers")),
   customerName: v.optional(v.string()),
   customerPhone: v.optional(v.string()),
   /** A private note about the sale or the customer (optional). */

@@ -190,7 +190,11 @@ describe("recorded sales: snapshot", () => {
     await expect(me.mutation(api.salesRecords.record, recordArgs(bag, { customerPhone: "12" }))).rejects.toThrow(/SALES_RECORD_CUSTOMER/);
     await expect(me.mutation(api.salesRecords.record, recordArgs(bag, { timeZone: "Mars/Base" }))).rejects.toThrow(/TIME_ZONE_INVALID/);
     const id = await me.mutation(api.salesRecords.record, dressSale(dress, { size: "m", customerPhone: "0812 345 678", customerName: " Neema " }));
-    expect(await recordRow(t, id)).toMatchObject({ size: "M", customerPhone: "+243812345678", customerName: "Neema" });
+    const row = (await recordRow(t, id))!;
+    expect(row).toMatchObject({ size: "M" });
+    // The customer lives in its own row; the sale only links to it.
+    expect(row.customerName).toBeUndefined();
+    expect(await t.run((ctx) => ctx.db.get("customers", row.customerId!))).toMatchObject({ phone: "+243812345678", name: "Neema" });
   });
 
   test("the day is in the shop's time zone; the first sale saves the browser's zone", async () => {

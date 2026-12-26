@@ -10,6 +10,7 @@ import { codeByText } from "./lib/discountCodes/store";
 import type { CodeResult } from "./lib/discountCodes/validators";
 import { getEntitlements, hasFeature, requireCan } from "./lib/entitlements";
 import { fail } from "./lib/errors";
+import { customerOfRecord, findOrCreateCustomer, loadCustomers, requireShopCustomer } from "./lib/customerStore";
 import { currencyValidator } from "./lib/money";
 import { urlOf } from "./lib/images";
 import { applyPieces, applyStock, notifyFewLeft, notifySoldOut, piecesTracked, recordProductEvent } from "./lib/productStock";
@@ -97,7 +98,9 @@ async function recordView(
   view: View,
   urls: Map<string, string | null> = new Map(),
   labels: Map<string, string> = new Map(),
+  customers: ReadonlyMap<Id<"customers">, Doc<"customers">> = new Map(),
 ) {
+  const customer = customerOfRecord(record, customers);
   let photoUrl: string | null = null;
   // Who marked it (CLAUDE.md "Team accounts"): their name, else their email.
   if (view.who && !labels.has(record.createdBy)) labels.set(record.createdBy, memberLabel(await ctx.db.get("users", record.createdBy)));
@@ -120,8 +123,9 @@ async function recordView(
     discount: record.discount,
     offer: record.offer ?? null,
     source: record.source,
-    customerName: view.customer ? (record.customerName ?? null) : null,
-    customerPhone: view.customer ? (record.customerPhone ?? null) : null,
+    customerId: view.customer ? (record.customerId ?? null) : null,
+    customerName: view.customer ? (customer.name ?? null) : null,
+    customerPhone: view.customer ? (customer.phone ?? null) : null,
     note: view.customer ? (record.note ?? null) : null,
     refundedQuantity: record.refundedQuantity ?? 0,
     refundedAmount: record.refundedAmount ?? 0,
@@ -236,9 +240,18 @@ export const record = sellerMutation({
     const size = cleanOption(args.size, product.sizes);
     const color = cleanOption(args.color, normalizeLegacyColors(product.colors));
     if (!size.ok || !color.ok) fail("SALES_RECORD_OPTION");
-    if (customerNameProblem(args.customerName) !== null) fail("SALES_RECORD_CUSTOMER");
-    const customerPhone = cleanCustomerPhone(args.customerPhone, shop.country);
-    if (customerPhone === null) fail("SALES_RECORD_CUSTOMER");
+    // A picked customer, else the typed name / phone (found again or created).
+    let customerId: Id<"customers"> | null = null;
+    if (args.customerId !== undefined) {
+      if (!canSeeCustomers(ctx)) fail("FORBIDDEN");
+      customerId = (await requireShopCustomer(ctx, shop._id, args.customerId))._id;
+    } else {
+      if (customerNameProblem(args.customerName) !== null) fail("SALES_RECORD_CUSTOMER");
+      const customerPhone = cleanCustomerPhone(args.customerPhone, shop.country);
+      if (customerPhone === null) fail("SALES_RECORD_CUSTOMER");
+      customerId = await findOrCreateCustomer(ctx, shop._id, { name: args.customerName, phone: customerPhone }, now);
+    }
+    if (customerId !== null) await ctx.db.patch("customers", customerId, { updatedAt: now });
     if (args.timeZone !== undefined && timeZoneProblem(args.timeZone) !== null) fail("TIME_ZONE_INVALID");
 
     const tracked = await piecesTracked(ctx, shop, product);
@@ -270,8 +283,7 @@ export const record = sellerMutation({
       unitCost: product.costPrice,
       offer: offer ?? undefined,
       source: args.source,
-      customerName: args.customerName?.trim() || undefined,
-      customerPhone,
+      customerId: customerId ?? undefined,
       note: args.note?.trim() || undefined,
       soldAt: args.soldAt,
       day: localDay(args.soldAt, zone),
@@ -537,6 +549,7 @@ export const listMine = sellerQuery({
     const records = all.filter((r) => r.currency === currency).sort((a, b) => direction * (a.soldAt - b.soldAt));
 
     const view = await viewFor(ctx, shop);
+    const customers = view.customer ? await loadCustomers(ctx, records) : new Map();
     const search = args.search?.trim().toLowerCase() ?? "";
     const shown = records.filter(
       (r) =>
@@ -545,7 +558,7 @@ export const listMine = sellerQuery({
         (args.productId === undefined || r.productId === args.productId) &&
         (search === "" ||
           r.productName.toLowerCase().includes(search) ||
-          (view.customer && (r.customerName ?? "").toLowerCase().includes(search))),
+          (view.customer && (customerOfRecord(r, customers).name ?? "").toLowerCase().includes(search))),
     );
     // Products of the loaded sales (deleted ones included), for the filter.
     const products = new Map<string, string>();
@@ -554,7 +567,7 @@ export const listMine = sellerQuery({
     const urls = new Map<string, string | null>();
     const labels = new Map<string, string>();
     return {
-      rows: await Promise.all(shown.map((r) => recordView(ctx, r, view, urls, labels))),
+      rows: await Promise.all(shown.map((r) => recordView(ctx, r, view, urls, labels, customers))),
       totals: sumRecords(shown),
       products: [...products].map(([id, name]) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)),
       truncated,
@@ -607,10 +620,11 @@ export const get = sellerQuery({
     const record = id ? await ctx.db.get("salesRecords", id) : null;
     if (!record || record.shopId !== shop._id) return null;
     if (!withinHistory(record.day, await historyCutoff(ctx, shop, now))) return null;
+    const view = await viewFor(ctx, shop);
     const product = await ctx.db.get("products", record.productId);
     const { limits } = await getEntitlements(ctx, shop, now);
     return {
-      ...(await recordView(ctx, record, await viewFor(ctx, shop))),
+      ...(await recordView(ctx, record, view, undefined, undefined, view.customer ? await loadCustomers(ctx, [record]) : undefined)),
       currency: record.currency,
       timeZone: shopTimeZone(shop),
       productExists: product !== null && product.shopId === shop._id,
@@ -641,9 +655,10 @@ export const productHistory = sellerQuery({
       .order("desc")
       .take(HISTORY_MAX * 3);
     const labels = new Map<string, string>();
+    const customers = view.customer ? await loadCustomers(ctx, records) : undefined;
     const sales = [];
     for (const r of records.filter((r) => withinHistory(r.day, cutoff)).slice(0, HISTORY_MAX)) {
-      sales.push(await recordView(ctx, r, view, new Map(), labels));
+      sales.push(await recordView(ctx, r, view, new Map(), labels, customers));
     }
     // History rows follow the same window (an event is as old as its time).
     const since = cutoff === null ? 0 : Date.parse(`${cutoff}T00:00:00Z`) - 14 * 3_600_000;

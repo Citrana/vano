@@ -28,6 +28,8 @@ import { useErrorMessage } from "@/lib/use-error-message"
 import { clock, priceOf, recordSchema, type RecordFormValues } from "./schemas"
 import { useRecordLabels } from "./use-record-labels"
 import { useColorLabel } from "@/lib/use-color-label"
+import { CustomerPicker } from "@/features/customers/customer-picker"
+import { EditCustomerDialog, type PickedCustomer } from "@/features/customers/edit-customer-dialog"
 
 /** What the WhatsApp "Sold? Record it" link pre-fills (all optional; the form still validates). */
 export type RecordDefaults = { size?: string; color?: string; quantity?: number; code?: string }
@@ -143,6 +145,9 @@ function RecordSaleForm({
   const labels = useRecordLabels(quote.currency, quote.timeZone)
   const { product } = quote
   const [codeText, setCodeText] = useState(code ?? "")
+  // A returning customer picked from the search (typed name / phone are then ignored).
+  const [picked, setPicked] = useState<PickedCustomer | null>(null)
+  const [editing, setEditing] = useState<PickedCustomer | null>(null)
 
   const form = useForm<RecordFormValues>({
     resolver: zodResolver(
@@ -196,8 +201,9 @@ function RecordSaleForm({
         finalUnitPrice: priceOf(values.price)!,
         code,
         source: values.source,
-        customerName: values.customerName.trim() || undefined,
-        customerPhone: values.customerPhone.trim() || undefined,
+        customerId: picked?._id,
+        customerName: picked ? undefined : values.customerName.trim() || undefined,
+        customerPhone: picked ? undefined : values.customerPhone.trim() || undefined,
         note: values.note.trim() || undefined,
         soldAt: fromLocalInput(values.soldAt, quote.timeZone)!,
         timeZone: quote.hasTimeZone ? undefined : browserTimeZone(),
@@ -381,15 +387,32 @@ function RecordSaleForm({
 
       <fieldset className="flex flex-col gap-3 rounded-lg border p-3">
         <legend className="px-1 text-sm font-medium">{t("dialog.customer")}</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Field id={`${id}-name`} label={t("dialog.customerName")} error={errors.customerName?.message}>
-            {(props) => <Input autoComplete="off" {...props} {...form.register("customerName")} />}
-          </Field>
-          <Field id={`${id}-phone`} label={t("dialog.customerPhone")} error={errors.customerPhone?.message}>
-            {(props) => <Input type="tel" inputMode="tel" autoComplete="off" {...props} {...form.register("customerPhone")} />}
-          </Field>
-        </div>
-        <p className="text-xs text-muted-foreground">{t("dialog.customerHint")}</p>
+        {quote.canSeeCustomers ? (
+          <CustomerPicker
+            picked={picked}
+            onPick={(customer) => {
+              setPicked(customer)
+              form.setValue("customerName", "")
+              form.setValue("customerPhone", "")
+            }}
+            onClear={() => setPicked(null)}
+            onEdit={setEditing}
+          />
+        ) : null}
+        {picked === null ? (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Field id={`${id}-name`} label={t("dialog.customerName")} error={errors.customerName?.message}>
+                {(props) => <Input autoComplete="off" {...props} {...form.register("customerName")} />}
+              </Field>
+              <Field id={`${id}-phone`} label={t("dialog.customerPhone")} error={errors.customerPhone?.message}>
+                {(props) => <Input type="tel" inputMode="tel" autoComplete="off" {...props} {...form.register("customerPhone")} />}
+              </Field>
+            </div>
+            <p className="text-xs text-muted-foreground">{t("dialog.customerHint")}</p>
+          </>
+        ) : null}
+        <EditCustomerDialog customer={editing} country={quote.country} onClose={() => setEditing(null)} onSaved={setPicked} />
         <Field id={`${id}-note`} label={t("dialog.note")} help={t("dialog.noteHint", { max: NOTE_MAX })} error={errors.note?.message}>
           {(props) => <Input autoComplete="off" maxLength={NOTE_MAX} {...props} {...form.register("note")} />}
         </Field>

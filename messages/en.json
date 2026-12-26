@@ -150,6 +150,7 @@
     "SALES_RECORD_DATE": "Pick a date in the last two years, not in the future.",
     "SALES_RECORD_OPTION": "Pick one of the product's sizes and colors.",
     "SALES_RECORD_CUSTOMER": "Check the customer's name (60 characters at most) and phone number.",
+    "CUSTOMER_PHONE_TAKEN": "Another customer already has this phone number.",
     "SALES_RECORD_STALE": "This sale was changed in the meantime. Close it and open it again.",
     "SALES_RECORD_REVERSED": "This sale was reversed. It can't be changed anymore.",
     "TIME_ZONE_INVALID": "Pick a time zone from the list.",
@@ -3949,6 +3950,9 @@
         "reversed": "reversed a sale of {target}",
         "refunded": "refunded a sale of {target}"
       },
+      "customer": {
+        "updated": "updated the customer {target}"
+      },
       "shop": {
         "settingsUpdated": "updated the shop settings",
         "changeRequested": "asked to change {field}",
@@ -5017,6 +5021,14 @@
     "ordersLine": "{orders, plural, one {# sale} other {# sales}} · {items, plural, one {# item} other {# items}}",
     "spent": "Spent",
     "last": "Last purchase",
+    "details": {
+      "title": "Customer",
+      "totalSpent": "Total spent",
+      "lastPurchase": "Last purchase",
+      "lastProduct": "Last item bought",
+      "viewSales": "View sales",
+      "notFound": "This customer was not found."
+    },
     "emptyTitle": "No customers yet",
     "emptyBody": "When you record a sale with the customer's name or phone, they show here.",
     "emptyFilter": "No customers match your search.",
@@ -5025,6 +5037,30 @@
       "title": "The customer list is available on {plan}",
       "body": "See who bought from you, how much they spent and when they last bought, built from the sales you record.",
       "action": "Upgrade to {plan}"
+    },
+    "picker": {
+      "label": "Find a returning customer",
+      "placeholder": "Search by name or phone",
+      "returning": "Returning customer",
+      "edit": "Edit",
+      "clear": "Choose another customer",
+      "none": "No customer found. Fill in the details below."
+    },
+    "edit": {
+      "title": "Edit customer",
+      "hint": "The new details show on all of this customer's sales.",
+      "name": "Name",
+      "phone": "Phone",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saved": "Customer updated.",
+      "button": "Edit",
+      "action": "Edit {name}"
+    },
+    "validation": {
+      "name": "The name is too long (60 characters at most).",
+      "phone": "Enter a valid phone number.",
+      "empty": "Enter a name or a phone number."
     }
   },
   "Analytics": {

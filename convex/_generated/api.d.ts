@@ -101,6 +101,7 @@ import type * as lib_colorSwatches from "../lib/colorSwatches.js";
 import type * as lib_colors from "../lib/colors.js";
 import type * as lib_credentials from "../lib/credentials.js";
 import type * as lib_currencyChange from "../lib/currencyChange.js";
+import type * as lib_customerStore from "../lib/customerStore.js";
 import type * as lib_days from "../lib/days.js";
 import type * as lib_discountCodes_active from "../lib/discountCodes/active.js";
 import type * as lib_discountCodes_code from "../lib/discountCodes/code.js";
@@ -332,6 +333,7 @@ declare const fullApi: ApiFromModules<{
   "lib/colors": typeof lib_colors;
   "lib/credentials": typeof lib_credentials;
   "lib/currencyChange": typeof lib_currencyChange;
+  "lib/customerStore": typeof lib_customerStore;
   "lib/days": typeof lib_days;
   "lib/discountCodes/active": typeof lib_discountCodes_active;
   "lib/discountCodes/code": typeof lib_discountCodes_code;

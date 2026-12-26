@@ -16,6 +16,7 @@ import { clampToHistory, comparisonFor, periodKindValidator, periodProblem, prev
 import { shopCodes } from "./lib/discountCodes/store";
 import { getEntitlements, hasFeature, shopProducts } from "./lib/entitlements";
 import { fail } from "./lib/errors";
+import { withCustomerDetails } from "./lib/customerStore";
 import { urlOf } from "./lib/images";
 import { currencyValidator } from "./lib/money";
 import { historyCutoffDay } from "./lib/salesRecords/history";
@@ -232,7 +233,10 @@ export const summary = sellerQuery({
           : [];
         customers = {
           locked: false,
-          ...customerMix(current as AnalyticsRecord[], earlier.filter((r) => r.currency === currency) as AnalyticsRecord[]),
+          ...customerMix(
+            (await withCustomerDetails(ctx, current as Doc<"salesRecords">[])) as AnalyticsRecord[],
+            (await withCustomerDetails(ctx, earlier.filter((r) => r.currency === currency))) as AnalyticsRecord[],
+          ),
           earlierTruncated: earlier.length === LIST_MAX,
         };
       }
