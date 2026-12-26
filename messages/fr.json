@@ -11,6 +11,7 @@
     "back": "Retour",
     "loading": "Chargement…",
     "requiredHint": "Champs obligatoires",
+    "formProblems": "Vérifiez que ces champs sont bien remplis : {fields}.",
     "language": "Langue",
     "signOut": "Se déconnecter",
     "optional": "facultatif"

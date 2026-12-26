@@ -11,6 +11,7 @@
     "back": "Back",
     "loading": "Loading…",
     "requiredHint": "Required fields",
+    "formProblems": "Make sure these are filled in correctly: {fields}.",
     "language": "Language",
     "signOut": "Sign out",
     "optional": "optional"
