@@ -122,15 +122,15 @@ describe("shopCurrency.change", () => {
     expect(before).toMatchObject({ currency: "USD", totals: { count: 1, revenue: 2500 } });
     expect(before.rows.map((r) => r.currency)).toEqual(["USD"]);
 
-    const month = "2026-11";
-    expect(await me.query(api.reports.month, { month })).toMatchObject({
+    const range = { now: Date.now(), from: "2026-11-01", to: "2026-11-30" };
+    expect(await me.query(api.analytics.summary, range)).toMatchObject({
       currency: "KES",
       currencies: ["KES", "USD"],
-      summary: { count: 1, revenue: 325_000 },
+      sales: { summary: { count: 1, revenue: 325_000 } },
     });
-    expect(await me.query(api.reports.month, { month, currency: "USD" })).toMatchObject({
+    expect(await me.query(api.analytics.summary, { ...range, currency: "USD" })).toMatchObject({
       currency: "USD",
-      summary: { count: 1, revenue: 2500 },
+      sales: { summary: { count: 1, revenue: 2500 } },
     });
   });
 

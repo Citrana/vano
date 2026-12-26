@@ -4,11 +4,12 @@ import { useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
 import { ReceiptTextIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
+import Link from "next/link"
 import { useMemo, useState } from "react"
 import { api } from "../../../convex/_generated/api"
 import type { Currency } from "../../../convex/lib/money"
 import type { RecordStatus, SaleSource } from "../../../convex/lib/salesRecords/validators"
-import { localDay, shopTimeZone } from "../../../convex/lib/timeZone"
+import { shopTimeZone } from "../../../convex/lib/timeZone"
 import { DataTable, TableBoundary } from "@/components/data-table/data-table"
 import { DetailsDrawer } from "@/components/data-table/details-drawer"
 import { filterDefs } from "@/components/data-table/filters"
@@ -18,12 +19,12 @@ import { useLocalPages } from "@/components/data-table/use-table-pages"
 import { useTableState, type TableState } from "@/components/data-table/use-table-state"
 import { PlanLockCard } from "@/features/billing/plan-lock-card"
 import { PageTitle } from "@/components/shell/page-title"
+import { buttonVariants } from "@/components/ui/button"
 import { LoadingState } from "@/components/states/states"
 import { SaleDetails } from "./sale-details"
 import { useSaleColumns } from "./sale-columns"
-import { activePeriod, insightsRange, periodRange, type Period } from "./period"
+import { activePeriod, periodRange, type Period } from "./period"
 import { SaleRowDetail } from "./sale-row-detail"
-import { SalesInsights } from "./sales-insights"
 import { SalesSummary } from "./sales-summary"
 import { useHistoryNow } from "./use-history-now"
 import { SALES_SPEC } from "./table-spec"
@@ -36,8 +37,8 @@ type Unlocked = ListResult
  * (search, Filters with chips, numbered pages, date sort, details drawer;
  * everything in the address), with the totals of the filtered list above
  * it. Days are in the shop's time zone. On every plan, inside the plan's
- * history window (older sales are kept; a card says so). Pro adds the
- * insights panel.
+ * history window (older sales are kept; a card says so). Trends, best
+ * sellers and profit are on the Analytics page, linked from the title.
  */
 export function SalesPage() {
   const shop = useQuery(api.shops.myShop, {})
@@ -87,19 +88,23 @@ function SalesList({ timeZone, table }: { currency: Currency; timeZone: string; 
 
   if (shown === undefined) return <LoadingState />
 
-  const range = insightsRange(filters, localDay(now, timeZone))
   const choosePeriod = (p: Period) => table.setFilters(periodRange(p, now, timeZone))
   return (
     <div className="flex flex-col gap-5">
-      <PageTitle title={t("title")} />
+      <PageTitle
+        title={t("title")}
+        action={
+          <Link href="/dashboard/analytics" className={buttonVariants({ variant: "outline" })}>
+            {t("seeAnalytics")}
+          </Link>
+        }
+      />
       <SalesSummary
         totals={shown.totals}
         currency={shown.currency}
         currencies={shown.currencies}
         onCurrency={setPicked}
         timeZone={timeZone}
-        now={now}
-        range={range}
         period={activePeriod(filters, now, timeZone)}
         onPeriod={choosePeriod}
       />
@@ -111,7 +116,6 @@ function SalesList({ timeZone, table }: { currency: Currency; timeZone: string; 
           placeholder: shown.canSeeCustomers ? t("filters.searchPlaceholder") : t("filters.searchPlaceholderProduct"),
         }}
       />
-      <SalesInsights now={now} range={range} currency={shown.currency} timeZone={timeZone} />
       {shown.hiddenOlder && shown.historyMonths !== null ? (
         <PlanLockCard
           feature="salesInsights"

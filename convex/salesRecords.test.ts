@@ -596,30 +596,7 @@ describe("recorded sales: returns and refunds (Business)", () => {
   });
 });
 
-describe("sales insights (Pro) and customers (Business)", () => {
-  test("insights: Free is locked; Pro gets totals by day / week / month, best sellers and profit from cost prices", async () => {
-    const t = newTest();
-    const { me, shopId, bag } = await businessShop(t);
-    await t.run((ctx) => ctx.db.patch("products", bag, { costPrice: 6000 }));
-    await me.mutation(api.salesRecords.record, recordArgs(bag, { quantity: 2, finalUnitPrice: 10_000, soldAt: Date.UTC(2026, 10, 3, 9) }));
-    await me.mutation(api.salesRecords.record, recordArgs(bag, { finalUnitPrice: 9000, soldAt: Date.UTC(2026, 10, 12, 9) }));
-    const args = { now: NOW, from: "2026-11-01", to: "2026-11-30" };
-    for (const plan of ["pro", "business"] as const) {
-      await setSubscription(t, shopId, { plan, status: "active", periodEnd: NOW + DAY });
-      const out = await me.query(api.salesInsights.summary, args);
-      if (out.locked) throw new Error("locked");
-      expect(out.summary).toMatchObject({ count: 2, items: 3, revenue: 29_000 });
-      // (10000-6000)*2 + (9000-6000)
-      expect(out).toMatchObject({ profit: 11_000, profitUnknown: 0 });
-      expect(out.byDay.map((d) => d.key)).toEqual(["2026-11-03", "2026-11-12"]);
-      expect(out.byWeek.map((d) => d.key)).toEqual(["2026-11-02", "2026-11-09"]);
-      expect(out.byMonth).toEqual([{ key: "2026-11", revenue: 29_000, sales: 2, items: 3 }]);
-      expect(out.topByRevenue[0]).toMatchObject({ name: "Sac", items: 3 });
-    }
-    await setSubscription(t, shopId, { plan: "free", status: "free" });
-    expect(await me.query(api.salesInsights.summary, args)).toEqual({ locked: true });
-  });
-
+describe("customers (Business)", () => {
   test("customers: Business only, grouped by phone, after returns", async () => {
     const t = newTest();
     const { me, shopId, bag } = await businessShop(t);

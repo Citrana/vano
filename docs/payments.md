@@ -6,11 +6,25 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-23 16:30 CAT (UTC+02:00)**
+**Last updated: 2026-12-25 15:55 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-25 15:55 CAT (UTC+02:00)**: **Analytics** replaces the Stats and
+  Reports pages (CLAUDE.md "Analytics"). Plan features: `advancedStats`
+  (never built, never enforced) is removed; new enforced flag `offerResults`
+  (Business, revenue of offers and discount codes). `salesInsights` (Pro) now
+  also covers the products-sold CSV and profit; `shopStats` (Pro) is views and
+  taps in Analytics; `salesReports` (Business) is only the monthly report
+  email. Free keeps key numbers, by source / category and unsold stock inside
+  its history window. New seller permission `ownProfit.view` (owner and
+  Manager) for profit, cost and stock value. A deployed config needs
+  `migrations:analyticsPlansV1` (idempotent, run once per deployment, never
+  changes prices or the trial). Files: `convex/analytics.ts`,
+  `convex/lib/analytics/*`, `convex/lib/planFeatures.ts`, `planDefaults.ts`,
+  `convex/migrations.ts`, `convex/lib/permissions.ts`, `team.ts`.
 
 - **2026-12-23 16:30 CAT (UTC+02:00)**: **recording sales is on every
   plan**. `stockManagement` is now on every plan (seed Free = on);

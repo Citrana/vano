@@ -56,7 +56,6 @@ export function RecordSaleFab() {
 
   return (
     <div
-      data-print-hide
       className="fixed right-4 bottom-[calc(var(--bottom-bar,0px)+var(--fab-lift,0px)+1rem)] z-30 md:right-6 md:bottom-6"
     >
       <Link

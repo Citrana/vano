@@ -156,7 +156,7 @@
     "SALES_RECORD_STOCK": "There aren't enough pieces left for this sale.",
     "STOCK_INVALID": "Enter a number of pieces from 0 to 99,999, or leave it empty.",
     "STOCK_TRACKED": "This product's pieces are counted: change the number of pieces instead.",
-    "REPORT_INVALID": "This month isn't valid.",
+    "ANALYTICS_PERIOD_INVALID": "This period isn't valid.",
     "EMAIL_MISSING": "Your account has no email address, so the test email can't be sent.",
     "TEST_EMAIL_RATE_LIMITED": "Too many test emails. Please wait a few minutes and try again.",
     "EMAIL_SEND_FAILED": "We couldn't send the email right now. Please try again in a moment.",
@@ -353,14 +353,13 @@
       "sales": "Sales",
       "orders": "Orders",
       "customers": "Customers",
-      "stats": "Stats",
-      "reports": "Reports",
       "plan": "Plan",
       "team": "Team",
       "more": "More",
       "activity": "Activity",
       "support": "Contact support",
-      "recordSaleAction": "Record a sale"
+      "recordSaleAction": "Record a sale",
+      "analytics": "Analytics"
     },
     "groups": {
       "shop": "Shop",
@@ -955,6 +954,10 @@
     "ownReports": {
       "title": "Own reports",
       "view": "View their shop's sales reports"
+    },
+    "ownProfit": {
+      "title": "Own profit",
+      "view": "View their shop's profit, cost prices and stock value"
     },
     "ownTeam": {
       "title": "Own team",
@@ -1998,7 +2001,15 @@
     "linkRowTitle": "One link for your whole catalog",
     "whatsappRowTitle": "Orders that arrive ready to answer",
     "phoneRowTitle": "Built for any phone",
-    "dashboardRowTitle": "Products under control"
+    "dashboardRowTitle": "Products under control",
+    "analyticsRowTitle": "See how your shop is doing",
+    "analyticsDetail": "One page shows your sales for a day, a week, a month or any dates you pick, next to the period before. Free shows your key numbers; paid plans add trends, best sellers, profit and your numbers as a file.",
+    "analyticsBullet1": "Sales compared with the period before",
+    "analyticsBullet2": "Best sellers, profit and views on paid plans",
+    "analyticsBullet3": "Download your products sold as a file",
+    "analyticsRevenue": "Revenue",
+    "analyticsSales": "Sales",
+    "analyticsUp": "Up {percent}"
   },
   "Pricing": {
     "metaTitle": "Pricing · {brand}",
@@ -2884,16 +2895,12 @@
       "description": "Customers built from recorded sales, with what they bought."
     },
     "shopStats": {
-      "name": "Shop stats",
-      "description": "Views, WhatsApp clicks and best-viewed products on the dashboard."
+      "name": "Shop views and taps",
+      "description": "Shop views and WhatsApp taps in Analytics."
     },
     "salesReports": {
-      "name": "Sales reports",
-      "description": "Monthly sales reports with print and CSV export."
-    },
-    "advancedStats": {
-      "name": "Advanced stats",
-      "description": "Trends, best sellers, visitor sources. Not built yet."
+      "name": "Monthly sales report email",
+      "description": "The monthly sales report sent by email."
     },
     "teamMembers": {
       "name": "Team members",
@@ -2940,8 +2947,8 @@
       "description": "How many months of recorded sales a seller sees. Older sales are kept, never deleted."
     },
     "salesInsights": {
-      "name": "Sales insights",
-      "description": "Totals by day, week and month, best sellers and profit from cost prices."
+      "name": "Sales analytics",
+      "description": "Analytics: sales by day, week and month, best sellers, profit and CSV export."
     },
     "salesAttribution": {
       "name": "Who recorded each sale",
@@ -2954,6 +2961,10 @@
     "lowStockAlerts": {
       "name": "Low-stock alerts",
       "description": "A notification when a product is down to a few pieces."
+    },
+    "offerResults": {
+      "name": "Offer results",
+      "description": "Revenue from offers and discount codes in Analytics."
     }
   },
   "PlanAreas": {
@@ -3476,29 +3487,6 @@
       "confirm": "Save return",
       "done": "Return saved"
     },
-    "insights": {
-      "title": "Trends and best sellers",
-      "range": "{days, plural, =365 {12 months} other {# days}}",
-      "revenue": "Revenue",
-      "average": "Average sale",
-      "items": "Items sold",
-      "profit": "Profit",
-      "profitHidden": "Profit is shown to people who can see cost prices",
-      "profitUnknown": "{count, plural, one {# sale has no cost price and is left out.} other {# sales have no cost price and are left out.}}",
-      "group": {
-        "byDay": "By day",
-        "byWeek": "By week",
-        "byMonth": "By month"
-      },
-      "chartCaption": "Revenue over time",
-      "best": "Best sellers",
-      "bestLine": "{items, plural, one {# item} other {# items}} · {revenue}",
-      "empty": "No sales in this period.",
-      "truncated": "Showing the latest sales only. Pick a shorter period to see them all.",
-      "lockTitle": "Sales insights are available on {plan}",
-      "lockBody": "See your sales by day, week and month, your best sellers and your profit from cost prices, with your full sales history.",
-      "lockAction": "Upgrade to {plan}"
-    },
     "link": {
       "notAllowedTitle": "You can't record this sale",
       "notAllowedBody": "This link is for a shop you can't record sales in. Ask the owner, or open your own Sales page.",
@@ -3514,100 +3502,8 @@
     },
     "fab": {
       "hideLabel": "Hide label"
-    }
-  },
-  "Reports": {
-    "title": "Reports",
-    "month": "Month",
-    "download": "Download CSV",
-    "print": "Print or save as PDF",
-    "downloadFailed": "The file couldn't be made. Try again.",
-    "line": {
-      "up": "You sold {items, plural, one {# item} other {# items}} for {revenue}, up {percent}% on {previous}.",
-      "down": "You sold {items, plural, one {# item} other {# items}} for {revenue}, down {percent}% on {previous}.",
-      "same": "You sold {items, plural, one {# item} other {# items}} for {revenue}, the same as {previous}.",
-      "first": "You sold {items, plural, one {# item} other {# items}} for {revenue}."
     },
-    "cards": {
-      "label": "Key numbers",
-      "revenue": "Revenue",
-      "items": "Items sold",
-      "sales": "Sales",
-      "average": "Average sale",
-      "discounts": "Discounts given"
-    },
-    "change": {
-      "up": "Up {percent}% from {month}",
-      "down": "Down {percent}% from {month}",
-      "same": "Same as {month}",
-      "new": "None in {month}"
-    },
-    "top": {
-      "title": "Top products",
-      "byRevenue": "By revenue",
-      "byPieces": "By pieces",
-      "pieces": "{count, plural, one {# piece} other {# pieces}}",
-      "open": "See the sales of {name}"
-    },
-    "byDay": {
-      "title": "Sales by day",
-      "caption": "Revenue each day of {month}",
-      "day": "Day",
-      "revenue": "Revenue",
-      "sales": "Sales",
-      "bar": "{date}: {revenue}, {sales, plural, =0 {no sales} one {# sale} other {# sales}}"
-    },
-    "bySource": {
-      "title": "Sales by source"
-    },
-    "byCategory": {
-      "title": "Sales by category"
-    },
-    "rowLine": "{sales, plural, one {# sale} other {# sales}} · {revenue}",
-    "taps": {
-      "title": "WhatsApp taps and sales",
-      "taps": "Taps",
-      "sales": "Sales",
-      "ratio": "About 1 sale for every {taps, plural, one {# tap} other {# taps}}.",
-      "noTaps": "No taps on your Order buttons this month.",
-      "note": "Taps on the Order buttons of your shop, counted by UTC day. Taps are not revenue."
-    },
-    "empty": {
-      "title": "No sales in {month}",
-      "body": "Each sale you record shows up in this month's report.",
-      "action": "Go to Sales"
-    },
-    "truncated": "This month has a lot of sales: the report covers the first {count}.",
-    "lock": {
-      "title": "Monthly reports are available on {plan}",
-      "body": "See each month's revenue, best sellers, and sales by day and by source, and download it as a file.",
-      "bodyKept": "{count, plural, one {Your # sale is kept} other {Your # sales are kept}} and shows in your reports when you upgrade.",
-      "action": "Upgrade to {plan}"
-    },
-    "sample": {
-      "label": "Example",
-      "dress": "Wax print dress",
-      "sandals": "Leather sandals",
-      "necklace": "Beaded necklace"
-    },
-    "printTitle": "Sales report",
-    "printMeta": "{shop} · {month}",
-    "csv": {
-      "date": "Date",
-      "product": "Product",
-      "size": "Size",
-      "color": "Color",
-      "quantity": "Quantity",
-      "unitPrice": "Price per item",
-      "normalPrice": "Normal price",
-      "discount": "Discount",
-      "total": "Total",
-      "currency": "Currency",
-      "source": "Source",
-      "offer": "Offer",
-      "customerName": "Customer",
-      "customerPhone": "Customer phone"
-    }
+    "seeAnalytics": "See analytics"
   },
   "Emails": {
     "layout": {
@@ -3688,10 +3584,10 @@
         "viewer": "Viewer"
       },
       "roleBodies": {
-        "manager": "Everything in the shop: products, offers, the shop look, sales, customers, stats, reports and settings. The plan, billing and the team stay with the owner.",
+        "manager": "Everything in the shop: products, offers, the shop look, sales, customers, analytics (with profit) and settings. The plan, billing and the team stay with the owner.",
         "seller": "Record sales, see customers and view the products.",
         "editor": "Add and edit products, run offers and discount codes, and design the shop look.",
-        "viewer": "See the shop's stats and sales reports."
+        "viewer": "See the shop's analytics: sales, views and WhatsApp taps. No profit or cost prices."
       },
       "button": "Accept the invite",
       "expires": "This link works once and expires in {days} days. Sign in or create a free account to join.",
@@ -3866,7 +3762,7 @@
     },
     "viewer": {
       "name": "Viewer",
-      "description": "Stats and reports only."
+      "description": "Analytics only, without profit."
     },
     "support": {
       "name": "{brand} support",
@@ -5130,6 +5026,161 @@
       "title": "The customer list is available on {plan}",
       "body": "See who bought from you, how much they spent and when they last bought, built from the sales you record.",
       "action": "Upgrade to {plan}"
+    }
+  },
+  "Analytics": {
+    "title": "Analytics",
+    "period": {
+      "label": "Period",
+      "day": "Day",
+      "week": "Week",
+      "month": "Month",
+      "custom": "Custom",
+      "previous": "Previous period",
+      "next": "Next period",
+      "toDate": "{range} (to date)",
+      "dates": "Dates"
+    },
+    "history": {
+      "title": "Older sales are kept",
+      "body": "Your plan shows the last {count, plural, one {# month} other {# months}} of sales. Older sales are not deleted: they show again when you upgrade.",
+      "action": "Upgrade to {plan}",
+      "allOlder": "This whole period is older than your plan's history."
+    },
+    "truncated": "This period has a lot of sales: the numbers cover the first {count}.",
+    "empty": {
+      "title": "No sales in this period",
+      "body": "Each sale you record shows up here.",
+      "action": "Go to Sales"
+    },
+    "cards": {
+      "label": "Key numbers",
+      "revenue": "Revenue",
+      "sales": "Sales",
+      "items": "Items sold",
+      "average": "Average sale",
+      "profit": "Profit"
+    },
+    "change": {
+      "up": "Up {percent}%",
+      "down": "Down {percent}%",
+      "same": "No change",
+      "new": "New",
+      "unavailable": "—",
+      "vs": "vs {range}",
+      "unavailableHint": "No figures to compare: that period is older than your plan's history."
+    },
+    "profit": {
+      "margin": "Margin {percent}%",
+      "unknown": "{count, plural, one {# sale has no cost price and is left out.} other {# sales have no cost price and are left out.}}"
+    },
+    "trends": {
+      "title": "Sales over time",
+      "day": "By day",
+      "week": "By week",
+      "month": "By month",
+      "caption": "Revenue over time",
+      "bar": "{date}: {revenue}, {sales, plural, =0 {no sales} one {# sale} other {# sales}}"
+    },
+    "best": {
+      "title": "Best sellers",
+      "byRevenue": "By revenue",
+      "byPieces": "By pieces",
+      "pieces": "{count, plural, one {# piece} other {# pieces}}",
+      "open": "See the sales of {name}"
+    },
+    "least": {
+      "title": "Least sold"
+    },
+    "unsold": {
+      "title": "Unsold stock",
+      "hint": "In stock, with no sale in this period",
+      "inStock": "{count} in stock",
+      "more": "+{count} more",
+      "value": "Stock value",
+      "valueUnknown": "{count, plural, one {# product has no cost price and is left out.} other {# products have no cost price and are left out.}}"
+    },
+    "bySource": {
+      "title": "Sales by source"
+    },
+    "byCategory": {
+      "title": "Sales by category"
+    },
+    "rowLine": "{sales, plural, one {# sale} other {# sales}} · {revenue}",
+    "traffic": {
+      "title": "Shop traffic",
+      "views": "Shop views",
+      "productViews": "Product views",
+      "taps": "WhatsApp taps",
+      "note": "Counted by UTC day, so a day can differ a little from your sales days. Taps are not revenue."
+    },
+    "returns": {
+      "title": "Returns",
+      "line": "{items, plural, one {# item} other {# items}} returned from {sales, plural, one {# sale} other {# sales}}",
+      "amount": "Given back"
+    },
+    "customers": {
+      "title": "Customers",
+      "new": "New",
+      "returning": "Returning",
+      "anonymous": "No details",
+      "note": "Returning means they bought before this period. Sales without a name or phone are counted apart."
+    },
+    "team": {
+      "title": "By team member"
+    },
+    "offers": {
+      "title": "Offers and codes",
+      "full": "Full price",
+      "sale": "On offer",
+      "code": "With a code",
+      "topCodes": "Codes that sold the most"
+    },
+    "products": {
+      "title": "Products sold",
+      "search": "Search by name",
+      "sort": "Sort by",
+      "sortItems": "Pieces",
+      "sortRevenue": "Revenue",
+      "sortMargin": "Margin",
+      "sortName": "Name",
+      "product": "Product",
+      "items": "Pieces",
+      "revenue": "Revenue",
+      "cost": "Cost",
+      "margin": "Margin",
+      "empty": "No products sold in this period.",
+      "noMatch": "No product matches your search.",
+      "download": "Download CSV",
+      "open": "See the sales of {name}",
+      "csvName": "products-sold"
+    },
+    "lock": {
+      "action": "Upgrade to {plan}",
+      "salesInsights": {
+        "title": "Trends, best sellers and profit are available on {plan}",
+        "body": "See your sales by day, week and month, your best sellers, your profit from cost prices and download them as a file, with your full sales history."
+      },
+      "shopStats": {
+        "title": "Views and taps are available on {plan}",
+        "body": "See how many people visit your shop and tap your Order buttons."
+      },
+      "salesRefunds": {
+        "title": "Returns are available on {plan}",
+        "body": "Record returns and see what was given back."
+      },
+      "customerList": {
+        "title": "Customers are available on {plan}",
+        "body": "See how many new and returning customers you have."
+      },
+      "salesAttribution": {
+        "title": "Sales by team member are available on {plan}",
+        "body": "See which team member recorded each sale."
+      },
+      "offerResults": {
+        "title": "Offer and code results are available on {plan}",
+        "body": "See the revenue your offers and discount codes brought in."
+      }
     }
   }
 }

@@ -61,6 +61,8 @@ export const PERMISSION_GROUPS = {
   ownCustomers: ["view"],
   /** Monthly sales reports and their CSV export. */
   ownReports: ["view"],
+  /** Profit, cost prices and stock value (owner and Manager only, CLAUDE.md "Analytics"). */
+  ownProfit: ["view"],
   /** Invite, change and remove team members (only the shop owner, CLAUDE.md "Team accounts"). */
   ownTeam: ["manage"],
   /** The shop's activity history (who did what). */
@@ -89,6 +91,7 @@ const SELLER_AREAS: readonly PermissionArea[] = [
   "ownSales",
   "ownCustomers",
   "ownReports",
+  "ownProfit",
   "ownTeam",
   "ownActivity",
 ];

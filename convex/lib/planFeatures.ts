@@ -60,7 +60,8 @@ export const FEATURES = {
   lowStockAlerts: { kind: "flag", area: "sales", enforced: true },
   shopStats: { kind: "flag", area: "sales", enforced: true },
   salesReports: { kind: "flag", area: "sales", enforced: true },
-  advancedStats: { kind: "flag", area: "sales", enforced: false },
+  /** Revenue from offers and discount codes in Analytics (Business). */
+  offerResults: { kind: "flag", area: "sales", enforced: true },
   // Team
   teamMembers: { kind: "limit", area: "team", enforced: true, max: 100, unlimited: false },
   teamRoles: { kind: "flag", area: "team", enforced: true },

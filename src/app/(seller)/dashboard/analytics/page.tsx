@@ -3,14 +3,14 @@
 import { Suspense } from "react"
 import { ErrorState, LoadingState } from "@/components/states/states"
 import { QueryBoundary } from "@/components/states/query-boundary"
-import { ReportsPage } from "@/features/reports/reports-page"
+import { AnalyticsPage } from "@/features/analytics/analytics-page"
 
-export default function SalesReportsPage() {
+export default function SellerAnalyticsPage() {
   return (
     <QueryBoundary fallback={(retry) => <ErrorState onRetry={retry} />}>
-      {/* The month lives in the address (useSearchParams). */}
+      {/* The period lives in the address (useSearchParams). */}
       <Suspense fallback={<LoadingState />}>
-        <ReportsPage />
+        <AnalyticsPage />
       </Suspense>
     </QueryBoundary>
   )

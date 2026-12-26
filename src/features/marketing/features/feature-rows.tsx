@@ -1,6 +1,7 @@
-import { LayoutDashboardIcon, LinkIcon, MessageCircleIcon, PaletteIcon, SmartphoneIcon } from "lucide-react"
+import { ChartColumnIcon, LayoutDashboardIcon, LinkIcon, MessageCircleIcon, PaletteIcon, SmartphoneIcon } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import { OrderChat } from "@/features/marketing/shared/order-chat"
+import { AnalyticsMock } from "./analytics-mock"
 import { DashboardMock } from "./dashboard-mock"
 import { DesignVisual } from "./design-visual"
 import { FeatureGroup } from "./feature-group"
@@ -15,7 +16,7 @@ import { PhoneSpeed } from "./phone-speed"
  */
 export async function FeatureRows() {
   const t = await getTranslations("Features")
-  const bullets = (prefix: "design" | "whatsapp" | "link" | "dashboard" | "phone") =>
+  const bullets = (prefix: "design" | "whatsapp" | "link" | "dashboard" | "phone" | "analytics") =>
     [t(`${prefix}Bullet1`), t(`${prefix}Bullet2`), t(`${prefix}Bullet3`)]
 
   return (
@@ -71,6 +72,15 @@ export async function FeatureRows() {
             body={t("dashboardDetail")}
             bullets={bullets("dashboard")}
             visual={<DashboardMock />}
+          />
+          <FeatureRow
+            id="analytics"
+            reverse
+            icon={<ChartColumnIcon className="size-6" aria-hidden />}
+            title={t("analyticsRowTitle")}
+            body={t("analyticsDetail")}
+            bullets={bullets("analytics")}
+            visual={<AnalyticsMock />}
           />
         </FeatureGroup>
       </div>

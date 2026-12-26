@@ -107,8 +107,8 @@ const FEATURES: Record<FeatureKey, Seed> = {
     values: PRO,
     pricing: both(
       80,
-      "Shop stats (views, WhatsApp clicks, best-viewed products)",
-      "Statistiques (vues, clics WhatsApp, produits les plus vus)",
+      "Shop views and WhatsApp taps in Analytics",
+      "Vues de la boutique et clics WhatsApp dans Analytics",
     ),
   },
   prioritySupport: { values: PRO, pricing: both(90, "Priority support", "Assistance prioritaire") },
@@ -120,7 +120,7 @@ const FEATURES: Record<FeatureKey, Seed> = {
   },
   salesReports: {
     values: BUSINESS,
-    pricing: both(130, "Monthly sales reports and export", "Rapports mensuels des ventes et export"),
+    pricing: both(130, "Monthly sales report by email", "Rapport mensuel des ventes par email"),
   },
   multiShop: {
     values: ENTERPRISE,
@@ -187,8 +187,8 @@ const FEATURES: Record<FeatureKey, Seed> = {
     values: PRO,
     pricing: both(
       126,
-      "Sales totals by day, week and month, best sellers and profit",
-      "Totaux des ventes par jour, semaine et mois, meilleures ventes et bénéfice",
+      "Analytics: sales by day, week and month, best sellers, profit and CSV export",
+      "Analytics : ventes par jour, semaine et mois, meilleures ventes, bénéfice et export CSV",
     ),
   },
   salesAttribution: {
@@ -207,12 +207,12 @@ const FEATURES: Record<FeatureKey, Seed> = {
     values: BUSINESS,
     pricing: tableOnly(270, "Customer list built from your sales", "Liste de clients construite à partir de vos ventes"),
   },
-  advancedStats: {
+  offerResults: {
     values: BUSINESS,
     pricing: tableOnly(
       280,
-      "Advanced stats (sales trends, best sellers, visitor sources)",
-      "Statistiques avancées (tendances, meilleures ventes, sources des visiteurs)",
+      "Revenue from offers and discount codes",
+      "Chiffre d'affaires des offres et des codes de réduction",
     ),
   },
   bulkUpload: {

@@ -156,7 +156,7 @@
     "SALES_RECORD_STOCK": "Il ne reste pas assez de pièces pour cette vente.",
     "STOCK_INVALID": "Saisissez un nombre de pièces de 0 à 99 999, ou laissez vide.",
     "STOCK_TRACKED": "Les pièces de ce produit sont comptées : changez plutôt le nombre de pièces.",
-    "REPORT_INVALID": "Ce mois n'est pas valide.",
+    "ANALYTICS_PERIOD_INVALID": "Cette période n'est pas valide.",
     "EMAIL_MISSING": "Votre compte n'a pas d'adresse e-mail, l'e-mail de test ne peut donc pas être envoyé.",
     "TEST_EMAIL_RATE_LIMITED": "Trop d'e-mails de test. Attendez quelques minutes et réessayez.",
     "EMAIL_SEND_FAILED": "Nous n'avons pas pu envoyer l'e-mail pour le moment. Réessayez dans un instant.",
@@ -353,14 +353,13 @@
       "sales": "Ventes",
       "orders": "Commandes",
       "customers": "Clients",
-      "stats": "Statistiques",
-      "reports": "Rapports",
       "plan": "Forfait",
       "team": "Équipe",
       "more": "Plus",
       "activity": "Historique",
       "support": "Contacter le support",
-      "recordSaleAction": "Enregistrer une vente"
+      "recordSaleAction": "Enregistrer une vente",
+      "analytics": "Analytics"
     },
     "groups": {
       "shop": "Boutique",
@@ -955,6 +954,10 @@
     "ownReports": {
       "title": "Ses rapports",
       "view": "Voir les rapports de ventes de sa boutique"
+    },
+    "ownProfit": {
+      "title": "Son bénéfice",
+      "view": "Voir le bénéfice, les prix de revient et la valeur du stock de sa boutique"
     },
     "ownTeam": {
       "title": "Son équipe",
@@ -1998,7 +2001,15 @@
     "linkRowTitle": "Un lien pour tout votre catalogue",
     "whatsappRowTitle": "Des commandes prêtes à traiter",
     "phoneRowTitle": "Pensé pour tous les téléphones",
-    "dashboardRowTitle": "Vos produits sous contrôle"
+    "dashboardRowTitle": "Vos produits sous contrôle",
+    "analyticsRowTitle": "Voyez comment va votre boutique",
+    "analyticsDetail": "Une seule page montre vos ventes d'un jour, d'une semaine, d'un mois ou de dates de votre choix, à côté de la période précédente. L'offre gratuite montre vos chiffres clés ; les offres payantes ajoutent les tendances, les meilleures ventes, le bénéfice et vos chiffres en fichier.",
+    "analyticsBullet1": "Ventes comparées à la période précédente",
+    "analyticsBullet2": "Meilleures ventes, bénéfice et visites avec les offres payantes",
+    "analyticsBullet3": "Téléchargez vos produits vendus en fichier",
+    "analyticsRevenue": "Chiffre d'affaires",
+    "analyticsSales": "Ventes",
+    "analyticsUp": "+{percent}"
   },
   "Pricing": {
     "metaTitle": "Tarifs · {brand}",
@@ -2884,16 +2895,12 @@
       "description": "Clients construits à partir des ventes enregistrées, avec leurs achats."
     },
     "shopStats": {
-      "name": "Statistiques",
-      "description": "Vues, clics WhatsApp et produits les plus vus dans le tableau de bord."
+      "name": "Vues et clics de la boutique",
+      "description": "Vues de la boutique et clics WhatsApp dans Analytics."
     },
     "salesReports": {
-      "name": "Rapports de ventes",
-      "description": "Rapports mensuels des ventes avec impression et export CSV."
-    },
-    "advancedStats": {
-      "name": "Statistiques avancées",
-      "description": "Tendances, meilleures ventes, sources des visiteurs. Pas encore construit."
+      "name": "Rapport mensuel par email",
+      "description": "Le rapport mensuel des ventes envoyé par email."
     },
     "teamMembers": {
       "name": "Membres d'équipe",
@@ -2940,8 +2947,8 @@
       "description": "Nombre de mois de ventes visibles. Les ventes plus anciennes sont conservées, jamais supprimées."
     },
     "salesInsights": {
-      "name": "Analyses des ventes",
-      "description": "Totaux par jour, semaine et mois, meilleures ventes et bénéfice d'après les prix de revient."
+      "name": "Analyse des ventes",
+      "description": "Analytics : ventes par jour, semaine et mois, meilleures ventes, bénéfice et export CSV."
     },
     "salesAttribution": {
       "name": "Qui a enregistré chaque vente",
@@ -2954,6 +2961,10 @@
     "lowStockAlerts": {
       "name": "Alertes de stock faible",
       "description": "Une notification quand il ne reste que quelques pièces d'un produit."
+    },
+    "offerResults": {
+      "name": "Résultats des offres",
+      "description": "Chiffre d'affaires des offres et des codes de réduction dans Analytics."
     }
   },
   "PlanAreas": {
@@ -3476,29 +3487,6 @@
       "confirm": "Enregistrer le retour",
       "done": "Retour enregistré"
     },
-    "insights": {
-      "title": "Tendances et meilleures ventes",
-      "range": "{days, plural, =365 {12 mois} other {# jours}}",
-      "revenue": "Chiffre d'affaires",
-      "average": "Vente moyenne",
-      "items": "Articles vendus",
-      "profit": "Bénéfice",
-      "profitHidden": "Le bénéfice est visible pour les personnes qui voient les prix de revient",
-      "profitUnknown": "{count, plural, one {# vente sans prix de revient est exclue.} other {# ventes sans prix de revient sont exclues.}}",
-      "group": {
-        "byDay": "Par jour",
-        "byWeek": "Par semaine",
-        "byMonth": "Par mois"
-      },
-      "chartCaption": "Chiffre d'affaires dans le temps",
-      "best": "Meilleures ventes",
-      "bestLine": "{items, plural, one {# article} other {# articles}} · {revenue}",
-      "empty": "Aucune vente sur cette période.",
-      "truncated": "Seules les dernières ventes sont affichées. Choisissez une période plus courte pour tout voir.",
-      "lockTitle": "Les analyses de ventes sont disponibles sur {plan}",
-      "lockBody": "Voyez vos ventes par jour, semaine et mois, vos meilleures ventes et votre bénéfice d'après les prix de revient, avec tout l'historique.",
-      "lockAction": "Passer à {plan}"
-    },
     "link": {
       "notAllowedTitle": "Vous ne pouvez pas enregistrer cette vente",
       "notAllowedBody": "Ce lien concerne une boutique où vous ne pouvez pas enregistrer de ventes. Demandez au propriétaire, ou ouvrez votre page Ventes.",
@@ -3514,100 +3502,8 @@
     },
     "fab": {
       "hideLabel": "Masquer le texte"
-    }
-  },
-  "Reports": {
-    "title": "Rapports",
-    "month": "Mois",
-    "download": "Télécharger le CSV",
-    "print": "Imprimer ou enregistrer en PDF",
-    "downloadFailed": "Le fichier n'a pas pu être créé. Réessayez.",
-    "line": {
-      "up": "Vous avez vendu {items, plural, one {# article} other {# articles}} pour {revenue}, soit {percent} % de plus qu'en {previous}.",
-      "down": "Vous avez vendu {items, plural, one {# article} other {# articles}} pour {revenue}, soit {percent} % de moins qu'en {previous}.",
-      "same": "Vous avez vendu {items, plural, one {# article} other {# articles}} pour {revenue}, autant qu'en {previous}.",
-      "first": "Vous avez vendu {items, plural, one {# article} other {# articles}} pour {revenue}."
     },
-    "cards": {
-      "label": "Chiffres clés",
-      "revenue": "Chiffre d'affaires",
-      "items": "Articles vendus",
-      "sales": "Ventes",
-      "average": "Vente moyenne",
-      "discounts": "Réductions accordées"
-    },
-    "change": {
-      "up": "+{percent} % par rapport à {month}",
-      "down": "−{percent} % par rapport à {month}",
-      "same": "Comme en {month}",
-      "new": "Rien en {month}"
-    },
-    "top": {
-      "title": "Meilleurs produits",
-      "byRevenue": "Par chiffre d'affaires",
-      "byPieces": "Par pièces",
-      "pieces": "{count, plural, one {# pièce} other {# pièces}}",
-      "open": "Voir les ventes de {name}"
-    },
-    "byDay": {
-      "title": "Ventes par jour",
-      "caption": "Chiffre d'affaires de chaque jour de {month}",
-      "day": "Jour",
-      "revenue": "Chiffre d'affaires",
-      "sales": "Ventes",
-      "bar": "{date} : {revenue}, {sales, plural, =0 {aucune vente} one {# vente} other {# ventes}}"
-    },
-    "bySource": {
-      "title": "Ventes par source"
-    },
-    "byCategory": {
-      "title": "Ventes par catégorie"
-    },
-    "rowLine": "{sales, plural, one {# vente} other {# ventes}} · {revenue}",
-    "taps": {
-      "title": "Clics WhatsApp et ventes",
-      "taps": "Clics",
-      "sales": "Ventes",
-      "ratio": "Environ 1 vente pour {taps, plural, one {# clic} other {# clics}}.",
-      "noTaps": "Aucun clic sur vos boutons Commander ce mois-ci.",
-      "note": "Clics sur les boutons Commander de votre boutique, comptés par jour UTC. Un clic n'est pas un chiffre d'affaires."
-    },
-    "empty": {
-      "title": "Aucune vente en {month}",
-      "body": "Chaque vente que vous enregistrez apparaît dans le rapport du mois.",
-      "action": "Aller aux ventes"
-    },
-    "truncated": "Ce mois compte beaucoup de ventes : le rapport porte sur les {count} premières.",
-    "lock": {
-      "title": "Les rapports mensuels sont disponibles avec {plan}",
-      "body": "Voyez chaque mois votre chiffre d'affaires, vos meilleurs produits et vos ventes par jour et par source, et téléchargez-le en fichier.",
-      "bodyKept": "{count, plural, one {Votre # vente est conservée} other {Vos # ventes sont conservées}} et apparaîtront dans vos rapports quand vous passerez au forfait supérieur.",
-      "action": "Passer à {plan}"
-    },
-    "sample": {
-      "label": "Exemple",
-      "dress": "Robe en wax",
-      "sandals": "Sandales en cuir",
-      "necklace": "Collier de perles"
-    },
-    "printTitle": "Rapport des ventes",
-    "printMeta": "{shop} · {month}",
-    "csv": {
-      "date": "Date",
-      "product": "Produit",
-      "size": "Taille",
-      "color": "Couleur",
-      "quantity": "Quantité",
-      "unitPrice": "Prix par article",
-      "normalPrice": "Prix normal",
-      "discount": "Réduction",
-      "total": "Total",
-      "currency": "Devise",
-      "source": "Source",
-      "offer": "Offre",
-      "customerName": "Client",
-      "customerPhone": "Téléphone du client"
-    }
+    "seeAnalytics": "Voir les analytics"
   },
   "Emails": {
     "layout": {
@@ -3688,10 +3584,10 @@
         "viewer": "Lecteur"
       },
       "roleBodies": {
-        "manager": "Tout dans la boutique : produits, offres, apparence, ventes, clients, statistiques, rapports et réglages. Le forfait, la facturation et l'équipe restent au propriétaire.",
+        "manager": "Tout dans la boutique : produits, offres, apparence, ventes, clients, analytics (bénéfice compris) et réglages. Le forfait, la facturation et l'équipe restent au propriétaire.",
         "seller": "Enregistrer des ventes, voir les clients et consulter les produits.",
         "editor": "Ajouter et modifier des produits, lancer des offres et des codes promo, et créer l'apparence de la boutique.",
-        "viewer": "Voir les statistiques et les rapports de ventes de la boutique."
+        "viewer": "Voir les analytics de la boutique : ventes, vues et clics WhatsApp. Sans bénéfice ni prix d'achat."
       },
       "button": "Accepter l'invitation",
       "expires": "Ce lien ne fonctionne qu'une fois et expire dans {days} jours. Connectez-vous ou créez un compte gratuit pour rejoindre l'équipe.",
@@ -3866,7 +3762,7 @@
     },
     "viewer": {
       "name": "Lecteur",
-      "description": "Statistiques et rapports uniquement."
+      "description": "Analytics uniquement, sans bénéfice."
     },
     "support": {
       "name": "Support {brand}",
@@ -4561,6 +4457,161 @@
       "title": "La liste de clients est disponible sur {plan}",
       "body": "Voyez qui a acheté chez vous, combien et quand, d'après les ventes que vous enregistrez.",
       "action": "Passer à {plan}"
+    }
+  },
+  "Analytics": {
+    "title": "Analytics",
+    "period": {
+      "label": "Période",
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois",
+      "custom": "Personnalisée",
+      "previous": "Période précédente",
+      "next": "Période suivante",
+      "toDate": "{range} (à ce jour)",
+      "dates": "Dates"
+    },
+    "history": {
+      "title": "Les anciennes ventes sont conservées",
+      "body": "Votre offre affiche les {count, plural, one {# dernier mois} other {# derniers mois}} de ventes. Les ventes plus anciennes ne sont pas supprimées : elles réapparaissent quand vous passez à une offre supérieure.",
+      "action": "Passer à {plan}",
+      "allOlder": "Toute cette période est plus ancienne que l'historique de votre offre."
+    },
+    "truncated": "Cette période compte beaucoup de ventes : les chiffres couvrent les {count} premières.",
+    "empty": {
+      "title": "Aucune vente sur cette période",
+      "body": "Chaque vente que vous enregistrez apparaît ici.",
+      "action": "Aller aux ventes"
+    },
+    "cards": {
+      "label": "Chiffres clés",
+      "revenue": "Chiffre d'affaires",
+      "sales": "Ventes",
+      "items": "Articles vendus",
+      "average": "Vente moyenne",
+      "profit": "Bénéfice"
+    },
+    "change": {
+      "up": "+{percent} %",
+      "down": "−{percent} %",
+      "same": "Inchangé",
+      "new": "Nouveau",
+      "unavailable": "—",
+      "vs": "vs {range}",
+      "unavailableHint": "Rien à comparer : cette période est plus ancienne que l'historique de votre offre."
+    },
+    "profit": {
+      "margin": "Marge {percent} %",
+      "unknown": "{count, plural, one {# vente sans prix d'achat est exclue.} other {# ventes sans prix d'achat sont exclues.}}"
+    },
+    "trends": {
+      "title": "Ventes dans le temps",
+      "day": "Par jour",
+      "week": "Par semaine",
+      "month": "Par mois",
+      "caption": "Chiffre d'affaires dans le temps",
+      "bar": "{date} : {revenue}, {sales, plural, =0 {aucune vente} one {# vente} other {# ventes}}"
+    },
+    "best": {
+      "title": "Meilleures ventes",
+      "byRevenue": "Par chiffre d'affaires",
+      "byPieces": "Par pièces",
+      "pieces": "{count, plural, one {# pièce} other {# pièces}}",
+      "open": "Voir les ventes de {name}"
+    },
+    "least": {
+      "title": "Les moins vendus"
+    },
+    "unsold": {
+      "title": "Stock invendu",
+      "hint": "En stock, sans vente sur cette période",
+      "inStock": "{count} en stock",
+      "more": "+{count} autres",
+      "value": "Valeur du stock",
+      "valueUnknown": "{count, plural, one {# produit sans prix d'achat est exclu.} other {# produits sans prix d'achat sont exclus.}}"
+    },
+    "bySource": {
+      "title": "Ventes par source"
+    },
+    "byCategory": {
+      "title": "Ventes par catégorie"
+    },
+    "rowLine": "{sales, plural, one {# vente} other {# ventes}} · {revenue}",
+    "traffic": {
+      "title": "Visites de la boutique",
+      "views": "Vues de la boutique",
+      "productViews": "Vues de produits",
+      "taps": "Clics WhatsApp",
+      "note": "Comptés par jour UTC : un jour peut différer un peu de vos jours de vente. Les clics ne sont pas du chiffre d'affaires."
+    },
+    "returns": {
+      "title": "Retours",
+      "line": "{items, plural, one {# article retourné} other {# articles retournés}} sur {sales, plural, one {# vente} other {# ventes}}",
+      "amount": "Remboursé"
+    },
+    "customers": {
+      "title": "Clients",
+      "new": "Nouveaux",
+      "returning": "Fidèles",
+      "anonymous": "Sans détails",
+      "note": "Fidèle = a déjà acheté avant cette période. Les ventes sans nom ni téléphone sont comptées à part."
+    },
+    "team": {
+      "title": "Par membre de l'équipe"
+    },
+    "offers": {
+      "title": "Offres et codes",
+      "full": "Plein tarif",
+      "sale": "En offre",
+      "code": "Avec un code",
+      "topCodes": "Codes les plus utilisés"
+    },
+    "products": {
+      "title": "Produits vendus",
+      "search": "Rechercher par nom",
+      "sort": "Trier par",
+      "sortItems": "Pièces",
+      "sortRevenue": "Chiffre d'affaires",
+      "sortMargin": "Marge",
+      "sortName": "Nom",
+      "product": "Produit",
+      "items": "Pièces",
+      "revenue": "Chiffre d'affaires",
+      "cost": "Coût",
+      "margin": "Marge",
+      "empty": "Aucun produit vendu sur cette période.",
+      "noMatch": "Aucun produit ne correspond à votre recherche.",
+      "download": "Télécharger le CSV",
+      "open": "Voir les ventes de {name}",
+      "csvName": "produits-vendus"
+    },
+    "lock": {
+      "action": "Passer à {plan}",
+      "salesInsights": {
+        "title": "Tendances, meilleures ventes et bénéfice sont disponibles avec {plan}",
+        "body": "Voyez vos ventes par jour, semaine et mois, vos meilleures ventes, votre bénéfice calculé avec les prix d'achat, et téléchargez-les en fichier, avec tout votre historique de ventes."
+      },
+      "shopStats": {
+        "title": "Les vues et les clics sont disponibles avec {plan}",
+        "body": "Voyez combien de personnes visitent votre boutique et touchent vos boutons Commander."
+      },
+      "salesRefunds": {
+        "title": "Les retours sont disponibles avec {plan}",
+        "body": "Enregistrez les retours et voyez ce qui a été remboursé."
+      },
+      "customerList": {
+        "title": "Les clients sont disponibles avec {plan}",
+        "body": "Voyez combien de clients sont nouveaux et combien sont fidèles."
+      },
+      "salesAttribution": {
+        "title": "Les ventes par membre de l'équipe sont disponibles avec {plan}",
+        "body": "Voyez quel membre de l'équipe a enregistré chaque vente."
+      },
+      "offerResults": {
+        "title": "Les résultats des offres et codes sont disponibles avec {plan}",
+        "body": "Voyez le chiffre d'affaires apporté par vos offres et vos codes de réduction."
+      }
     }
   }
 }

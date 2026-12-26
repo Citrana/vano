@@ -12,7 +12,9 @@ export function utcDay(ms: number): string {
 
 export function isDay(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  return utcDay(Date.parse(`${value}T00:00:00Z`)) === value;
+  const ms = Date.parse(`${value}T00:00:00Z`);
+  // An impossible date (month 13…) parses to NaN, which `toISOString` would throw on.
+  return Number.isFinite(ms) && utcDay(ms) === value;
 }
 
 /** addDays("2026-03-01", -1) → "2026-02-28". */

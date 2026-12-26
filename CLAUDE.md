@@ -130,8 +130,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   own shop" (`assertNotOwnShop`) covers shops they own **or** belong to.
 - Seller permissions are fine-grained per area (`ownShop.view/manage`,
   `ownProducts.view/manage`, `ownOffers`, `ownLook`, `ownSales`,
-  `ownCustomers`, `ownStats`, `ownReports`, `ownBilling`, `ownTeam`,
-  `ownActivity`); the global `seller` role holds them all, a team role a
+  `ownCustomers`, `ownStats`, `ownReports`, `ownProfit`, `ownBilling`,
+  `ownTeam`, `ownActivity`); the global `seller` role holds them all, a team role a
   subset (see "Team accounts").
 
 ## Team accounts
@@ -139,8 +139,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 - Business shops (`teamRoles` plan feature) add people with a **preset
   role**, defined **only** in `convex/lib/team.ts` (`TEAM_ROLES`): Manager
   (everything but plan, billing, team), Seller (record sales, customers,
-  view products), Editor (products, offers, shop look), Viewer (stats and
-  reports). The owner is never a `shopMembers` row and always holds every
+  view products), Editor (products, offers, shop look), Viewer (analytics
+  without profit). The owner is never a `shopMembers` row and always holds every
   seller permission; `ownBilling.manage` and `ownTeam.manage` are owner
   only (`OWNER_ONLY`, tested). Never check a role by name: check a
   permission.
@@ -270,7 +270,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   currency's step; prices, cost prices and the amount / price discounts of
   offers and codes; percent untouched). One transaction, at most
   `CONVERT_MAX_DOCS` documents, `shop.currencyChanged` in Activity.
-  Recorded sales keep their own `currency`: Sales and Reports total **one
+  Recorded sales keep their own `currency`: Sales and Analytics total **one
   currency at a time** (`CurrencySwitch`), never summed.
 
 ## Shared validation
@@ -988,9 +988,9 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `salesHistoryMonths` (limit: Free 2 calendar months, Pro+ all; older
   sales are **kept, never deleted**, just not listed, totalled, edited or
   undone: `lib/salesRecords/history.ts` `historyCutoffDay`, `SALES_HISTORY_LOCKED`,
-  `listMine.hiddenOlder`); `salesInsights` (Pro: `salesInsights.summary`,
-  totals by day / week / month, best sellers, profit from `unitCost`,
-  profit only with `ownProducts.manage`); `salesAttribution` (Business:
+  `listMine.hiddenOlder`); `salesInsights` (Pro: Analytics trends by
+  day / week / month, best sellers, the products table with its CSV, profit
+  from `unitCost`, profit only with `ownProfit.view`: see "Analytics"); `salesAttribution` (Business:
   `recordedBy` is `null` without it); `salesRefunds` (Business: partial
   returns, `salesRecords.refund`, `refundedQuantity` / `refundedAmount`,
   `netOf`; every total, report, customer list and profit counts what is
@@ -1000,7 +1000,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   is on every plan); `customerList` (Business: `customers.list`, built from
   the sales' name / phone, `/dashboard/customers`); `discountCodes`
   (Business: the code field of the dialog); `salesReports` (Business:
-  Reports page, CSV, monthly email only). `stockManagement` is on every
+  the monthly report email only; the Reports page is Analytics now). `stockManagement` is on every
   plan. Queries take a browser `now` (`useHistoryNow`, hourly) because they
   never read the clock. A downgrade hides sales, never deletes them.
   `migrations:salesAllPlansV1` moves a deployed `planConfig` to this.
@@ -1025,22 +1025,62 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   phones need `shops.viewCustomers` and a reason, never on their own
   shop, through the `admin/salesRecords.revealCustomers` mutation, which
   logs `salesRecord.customersViewed` in the same transaction.
-- **Reports** (`/dashboard/reports`, `convex/reports.ts`, Business via
-  `salesReports`, counted after returns): one month ("YYYY-MM") in the shop's time zone — a day
-  range on each sale's stored `day`, so zone maths is never redone. Rules
-  only in `convex/lib/salesRecords/report.ts` (`buildReport`, `change`,
-  `monthRange`, `previousMonth`, `currentMonth`): confirmed sales only,
-  from the snapshot, compared with the previous month. WhatsApp taps come
-  from `shopDailyStats` (UTC days) and are shown as taps, never revenue.
-  The CSV reuses `salesRecords.listMine` (`src/features/reports/csv.ts`);
-  Print shows a print-only summary (`print:` + `data-print-hide` on the
-  seller shell). `reportJobs.monthly` (daily cron at a fixed UTC hour)
-  sends `report.ready` on each shop's local 1st, only with the plan and
-  at least one confirmed sale, deduped per shop and month.
+- **Monthly report email / notification** (`reportJobs.monthly`, daily cron
+  at a fixed UTC hour): sends `report.ready` on each shop's local 1st, only
+  with `salesReports` and at least one confirmed sale, deduped per shop and
+  month; it links to Analytics for that month. The page itself is
+  "Analytics". The report rules stay in `convex/lib/salesRecords/report.ts`
+  (`summarize`, `change`, `monthRange`, `previousMonth`, `currentMonth`,
+  `topProducts`, `productTotals`, `group`), reused by Analytics.
 - "Mark as sold" is one dialog (`RecordSaleDialog`) opened from the
   product list menu, the product page and the Sales page ("Record a
   sale" → `PickProductDialog`). The Sales page keeps its filters in the
   address (`range`, `from`, `to`, `source`, `product`, `q`, `open`).
+
+## Analytics
+
+- **One page for sellers**, `/dashboard/analytics`, replaces Stats and Reports
+  (`/dashboard/stats` and `/dashboard/reports` redirect through
+  `src/lib/legacy-redirects.ts`; a report link's `?month=` is kept). There is
+  no Print. Code: `convex/analytics.ts` (the one query, `summary`), pure rules
+  in `convex/lib/analytics/` (`period.ts`: `previousRange`, `clampToHistory`,
+  `comparisonFor`, `ANALYTICS_MAX_DAYS` = 366; `build.ts`: `buildAnalytics`,
+  `customerMix`, `fillDays/Weeks/Months`), UI in `src/features/analytics/`
+  (`period.ts` is the picker's pure rules). It **reuses** `buildInsights`,
+  `summarize`, `change`, `topProducts`, `productTotals`, `group`, `profitOf`,
+  `netRecords`, `historyCutoffDay`, `shopStatsTotals`, `shopCodes`; never
+  recount what they count. The monthly report email is unchanged.
+- **Periods**: Day / Week (Monday first) / Month / Custom in the address
+  (`?period=&date=` or `?from=&to=`); the page asks for the period up to today.
+  The comparison is chosen by `previousRange(range, kind)`: a month → the
+  month before up to the same day (whole when this one is whole), a week → the
+  week before for the same days, a day → the day before, custom → the same
+  number of days right before. Sales use the shop's days (`salesRecords.day`);
+  views and taps use the same strings as UTC days (a note says so). Queries
+  take the browser `now`; they never read the clock.
+- **Every part is checked on its own** on the server, by permission **and**
+  plan, and returns `null` (this role never sees it: no placeholder) or
+  `{ locked: true }` (the plan lacks it: the page shows `PlanLockCard`, one
+  per feature, never hidden silently). Sales numbers: `ownSales.manage` or
+  `ownReports.view`; views, taps and code uses: `ownStats.view` + `shopStats`
+  (Pro); unsold stock: sales permission + `ownProducts.view`; customers:
+  `ownCustomers.view` + `customerList`; team, returns, offers and codes:
+  the sales permission + `salesAttribution` / `salesRefunds` / `offerResults`
+  (Business). Free: key numbers, by source and category, unsold stock.
+  Pro `salesInsights`: trends, best / least sold, products table + CSV
+  (aggregated, no customer data), profit. Editors have no analytics.
+- **Profit, cost prices and stock value** need `ownProfit.view`: the owner and
+  Managers only (Seller, Editor and Viewer never get them; the server sends
+  `null`, not a hidden number). Support mode holds it like a Manager.
+- **Free plan**: the range is cut at the history window (`salesHistoryMonths`,
+  older sales kept, never deleted) with an upgrade note; a comparison whose
+  previous period starts before it is `null` and shown as "—".
+- Not built (on purpose): visitor sources, stock value over time, order
+  conversion, taps-to-sales ratio. A new section = a field in `summary`
+  (checked by its own permission and plan), a card, EN / FR texts.
+- `migrations:analyticsPlansV1` moves a deployed `planConfig` (adds
+  `offerResults`, refreshes the reworded rows; `advancedStats`, never built,
+  is gone).
 
 ## Protected shop changes
 
@@ -1259,7 +1299,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   headline. Selected chips / toggles use `chip-selected` (ink), badges
   plum. Button fills use `--coral-strong` and WhatsApp `--whatsapp` so
   white text passes WCAG AA; plain `--coral` text only at >= 24px.
-- **Charts** (seller Reports): one hue, `--chart` (`bg-chart`, checked
+- **Charts** (seller Analytics): one hue, `--chart` (`bg-chart`, checked
   for 3:1 on cards), thin bars with 4px rounded ends on the baseline, a
   hidden table with the same numbers, growth only under `motion-safe:`.
   Number tiles use the shared `StatTile` (`src/components/stats/`).
