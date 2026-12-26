@@ -5021,6 +5021,14 @@
     "ordersLine": "{orders, plural, one {# sale} other {# sales}} · {items, plural, one {# item} other {# items}}",
     "spent": "Spent",
     "last": "Last purchase",
+    "details": {
+      "title": "Customer",
+      "totalSpent": "Total spent",
+      "lastPurchase": "Last purchase",
+      "lastProduct": "Last item bought",
+      "viewSales": "View sales",
+      "notFound": "This customer was not found."
+    },
     "emptyTitle": "No customers yet",
     "emptyBody": "When you record a sale with the customer's name or phone, they show here.",
     "emptyFilter": "No customers match your search.",

@@ -4453,6 +4453,14 @@
     "ordersLine": "{orders, plural, one {# vente} other {# ventes}} · {items, plural, one {# article} other {# articles}}",
     "spent": "Dépensé",
     "last": "Dernier achat",
+    "details": {
+      "title": "Client",
+      "totalSpent": "Total dépensé",
+      "lastPurchase": "Dernier achat",
+      "lastProduct": "Dernier article acheté",
+      "viewSales": "Voir les ventes",
+      "notFound": "Ce client est introuvable."
+    },
     "emptyTitle": "Aucun client pour le moment",
     "emptyBody": "Quand vous enregistrez une vente avec le nom ou le téléphone du client, il apparaît ici.",
     "emptyFilter": "Aucun client ne correspond à votre recherche.",

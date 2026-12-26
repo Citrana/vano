@@ -3,7 +3,6 @@
 import { useQuery } from "convex/react"
 import { ContactIcon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
-import { useRouter } from "next/navigation"
 import { useMemo } from "react"
 import { api } from "../../../convex/_generated/api"
 import { formatMoney, type Currency } from "../../../convex/lib/money"
@@ -17,6 +16,8 @@ import type { Column } from "@/components/data-table/types"
 import { PageTitle } from "@/components/shell/page-title"
 import { LoadingState } from "@/components/states/states"
 import { PlanLockCard } from "@/features/billing/plan-lock-card"
+import { DetailsDrawer } from "@/components/data-table/details-drawer"
+import { CustomerDetails } from "./customer-details"
 import { CUSTOMERS_SPEC } from "./table-spec"
 import { useState } from "react"
 import { CurrencySwitch } from "@/components/stats/currency-switch"
@@ -62,7 +63,6 @@ export function CustomersPage() {
 function CustomersTable({ data, table }: { data: Data; table: TableState }) {
   const t = useTranslations("Customers")
   const locale = useLocale()
-  const router = useRouter()
   const date = useMemo(() => new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: data.timeZone }), [locale, data.timeZone])
   const needle = table.search.trim().toLowerCase()
   const rows = data.customers
@@ -102,7 +102,7 @@ function CustomersTable({ data, table }: { data: Data; table: TableState }) {
       loading={pages.loading}
       skeletonRows={table.size}
       empty={{ icon: <ContactIcon />, title: table.filtered ? t("emptyFilter") : t("emptyTitle"), body: table.filtered ? undefined : t("emptyBody") }}
-      // A customer opens their sales (the Sales search matches the customer name).
+      // A row opens the customer's info; "View sales" in it goes to their sales.
       rowAction={(c) =>
         c.customerId && data.canEdit ? (
           <Button
@@ -115,11 +115,30 @@ function CustomersTable({ data, table }: { data: Data; table: TableState }) {
           </Button>
         ) : null
       }
-      onRowOpen={(c) => (c.name ? router.push(`/dashboard/sales?q=${encodeURIComponent(c.name)}`) : undefined)}
+      onRowOpen={(c) => table.openRow(c.key)}
+      activeRowId={table.open}
       onClearFilters={table.filtered ? table.clearFilters : undefined}
       sort={{ columnId: "last", order: table.order, onChange: table.setOrder }}
       footer={<TablePagination pages={pages} page={table.page} size={table.size} onPage={table.setPage} onSize={table.setSize} />}
     />
+    <DetailsDrawer openId={table.open} onClose={table.closeRow} title={t("details.title")}>
+      {(key) => {
+        const customer = data.customers.find((c) => c.key === key) ?? null
+        const id = customer?.customerId
+        return (
+          <CustomerDetails
+            customer={customer}
+            currency={data.currency}
+            timeZone={data.timeZone}
+            onEdit={
+              customer && id && data.canEdit
+                ? () => setEditing({ _id: id as PickedCustomer["_id"], name: customer.name, phone: customer.phone })
+                : undefined
+            }
+          />
+        )
+      }}
+    </DetailsDrawer>
     <EditCustomerDialog customer={editing} country={data.country} onClose={() => setEditing(null)} />
     </>
   )
