@@ -86,7 +86,7 @@ export const LOOK_SECTIONS = [
     icon: PanelsTopLeftIcon,
     Panel: ({ editor, mine, disabled, preview }) => <TemplatesSection editor={editor} mine={mine} disabled={disabled} preview={preview} />,
     changed: (draft, live) => templateOf(draft) !== templateOf(live),
-    locked: (mine) => !mine.templatesEntitled,
+    locked: (mine) => !mine.templatesUsable,
     lockedBy: "allTemplates",
   },
   {
@@ -137,7 +137,7 @@ export const LOOK_SECTIONS = [
     icon: GalleryHorizontalIcon,
     Panel: ({ editor, mine, disabled }) => <SlidesSection editor={editor} categories={mine.categories} disabled={disabled} />,
     changed: facetChanged("slides"),
-    locked: (mine) => !mine.templatesEntitled,
+    locked: (mine) => !mine.templatesUsable,
     lockedBy: "allTemplates",
     previewBanner: "normal",
   },
@@ -147,7 +147,7 @@ export const LOOK_SECTIONS = [
     icon: LayoutDashboardIcon,
     Panel: ({ editor, mine, disabled }) => <HeroCardsSection editor={editor} categories={mine.categories} disabled={disabled} />,
     changed: facetChanged("heroCards"),
-    locked: (mine) => !mine.templatesEntitled,
+    locked: (mine) => !mine.templatesUsable,
     lockedBy: "allTemplates",
     previewBanner: "normal",
   },
@@ -157,7 +157,7 @@ export const LOOK_SECTIONS = [
     icon: PanelsTopLeftIcon,
     Panel: ({ editor, mine, disabled }) => <PromoBannersSection editor={editor} categories={mine.categories} disabled={disabled} />,
     changed: facetChanged("promoBanners"),
-    locked: (mine) => !mine.templatesEntitled,
+    locked: (mine) => !mine.templatesUsable,
     lockedBy: "allTemplates",
   },
   {
@@ -166,7 +166,7 @@ export const LOOK_SECTIONS = [
     icon: BadgeCheckIcon,
     Panel: ({ editor, disabled }) => <HighlightsSection editor={editor} disabled={disabled} />,
     changed: facetChanged("highlights"),
-    locked: (mine) => !mine.templatesEntitled,
+    locked: (mine) => !mine.templatesUsable,
     lockedBy: "allTemplates",
   },
   {
@@ -175,7 +175,7 @@ export const LOOK_SECTIONS = [
     icon: StarIcon,
     Panel: ({ editor, products, disabled }) => <SpotlightSection editor={editor} products={products} disabled={disabled} />,
     changed: facetChanged("spotlight"),
-    locked: (mine) => !mine.templatesEntitled,
+    locked: (mine) => !mine.templatesUsable,
     lockedBy: "allTemplates",
   },
   {

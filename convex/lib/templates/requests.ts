@@ -20,8 +20,8 @@ export type TemplateReview = {
 
 /**
  * Whether switching the live template `from` → `to` is a request. Going to
- * Classic without the `allTemplates` plan is instant: visitors already see
- * Classic, so nothing changes for them.
+ * Classic without the `allTemplates` plan is instant: the shop is leaving a
+ * template it couldn't pick again, so there is nothing to review.
  */
 export function needsTemplateReview(review: TemplateReview, from: TemplateId, to: TemplateId): boolean {
   if (from === to || !review.approvalOn || review.firstTemplateOpen) return false;

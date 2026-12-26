@@ -156,7 +156,7 @@ describe("Ember", () => {
     expect(await fileExists(t, cardPhoto)).toBe(false);
   });
 
-  test("Free can't publish it, and a downgrade shows Classic without banners or summaries", async () => {
+  test("a downgrade keeps its banners and summaries; Free can re-publish it but not switch to another", async () => {
     const t = newTest();
     const { userId, shopId } = await sellerWithShop(t);
     const seller = as(t, userId);
@@ -166,11 +166,12 @@ describe("Ember", () => {
     await setSubscription(t, shopId, { plan: "free", status: "free" });
 
     const page = await publicPage(t);
-    expect(page.shop.look.template).toBe("classic");
-    expect(page.shop.look.promoBanners).toEqual([]);
-    expect(page.products[0].summary).toBeNull();
+    expect(page.shop.look.template).toBe("ember");
+    expect(page.shop.look.promoBanners.length).toBeGreaterThan(0);
+    expect(page.products[0].summary).not.toBeNull();
     await seller.mutation(api.shopLooks.saveDraft, { look: emberLook(await storeFile(t)) });
-    await expect(seller.mutation(api.shopLooks.publish, {})).rejects.toThrow(/PLAN_FEATURE_LOCKED/);
+    await seller.mutation(api.shopLooks.publish, {});
+    await expect(seller.mutation(api.templateRequests.submit, { template: "metro" })).rejects.toThrow(/PLAN_FEATURE_LOCKED/);
   });
 
   test("an admin's banner reset removes the promo banners", async () => {

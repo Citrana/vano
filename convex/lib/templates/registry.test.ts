@@ -10,6 +10,7 @@ import { cleanSections, DEFAULT_SECTIONS } from "../looks/sections";
 import { cleanSlides, slideHref, SLIDES_MAX, type Slide } from "../looks/slides";
 import type { StoredLook } from "../looks/validators";
 import {
+  canUseTemplate,
   EDITOR_OPTIONS,
   FREE_TEMPLATE,
   needsTemplatePlan,
@@ -30,7 +31,6 @@ const ALL_ON: ShownFlags = {
   decorationShown: true,
   sectionsEntitled: true,
   announcementShown: true,
-  templateEntitled: true,
 };
 
 describe("template declarations", () => {
@@ -131,11 +131,19 @@ describe("what visitors see (shownLook)", () => {
     expect(shown.overrides.highlights).toHaveLength(1);
   });
 
-  test("not entitled: Classic, without the template's parts (nothing deleted from the saved look)", () => {
-    const shown = shownLook(published, { ...ALL_ON, templateEntitled: false });
-    expect(shown.template).toBeUndefined();
-    expect(shown.overrides.slides).toBeUndefined();
-    expect(published.overrides.slides).toHaveLength(1);
+  test("the published template and its parts show whatever the plan", () => {
+    const shown = shownLook(published, { ...ALL_ON, entitled: false, sectionsEntitled: false });
+    expect(shown.template).toBe("metro");
+    expect(shown.overrides.slides).toHaveLength(1);
+  });
+
+  test("canUseTemplate: Classic, a plan with templates, or the live template; not another one", () => {
+    expect(canUseTemplate(false, "classic", "classic")).toBe(true);
+    expect(canUseTemplate(true, "classic", "metro")).toBe(true);
+    expect(canUseTemplate(false, "metro", "metro")).toBe(true);
+    expect(canUseTemplate(false, "metro", "classic")).toBe(true);
+    expect(canUseTemplate(false, "metro", "aura")).toBe(false);
+    expect(canUseTemplate(false, "classic", "metro")).toBe(false);
   });
 
   test("the template survives a lost allLooks (its own design, the free look's colours)", () => {
@@ -218,6 +226,6 @@ describe("template-only sections", () => {
     expect(resolveLook(metro({ spotlight: { productId, title: "Pick" } })).spotlight).toEqual({ productId, title: "Pick" });
     expect(resolveLook({ ...presetLook("noir"), overrides: { spotlight: { productId } } }).spotlight).toBeNull();
     expect(cleanLook(metro({ spotlight: { productId, title: "x".repeat(41) } }))).toBeNull();
-    expect(shownLook(metro({ spotlight: { productId } }), { ...ALL_ON, templateEntitled: false }).overrides.spotlight).toBeUndefined();
+    expect(shownLook(metro({ spotlight: { productId } }), ALL_ON).overrides.spotlight).toEqual({ productId });
   });
 });

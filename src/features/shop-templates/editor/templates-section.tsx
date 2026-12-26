@@ -7,7 +7,7 @@ import { toast } from "sonner"
 import { api } from "../../../../convex/_generated/api"
 import type { FilterAccess } from "../../../../convex/lib/looks/filters"
 import type { Currency } from "../../../../convex/lib/money"
-import { FREE_TEMPLATE, templateOf, withTemplate, type TemplateId } from "../../../../convex/lib/templates/registry"
+import { canUseTemplate, templateOf, withTemplate, type TemplateId } from "../../../../convex/lib/templates/registry"
 import { needsTemplateReview } from "../../../../convex/lib/templates/requests"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
@@ -53,7 +53,8 @@ export function TemplatesSection({
   const t = useTranslations("ShopTemplates")
   const current = templateOf(editor.draft)
   const [pending, setPending] = useState<TemplateId | null>(null)
-  const needsPlan = !mine.templatesEntitled && current !== FREE_TEMPLATE
+  const live = mine.templateSwitch.live
+  const needsPlan = !canUseTemplate(mine.templatesEntitled, live, current)
   const tr = useTranslations("TemplateRequests")
   const errorMessage = useErrorMessage()
   const viewer = useQuery(api.users.viewer, {})
@@ -69,7 +70,7 @@ export function TemplatesSection({
       ? tr("notAllowed")
       : templateSwitch.pending
         ? tr("onePending")
-        : !mine.templatesEntitled && pending !== FREE_TEMPLATE
+        : !canUseTemplate(mine.templatesEntitled, live, pending)
           ? tr("needsPlan")
           : null
     : null
@@ -105,7 +106,7 @@ export function TemplatesSection({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">{t("intro")}</p>
-      <TemplatePicker value={current} entitled={mine.templatesEntitled} disabled={disabled} onSelect={(id) => (id === current ? undefined : setPending(id))} />
+      <TemplatePicker value={current} entitled={mine.templatesEntitled} live={live} disabled={disabled} onSelect={(id) => (id === current ? undefined : setPending(id))} />
       <p className="text-xs text-muted-foreground">{t("keepsSettings")}</p>
       {needsPlan ? <ProNote feature="allTemplates" /> : null}
 
@@ -119,7 +120,7 @@ export function TemplatesSection({
             <div className="flex min-h-0 flex-1 flex-col items-center gap-3 overflow-y-auto">
               {next.example ? <p className="text-center text-xs text-muted-foreground">{t(`examples.${next.example}Note`)}</p> : null}
               <FullPreviewLink template={pending} />
-              {!mine.templatesEntitled && pending !== FREE_TEMPLATE ? <ProNote feature="allTemplates" /> : null}
+              {!canUseTemplate(mine.templatesEntitled, live, pending) ? <ProNote feature="allTemplates" /> : null}
               <LookPreview
                 look={next.look}
                 shop={preview.shop}

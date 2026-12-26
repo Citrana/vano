@@ -144,8 +144,8 @@ export const mine = sellerQuery({
       templatesEntitled,
       /** Switching templates: whether it's reviewed, the request and the revert. */
       templateSwitch: await templateSwitch(ctx, shop, row, review),
-      /** The published template is saved but the plan shows Classic instead. */
-      templateHiddenByPlan: !templatesEntitled && published !== null && needsTemplatePlan(published),
+      /** The plan includes templates, or the shop already has one live (kept after a downgrade, still editable). */
+      templatesUsable: templatesEntitled || (published !== null && needsTemplatePlan(published)),
       /** `shopFilters`: the full customer filters (Free: category chips and sort). */
       filtersEntitled,
       /** The published announcement bar is saved but the plan doesn't show it. */
@@ -208,7 +208,8 @@ export const publish = sellerMutation({
     if (hasBlockingProblem(lookProblems(resolveLook(draft)))) fail("LOOK_CONTRAST");
     if (!isFreeLook(withoutPromo(draft))) await requireCan(ctx, shop, { kind: "feature", feature: "allLooks" });
     // CLAUDE.md "Shop templates": Classic is free, the others need `allTemplates`.
-    if (needsTemplatePlan(draft)) await requireCan(ctx, shop, { kind: "feature", feature: "allTemplates" });
+    // A shop keeps the template it has live on any plan; only a different one needs the plan.
+    if (switched && needsTemplatePlan(draft)) await requireCan(ctx, shop, { kind: "feature", feature: "allTemplates" });
     // A template with hero cards is switched to only once all three are filled.
     // A shop already live without them (an approved switch) can still publish.
     const liveWithoutCards = !switched && !heroCardsComplete(row.published?.overrides.heroCards);

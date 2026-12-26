@@ -48,10 +48,9 @@ describe("hero cards", () => {
     expect(mapBannerImage(resolveLook(aura(full)), (id) => (id === img(2) ? null : "url")).heroCards).toEqual([]);
   });
 
-  test("visitors get them only while the plan has the template", () => {
-    const flags = { entitled: true, promoShown: true, decorationShown: true, sectionsEntitled: true, announcementShown: true };
-    expect(shownLook(aura(full), { ...flags, templateEntitled: true }).overrides.heroCards).toEqual(full);
-    expect(shownLook(aura(full), { ...flags, templateEntitled: false }).overrides.heroCards).toBeUndefined();
+  test("visitors get them on every plan (the template is kept)", () => {
+    const flags = { entitled: false, promoShown: true, decorationShown: true, sectionsEntitled: true, announcementShown: true };
+    expect(shownLook(aura(full), flags).overrides.heroCards).toEqual(full);
   });
 
   test("starting price: the cheapest thing the card opens, sale price counted, sold out ignored", () => {
