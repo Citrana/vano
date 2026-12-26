@@ -245,7 +245,21 @@ function DesktopTable<Row>({
                     </td>
                   ))}
                   <td className="w-8 pr-3 text-muted-foreground">
-                    {renderExpanded ? <ChevronDownIcon className={cn("size-4 transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden /> : <ChevronRightIcon className="size-4" aria-hidden />}
+                    {renderExpanded ? (
+                      // Its own click target above the row's overlay, so the arrow always toggles. The row button already
+                      // exposes the open state to keyboards and screen readers, so this one stays out of the tab order.
+                      <button
+                        type="button"
+                        tabIndex={-1}
+                        aria-hidden
+                        onClick={activate}
+                        className="relative z-[1] flex size-8 items-center justify-center rounded-md hover:bg-muted"
+                      >
+                        <ChevronDownIcon className={cn("size-4 transition-transform motion-reduce:transition-none", isOpen && "rotate-180")} aria-hidden />
+                      </button>
+                    ) : (
+                      <ChevronRightIcon className="size-4" aria-hidden />
+                    )}
                   </td>
                 </tr>
                 {isOpen && renderExpanded ? (
