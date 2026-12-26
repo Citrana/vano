@@ -124,9 +124,9 @@ export function analyticsChanges(current: ReportSummary, previous: ReportSummary
 export type CustomerMix = { new: number; returning: number; anonymous: number };
 
 /** A customer's key: the phone, else the lower-cased name (the customer list's rule). */
-export function customerKey(r: { customerPhone?: string; customerName?: string }): string | null {
+export function customerKey(r: { customerId?: string; customerPhone?: string; customerName?: string }): string | null {
   const name = r.customerName?.trim();
-  return r.customerPhone ?? (name ? `name:${name.toLowerCase()}` : null);
+  return r.customerId ?? r.customerPhone ?? (name ? `name:${name.toLowerCase()}` : null);
 }
 
 /**

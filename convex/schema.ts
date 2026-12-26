@@ -303,6 +303,26 @@ export default defineSchema({
     .searchIndex("search_name", { searchField: "name", filterFields: ["hidden", "category"] }),
 
   /**
+   * A shop's customers (CLAUDE.md "Sales tracking"): people the seller typed
+   * or picked when recording a sale. Personal data: returned only with
+   * `ownCustomers.view`. Written only through `lib/customerStore.ts` and
+   * `convex/customers.ts`; purged with the shop.
+   */
+  customers: defineTable({
+    shopId: v.id("shops"),
+    name: v.optional(v.string()),
+    /** E.164; unique per shop. */
+    phone: v.optional(v.string()),
+    /** Lower-cased name, only while there is no phone (to find the same person again). */
+    nameKey: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_shopId_and_phone", ["shopId", "phone"])
+    .index("by_shopId_and_nameKey", ["shopId", "nameKey"])
+    .index("by_shopId_and_updatedAt", ["shopId", "updatedAt"]),
+
+  /**
    * Recorded sales (CLAUDE.md "Sales tracking"): one row per sale a seller
    * marked, with a snapshot of the product so reports stay right when the
    * product is edited or deleted (`productId` may then point nowhere; the
@@ -334,6 +354,12 @@ export default defineSchema({
     customerName: v.optional(v.string()),
     /** E.164. */
     customerPhone: v.optional(v.string()),
+    /**
+     * The customer (`customers` table). New sales store only this link, so an
+     * edit of the customer reaches every sale; older sales keep `customerName`
+     * / `customerPhone` until `migrations:customersV1` links them.
+     */
+    customerId: v.optional(v.id("customers")),
     /** Optional private note (personal data, like the customer). */
     note: v.optional(v.string()),
     soldAt: v.number(),
@@ -360,7 +386,8 @@ export default defineSchema({
     .index("by_shopId_and_day", ["shopId", "day"])
     .index("by_shopId_and_soldAt", ["shopId", "soldAt"])
     .index("by_productId", ["productId"])
-    .index("by_photoId", ["photoId"]),
+    .index("by_photoId", ["photoId"])
+    .index("by_customerId", ["customerId"]),
 
   /**
    * A product's history (sold out on / off, sold, sale edited / reversed,

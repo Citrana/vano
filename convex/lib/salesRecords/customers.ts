@@ -2,11 +2,13 @@ import { netOf } from "./pricing";
 
 /**
  * The customer list (Business), pure: sales that carry a customer name
- * and / or phone, grouped by phone (else by lower-cased name), counting
+ * and / or phone, grouped by linked customer, else by phone (else by lower-cased name), counting
  * confirmed sales after returns. Sales with neither are left out.
  */
 
 export type CustomerRecord = {
+  /** The linked customer, when the sale has one (its name / phone are then the resolved ones). */
+  customerId?: string;
   status: "recorded" | "reversed";
   customerName?: string;
   customerPhone?: string;
@@ -20,6 +22,8 @@ export type CustomerRecord = {
 
 export type Customer = {
   key: string;
+  /** The `customers` row, or null for an older sale not linked yet. */
+  customerId: string | null;
   name: string | null;
   phone: string | null;
   orders: number;
@@ -33,11 +37,11 @@ export function buildCustomers(records: readonly CustomerRecord[]): Customer[] {
   const out = new Map<string, Customer>();
   for (const r of records) {
     const name = r.customerName?.trim() || undefined;
-    const key = r.customerPhone ?? (name ? `name:${name.toLowerCase()}` : undefined);
+    const key = r.customerId ?? r.customerPhone ?? (name ? `name:${name.toLowerCase()}` : undefined);
     if (key === undefined || r.status !== "recorded") continue;
     const net = netOf(r);
     if (net.quantity === 0) continue;
-    const c = out.get(key) ?? { key, name: null, phone: r.customerPhone ?? null, orders: 0, items: 0, spent: 0, lastAt: -1, lastProduct: "" };
+    const c = out.get(key) ?? { key, customerId: r.customerId ?? null, name: null, phone: r.customerPhone ?? null, orders: 0, items: 0, spent: 0, lastAt: -1, lastProduct: "" };
     c.orders += 1;
     c.items += net.quantity;
     c.spent += net.total;

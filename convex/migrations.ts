@@ -2,6 +2,7 @@ import type { PaginationResult } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
+import { findOrCreateCustomer } from "./lib/customerStore";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { renameOldBrand } from "./lib/brand";
 import { isCategory } from "./lib/catalog";
@@ -792,5 +793,64 @@ export const categoriesV1Status = internalQuery({
       if (s.categories !== undefined) shopsWithLegacyCategories += 1;
     }
     return { products, unknownProducts, shopsWithLegacyCategories };
+  },
+});
+
+const CUSTOMERS_V1 = "customersV1";
+
+/**
+ * customersV1: links recorded sales that carry a customer name / phone to a
+ * `customers` row (found by phone, else name; created when missing). The
+ * legacy fields stay on the sale (never deleted). Safe to run again.
+ *   npx convex run migrations:customersV1
+ *   npx convex run migrations:customersV1Status
+ */
+export const customersV1 = internalMutation({
+  args: {},
+  returns: v.union(v.literal("started"), v.literal("already_running"), v.literal("already_done")),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, CUSTOMERS_V1);
+    if (run?.status === "done") return "already_done" as const;
+    if (run?.status === "running") return "already_running" as const;
+    await ctx.db.insert("migrations", { name: CUSTOMERS_V1, status: "running", startedAt: Date.now() });
+    await ctx.scheduler.runAfter(0, internal.migrations.customersV1Step, { cursor: null });
+    return "started" as const;
+  },
+});
+
+export const customersV1Step = internalMutation({
+  args: { cursor: v.union(v.string(), v.null()) },
+  returns: v.null(),
+  handler: async (ctx, { cursor }) => {
+    const page = await ctx.db.query("salesRecords").paginate({ numItems: BATCH, cursor });
+    for (const record of page.page) {
+      if (record.customerId !== undefined) continue;
+      const id = await findOrCreateCustomer(
+        ctx,
+        record.shopId,
+        { name: record.customerName, phone: record.customerPhone },
+        record.soldAt,
+      );
+      if (id !== null) await ctx.db.patch("salesRecords", record._id, { customerId: id });
+    }
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.migrations.customersV1Step, { cursor: page.continueCursor });
+      return null;
+    }
+    const run = await findRun(ctx, CUSTOMERS_V1);
+    if (run) await ctx.db.patch("migrations", run._id, { status: "done", doneAt: Date.now() });
+    return null;
+  },
+});
+
+export const customersV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    status: v.union(v.literal("not_started"), v.literal("running"), v.literal("done")),
+    doneAt: v.union(v.number(), v.null()),
+  }),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, CUSTOMERS_V1);
+    return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
   },
 });
