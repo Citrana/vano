@@ -150,6 +150,7 @@
     "SALES_RECORD_DATE": "Choisissez une date des deux dernières années, pas dans le futur.",
     "SALES_RECORD_OPTION": "Choisissez une des tailles et couleurs du produit.",
     "SALES_RECORD_CUSTOMER": "Vérifiez le nom du client (60 caractères au plus) et son numéro.",
+    "CUSTOMER_PHONE_TAKEN": "Un autre client a déjà ce numéro.",
     "SALES_RECORD_STALE": "Cette vente a été modifiée entre-temps. Fermez-la et rouvrez-la.",
     "SALES_RECORD_REVERSED": "Cette vente a été annulée. Elle ne peut plus être modifiée.",
     "TIME_ZONE_INVALID": "Choisissez un fuseau horaire dans la liste.",
@@ -3949,6 +3950,9 @@
         "reversed": "a annulé une vente de {target}",
         "refunded": "a remboursé une vente de {target}"
       },
+      "customer": {
+        "updated": "a modifié le client {target}"
+      },
       "shop": {
         "settingsUpdated": "a modifié les réglages de la boutique",
         "changeRequested": "a demandé à changer {field}",
@@ -4457,6 +4461,29 @@
       "title": "La liste de clients est disponible sur {plan}",
       "body": "Voyez qui a acheté chez vous, combien et quand, d'après les ventes que vous enregistrez.",
       "action": "Passer à {plan}"
+    },
+    "picker": {
+      "label": "Retrouver un client",
+      "placeholder": "Rechercher par nom ou téléphone",
+      "returning": "Client habitué",
+      "edit": "Modifier",
+      "clear": "Choisir un autre client",
+      "none": "Aucun client trouvé. Remplissez les informations ci-dessous."
+    },
+    "edit": {
+      "title": "Modifier le client",
+      "hint": "Les nouvelles informations s'affichent sur toutes les ventes de ce client.",
+      "name": "Nom",
+      "phone": "Téléphone",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saved": "Client mis à jour.",
+      "action": "Modifier {name}"
+    },
+    "validation": {
+      "name": "Le nom est trop long (60 caractères au plus).",
+      "phone": "Entrez un numéro de téléphone valide.",
+      "empty": "Entrez un nom ou un numéro de téléphone."
     }
   },
   "Analytics": {
