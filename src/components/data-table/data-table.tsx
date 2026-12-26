@@ -52,6 +52,11 @@ export type DataTableProps<Row> = {
    * chevron) toggles this panel. Optional; other lists are unchanged.
    */
   renderExpanded?: (row: Row) => ReactNode
+  /**
+   * An optional button per row (e.g. "Edit"), shown on every screen size beside the row's arrow.
+   * It sits above the row's click target, so using it never opens the row.
+   */
+  rowAction?: (row: Row) => ReactNode
   /** Calmer look: no frame or header tint on phones, soft dividers, each phone row a card. */
   calm?: boolean
 }
@@ -137,6 +142,7 @@ function DesktopTable<Row>({
   selection,
   stickyHeader = true,
   renderExpanded,
+  rowAction,
   calm,
 }: DataTableProps<Row>) {
   const t = useTranslations("DataTable")
@@ -244,7 +250,8 @@ function DesktopTable<Row>({
                       )}
                     </td>
                   ))}
-                  <td className="w-8 pr-3 text-muted-foreground">
+                  <td className={cn("pr-3 text-muted-foreground", rowAction ? "w-px whitespace-nowrap" : "w-8")}>
+                    {rowAction ? <span className="relative z-[1] mr-2 inline-flex align-middle">{rowAction(row)}</span> : null}
                     {renderExpanded ? (
                       // Its own click target above the row's overlay, so the arrow always toggles. The row button already
                       // exposes the open state to keyboards and screen readers, so this one stays out of the tab order.
@@ -311,7 +318,7 @@ function HeaderCell<Row>({ column, sort }: { column: Column<Row>; sort?: DataTab
   )
 }
 
-function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, onRowOpen, activeRowId, selection, renderExpanded, calm }: DataTableProps<Row>) {
+function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, onRowOpen, activeRowId, selection, renderExpanded, rowAction, calm }: DataTableProps<Row>) {
   const t = useTranslations("DataTable")
   const [expanded, setExpanded] = useState<string | null>(null)
   const panelId = useId()
@@ -384,6 +391,7 @@ function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, 
                 <ChevronRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden />
               )}
             </button>
+            {rowAction ? <div className="flex shrink-0 items-center pr-3">{rowAction(row)}</div> : null}
             </div>
             {isOpen && renderExpanded ? (
               <div id={`${panelId}-${id}`} className="bg-muted/30 px-4 py-3">

@@ -4478,6 +4478,7 @@
       "save": "Enregistrer",
       "cancel": "Annuler",
       "saved": "Client mis à jour.",
+      "button": "Modifier",
       "action": "Modifier {name}"
     },
     "validation": {

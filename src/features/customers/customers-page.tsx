@@ -91,27 +91,6 @@ function CustomersTable({ data, table }: { data: Data; table: TableState }) {
       className: "whitespace-nowrap",
       cell: (c) => `${date.format(c.lastAt)} · ${c.lastProduct}`,
     },
-    {
-      id: "edit",
-      header: "",
-      className: "w-12",
-      cell: (c) =>
-        c.customerId && data.canEdit ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon-sm"
-            aria-label={t("edit.action", { name: c.name ?? c.phone ?? t("noName") })}
-            // The row opens the customer's sales; this only edits.
-            onClick={(event) => {
-              event.stopPropagation()
-              setEditing({ _id: c.customerId as PickedCustomer["_id"], name: c.name, phone: c.phone })
-            }}
-          >
-            <PencilIcon aria-hidden />
-          </Button>
-        ) : null,
-    },
   ]
   return (
     <>
@@ -124,6 +103,18 @@ function CustomersTable({ data, table }: { data: Data; table: TableState }) {
       skeletonRows={table.size}
       empty={{ icon: <ContactIcon />, title: table.filtered ? t("emptyFilter") : t("emptyTitle"), body: table.filtered ? undefined : t("emptyBody") }}
       // A customer opens their sales (the Sales search matches the customer name).
+      rowAction={(c) =>
+        c.customerId && data.canEdit ? (
+          <Button
+            type="button"
+            variant="outline"
+            aria-label={t("edit.action", { name: c.name ?? c.phone ?? t("noName") })}
+            onClick={() => setEditing({ _id: c.customerId as PickedCustomer["_id"], name: c.name, phone: c.phone })}
+          >
+            <PencilIcon aria-hidden /> {t("edit.button")}
+          </Button>
+        ) : null
+      }
       onRowOpen={(c) => (c.name ? router.push(`/dashboard/sales?q=${encodeURIComponent(c.name)}`) : undefined)}
       onClearFilters={table.filtered ? table.clearFilters : undefined}
       sort={{ columnId: "last", order: table.order, onChange: table.setOrder }}

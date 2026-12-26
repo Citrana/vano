@@ -5046,6 +5046,7 @@
       "save": "Save",
       "cancel": "Cancel",
       "saved": "Customer updated.",
+      "button": "Edit",
       "action": "Edit {name}"
     },
     "validation": {
