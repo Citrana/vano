@@ -14,6 +14,7 @@ import { isSteep } from "../../../convex/lib/sales/discount"
 import { presetValues, SALE_NAME_MAX, SALE_PRESETS, type SalePreset } from "../../../convex/lib/sales/rules"
 import { DISCOUNT_KINDS, type SaleDiscount, type SaleDisplay, type SaleTarget } from "../../../convex/lib/sales/validators"
 import { Button } from "@/components/ui/button"
+import { FormProblems } from "@/components/ui/form-problems"
 import { Card, CardTitle } from "@/components/ui/card"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { Field } from "@/components/ui/field"
@@ -23,6 +24,7 @@ import { Switch } from "@/components/ui/switch"
 import { ScheduleFields, useNow } from "@/features/shop-looks/editor/schedule-fields"
 import { DiscountFields } from "./discount-fields"
 import type { PickerProduct } from "./product-picker"
+import { problemLabels } from "./problem-labels"
 import { SalePreview } from "./sale-preview"
 import { initialValues, saleSchema, toDiscount, toTarget, type SaleFormValues } from "./schemas"
 import { TargetFields, type TargetValues } from "./target-fields"
@@ -91,6 +93,18 @@ export function SaleEditor({
   const { register, control, setValue, setError, formState } = form
   const { errors } = formState
   const values = useWatch({ control }) as SaleFormValues
+
+  const problems = problemLabels(
+    errors,
+    {
+      name: t("name"),
+      discountValue: values.discountKind === "percent" ? t("percent") : values.discountKind === "amount" ? t("amount") : t("salePrice"),
+      productIds: values.targetMode === "product" ? t("chooseOne") : t("chooseSeveral"),
+      category: t("category"),
+      endsAt: t("whenTitle"),
+    },
+    ["name", "discountValue", "productIds", "category", "endsAt"],
+  )
 
   const discount = toDiscount(values)
   const target = toTarget(values)
@@ -282,7 +296,8 @@ export function SaleEditor({
         <SalePreview product={previewProduct} sale={previewSale} currency={currency} />
       </Card>
 
-      <div data-sticky-footer className="sticky bottom-[var(--bottom-bar,0px)] -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+      <div data-sticky-footer className="sticky bottom-[var(--bottom-bar,0px)] -mx-4 flex flex-col items-stretch gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:items-start">
+        <FormProblems fields={problems} />
         <Button type="submit" size="lg" className="w-full sm:w-auto">
           {t("review")}
         </Button>
