@@ -5,7 +5,7 @@ import { LockIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { use } from "react"
-import { api } from "../../../../../convex/_generated/api"
+import { api } from "../../../../../../convex/_generated/api"
 import { PageTitle } from "@/components/shell/page-title"
 import { EmptyState, LoadingState } from "@/components/states/states"
 import { buttonVariants } from "@/components/ui/button"
@@ -43,7 +43,7 @@ export default function BillingPage({
         <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary p-3 text-sm">
           <span>{t("openPayment")}</span>
           <Link
-            href={`/dashboard/billing/checkout/${billing.openPaymentId}`}
+            href={`/dashboard/settings/plan/checkout/${billing.openPaymentId}`}
             className={buttonVariants({ variant: "outline", size: "sm" })}
           >
             {t("openPaymentLink")}

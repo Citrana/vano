@@ -316,7 +316,7 @@ export function notificationHref(data: NotificationData): string {
       return `/admin/change-requests?${new URLSearchParams({ open: data.requestId })}`;
     case "changeRequest.approved":
     case "changeRequest.rejected":
-      return "/dashboard/settings";
+      return "/dashboard/settings/shop";
     case "categorySuggestion.submitted":
       return `/admin/category-suggestions?${new URLSearchParams({ status: "new" })}`;
     case "templateRequest.submitted":
@@ -334,27 +334,27 @@ export function notificationHref(data: NotificationData): string {
     case "plan.endingSoon":
     case "plan.inGrace":
     case "plan.trialProOnly":
-      return "/dashboard/billing";
+      return "/dashboard/settings/plan";
     case "look.reset":
       return "/dashboard/look";
     case "sale.started":
     case "sale.endingSoon":
     case "sale.adminPaused":
-      return `/dashboard/offers/${data.saleId}`;
+      return `/dashboard/promotions/offers/${data.saleId}`;
     case "sale.ended":
     case "sale.adminDeleted":
-      return "/dashboard/offers";
+      return "/dashboard/promotions/offers";
     case "discountCode.adminPaused":
-      return `/dashboard/discount-codes/${data.codeId}`;
+      return `/dashboard/promotions/discount-codes/${data.codeId}`;
     case "discountCode.adminDeleted":
-      return "/dashboard/discount-codes";
+      return "/dashboard/promotions/discount-codes";
     case "product.soldOut":
     case "product.fewLeft":
       return `/dashboard/products/${data.productId}`;
     case "report.ready":
       return `/dashboard/analytics?period=month&date=${data.month}-15`;
     case "team.memberJoined":
-      return "/dashboard/team";
+      return "/dashboard/settings/team";
     case "team.accessChanged":
       return "/dashboard";
     case "assistedShop.offered":
@@ -363,6 +363,6 @@ export function notificationHref(data: NotificationData): string {
       return "/admin/shops";
     case "support.edited":
     case "support.grantEnded":
-      return "/dashboard/settings";
+      return "/dashboard/settings/shop";
   }
 }

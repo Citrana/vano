@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import { renderEmail } from "./layout";
 import { trialLastDaysEmail, trialSoonEmail } from "./templates/trialReminders";
 
-const COMMON = { planName: "Pro", freeName: "Free", url: "https://vano.app/dashboard/billing" };
+const COMMON = { planName: "Pro", freeName: "Free", url: "https://vano.app/dashboard/settings/plan" };
 
 describe("email layout lists", () => {
   test("titled lists are escaped in HTML, dashed in text, empty ones skipped", () => {
@@ -38,7 +38,7 @@ describe("trial reminder templates", () => {
     expect(text).toContain("- Extra shop looks");
     expect(text).not.toContain("Offers");
     expect(text).toContain("1 product over the Free limit of 10 is hidden from your shop");
-    expect(text).toContain("Keep Pro: https://vano.app/dashboard/billing");
+    expect(text).toContain("Keep Pro: https://vano.app/dashboard/settings/plan");
   });
 
   test("7 days in French: singular numbers, card lines passed in", () => {

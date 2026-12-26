@@ -31,7 +31,7 @@ export function AddProductButton({ productCount }: { productCount: number }) {
   const t = useTranslations("Dashboard")
   const { atLimit } = useProductLimit(productCount)
   return atLimit ? (
-    <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline" })}>
+    <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline" })}>
       {t("upgrade")}
     </Link>
   ) : (

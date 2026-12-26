@@ -25,7 +25,7 @@ export function PlanStatusBadge({ className }: { className?: string }) {
 
   return (
     <Link
-      href="/dashboard/billing"
+      href="/dashboard/settings/plan"
       className={cn(
         badgeVariants({ variant: trialing ? "default" : "secondary" }),
         "focus-ring hover:opacity-90",

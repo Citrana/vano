@@ -37,7 +37,7 @@ export default function NewProductPage() {
           icon={<PackageIcon />}
           title={td("limitReached", { count: limits.products ?? 0 })}
           action={
-            <Link href="/dashboard/billing" className={buttonVariants()}>
+            <Link href="/dashboard/settings/plan" className={buttonVariants()}>
               {td("upgrade")}
             </Link>
           }

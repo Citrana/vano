@@ -429,7 +429,7 @@ describe("migrations.notificationsV1", () => {
 
 describe("notificationHref", () => {
   test("links each type to its page", () => {
-    expect(notificationHref({ type: "plan.expired", plan: "pro", trial: false })).toBe("/dashboard/billing");
+    expect(notificationHref({ type: "plan.expired", plan: "pro", trial: false })).toBe("/dashboard/settings/plan");
     expect(notificationHref(summary(2))).toBe("/admin/subscriptions?from=2026-11-19&to=2026-11-26");
     expect(
       notificationHref({

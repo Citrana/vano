@@ -40,7 +40,7 @@ export function PlanLockCard({
       </p>
       <p className="text-sm text-muted-foreground">{body}</p>
       {canUpgrade ? (
-        <Link href="/dashboard/billing" className={buttonVariants({ className: "w-full sm:w-fit" })}>
+        <Link href="/dashboard/settings/plan" className={buttonVariants({ className: "w-full sm:w-fit" })}>
           {action(plan)}
         </Link>
       ) : (

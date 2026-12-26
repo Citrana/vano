@@ -31,7 +31,7 @@ function EditorPage({ codeId }: { codeId?: string }) {
   const update = useMutation(api.discountCodes.update)
 
   const header = (
-    <PageTitle title={codeId ? t("editTitle") : t("newTitle")} backHref="/dashboard/discount-codes" backLabel={tc("back")} />
+    <PageTitle title={codeId ? t("editTitle") : t("newTitle")} backHref="/dashboard/promotions/discount-codes" backLabel={tc("back")} />
   )
   if (data === undefined) return <LoadingState />
   if (codeId && data.code === null) {
@@ -42,7 +42,7 @@ function EditorPage({ codeId }: { codeId?: string }) {
           icon={<TicketPercentIcon />}
           title={t("notFound")}
           action={
-            <Link href="/dashboard/discount-codes" className={buttonVariants({ variant: "outline" })}>
+            <Link href="/dashboard/promotions/discount-codes" className={buttonVariants({ variant: "outline" })}>
               {t("backToList")}
             </Link>
           }
@@ -88,7 +88,7 @@ function EditorPage({ codeId }: { codeId?: string }) {
                 await create(values)
                 toast.success(t("created"))
               }
-              router.push("/dashboard/discount-codes")
+              router.push("/dashboard/promotions/discount-codes")
             }}
           />
         )}
