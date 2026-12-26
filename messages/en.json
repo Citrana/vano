@@ -502,7 +502,50 @@
     "hiddenBySeller": "Hidden",
     "hideFromShop": "Hide from shop",
     "hiddenToast": "Hidden from your shop",
-    "shownToast": "Back in your shop"
+    "shownToast": "Back in your shop",
+    "subtitle": "Your product catalogue, with the prices customers see.",
+    "search": "Search by name or code",
+    "allCategories": "All categories",
+    "allStatuses": "All statuses",
+    "categoryFilter": "Category",
+    "statusFilter": "Status",
+    "columns": {
+      "product": "Product",
+      "category": "Category",
+      "price": "Price",
+      "status": "Status"
+    },
+    "status": {
+      "active": "Active",
+      "soldOut": "Sold out",
+      "hidden": "Hidden",
+      "overLimit": "Over plan limit"
+    },
+    "viewDetails": "View details",
+    "viewDetailsFor": "View details: {name}",
+    "emptyFilter": "No products match your search.",
+    "details": {
+      "title": "Product details",
+      "notFound": "This product no longer exists.",
+      "photos": "Photos",
+      "photoN": "Photo {n}",
+      "description": "Description",
+      "sizes": "Sizes",
+      "sizesNone": "Doesn't apply",
+      "colors": "Colors",
+      "condition": "Condition",
+      "audience": "For",
+      "code": "Product code",
+      "category": "Category",
+      "price": "Price",
+      "status": "Status",
+      "costPrice": "Cost price",
+      "profit": "Profit per piece",
+      "pieces": "Pieces",
+      "activity": "Activity",
+      "visibility": "Visibility",
+      "none": "—"
+    }
   },
   "Share": {
     "title": "Your shop link",

@@ -502,7 +502,50 @@
     "hiddenBySeller": "Masqué",
     "hideFromShop": "Masquer de la boutique",
     "hiddenToast": "Masqué de votre boutique",
-    "shownToast": "De nouveau dans votre boutique"
+    "shownToast": "De nouveau dans votre boutique",
+    "subtitle": "Votre catalogue de produits, avec les prix que voient vos clients.",
+    "search": "Rechercher par nom ou code",
+    "allCategories": "Toutes les catégories",
+    "allStatuses": "Tous les statuts",
+    "categoryFilter": "Catégorie",
+    "statusFilter": "Statut",
+    "columns": {
+      "product": "Produit",
+      "category": "Catégorie",
+      "price": "Prix",
+      "status": "Statut"
+    },
+    "status": {
+      "active": "Actif",
+      "soldOut": "Épuisé",
+      "hidden": "Masqué",
+      "overLimit": "Au-dessus de la limite"
+    },
+    "viewDetails": "Voir les détails",
+    "viewDetailsFor": "Voir les détails : {name}",
+    "emptyFilter": "Aucun produit ne correspond à votre recherche.",
+    "details": {
+      "title": "Détails du produit",
+      "notFound": "Ce produit n'existe plus.",
+      "photos": "Photos",
+      "photoN": "Photo {n}",
+      "description": "Description",
+      "sizes": "Tailles",
+      "sizesNone": "Sans objet",
+      "colors": "Couleurs",
+      "condition": "État",
+      "audience": "Pour",
+      "code": "Code produit",
+      "category": "Catégorie",
+      "price": "Prix",
+      "status": "Statut",
+      "costPrice": "Prix de revient",
+      "profit": "Bénéfice par pièce",
+      "pieces": "Pièces",
+      "activity": "Activité",
+      "visibility": "Visibilité",
+      "none": "—"
+    }
   },
   "Share": {
     "title": "Le lien de votre boutique",

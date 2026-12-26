@@ -27,6 +27,7 @@ const NAMESPACE = {
   invite: "Team.inviteState",
   campaign: "AdminEmails.status",
   categorySuggestion: "AdminCategorySuggestions",
+  product: "Dashboard.status",
 } as const
 
 /** A small status tag; the same status always has the same color on every admin page. */
