@@ -14,12 +14,14 @@ import type { Currency } from "../../../convex/lib/money"
 import { affectedProducts } from "../../../convex/lib/sales/active"
 import type { SaleTarget } from "../../../convex/lib/sales/validators"
 import { Button } from "@/components/ui/button"
+import { FormProblems } from "@/components/ui/form-problems"
 import { Card, CardTitle } from "@/components/ui/card"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { RequiredFieldsHint } from "@/components/ui/required-fields-hint"
 import { Switch } from "@/components/ui/switch"
 import { DiscountFields } from "@/features/sales/discount-fields"
+import { problemLabels } from "@/features/sales/problem-labels"
 import type { PickerProduct } from "@/features/sales/product-picker"
 import { TargetFields, type TargetValues } from "@/features/sales/target-fields"
 import { ScheduleFields, useNow } from "@/features/shop-looks/editor/schedule-fields"
@@ -87,6 +89,19 @@ export function CodeEditor({
   const { errors } = formState
   const values = useWatch({ control }) as CodeFormValues
   const validate = { shouldValidate: formState.isSubmitted }
+
+  const problems = problemLabels(
+    errors,
+    {
+      code: t("code"),
+      discountValue: values.discountKind === "percent" ? ts("percent") : values.discountKind === "amount" ? ts("amount") : ts("salePrice"),
+      productIds: values.targetMode === "product" ? ts("chooseOne") : ts("chooseSeveral"),
+      category: ts("category"),
+      endsAt: ts("whenTitle"),
+      maxUses: t("maxUses"),
+    },
+    ["code", "discountValue", "productIds", "category", "endsAt", "maxUses"],
+  )
 
   const discount = toCodeDiscount(values)
   const target = toTarget(values)
@@ -243,7 +258,8 @@ export function CodeEditor({
         ) : null}
       </Card>
 
-      <div data-sticky-footer className="sticky bottom-[var(--bottom-bar,0px)] -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+      <div data-sticky-footer className="sticky bottom-[var(--bottom-bar,0px)] -mx-4 flex flex-col items-stretch gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:items-start">
+        <FormProblems fields={problems} />
         <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={saving}>
           {saving ? tCommon("saving") : initial ? t("save") : t("create")}
         </Button>
