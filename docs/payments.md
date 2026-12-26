@@ -6,11 +6,19 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-25 15:55 CAT (UTC+02:00)**
+**Last updated: 2026-12-26 12:00 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-26 12:00 CAT (UTC+02:00)**: the seller menu was simplified; the
+  Billing page is now the **Plan** tab of Settings. Address change only, no
+  payment, plan or limit rule changed: `/dashboard/billing` →
+  `/dashboard/settings/plan` (checkout: `/dashboard/settings/plan/checkout/<id>`,
+  `?upgrade=` / `?keep=` links in emails and notifications updated; the old
+  address redirects permanently, `src/lib/legacy-redirects.ts`). Plan page
+  access is unchanged (`ownBilling.manage`, owner only).
 
 - **2026-12-25 15:55 CAT (UTC+02:00)**: **Analytics** replaces the Stats and
   Reports pages (CLAUDE.md "Analytics"). Plan features: `advancedStats`
@@ -392,7 +400,7 @@ which every product list depends on. Raising it needs paginated lists.
 | `convex/migrations.ts` | `billingV1`: a trial for shops created before billing |
 | `src/features/billing/` | Seller UI: plan card, plan options and dialogs, payment history, checkout, banner, locked stats card |
 | `src/features/admin/billing/` | Admin UI: list columns and URL specs (on the shared `DataTable`), payment drawer, shop plan panel, grant/extend dialog |
-| `src/app/(seller)/dashboard/billing/` | `/dashboard/billing` and `/dashboard/billing/checkout/[paymentId]` |
+| `src/app/(seller)/dashboard/settings/plan/` | `/dashboard/settings/plan` and `/dashboard/settings/plan/checkout/[paymentId]` |
 | `src/app/admin/{subscriptions,payments,plans}/` | Admin pages |
 | `src/features/admin/plans/` | "Plans & features" page (plan cards, features grid on `DataTable`, feature drawer, impact dialog) and the shop exceptions card |
 
@@ -503,7 +511,7 @@ in the same transaction.
 ## 5. Payment flow
 
 ```
-Seller picks a plan (/dashboard/billing)
+Seller picks a plan (/dashboard/settings/plan)
   │  plan change dialog shows the amount and the new end date (quotePurchase preview)
   ▼
 billing.startCheckout({ plan })                 [seller mutation]
@@ -840,7 +848,7 @@ content in `templates/planEmails.ts`, texts in `Emails.planReceipt.*` /
 |---|---|---|---|
 | Upgrade receipt | `applyEvent`, "applied" branch | plan, amount paid (and the Pro credit when there was one), payment date, payment reference (`providerRef`), new end date, what the plan now unlocks (`addedFeatures`), "your trial ended" when a trial moved up | See my plan |
 | Renewal receipt | same | same rows, no unlocks; "your trial days were kept" when paid during the trial | See my plan |
-| Downgrade / switch to Free | `billing.scheduleDowngrade` | not a payment, takes effect on the end date, the date the shop moves to Free, what pauses (`shopDowngradeImpact`), data is kept, the lower paid plan's real price | Keep my plan (`/dashboard/billing?keep=<id>`) |
+| Downgrade / switch to Free | `billing.scheduleDowngrade` | not a payment, takes effect on the end date, the date the shop moves to Free, what pauses (`shopDowngradeImpact`), data is kept, the lower paid plan's real price | Keep my plan (`/dashboard/settings/plan?keep=<id>`) |
 
 - **Kind**: `receiptKind` runs `quotePurchase` on the state before the
   payment: trial → same plan = renewal, trial days kept; trial → Business

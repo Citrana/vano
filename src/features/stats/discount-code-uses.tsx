@@ -22,7 +22,7 @@ export function DiscountCodeUses({ codes }: { codes: readonly CodeUses[] }) {
           <TicketPercentIcon className="size-4" aria-hidden />
           {t("title")}
         </CardTitle>
-        <Link href="/dashboard/discount-codes" className="flex min-h-11 items-center text-sm underline underline-offset-4 focus-ring">
+        <Link href="/dashboard/promotions/discount-codes" className="flex min-h-11 items-center text-sm underline underline-offset-4 focus-ring">
           {t("manage")}
         </Link>
       </div>

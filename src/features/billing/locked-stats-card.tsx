@@ -18,7 +18,7 @@ export function LockedStatsCard() {
         <CardTitle>{t("lockedStatsTitle")}</CardTitle>
       </div>
       <CardDescription>{t("lockedStatsBody", { plan: upgradePlan })}</CardDescription>
-      <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline", className: "self-start" })}>
+      <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", className: "self-start" })}>
         {t("lockedStatsAction")}
       </Link>
     </Card>

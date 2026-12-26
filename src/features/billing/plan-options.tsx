@@ -84,7 +84,7 @@ export function PlanOptions({
   function close() {
     setTarget(null)
     // Drop `?upgrade=` so a reload doesn't open the dialog again.
-    if (initialPlan) window.history.replaceState(null, "", "/dashboard/billing")
+    if (initialPlan) window.history.replaceState(null, "", "/dashboard/settings/plan")
   }
 
   return (

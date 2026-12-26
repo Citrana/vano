@@ -347,31 +347,31 @@
       "home": "Home",
       "products": "Products",
       "look": "Look",
-      "settings": "Shop settings",
-      "offers": "Offers",
-      "discountCodes": "Discount codes",
+      "settings": "Settings",
       "sales": "Sales",
-      "orders": "Orders",
-      "customers": "Customers",
-      "plan": "Plan",
-      "team": "Team",
       "more": "More",
-      "activity": "Activity",
       "support": "Contact support",
       "recordSaleAction": "Record a sale",
-      "analytics": "Analytics"
-    },
-    "groups": {
-      "shop": "Shop",
-      "sell": "Sell",
-      "insights": "Insights",
-      "account": "Account"
+      "analytics": "Analytics",
+      "help": "Help",
+      "promotions": "Promotions"
     },
     "collapse": "Collapse menu",
     "expand": "Expand menu",
     "locked": "Available on {plan}",
     "moreTitle": "More",
-    "badge": "{count} new"
+    "badge": "{count} new",
+    "tabs": {
+      "sales": "Sales",
+      "customers": "Customers",
+      "offers": "Offers",
+      "discountCodes": "Discount codes",
+      "shop": "Shop",
+      "plan": "Plan",
+      "team": "Team",
+      "activity": "Activity"
+    },
+    "tabsLabel": "Section tabs"
   },
   "Onboarding": {
     "title": "Create your shop",

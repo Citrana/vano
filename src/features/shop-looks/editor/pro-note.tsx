@@ -14,7 +14,7 @@ export function ProNote({ feature = "allLooks" }: { feature?: FeatureFlag }) {
     <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
       <LockIcon className="size-3.5" aria-hidden />
       {t("availableOn", { plan })}
-      <Link href="/dashboard/billing" className="font-medium text-foreground underline underline-offset-4">
+      <Link href="/dashboard/settings/plan" className="font-medium text-foreground underline underline-offset-4">
         {t("link")}
       </Link>
     </p>

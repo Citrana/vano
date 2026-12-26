@@ -9,4 +9,4 @@ export function startPlanParam(value: string | string[] | undefined): "business"
 }
 
 /** Where a new "Get Business" shop goes: its billing page, with the Business payment open. */
-export const BUSINESS_CHECKOUT_HREF = "/dashboard/billing?upgrade=business"
+export const BUSINESS_CHECKOUT_HREF = "/dashboard/settings/plan?upgrade=business"

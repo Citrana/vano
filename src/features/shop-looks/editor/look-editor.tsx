@@ -345,7 +345,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
       {mine.hiddenByPlan ? (
         <Notice tone="warn">
           <p>{t("notices.hiddenByPlan")}</p>
-          <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
+          <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
             {t("actions.upgrade")}
           </Link>
         </Notice>
@@ -353,7 +353,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
       {mine.templateHiddenByPlan ? (
         <Notice tone="warn">
           <p>{tt("hiddenByPlan")}</p>
-          <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
+          <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
             {t("actions.upgrade")}
           </Link>
         </Notice>
@@ -361,7 +361,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
       {mine.sectionsHiddenByPlan && !mine.hiddenByPlan ? (
         <Notice tone="warn">
           <p>{t("notices.sectionsHidden")}</p>
-          <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
+          <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
             {t("actions.upgrade")}
           </Link>
         </Notice>
@@ -369,7 +369,7 @@ export function LookEditor({ mine, shop, products }: { mine: MineLook; shop: Sho
       {mine.promoHiddenByPlan && !mine.hiddenByPlan ? (
         <Notice tone="warn">
           <p>{t("notices.promoHidden")}</p>
-          <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
+          <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
             {t("actions.upgrade")}
           </Link>
         </Notice>

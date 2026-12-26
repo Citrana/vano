@@ -37,7 +37,7 @@ export function SectionPanel({ section, props }: { section: LookSection; props: 
           <LockIcon className="mt-0.5 size-4 shrink-0" aria-hidden />
           <div className="flex flex-col gap-2">
             <p>{t("lock.notice", { plan: upgradePlan })}</p>
-            <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
+            <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", size: "sm", className: "w-fit" })}>
               {t("lock.link")}
             </Link>
           </div>

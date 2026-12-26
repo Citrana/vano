@@ -36,7 +36,7 @@ export function BillingBanner() {
     typeof window === "undefined" ? null : readDismissed(),
   )
   if (!billing) return null
-  const onBillingPage = pathname.startsWith("/dashboard/billing")
+  const onBillingPage = pathname.startsWith("/dashboard/settings/plan")
   const { status, periodEnd, periodStart } = billing
 
   if ((status === "trialing" || status === "active") && periodEnd !== null) {
@@ -56,7 +56,7 @@ export function BillingBanner() {
         text={text}
         actions={
           onBillingPage ? null : (
-            <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", size: "sm" })}>
               {t("bannerAction")}
             </Link>
           )
@@ -82,7 +82,7 @@ export function BillingBanner() {
       actions={
         <>
           {onBillingPage ? null : (
-            <Link href="/dashboard/billing" className={buttonVariants({ variant: "outline", size: "sm" })}>
+            <Link href="/dashboard/settings/plan" className={buttonVariants({ variant: "outline", size: "sm" })}>
               {t("bannerAction")}
             </Link>
           )}

@@ -64,7 +64,7 @@ describe("payment receipts", () => {
     expect(email.text).toContain(`New end date: ${formatBillingDate(Date.now() + 30 * DAY_MS, "en")}`);
     expect(email.text).toContain("Your free trial ended today because Business starts now.");
     expect(email.text).toContain("Now unlocked");
-    expect(email.text).toContain("https://vano.app/dashboard/billing");
+    expect(email.text).toContain("https://vano.app/dashboard/settings/plan");
     expect((await paymentOf(t, paymentId))?.receiptEmailAt).toBe(Date.now());
 
     // The same result again, or a later poll: nothing more.
@@ -166,7 +166,7 @@ describe("downgrade confirmation", () => {
     expect(email.text).toContain("This is not a payment");
     expect(email.text).toContain(`Your shop moves to Free on: ${formatBillingDate(periodEnd + GRACE_MS, "en")}`);
     expect(email.text).toContain("Your data is kept");
-    expect(email.text).toContain(`Keep my plan: https://vano.app/dashboard/billing?keep=${changeId}`);
+    expect(email.text).toContain(`Keep my plan: https://vano.app/dashboard/settings/plan?keep=${changeId}`);
     expect((await me.query(api.billing.mine, {})).pendingChange).toEqual({ _id: changeId, toPlan: "free", effectiveAt: periodEnd });
 
     expect(await me.mutation(api.billing.scheduleDowngrade, { plan: "free" })).toBe(changeId);

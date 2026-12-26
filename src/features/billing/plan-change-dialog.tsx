@@ -130,7 +130,7 @@ function PurchaseBody({
     setPending(true)
     try {
       const paymentId = await startCheckout({ plan: target })
-      router.push(`/dashboard/billing/checkout/${paymentId}`)
+      router.push(`/dashboard/settings/plan/checkout/${paymentId}`)
     } catch (error) {
       toast.error(errorMessage(error))
       setPending(false)
