@@ -70,6 +70,8 @@ async function publicShop(ctx: QueryCtx, shop: Doc<"shops">, categories?: Catego
     city: shop.city,
     country: shop.country,
     logoUrl: await urlOf(ctx, shop.logoId),
+    /** Whether the page mixes the product order on each visit (missing = on). */
+    mixProducts: shop.mixProducts !== false,
     /** The published look, or the free look when the plan doesn't include it. Never the draft. */
     look: await publicLookFor(ctx, shop),
   };
@@ -190,6 +192,8 @@ export const shopBySlug = query({
           /** Optional details: a badge and shop filters. Never the cost price. */
           condition: p.condition ?? null,
           audience: p.audience ?? null,
+          /** Kept first in the mixed order (only matters while the shop mixes). */
+          mixFirst: p.mixFirstAt !== undefined,
           /** The seller's product code, only for the WhatsApp order message. */
           code: p.code ?? null,
           /** When it was added (the page shows "New" for NEW_BADGE_DAYS). */

@@ -22,6 +22,7 @@ import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { RequiredFieldsHint } from "@/components/ui/required-fields-hint"
+import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { shopUrl } from "@/lib/site"
 import { countryOptions } from "./countries"
@@ -457,6 +458,24 @@ export function ShopForm({
             ))}
           </div>
           <p className="text-xs text-muted-foreground">{t("socialsHelp")}</p>
+        </Card>
+      ) : null}
+
+      {mode === "edit" ? (
+        <Card className="gap-3">
+          <Controller
+            control={control}
+            name="mixProducts"
+            render={({ field }) => (
+              <label className="flex items-start justify-between gap-4">
+                <span className="flex flex-col gap-1">
+                  <span className="text-sm font-medium">{t("mixProducts")}</span>
+                  <span className="text-sm text-muted-foreground">{t("mixProductsHelp")}</span>
+                </span>
+                <Switch checked={field.value !== false} onCheckedChange={field.onChange} />
+              </label>
+            )}
+          />
         </Card>
       ) : null}
 

@@ -47,6 +47,7 @@ export function ProductDetailsPanel({
   const td = useTranslations("Dashboard.details")
   const tc = useTranslations("Categories")
   const tCommon = useTranslations("Common")
+  const te = useTranslations("Errors")
   const tp = useTranslations("Public")
   const locale = useLocale()
   const colorName = useColorLabel()
@@ -66,6 +67,8 @@ export function ProductDetailsPanel({
     patchList(store, productId, { fewLeft }),
   )
   const setPinned = useMutation(api.products.setPinned)
+  const setMixFirst = useMutation(api.products.setMixFirst)
+  const shop = useQuery(api.shops.myShop, {})
 
   if (!row || product === null) return <p className="text-sm text-muted-foreground">{td("notFound")}</p>
   if (product === undefined) return <LoadingState />
@@ -81,6 +84,10 @@ export function ProductDetailsPanel({
       toast.error(errorCodeOf(error) === "PLAN_LIMIT_PRODUCTS" ? t("pinLimit") : errorMessage(error)),
     )
   const canEdit = actions.canEdit
+  const keepFirst = (first: boolean) =>
+    setMixFirst({ productId: row._id, first }).catch((error) =>
+      toast.error(errorCodeOf(error) === "MIX_FIRST_LIMIT" ? te("MIX_FIRST_LIMIT") : errorMessage(error)),
+    )
 
   return (
     <>
@@ -187,6 +194,12 @@ export function ProductDetailsPanel({
             <SwitchRow label={t("markFewLeft")} checked={row.fewLeft === true} onChange={(fewLeft) => setFewLeft({ productId: row._id, fewLeft }).catch(fail)} />
           ) : null}
           <SwitchRow label={t("markFeatured")} checked={row.featured === true} onChange={(featured) => setFeatured({ productId: row._id, featured }).catch(fail)} />
+          {shop?.mixProducts !== false && !row.hidden && !row.hiddenBySeller ? (
+            <div className="flex flex-col gap-1">
+              <SwitchRow label={t("markKeepFirst")} checked={row.mixFirst === true} onChange={keepFirst} />
+              <p className="text-xs text-muted-foreground">{t("keepFirstHint")}</p>
+            </div>
+          ) : null}
           {overLimitMode && !row.hidden && (row.overLimit || row.pinned) ? (
             <Button variant="outline" size="sm" className="self-start" onClick={() => pin(row.overLimit === true)}>
               {row.overLimit ? <EyeIcon /> : <EyeOffIcon />}

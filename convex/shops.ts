@@ -43,6 +43,8 @@ const settingsInput = v.object({
   socials: v.optional(socialsValidator),
   /** IANA zone (lib/timeZone.ts). Not sent = kept as it is. */
   timeZone: v.optional(v.string()),
+  /** Mix the product order on each visit (CLAUDE.md "Mixed product order"). Not sent = kept. */
+  mixProducts: v.optional(v.boolean()),
 });
 type SettingsInput = Infer<typeof settingsInput>;
 
@@ -86,6 +88,7 @@ function cleanSettings(input: SettingsInput): SettingsInput {
     country,
     logoId: input.logoId,
     timeZone,
+    mixProducts: input.mixProducts,
   };
 }
 
@@ -226,8 +229,17 @@ export const update = sellerMutation({
     // A patch: only these keys change (undefined clears an optional one),
     // so protected fields, status and onboarding progress are untouched.
     // The time zone is never cleared: not sent = kept.
-    await ctx.db.patch("shops", shop._id, { ...input, timeZone: input.timeZone ?? shop.timeZone });
+    const mixBefore = shop.mixProducts !== false;
+    const mixAfter = input.mixProducts ?? mixBefore;
+    await ctx.db.patch("shops", shop._id, {
+      ...input,
+      timeZone: input.timeZone ?? shop.timeZone,
+      mixProducts: input.mixProducts ?? shop.mixProducts,
+    });
     await logShopActivity(ctx, shop, { actor: ctx.user, kind: "shop.settingsUpdated", targetLabel: shop.name });
+    if (mixAfter !== mixBefore) {
+      await logShopActivity(ctx, shop, { actor: ctx.user, kind: mixAfter ? "shop.mixOn" : "shop.mixOff", targetLabel: shop.name });
+    }
     return null;
   },
 });

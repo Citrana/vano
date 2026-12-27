@@ -31,6 +31,10 @@ export type GridItem = {
   code?: string | null
   /** The start of the description, for templates whose cards show a line of it. */
   summary?: string | null
+  /** When it was added (the visitor's "Newest" sort). */
+  createdAt?: number
+  /** Kept first in the mixed order (`public.shopBySlug`). */
+  mixFirst?: boolean
 }
 
 /**

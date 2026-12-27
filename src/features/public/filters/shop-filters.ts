@@ -12,7 +12,8 @@ import { minorToInput, parseMoneyToMinor } from "../../../../convex/lib/money"
  * written with the money helpers.
  */
 
-export const SHOP_SORTS = ["newest", "priceAsc", "priceDesc"] as const
+/** `mixed` = the page's own order (mixed per visit, or the seller's order); the others are the visitor's explicit choice. */
+export const SHOP_SORTS = ["mixed", "newest", "priceAsc", "priceDesc"] as const
 export type ShopSort = (typeof SHOP_SORTS)[number]
 
 export const SEARCH_MAX = 60
@@ -40,7 +41,7 @@ export const NO_FILTERS: ShopFilters = {
   category: null,
   sale: false,
   isNew: false,
-  sort: "newest",
+  sort: "mixed",
   sizes: [],
   colors: [],
   conditions: [],
@@ -62,6 +63,8 @@ export type FilterableProduct = {
   isNew?: boolean
   condition?: Condition | null
   audience?: Audience | null
+  /** When it was added (the explicit "Newest" sort). */
+  createdAt?: number
 }
 
 type Params = Record<string, string | string[] | undefined> | URLSearchParams
@@ -96,7 +99,7 @@ export function parseShopFilters(params: Params): ShopFilters {
     category: (CATEGORY_KEYS as readonly string[]).includes(cat) ? (cat as Category) : null,
     sale: first(params, "sale") === "1",
     isNew: first(params, "new") === "1",
-    sort: (SHOP_SORTS as readonly string[]).includes(sort) ? (sort as ShopSort) : "newest",
+    sort: (SHOP_SORTS as readonly string[]).includes(sort) ? (sort as ShopSort) : "mixed",
     sizes: [...new Set(all(params, "size").filter(Boolean))],
     colors: urlColors(all(params, "color")),
     conditions: keysIn(params, "cond", CONDITION_KEYS),
@@ -114,7 +117,7 @@ export function shopFiltersToQuery(filters: ShopFilters): string {
   if (filters.category) params.set("cat", filters.category)
   if (filters.sale) params.set("sale", "1")
   if (filters.isNew) params.set("new", "1")
-  if (filters.sort !== "newest") params.set("sort", filters.sort)
+  if (filters.sort !== "mixed") params.set("sort", filters.sort)
   for (const size of filters.sizes) params.append("size", size)
   for (const color of filters.colors) params.append("color", color)
   for (const condition of filters.conditions) params.append("cond", condition)
@@ -191,8 +194,9 @@ export const sameText = (a: string, b: string) => searchKey(a) === searchKey(b)
 export const shownPrice = (p: FilterableProduct) => p.sale?.price ?? p.price
 
 /**
- * The products matching the filters, sorted. "newest" keeps the given
- * order (the page's products are newest first). Callers pass filters
+ * The products matching the filters, sorted. "mixed" (the default) keeps
+ * the given order (mixed per visit, or the seller's); "newest" is an
+ * explicit sort by date added. Callers pass filters
  * already limited to what the shop offers (`limitShopFilters`).
  */
 export function applyShopFilters<P extends FilterableProduct>(products: readonly P[], filters: ShopFilters): P[] {
@@ -214,6 +218,7 @@ export function applyShopFilters<P extends FilterableProduct>(products: readonly
     if (filters.max !== null && price > filters.max) return false
     return true
   })
+  if (filters.sort === "newest") return result.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
   if (filters.sort === "priceAsc") return result.sort((a, b) => shownPrice(a) - shownPrice(b))
   if (filters.sort === "priceDesc") return result.sort((a, b) => shownPrice(b) - shownPrice(a))
   return result

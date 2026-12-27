@@ -57,6 +57,7 @@ export default function SettingsPage() {
           country: shop.country,
           timeZone: shop.timeZone ?? "",
           logoId: shop.logoId,
+          mixProducts: shop.mixProducts !== false,
           openingHours: shop.openingHours ?? "",
           deliveryAreas: shop.deliveryAreas ?? "",
           instagram: shop.socials?.instagram ?? "",
@@ -76,6 +77,7 @@ export default function SettingsPage() {
             deliveryAreas: values.deliveryAreas,
             socials: values.socials,
             timeZone: values.timeZone,
+            mixProducts: values.mixProducts,
           })
           toast.success(tf("saved"))
         }}

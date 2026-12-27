@@ -40,6 +40,8 @@ export function shopSchema(tv: TV) {
       /** IANA zone ("" = not chosen yet; lib/timeZone.ts). */
       timeZone: z.string().refine((zone) => zone === "" || timeZoneProblem(zone) === null, tv("required")),
       logoId: z.string().optional(),
+      /** Mix the product order on each visit (edit only; missing = on). */
+      mixProducts: z.boolean().optional(),
       /** About and contact (lib/shopInfo.ts); all optional. */
       openingHours: z
         .string()
