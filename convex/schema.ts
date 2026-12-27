@@ -165,6 +165,8 @@ export default defineSchema({
     language: languageValidator,
     /** Legacy (before the central list): ignored, never read. Categories in use come from products. */
     categories: v.optional(v.array(categoryValidator)),
+    /** Mix the product order on each visit (lib/mixProducts.ts); missing = on. */
+    mixProducts: v.optional(v.boolean()),
     description: v.optional(v.string()),
     /** About and contact (lib/shopInfo.ts): free text, shown only when filled. */
     openingHours: v.optional(v.string()),
@@ -294,6 +296,8 @@ export default defineSchema({
     code: v.optional(v.string()),
     /** Hidden from the shop by its seller (they can show it again; `hidden` is the admin's). */
     hiddenBySeller: v.optional(v.boolean()),
+    /** "Keep first" in the mixed order (lib/mixProducts.ts); separate from `pinnedAt`. */
+    mixFirstAt: v.optional(v.number()),
   })
     .index("by_shopId", ["shopId"])
     .index("by_shopId_and_category", ["shopId", "category"])

@@ -811,6 +811,35 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   through `orderHref`), except where an exception is recorded (Metro's,
   Ember's shadows).
 
+## Mixed product order
+
+- Live shop pages show products in a **different order on each visit**
+  (`shops.mixProducts`, missing = on; switch "Mix product order on each
+  visit" in Shop settings, `ownShop.manage`: owner and Managers, any plan,
+  logged `shop.mixOn` / `shop.mixOff`). Off = the seller's own order.
+- **One function**, `mixProducts` (`convex/lib/mixProducts.ts`, seeded,
+  never adds / drops / repeats), read through **one hook**,
+  `useMixedOrder` (`use-mixed-products.tsx`), used only by `ShopSections`
+  and `useListing`: templates never shuffle. Live pages wrap the shop in
+  `MixProvider` (`[slug]/(shop)/page.tsx`, `menu-page.tsx`); previews, the
+  demo and the template gallery have none, so they keep the given order.
+- It runs **in the browser**: the server render and hydration keep the
+  newest-first order (stable HTML for search engines and caches), the mix
+  applies after mount. The seed is per slug in `sessionStorage`: back /
+  forward, paging and client navigation keep the order; a reload or a new
+  tab mixes again.
+- Sorts: `mixed` is the default (omitted from the link, labelled
+  "Recommended"); Newest (explicit, by `createdAt`) and the price sorts are
+  the visitor's choice and are never mixed. Sections pick their products
+  from the newest-first list, then follow the mixed order inside; "New
+  arrivals" stays newest first; carousels / tabs / spotlight are untouched.
+- **Keep first**: `products.mixFirstAt` (`products.setMixFirst`,
+  `ownProducts.manage`, up to `MIX_FIRST_MAX` = 3 shown products,
+  `MIX_FIRST_LIMIT`, logged `product.mixFirst` / `unmixFirst`), separate
+  from `pinnedAt` (plan-limit visibility). Pins lead the mix; they matter
+  only while mixing is on (the field is kept). `public.shopBySlug` returns
+  `mixProducts` and a per-product `mixFirst` flag, nothing else.
+
 ## Sales
 
 - A sale is **a temporary price on top of the real price**: the `sales`

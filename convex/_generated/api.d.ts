@@ -136,6 +136,7 @@ import type * as lib_looks_spotlight from "../lib/looks/spotlight.js";
 import type * as lib_looks_store from "../lib/looks/store.js";
 import type * as lib_looks_text from "../lib/looks/text.js";
 import type * as lib_looks_validators from "../lib/looks/validators.js";
+import type * as lib_mixProducts from "../lib/mixProducts.js";
 import type * as lib_money from "../lib/money.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_onboarding from "../lib/onboarding.js";
@@ -368,6 +369,7 @@ declare const fullApi: ApiFromModules<{
   "lib/looks/store": typeof lib_looks_store;
   "lib/looks/text": typeof lib_looks_text;
   "lib/looks/validators": typeof lib_looks_validators;
+  "lib/mixProducts": typeof lib_mixProducts;
   "lib/money": typeof lib_money;
   "lib/notify": typeof lib_notify;
   "lib/onboarding": typeof lib_onboarding;

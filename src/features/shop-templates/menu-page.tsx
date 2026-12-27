@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation"
 import { TEMPLATES, type TemplatePage } from "../../../convex/lib/templates/registry"
 import { getShopBasics, getShopPage, getSlugRedirect } from "@/features/public/data"
 import { parseShopFilters } from "@/features/public/filters/shop-filters"
+import { MixProvider } from "@/features/public/use-mixed-products"
 import { ShopLocaleProvider } from "@/features/public/shop-locale-provider"
 import { ShopUnavailable } from "@/features/public/shop-unavailable"
 import { ViewTracker } from "@/features/public/view-tracker"
@@ -59,7 +60,11 @@ export async function MenuPage({ slug, page, params = {} }: { slug: string; page
 
   return (
     <ShopLocaleProvider language={model.shop.language}>
-      {page === "shop" && Listing ? <Listing {...model} mode="live" paging={parsePaging(params)} /> : null}
+      {page === "shop" && Listing ? (
+        <MixProvider slug={model.shop.slug} enabled={data.shop.mixProducts}>
+          <Listing {...model} mode="live" paging={parsePaging(params)} />
+        </MixProvider>
+      ) : null}
       {page === "about" && About ? <About {...info} /> : null}
       {page === "contact" && Contact ? <Contact {...info} /> : null}
       <ViewTracker shopId={data.shop._id} />

@@ -5,6 +5,7 @@ import { audienceValidator, categoryValidator, cleanTags, conditionValidator, LI
 import { hasPermission } from "./lib/access";
 import { normalizeProductCode, productCodeProblem, suggestProductCode } from "./lib/productCode";
 import { fail } from "./lib/errors";
+import { MIX_FIRST_MAX } from "./lib/mixProducts";
 import { urlOf } from "./lib/images";
 import { costPriceProblem, priceProblem } from "./lib/money";
 import { onProductCreated } from "./lib/platformStats";
@@ -143,6 +144,7 @@ export const listMine = sellerQuery({
         hidden: p.hidden ?? false,
         overLimit: !hiddenFromShop(p) && !visible.has(p._id),
         pinned: p.pinnedAt !== undefined,
+        mixFirst: p.mixFirstAt !== undefined,
         featured: p.featured === true,
         fewLeft: p.fewLeft === true,
         backInStock: p.backInStock === true,
@@ -267,7 +269,7 @@ export const update = sellerMutation({
       input.imageIds.filter((id) => !known.has(id)),
     );
     await deleteFilesNotIn(ctx, product.imageIds, input.imageIds);
-    // `hidden` (admin), `pinnedAt`, `featured` and the stock labels (own
+    // `hidden` (admin), `pinnedAt`, `mixFirstAt`, `featured` and the stock labels (own
     // actions) aren't form fields; carry them over or `replace` would drop
     // them. Turning "Sold out" off here also marks it back in stock.
     const now = Date.now();
@@ -281,6 +283,7 @@ export const update = sellerMutation({
       hidden: product.hidden,
       hiddenBySeller: product.hiddenBySeller,
       pinnedAt: product.pinnedAt,
+      mixFirstAt: product.mixFirstAt,
       featured: product.featured,
       updatedAt: now,
     });
@@ -313,6 +316,29 @@ export const setFeatured = sellerMutation({
     if ((product.featured === true) === featured) return null;
     await ctx.db.patch("products", productId, { featured: featured || undefined });
     await logProduct(ctx, shop, featured ? "product.featured" : "product.unfeatured", product);
+    return null;
+  },
+});
+
+/**
+ * Keeps a product first in the shop's mixed order (CLAUDE.md "Mixed
+ * product order"), at most `MIX_FIRST_MAX` shown products. Any plan.
+ * Separate from `setPinned` (plan-limit visibility).
+ */
+export const setMixFirst = sellerMutation({
+  permission: "ownProducts.manage",
+  args: { productId: v.id("products"), first: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { productId, first }) => {
+    const { shop, product } = await requireOwnProduct(ctx, productId);
+    if (first === (product.mixFirstAt !== undefined)) return null;
+    if (first) {
+      const products = await shopProducts(ctx, shop._id);
+      const count = products.filter((p) => p.mixFirstAt !== undefined && !hiddenFromShop(p)).length;
+      if (count >= MIX_FIRST_MAX) fail("MIX_FIRST_LIMIT");
+    }
+    await ctx.db.patch("products", productId, { mixFirstAt: first ? Date.now() : undefined });
+    await logProduct(ctx, shop, first ? "product.mixFirst" : "product.unmixFirst", product);
     return null;
   },
 });

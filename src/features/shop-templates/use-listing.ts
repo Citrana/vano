@@ -12,6 +12,7 @@ import {
 } from "@/features/public/filters/shop-filters"
 import { useShopFilters } from "@/features/public/filters/use-shop-filters"
 import type { GridItem } from "@/features/public/product-grid"
+import { useMixedOrder } from "@/features/public/use-mixed-products"
 import { listingQuery, paginate, type Paging } from "./listing"
 import type { TemplateMode } from "./types"
 
@@ -21,7 +22,7 @@ import type { TemplateMode } from "./types"
  * the shop itself uses. Each template only draws it.
  */
 export function useListing({
-  products,
+  products: shopProducts,
   filters: linkFilters,
   access,
   paging: linkPaging,
@@ -34,6 +35,8 @@ export function useListing({
   mode: TemplateMode
 }) {
   // The link is written below, together with the paging.
+  // This visit's mixed order (CLAUDE.md "Mixed product order"); the default sort keeps it.
+  const products = useMixedOrder(shopProducts)
   const { filters: chosen, update } = useShopFilters(linkFilters, { syncUrl: false })
   const [paging, setPaging] = useState<Paging>(linkPaging)
   const options = useMemo(() => filterOptions(products), [products])

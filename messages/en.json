@@ -175,6 +175,7 @@
     "COST_PRICE_INVALID": "Enter a valid cost price (0 or more).",
     "PRODUCT_CODE_INVALID": "Use 2 to 16 letters, numbers or dashes for the product code.",
     "PRODUCT_CODE_TAKEN": "Another product already uses this code.",
+    "MIX_FIRST_LIMIT": "You can keep up to 3 products first. Stop keeping one first, then try again.",
     "HERO_CARDS_REQUIRED": "Fill all 3 hero cards (a photo and a title each) before publishing this template.",
     "TEMPLATE_REQUEST_PENDING": "A template change is already waiting for review.",
     "TEMPLATE_REQUEST_SAME": "Your shop already uses this template.",
@@ -423,6 +424,8 @@
     "currencyLocked": "Change it in the Currency section below.",
     "sectionAbout": "About and contact",
     "aboutHelp": "Shown on your shop in an “About and contact” block when you fill at least one of these. Turn the block on or off in Shop look › Sections.",
+    "mixProducts": "Mix product order on each visit",
+    "mixProductsHelp": "Visitors see your products in a different order each time, so your shop always feels new. A sort they pick is always respected. Turn it off to keep your own order. You can keep up to 3 products first (Products › open a product).",
     "openingHours": "Opening hours",
     "openingHoursPlaceholder": "Mon–Sat, 9am–6pm",
     "deliveryAreas": "Delivery areas",
@@ -497,6 +500,8 @@
     "backInStock": "Back in stock",
     "markFewLeft": "Few left",
     "markFeatured": "Featured",
+    "markKeepFirst": "Keep first in the mixed order",
+    "keepFirstHint": "Up to 3 products stay first; the rest are mixed on each visit.",
     "moreActions": "More actions for {name}",
     "markAsSold": "Mark as sold",
     "pieces": "{count, plural, one {# piece} other {# pieces}}",
@@ -734,6 +739,7 @@
       "search": "Search products",
       "sort": "Sort",
       "sorts": {
+        "mixed": "Recommended",
         "newest": "Newest",
         "priceAsc": "Price: low to high",
         "priceDesc": "Price: high to low"
@@ -3972,7 +3978,9 @@
         "hidden": "hid {target} from the shop",
         "shown": "showed {target} in the shop again",
         "featured": "featured {target}",
-        "unfeatured": "stopped featuring {target}"
+        "unfeatured": "stopped featuring {target}",
+        "mixFirst": "kept {target} first in the mixed order",
+        "unmixFirst": "stopped keeping {target} first"
       },
       "offer": {
         "created": "created the offer {target}",
@@ -3999,6 +4007,8 @@
       },
       "shop": {
         "settingsUpdated": "updated the shop settings",
+        "mixOn": "turned on the mixed product order",
+        "mixOff": "turned off the mixed product order",
         "changeRequested": "asked to change {field}",
         "claimed": "took over the shop",
         "offerAccepted": "accepted the shop {brand} set up",

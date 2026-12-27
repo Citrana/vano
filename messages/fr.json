@@ -175,6 +175,7 @@
     "COST_PRICE_INVALID": "Entrez un prix d’achat valide (0 ou plus).",
     "PRODUCT_CODE_INVALID": "Utilisez 2 à 16 lettres, chiffres ou tirets pour le code produit.",
     "PRODUCT_CODE_TAKEN": "Un autre produit utilise déjà ce code.",
+    "MIX_FIRST_LIMIT": "Vous pouvez garder jusqu’à 3 produits en premier. Retirez-en un, puis réessayez.",
     "HERO_CARDS_REQUIRED": "Remplissez les 3 cartes d’en-tête (une photo et un titre chacune) avant de publier ce modèle.",
     "TEMPLATE_REQUEST_PENDING": "Un changement de modèle attend déjà d’être examiné.",
     "TEMPLATE_REQUEST_SAME": "Votre boutique utilise déjà ce modèle.",
@@ -423,6 +424,8 @@
     "currencyLocked": "Modifiez-la dans la section Devise ci-dessous.",
     "sectionAbout": "À propos et contact",
     "aboutHelp": "Affiché sur votre boutique dans un bloc « À propos et contact » quand au moins un de ces champs est rempli. Activez ou désactivez le bloc dans Style de la boutique › Sections.",
+    "mixProducts": "Mélanger l’ordre des produits à chaque visite",
+    "mixProductsHelp": "Les visiteurs voient vos produits dans un ordre différent à chaque fois, pour que votre boutique paraisse toujours nouvelle. Un tri choisi par le visiteur est toujours respecté. Désactivez pour garder votre propre ordre. Vous pouvez garder jusqu’à 3 produits en premier (Produits › ouvrez un produit).",
     "openingHours": "Horaires",
     "openingHoursPlaceholder": "Lun–sam, 9h–18h",
     "deliveryAreas": "Zones de livraison",
@@ -497,6 +500,8 @@
     "backInStock": "De retour en stock",
     "markFewLeft": "Plus que quelques-uns",
     "markFeatured": "Coup de cœur",
+    "markKeepFirst": "Garder en premier dans l’ordre mélangé",
+    "keepFirstHint": "Jusqu’à 3 produits restent en premier ; les autres sont mélangés à chaque visite.",
     "moreActions": "Plus d'actions pour {name}",
     "markAsSold": "Marquer comme vendu",
     "pieces": "{count, plural, one {# pièce} other {# pièces}}",
@@ -734,6 +739,7 @@
       "search": "Rechercher un produit",
       "sort": "Trier",
       "sorts": {
+        "mixed": "Recommandé",
         "newest": "Nouveautés",
         "priceAsc": "Prix croissant",
         "priceDesc": "Prix décroissant"
@@ -3972,7 +3978,9 @@
         "hidden": "a masqué {target} de la boutique",
         "shown": "a de nouveau affiché {target} dans la boutique",
         "featured": "a mis {target} en avant",
-        "unfeatured": "a retiré {target} de la mise en avant"
+        "unfeatured": "a retiré {target} de la mise en avant",
+        "mixFirst": "a gardé {target} en premier dans l’ordre mélangé",
+        "unmixFirst": "ne garde plus {target} en premier"
       },
       "offer": {
         "created": "a créé l'offre {target}",
@@ -3999,6 +4007,8 @@
       },
       "shop": {
         "settingsUpdated": "a modifié les réglages de la boutique",
+        "mixOn": "a activé l’ordre mélangé des produits",
+        "mixOff": "a désactivé l’ordre mélangé des produits",
         "changeRequested": "a demandé à changer {field}",
         "claimed": "a repris la boutique",
         "offerAccepted": "a accepté la boutique préparée par {brand}",

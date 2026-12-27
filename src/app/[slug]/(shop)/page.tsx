@@ -8,6 +8,7 @@ import { buildShopModel } from "@/features/shop-templates/page-model"
 import { TEMPLATE_PAGES } from "@/features/shop-templates/pages"
 import { ShopLocaleProvider } from "@/features/public/shop-locale-provider"
 import { ShopUnavailable } from "@/features/public/shop-unavailable"
+import { MixProvider } from "@/features/public/use-mixed-products"
 import { ViewTracker } from "@/features/public/view-tracker"
 
 export async function generateMetadata({ params }: PageProps<"/[slug]">): Promise<Metadata> {
@@ -52,7 +53,9 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
 
   return (
     <ShopLocaleProvider language={model.shop.language}>
-      <Shop {...model} mode="live" />
+      <MixProvider slug={model.shop.slug} enabled={page.shop.mixProducts}>
+        <Shop {...model} mode="live" />
+      </MixProvider>
       <ViewTracker shopId={page.shop._id} />
     </ShopLocaleProvider>
   )
