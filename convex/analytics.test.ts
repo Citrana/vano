@@ -177,7 +177,7 @@ describe("analytics: plans", () => {
     expect(r.returns).toEqual({ locked: true });
     expect(r.team).toEqual({ locked: true });
     expect(r.offers).toEqual({ locked: true });
-    expect(r.customers).toEqual({ locked: true });
+    expect(r.customers).not.toEqual({ locked: true });
     // Stock count is free; its value is cost (Pro).
     expect(r.stock).toMatchObject({ unsoldCount: 1, value: null });
   });
@@ -196,7 +196,7 @@ describe("analytics: plans", () => {
       previous: { shopViews: 1, productViews: 1, whatsappClicks: 1 },
     });
     expect(pro.stock?.value).toMatchObject({ amount: 6000 * 9 + 1000 * 4 });
-    for (const part of [pro.returns, pro.team, pro.offers, pro.customers]) expect(part).toEqual({ locked: true });
+    for (const part of [pro.returns, pro.team, pro.offers]) expect(part).toEqual({ locked: true });
 
     await setSubscription(t, shopId, { plan: "business", status: "active", periodEnd: NOW + DAY });
     const biz = await view(me, "2026-11-01", "2026-11-30");

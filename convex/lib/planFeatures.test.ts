@@ -38,7 +38,7 @@ describe("the seed = the plans as they were in code", () => {
     });
     const business = resolvePlanLimits(SEED, "business");
     expect(business).toMatchObject({ products: null, photosPerProduct: 6, teamMembers: 5 });
-    expect([...business.features].sort()).toEqual(["allLooks", "allTemplates", "announcementBar", "discountCodes", "featuredSections", "orderTracking", "salesPromotions", "salesReports", "shopFilters", "salesAttribution", "salesInsights", "salesRefunds", "customerList", "lowStockAlerts", "offerResults", "shopStats", "stockManagement", "stockExport", "teamRoles"].sort());
+    expect([...business.features].sort()).toEqual(["allLooks", "allTemplates", "announcementBar", "discountCodes", "featuredSections", "orderTracking", "salesPromotions", "salesReports", "shopFilters", "salesAttribution", "salesInsights", "salesRefunds", "lowStockAlerts", "offerResults", "shopStats", "stockManagement", "stockExport", "teamRoles"].sort());
     const enterprise = resolvePlanLimits(SEED, "enterprise");
     expect(enterprise).toMatchObject({ products: null, teamMembers: 20 });
     expect(enterprise.features).toContain("multiShop");
@@ -160,7 +160,7 @@ describe("validation (shared by the admin form and the server)", () => {
 describe("the free trial is Pro only", () => {
   test("Pro → Business gains exactly the Business-only features", () => {
     expect(gainedFeatures(SEED, "pro", "business")).toEqual(
-      expect.arrayContaining(["discountCodes", "teamRoles", "orderTracking", "salesReports", "customDomain", "salesAttribution", "salesRefunds", "lowStockAlerts", "customerList"]),
+      expect.arrayContaining(["discountCodes", "teamRoles", "orderTracking", "salesReports", "customDomain", "salesAttribution", "salesRefunds", "lowStockAlerts"]),
     );
     expect(gainedFeatures(SEED, "pro", "business")).not.toContain("salesPromotions");
     expect(gainedFeatures(SEED, "business", "pro")).toEqual([]);

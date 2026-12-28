@@ -163,6 +163,7 @@ import type * as lib_sales_offers from "../lib/sales/offers.js";
 import type * as lib_sales_rules from "../lib/sales/rules.js";
 import type * as lib_sales_store from "../lib/sales/store.js";
 import type * as lib_sales_validators from "../lib/sales/validators.js";
+import type * as lib_salesRecords_customerInsights from "../lib/salesRecords/customerInsights.js";
 import type * as lib_salesRecords_customers from "../lib/salesRecords/customers.js";
 import type * as lib_salesRecords_history from "../lib/salesRecords/history.js";
 import type * as lib_salesRecords_historyWindow from "../lib/salesRecords/historyWindow.js";
@@ -399,6 +400,7 @@ declare const fullApi: ApiFromModules<{
   "lib/sales/rules": typeof lib_sales_rules;
   "lib/sales/store": typeof lib_sales_store;
   "lib/sales/validators": typeof lib_sales_validators;
+  "lib/salesRecords/customerInsights": typeof lib_salesRecords_customerInsights;
   "lib/salesRecords/customers": typeof lib_salesRecords_customers;
   "lib/salesRecords/history": typeof lib_salesRecords_history;
   "lib/salesRecords/historyWindow": typeof lib_salesRecords_historyWindow;

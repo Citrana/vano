@@ -29,6 +29,8 @@ export type Customer = {
   orders: number;
   items: number;
   spent: number;
+  /** First purchase (for "New"). */
+  firstAt: number;
   lastAt: number;
   lastProduct: string;
 };
@@ -41,10 +43,11 @@ export function buildCustomers(records: readonly CustomerRecord[]): Customer[] {
     if (key === undefined || r.status !== "recorded") continue;
     const net = netOf(r);
     if (net.quantity === 0) continue;
-    const c = out.get(key) ?? { key, customerId: r.customerId ?? null, name: null, phone: r.customerPhone ?? null, orders: 0, items: 0, spent: 0, lastAt: -1, lastProduct: "" };
+    const c = out.get(key) ?? { key, customerId: r.customerId ?? null, name: null, phone: r.customerPhone ?? null, orders: 0, items: 0, spent: 0, firstAt: Number.POSITIVE_INFINITY, lastAt: -1, lastProduct: "" };
     c.orders += 1;
     c.items += net.quantity;
     c.spent += net.total;
+    c.firstAt = Math.min(c.firstAt, r.soldAt);
     // The latest sale names the customer and the last product.
     if (r.soldAt > c.lastAt) {
       c.lastAt = r.soldAt;

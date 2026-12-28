@@ -207,10 +207,6 @@ const FEATURES: Record<FeatureKey, Seed> = {
     values: BUSINESS,
     pricing: tableOnly(133, "Low-stock alerts", "Alertes de stock faible"),
   },
-  customerList: {
-    values: BUSINESS,
-    pricing: tableOnly(270, "Customer list built from your sales", "Liste de clients construite à partir de vos ventes"),
-  },
   offerResults: {
     values: BUSINESS,
     pricing: tableOnly(

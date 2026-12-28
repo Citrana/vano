@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { customerNoteProblem } from "../../../convex/lib/salesRecords/customerInsights";
 import {
   cleanCustomerPhone,
   customerNameProblem,
@@ -29,3 +30,14 @@ export function customerSchema(tv: TV, ctx: { country: string }) {
 }
 
 export type CustomerFormValues = z.infer<ReturnType<typeof customerSchema>>;
+
+/** The customer's private note: the shared server rule (500 characters). */
+export function noteSchema(tv: (key: "tooLong") => string) {
+  return z.object({
+    note: z.string().superRefine((value, issue) => {
+      if (customerNoteProblem(value) !== null) issue.addIssue({ code: "custom", message: tv("tooLong") });
+    }),
+  });
+}
+
+export type NoteFormValues = z.infer<ReturnType<typeof noteSchema>>;

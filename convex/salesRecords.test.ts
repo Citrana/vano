@@ -610,11 +610,11 @@ describe("customers (Business)", () => {
     await me.mutation(api.salesRecords.record, recordArgs(bag, { customerName: "Neema K.", customerPhone: "+243812345678", soldAt: NOW - 2 * HOUR }));
     await me.mutation(api.salesRecords.record, recordArgs(bag));
     const out = await me.query(api.customers.list, {});
-    if (out.locked) throw new Error("locked");
     expect(out.customers).toHaveLength(1);
     expect(out.customers[0]).toMatchObject({ name: "Neema", orders: 2, items: 2, spent: 20_000 });
+    // Every plan has the list.
     await setSubscription(t, shopId, { plan: "pro", status: "active", periodEnd: NOW + DAY });
-    expect(await me.query(api.customers.list, {})).toEqual({ locked: true });
+    expect((await me.query(api.customers.list, {})).customers).toHaveLength(1);
   });
 });
 

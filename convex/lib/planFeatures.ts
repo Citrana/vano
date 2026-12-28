@@ -53,7 +53,6 @@ export const FEATURES = {
   qrShareImages: { kind: "flag", area: "sales", enforced: false },
   discountCodes: { kind: "flag", area: "sales", enforced: true },
   orderTracking: { kind: "flag", area: "sales", enforced: true },
-  customerList: { kind: "flag", area: "sales", enforced: true },
   /** Months of recorded sales the seller can see (null = all); older ones are kept. */
   salesHistoryMonths: { kind: "limit", area: "sales", enforced: true, max: 120, unlimited: true },
   salesInsights: { kind: "flag", area: "sales", enforced: true },
