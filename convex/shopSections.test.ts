@@ -15,6 +15,7 @@ import {
   setSubscription,
   settingsArgs,
   type T,
+  stockManagementOff,
 } from "./lib/test.utils";
 
 /**
@@ -290,6 +291,7 @@ describe("admin reset", () => {
 describe("product flags", () => {
   test("Featured and Few left: own products only (others are NOT_FOUND)", async () => {
     const t = newTest();
+    await stockManagementOff(t);
     const a = await sellerWithShop(t, "a@x.com", { slug: "shop-a" });
     const b = await sellerWithShop(t, "b@x.com", { slug: "shop-b" });
     const productId = await as(t, a.userId).mutation(api.products.create, await productArgs(t));
@@ -307,6 +309,7 @@ describe("product flags", () => {
 
   test("Few left can't be set on a sold-out product, and Sold out clears it", async () => {
     const t = newTest();
+    await stockManagementOff(t);
     const { userId } = await sellerWithShop(t);
     const me = as(t, userId);
     const productId = await me.mutation(api.products.create, await productArgs(t));
@@ -326,6 +329,7 @@ describe("product flags", () => {
 
     test("turning Sold out off marks it back in stock; the job ends it; an older job is harmless", async () => {
       const t = newTest();
+      await stockManagementOff(t);
       const { userId } = await sellerWithShop(t);
       const me = as(t, userId);
       const productId = await me.mutation(api.products.create, await productArgs(t, { soldOut: true }));
@@ -351,6 +355,7 @@ describe("product flags", () => {
 
     test("the job ignores a deleted product", async () => {
       const t = newTest();
+      await stockManagementOff(t);
       const { userId } = await sellerWithShop(t);
       const me = as(t, userId);
       const productId = await me.mutation(api.products.create, await productArgs(t, { soldOut: true }));

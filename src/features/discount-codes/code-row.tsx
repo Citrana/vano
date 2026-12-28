@@ -76,7 +76,7 @@ export function CodeRow({ code, currency, now, locked }: { code: CodeRowData; cu
           </DropdownMenuTrigger>
           <DropdownMenuContent className="min-w-48">
             {!locked ? (
-              <DropdownMenuItem className="min-h-11" onClick={() => router.push(`/dashboard/discount-codes/${code._id}`)}>
+              <DropdownMenuItem className="min-h-11" onClick={() => router.push(`/dashboard/promotions/discount-codes/${code._id}`)}>
                 <PencilIcon /> {tc("edit")}
               </DropdownMenuItem>
             ) : null}

@@ -5,6 +5,7 @@ import { fail } from "../lib/errors";
 import { assertNotOwnShop } from "../lib/guards";
 import { resetReasonProblem } from "../lib/looks/reset";
 import { currencyValidator } from "../lib/money";
+import { customerOfRecord, loadCustomers } from "../lib/customerStore";
 import { sumRecords } from "../lib/salesRecords/pricing";
 import { LIST_MAX } from "../lib/salesRecords/rules";
 import { saleSourceValidator } from "../lib/salesRecords/validators";
@@ -80,15 +81,17 @@ export const revealCustomers = adminMutation({
       .withIndex("by_shopId_and_soldAt", (q) => q.eq("shopId", shop._id))
       .order("desc")
       .take(REVEAL_MAX);
+    const customers = await loadCustomers(ctx, records);
     const rows = records
-      .filter((r) => r.customerName !== undefined || r.customerPhone !== undefined)
-      .map((r) => ({
+      .map((r) => ({ r, c: customerOfRecord(r, customers) }))
+      .filter(({ c }) => c.name !== undefined || c.phone !== undefined)
+      .map(({ r, c }) => ({
         _id: r._id,
         productName: r.productName,
         soldAt: r.soldAt,
         source: r.source,
-        customerName: r.customerName ?? null,
-        customerPhone: r.customerPhone ?? null,
+        customerName: c.name ?? null,
+        customerPhone: c.phone ?? null,
       }));
     await logAdminAction(ctx, {
       actor: ctx.user,

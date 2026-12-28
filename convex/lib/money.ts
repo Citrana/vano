@@ -15,6 +15,13 @@ export const currencyValidator = v.union(
 );
 export type Currency = Infer<typeof currencyValidator>;
 
+/**
+ * The currencies a seller can switch a shop to (Shop settings). Adding one
+ * later = its code here (it must also exist in `CURRENCIES`), a
+ * `Currencies.<code>` label and a rounding step below.
+ */
+export const SWITCHABLE_CURRENCIES = ["USD", "KES"] as const satisfies readonly Currency[];
+
 /** Highest accepted price, in minor units (1 billion major units). */
 export const MAX_PRICE_MINOR = 100_000_000_000;
 

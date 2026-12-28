@@ -14,7 +14,7 @@ import { SaleCountdown, SalePrice, SaleTags } from "./sale"
 import { ShareButton } from "./share-button"
 import { WhatsAppIcon } from "./whatsapp-icon"
 import { buttonVariants } from "@/components/ui/button"
-import { productUrl } from "@/lib/site"
+import { productUrl, recordSaleUrl } from "@/lib/site"
 import { useVisitorId } from "@/lib/visitor-id"
 import { orderHref } from "@/lib/whatsapp"
 import { useColorLabel } from "@/lib/use-color-label"
@@ -209,6 +209,7 @@ export function OrderPanel({
       size,
       color: color ? colorName(color) : undefined,
       url: productUrl(slug, product._id),
+      recordUrl: recordSaleUrl(slug, product._id, { size, color, code: deal?.code }),
       whatsappNumber,
       demo,
       demoNote: t("demoOrderNote"),

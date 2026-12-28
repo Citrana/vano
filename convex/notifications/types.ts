@@ -61,6 +61,13 @@ const paymentFailed = v.object({
 });
 
 /** Template switch requests (CLAUDE.md "Shop templates"): to admins, then the decision to the shop. */
+const categorySuggestionSubmitted = v.object({
+  type: v.literal("categorySuggestion.submitted"),
+  suggestionId: v.id("categorySuggestions"),
+  shopName: v.string(),
+  name: v.string(),
+});
+
 const templateRequestSubmitted = v.object({
   type: v.literal("templateRequest.submitted"),
   requestId: v.id("templateRequests"),
@@ -149,6 +156,8 @@ const saleEnded = v.object({ type: v.literal("sale.ended"), saleId: v.id("sales"
 /** Last month's sales report is ready (reportJobs.monthly); `month` is "YYYY-MM" in the shop's zone. */
 const reportReady = v.object({ type: v.literal("report.ready"), month: v.string() });
 const productSoldOut = v.object({ type: v.literal("product.soldOut"), productId: v.id("products"), name: v.string() });
+/** Business low-stock alert: a recorded sale left only a few pieces (`lowStockAlerts`). */
+const productFewLeft = v.object({ type: v.literal("product.fewLeft"), productId: v.id("products"), name: v.string(), pieces: v.number() });
 
 /** To the seller: an admin paused or deleted one of their sales. */
 const saleAdminPaused = v.object({
@@ -218,6 +227,7 @@ export const notificationDataValidator = v.union(
   changeRequestFlagged,
   changeRequestApproved,
   changeRequestRejected,
+  categorySuggestionSubmitted,
   templateRequestSubmitted,
   templateRequestApproved,
   templateRequestRejected,
@@ -238,6 +248,7 @@ export const notificationDataValidator = v.union(
   discountCodeAdminPaused,
   discountCodeAdminDeleted,
   productSoldOut,
+  productFewLeft,
   reportReady,
 );
 export type NotificationData = Infer<typeof notificationDataValidator>;
@@ -263,6 +274,7 @@ export const NOTIFICATION_TYPES: Record<NotificationType, TypeInfo> = {
   "changeRequest.flagged": { category: "changeRequests", audience: "changeRequests.view" },
   "changeRequest.approved": { category: "changeRequests", audience: "user" },
   "changeRequest.rejected": { category: "changeRequests", audience: "user" },
+  "categorySuggestion.submitted": { category: "changeRequests", audience: "categorySuggestions.view" },
   "templateRequest.submitted": { category: "changeRequests", audience: "templateRequests.view" },
   "templateRequest.approved": { category: "changeRequests", audience: "user", shopPermission: "ownShop.manage" },
   "templateRequest.rejected": { category: "changeRequests", audience: "user", shopPermission: "ownShop.manage" },
@@ -279,6 +291,7 @@ export const NOTIFICATION_TYPES: Record<NotificationType, TypeInfo> = {
   "sale.endingSoon": { category: "shop", audience: "user", shopPermission: "ownOffers.manage" },
   "sale.ended": { category: "shop", audience: "user", shopPermission: "ownOffers.manage" },
   "product.soldOut": { category: "shop", audience: "user", shopPermission: "ownProducts.view" },
+  "product.fewLeft": { category: "shop", audience: "user", shopPermission: "ownProducts.view" },
   "report.ready": { category: "shop", audience: "user", shopPermission: "ownReports.view" },
   "sale.adminPaused": { category: "shop", audience: "user", shopPermission: "ownOffers.manage" },
   "sale.adminDeleted": { category: "shop", audience: "user", shopPermission: "ownOffers.manage" },
@@ -303,7 +316,9 @@ export function notificationHref(data: NotificationData): string {
       return `/admin/change-requests?${new URLSearchParams({ open: data.requestId })}`;
     case "changeRequest.approved":
     case "changeRequest.rejected":
-      return "/dashboard/settings";
+      return "/dashboard/settings/shop";
+    case "categorySuggestion.submitted":
+      return `/admin/category-suggestions?${new URLSearchParams({ status: "new" })}`;
     case "templateRequest.submitted":
       return `/admin/template-requests?${new URLSearchParams({ open: data.requestId })}`;
     case "templateRequest.approved":
@@ -319,26 +334,27 @@ export function notificationHref(data: NotificationData): string {
     case "plan.endingSoon":
     case "plan.inGrace":
     case "plan.trialProOnly":
-      return "/dashboard/billing";
+      return "/dashboard/settings/plan";
     case "look.reset":
       return "/dashboard/look";
     case "sale.started":
     case "sale.endingSoon":
     case "sale.adminPaused":
-      return `/dashboard/offers/${data.saleId}`;
+      return `/dashboard/promotions/offers/${data.saleId}`;
     case "sale.ended":
     case "sale.adminDeleted":
-      return "/dashboard/offers";
+      return "/dashboard/promotions/offers";
     case "discountCode.adminPaused":
-      return `/dashboard/discount-codes/${data.codeId}`;
+      return `/dashboard/promotions/discount-codes/${data.codeId}`;
     case "discountCode.adminDeleted":
-      return "/dashboard/discount-codes";
+      return "/dashboard/promotions/discount-codes";
     case "product.soldOut":
+    case "product.fewLeft":
       return `/dashboard/products/${data.productId}`;
     case "report.ready":
-      return `/dashboard/reports?month=${data.month}`;
+      return `/dashboard/analytics?period=month&date=${data.month}-15`;
     case "team.memberJoined":
-      return "/dashboard/team";
+      return "/dashboard/settings/team";
     case "team.accessChanged":
       return "/dashboard";
     case "assistedShop.offered":
@@ -347,6 +363,6 @@ export function notificationHref(data: NotificationData): string {
       return "/admin/shops";
     case "support.edited":
     case "support.grantEnded":
-      return "/dashboard/settings";
+      return "/dashboard/settings/shop";
   }
 }

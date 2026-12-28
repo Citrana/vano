@@ -76,7 +76,7 @@ export async function sendPaymentReceipt(
             ? addedFeatures(catalogOf(config), effectivePlan(before), next.plan, language).map((line) => line.label)
             : [],
         trial,
-        url: `${site}/dashboard/billing`,
+        url: `${site}/dashboard/settings/plan`,
       }),
     });
     await ctx.db.patch("payments", payment._id, { receiptEmailAt: now });
@@ -115,7 +115,7 @@ export async function sendDowngradeEmail(
           ? { paid: true, price: price !== null && price > 0 ? formatPlanPrice(price, language) : null, days: PERIOD_DAYS }
           : { paid: false },
         impact,
-        keepUrl: `${site}/dashboard/billing?keep=${change._id}`,
+        keepUrl: `${site}/dashboard/settings/plan?keep=${change._id}`,
       }),
     });
     await ctx.db.patch("planChanges", change._id, { emailSentAt: now });

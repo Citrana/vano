@@ -11,6 +11,7 @@
     "back": "Retour",
     "loading": "Chargement…",
     "requiredHint": "Champs obligatoires",
+    "formProblems": "Vérifiez que ces champs sont bien remplis : {fields}.",
     "language": "Langue",
     "signOut": "Se déconnecter",
     "optional": "facultatif"
@@ -33,7 +34,8 @@
       "error": "Support {brand} : un problème est survenu",
       "notFound": "Support {brand} : page introuvable",
       "legal": "Support {brand} : question sur les pages légales",
-      "dashboard": "Support {brand} : aide pour ma boutique"
+      "dashboard": "Support {brand} : aide pour ma boutique",
+      "payments": "Support {brand} : payer depuis mon pays"
     }
   },
   "Colors": {
@@ -71,9 +73,6 @@
     "CITY_INVALID": "Indiquez votre ville.",
     "COUNTRY_INVALID": "Choisissez votre pays.",
     "PHONE_INVALID": "Entrez un numéro WhatsApp valide avec l'indicatif du pays.",
-    "CATEGORIES_REQUIRED": "Choisissez au moins une catégorie.",
-    "CATEGORY_NOT_IN_SHOP": "Cette catégorie ne fait pas partie de votre boutique.",
-    "CATEGORY_IN_USE": "Une catégorie retirée contient encore des produits. Déplacez-les ou supprimez-les d'abord.",
     "PRICE_INVALID": "Entrez un prix valide.",
     "TAGS_INVALID": "Trop de tailles, ou l'une est trop longue.",
     "COLORS_INVALID": "Choisissez des couleurs dans la liste.",
@@ -153,13 +152,16 @@
     "SALES_RECORD_DATE": "Choisissez une date des deux dernières années, pas dans le futur.",
     "SALES_RECORD_OPTION": "Choisissez une des tailles et couleurs du produit.",
     "SALES_RECORD_CUSTOMER": "Vérifiez le nom du client (60 caractères au plus) et son numéro.",
+    "CUSTOMER_PHONE_TAKEN": "Un autre client a déjà ce numéro.",
+    "CUSTOMER_NOTE_TOO_LONG": "La note est trop longue (500 caractères au maximum).",
     "SALES_RECORD_STALE": "Cette vente a été modifiée entre-temps. Fermez-la et rouvrez-la.",
     "SALES_RECORD_REVERSED": "Cette vente a été annulée. Elle ne peut plus être modifiée.",
     "TIME_ZONE_INVALID": "Choisissez un fuseau horaire dans la liste.",
     "SALES_RECORD_STOCK": "Il ne reste pas assez de pièces pour cette vente.",
     "STOCK_INVALID": "Saisissez un nombre de pièces de 0 à 99 999, ou laissez vide.",
+    "STOCK_REASON_REQUIRED": "Ajoutez une courte raison pour la correction.",
     "STOCK_TRACKED": "Les pièces de ce produit sont comptées : changez plutôt le nombre de pièces.",
-    "REPORT_INVALID": "Ce mois n'est pas valide.",
+    "ANALYTICS_PERIOD_INVALID": "Cette période n'est pas valide.",
     "EMAIL_MISSING": "Votre compte n'a pas d'adresse e-mail, l'e-mail de test ne peut donc pas être envoyé.",
     "TEST_EMAIL_RATE_LIMITED": "Trop d'e-mails de test. Attendez quelques minutes et réessayez.",
     "EMAIL_SEND_FAILED": "Nous n'avons pas pu envoyer l'e-mail pour le moment. Réessayez dans un instant.",
@@ -176,6 +178,7 @@
     "COST_PRICE_INVALID": "Entrez un prix d’achat valide (0 ou plus).",
     "PRODUCT_CODE_INVALID": "Utilisez 2 à 16 lettres, chiffres ou tirets pour le code produit.",
     "PRODUCT_CODE_TAKEN": "Un autre produit utilise déjà ce code.",
+    "MIX_FIRST_LIMIT": "Vous pouvez garder jusqu’à 3 produits en premier. Retirez-en un, puis réessayez.",
     "HERO_CARDS_REQUIRED": "Remplissez les 3 cartes d’en-tête (une photo et un titre chacune) avant de publier ce modèle.",
     "TEMPLATE_REQUEST_PENDING": "Un changement de modèle attend déjà d’être examiné.",
     "TEMPLATE_REQUEST_SAME": "Votre boutique utilise déjà ce modèle.",
@@ -198,7 +201,20 @@
     "CAMPAIGN_NO_RECIPIENTS": "Personne ne recevrait cet e-mail pour le moment.",
     "CAMPAIGN_SCHEDULE_INVALID": "Choisissez une heure dans le futur, dans les 60 jours.",
     "CAMPAIGN_TEST_RATE_LIMITED": "Trop d'e-mails de test. Attendez quelques minutes et réessayez.",
-    "UNSUBSCRIBE_INVALID": "Ce lien de désabonnement n'est pas valide."
+    "UNSUBSCRIBE_INVALID": "Ce lien de désabonnement n'est pas valide.",
+    "CURRENCY_SAME": "Votre boutique utilise déjà cette devise.",
+    "CURRENCY_NOT_AVAILABLE": "Cette devise n'est pas encore disponible.",
+    "CURRENCY_STALE": "La devise a changé entre-temps. Rechargez et réessayez.",
+    "CURRENCY_TOO_LARGE": "Votre boutique a trop d'articles pour être convertie d'un coup. Contactez le support.",
+    "CURRENCY_RATE_INVALID": "Ce taux de change ne peut pas être utilisé. Vérifiez-le et réessayez.",
+    "SIZES_NOT_APPLICABLE": "Retirez les tailles, ou désactivez « Sans objet ».",
+    "CATEGORY_SUGGESTION_INVALID": "Saisissez un nom de catégorie (2 à 40 caractères).",
+    "CATEGORY_SUGGESTION_DUPLICATE": "Vous avez déjà suggéré cette catégorie. Nous la regarderons bientôt.",
+    "CATEGORY_SUGGESTION_RATE_LIMITED": "Vous avez déjà suggéré plusieurs catégories aujourd'hui. Réessayez demain.",
+    "SALES_RECORD_NOTE": "La note est trop longue.",
+    "SALES_RECORD_REFUND": "Vérifiez la quantité et le montant remboursé.",
+    "SALES_RECORD_REFUNDED": "Une vente remboursée ne peut pas être modifiée. Annulez-la plutôt.",
+    "SALES_HISTORY_LOCKED": "Cette vente est plus ancienne que l'historique de votre offre. Elle est conservée ; passez à une offre supérieure pour la voir et la modifier."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -209,7 +225,6 @@
     "slugReserved": "Ce lien est réservé.",
     "slugTaken": "Ce lien est déjà pris.",
     "phoneInvalid": "Entrez un numéro valide, ex. +243 812 345 678.",
-    "categoriesRequired": "Choisissez au moins une catégorie.",
     "priceInvalid": "Entrez un prix supérieur à 0, ex. 25 ou 25,50.",
     "imagesRequired": "Ajoutez au moins une photo.",
     "imagesTooMany": "Vous pouvez ajouter jusqu'à {max} photos.",
@@ -234,27 +249,43 @@
     "bags": "Sacs",
     "underwear": "Sous-vêtements",
     "accessories": "Accessoires",
+    "jewelry": "Bijoux et montres",
+    "traditional": "Tenues traditionnelles et africaines",
+    "fabrics": "Tissus et couture",
+    "sportswear": "Vêtements de sport",
     "phones": "Téléphones et tablettes",
+    "phoneAccessories": "Accessoires téléphone",
     "computers": "Ordinateurs",
     "audio": "Audio",
     "cameras": "Appareils photo",
     "tv": "TV et jeux",
-    "home": "Maison et cuisine",
-    "beauty": "Beauté et cosmétiques",
-    "jewelry": "Bijoux et montres",
-    "furniture": "Meubles et déco",
     "appliances": "Électroménager",
+    "power": "Chargeurs, batteries externes et solaire",
+    "beauty": "Maquillage et cosmétiques",
+    "skincare": "Soins de la peau",
+    "hair": "Soins capillaires",
+    "wigs": "Perruques et rajouts",
+    "fragrance": "Parfums",
+    "bodycare": "Soins du corps",
+    "home": "Maison et cuisine",
+    "furniture": "Meubles et déco",
+    "bedding": "Linge de lit",
+    "lighting": "Luminaires",
     "kids": "Enfants et bébés",
     "sports": "Sport et plein air",
     "food": "Alimentation",
     "books": "Livres et papeterie",
+    "toys": "Jouets et jeux",
+    "health": "Santé et bien-être",
+    "pets": "Animaux",
+    "other": "Autre",
     "groups": {
       "fashion": "Mode",
       "electronics": "Électronique",
+      "beauty": "Beauté",
       "home": "Maison et vie",
-      "more": "Autres"
-    },
-    "other": "Autre"
+      "others": "Autres"
+    }
   },
   "Currencies": {
     "USD": "Dollar américain (USD)",
@@ -311,6 +342,126 @@
     "newPasswordTitle": "Choisissez un nouveau mot de passe",
     "codeConfirmed": "Code confirmé pour <strong>{email}</strong>."
   },
+  "Stock": {
+    "title": "Stock",
+    "subtitle": "Ce qui reste et ce qui se vend",
+    "emptyTitle": "Pas encore de produit",
+    "emptyBody": "Ajoutez votre premier produit : son stock apparaîtra ici.",
+    "emptyFilter": "Aucun produit ne correspond à ces filtres.",
+    "search": "Rechercher un nom ou un code",
+    "never": "Jamais",
+    "leftOf": "{left} restants sur {total}",
+    "status": {
+      "available": "Disponible",
+      "runningLow": "Bientôt épuisé",
+      "soldOut": "Épuisé",
+      "noCount": "Pas encore compté"
+    },
+    "columns": {
+      "product": "Produit",
+      "status": "Statut",
+      "left": "Reste",
+      "sold": "Vendus (au total)",
+      "lastSold": "Dernière vente"
+    },
+    "filters": {
+      "status": "Statut",
+      "allStatuses": "Tous les statuts",
+      "all": "Tous",
+      "category": "Catégorie",
+      "allCategories": "Toutes les catégories"
+    },
+    "summary": {
+      "units": "Pièces restantes",
+      "value": "Valeur du stock (prix de vente)",
+      "attention": "Bientôt épuisés / épuisés",
+      "runningLow": "{count} bientôt épuisé(s)",
+      "soldOut": "{count} épuisé(s)"
+    },
+    "detail": {
+      "summary": "Acheté <b>{bought}</b> · Vendu (au total) <b>{sold}</b>",
+      "noCount": "Ce produit n'a pas encore de stock compté. Utilisez Corriger le stock pour l'indiquer."
+    },
+    "history": {
+      "title": "Historique",
+      "empty": "Aucun mouvement de stock pour l'instant.",
+      "viewSale": "Voir la vente",
+      "balance": "{count} restants",
+      "window": "Affichage des {count, plural, one {# dernier mois} other {# derniers mois}}. Les mouvements plus anciens sont conservés.",
+      "kinds": {
+        "sold": "Vendu",
+        "saleEdited": "Vente modifiée",
+        "saleReversed": "Vente annulée",
+        "saleRefunded": "Articles retournés",
+        "restocked": "Réapprovisionné",
+        "corrected": "Corrigé"
+      }
+    },
+    "lowAt": {
+      "label": "Bientôt épuisé à partir de",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "invalid": "Saisissez un nombre entier de 0 à {max}.",
+      "help": "Marqué « Bientôt épuisé » quand il en reste autant ou moins. Mettez 0 pour aucun. Ne change que cette page."
+    },
+    "add": {
+      "title": "Ajouter du stock",
+      "body": "Ajoutez les pièces reçues. Elles s'ajoutent à ce qui reste.",
+      "product": "Produit",
+      "current": "{count} restants",
+      "quantity": "Quantité à ajouter",
+      "quantityInvalid": "Saisissez un nombre entier de 1 à {max}.",
+      "note": "Note (facultatif)",
+      "notePlaceholder": "ex. Nouvelle livraison",
+      "submit": "Ajouter au stock",
+      "saving": "Ajout…",
+      "done": "{count, plural, one {# pièce ajoutée} other {# pièces ajoutées}} à {name}",
+      "pick": "Choisir un produit",
+      "pickSearch": "Rechercher un produit",
+      "pickNone": "Aucun produit trouvé.",
+      "noCount": "Pas encore de stock",
+      "quantityHelp": "Un nombre entier de 1 à {max}.",
+      "quantityDecrease": "Un de moins",
+      "quantityIncrease": "Un de plus",
+      "startingStock": "Stock de départ",
+      "startingStockHelp": "Ce produit n'a pas encore de stock. Cela définit son premier stock.",
+      "preview": "Maintenant {now}, après ajout de {added} : {total}",
+      "previewNone": "Pas de stock, après ajout de {added} : {total}",
+      "noteChips": {
+        "delivery": "Nouvelle livraison",
+        "returned": "Article retourné",
+        "correction": "Correction"
+      },
+      "submitAnother": "Enregistrer et en ajouter un autre",
+      "addedAnother": "{count, plural, one {# pièce ajoutée} other {# pièces ajoutées}} à {name}. Ajoutez-en un autre."
+    },
+    "adjust": {
+      "button": "Corriger le stock",
+      "title": "Corriger le stock : {name}",
+      "body": "Indiquez le bon nombre après avoir vérifié vos étagères. Le stock ne descend jamais sous zéro.",
+      "count": "Nombre exact",
+      "countInvalid": "Saisissez un nombre entier, 0 ou plus.",
+      "reason": "Raison",
+      "reasonPlaceholder": "ex. Deux abîmés, recomptage",
+      "reasonRequired": "Ajoutez une courte raison.",
+      "submit": "Enregistrer le nombre",
+      "saving": "Enregistrement…",
+      "done": "{name} : il en reste {count}"
+    },
+    "export": {
+      "button": "Exporter en CSV",
+      "lockTitle": "L'export CSV est inclus dans {plan}",
+      "lockBody": "Téléchargez votre stock dans un fichier tableur.",
+      "lockAction": "Passer à {plan}"
+    },
+    "csv": {
+      "name": "stock",
+      "code": "Code",
+      "category": "Catégorie",
+      "leftOf": "Reste sur",
+      "value": "Valeur du stock ({currency})"
+    }
+  },
   "Seller": {
     "settings": "Paramètres de la boutique",
     "viewShop": "Voir ma boutique",
@@ -321,32 +472,34 @@
     "nav": {
       "home": "Accueil",
       "products": "Produits",
+      "stock": "Stock",
       "look": "Style",
-      "settings": "Paramètres de la boutique",
-      "offers": "Offres",
-      "discountCodes": "Codes promo",
+      "settings": "Paramètres",
       "sales": "Ventes",
-      "orders": "Commandes",
-      "customers": "Clients",
-      "stats": "Statistiques",
-      "reports": "Rapports",
-      "plan": "Forfait",
-      "team": "Équipe",
       "more": "Plus",
-      "activity": "Historique",
-      "support": "Contacter le support"
-    },
-    "groups": {
-      "shop": "Boutique",
-      "sell": "Vendre",
-      "insights": "Analyses",
-      "account": "Compte"
+      "support": "Contacter le support",
+      "recordSaleAction": "Enregistrer une vente",
+      "analytics": "Analytics",
+      "help": "Aide",
+      "promotions": "Promotions",
+      "plan": "Forfait et facturation",
+      "planLine": "{plan} · {left}"
     },
     "collapse": "Réduire le menu",
     "expand": "Agrandir le menu",
     "locked": "Disponible avec {plan}",
     "moreTitle": "Plus",
-    "badge": "{count} nouveau(x)"
+    "badge": "{count} nouveau(x)",
+    "tabs": {
+      "sales": "Ventes",
+      "customers": "Clients",
+      "offers": "Offres",
+      "discountCodes": "Codes promo",
+      "shop": "Boutique",
+      "team": "Équipe",
+      "activity": "Historique"
+    },
+    "tabsLabel": "Onglets de la section"
   },
   "Onboarding": {
     "title": "Créez votre boutique",
@@ -371,7 +524,6 @@
     "currencyHelp": "Tous vos prix sont dans cette devise.",
     "language": "Langue de la boutique",
     "languageHelp": "Vos clients voient la boutique dans cette langue.",
-    "categories": "Que vendez-vous ?",
     "description": "Courte description",
     "descriptionPlaceholder": "ex. Mode femme, nouveautés chaque semaine",
     "whatsapp": "Numéro WhatsApp",
@@ -394,9 +546,11 @@
     "lookLabel": "Style de la boutique",
     "lookLink": "Personnaliser le style",
     "lookHelp": "Couleurs, boutons et bannière de votre boutique publique. Modifiez-les sur la page Style de la boutique.",
-    "currencyLocked": "Verrouillée car votre boutique a des produits : leurs prix sont dans cette devise.",
+    "currencyLocked": "Modifiez-la dans la section Devise ci-dessous.",
     "sectionAbout": "À propos et contact",
     "aboutHelp": "Affiché sur votre boutique dans un bloc « À propos et contact » quand au moins un de ces champs est rempli. Activez ou désactivez le bloc dans Style de la boutique › Sections.",
+    "mixProducts": "Mélanger l’ordre des produits à chaque visite",
+    "mixProductsHelp": "Les visiteurs voient vos produits dans un ordre différent à chaque fois, pour que votre boutique paraisse toujours nouvelle. Un tri choisi par le visiteur est toujours respecté. Désactivez pour garder votre propre ordre. Vous pouvez garder jusqu’à 3 produits en premier (Produits › ouvrez un produit).",
     "openingHours": "Horaires",
     "openingHoursPlaceholder": "Lun–sam, 9h–18h",
     "deliveryAreas": "Zones de livraison",
@@ -471,13 +625,58 @@
     "backInStock": "De retour en stock",
     "markFewLeft": "Plus que quelques-uns",
     "markFeatured": "Coup de cœur",
+    "markKeepFirst": "Garder en premier dans l’ordre mélangé",
+    "keepFirstHint": "Jusqu’à 3 produits restent en premier ; les autres sont mélangés à chaque visite.",
     "moreActions": "Plus d'actions pour {name}",
     "markAsSold": "Marquer comme vendu",
     "pieces": "{count, plural, one {# pièce} other {# pièces}}",
     "hiddenBySeller": "Masqué",
     "hideFromShop": "Masquer de la boutique",
     "hiddenToast": "Masqué de votre boutique",
-    "shownToast": "De nouveau dans votre boutique"
+    "shownToast": "De nouveau dans votre boutique",
+    "subtitle": "Votre catalogue de produits, avec les prix que voient vos clients.",
+    "search": "Rechercher par nom ou code",
+    "allCategories": "Toutes les catégories",
+    "allStatuses": "Tous les statuts",
+    "categoryFilter": "Catégorie",
+    "statusFilter": "Statut",
+    "columns": {
+      "product": "Produit",
+      "category": "Catégorie",
+      "price": "Prix",
+      "status": "Statut"
+    },
+    "status": {
+      "active": "Actif",
+      "soldOut": "Épuisé",
+      "hidden": "Masqué",
+      "overLimit": "Au-dessus de la limite"
+    },
+    "viewDetails": "Voir les détails",
+    "viewDetailsFor": "Voir les détails : {name}",
+    "emptyFilter": "Aucun produit ne correspond à votre recherche.",
+    "details": {
+      "title": "Détails du produit",
+      "notFound": "Ce produit n'existe plus.",
+      "photos": "Photos",
+      "photoN": "Photo {n}",
+      "description": "Description",
+      "sizes": "Tailles",
+      "sizesNone": "Sans objet",
+      "colors": "Couleurs",
+      "condition": "État",
+      "audience": "Pour",
+      "code": "Code produit",
+      "category": "Catégorie",
+      "price": "Prix",
+      "status": "Statut",
+      "costPrice": "Prix de revient",
+      "profit": "Bénéfice par pièce",
+      "pieces": "Pièces",
+      "activity": "Activité",
+      "visibility": "Visibilité",
+      "none": "—"
+    }
   },
   "Share": {
     "title": "Le lien de votre boutique",
@@ -554,7 +753,13 @@
     "codePlaceholder": "CLO-001",
     "suggestCode": "Proposer un code",
     "suggestCodeNeedsCategory": "Choisissez d’abord une catégorie.",
-    "missingStock": "Ajoutez les pièces en stock et le prix d’achat pour enregistrer ce produit."
+    "missingStock": "Ajoutez les pièces en stock et le prix d’achat pour enregistrer ce produit.",
+    "sizesNotApplicable": "Sans objet",
+    "sizesNotApplicableHint": "Activez si ce produit n'a pas de tailles.",
+    "sizesDisabledNote": "Pas de tailles pour ce produit.",
+    "categorySearch": "Rechercher une catégorie…",
+    "categoryNone": "Aucune catégorie ne correspond à « {query} ».",
+    "suggestCategory": "Suggérer une catégorie"
   },
   "TagInput": {
     "add": "Ajouter",
@@ -659,6 +864,7 @@
       "search": "Rechercher un produit",
       "sort": "Trier",
       "sorts": {
+        "mixed": "Recommandé",
         "newest": "Nouveautés",
         "priceAsc": "Prix croissant",
         "priceDesc": "Prix décroissant"
@@ -723,7 +929,8 @@
       "women": "Femmes",
       "men": "Hommes",
       "kids": "Enfants"
-    }
+    },
+    "orderRecord": "Vendu ? Enregistrez-le : {url}"
   },
   "NotFound": {
     "title": "Page introuvable",
@@ -757,7 +964,8 @@
       "changeRequests": "Demandes de modification",
       "plans": "Formules et fonctionnalités",
       "templateRequests": "Demandes de modèle",
-      "emails": "Envoyer un e-mail"
+      "emails": "Envoyer un e-mail",
+      "categorySuggestions": "Suggestions de catégories"
     },
     "attention": {
       "title": "À traiter",
@@ -881,6 +1089,11 @@
       "manage": "Gérer ses propres produits",
       "view": "Voir les produits de sa boutique"
     },
+    "ownStock": {
+      "title": "Son stock",
+      "manage": "Ajouter et corriger le stock de sa boutique",
+      "view": "Voir le stock de sa boutique"
+    },
     "ownStats": {
       "title": "Ses statistiques",
       "view": "Voir les statistiques de sa boutique"
@@ -909,7 +1122,8 @@
     },
     "ownCustomers": {
       "title": "Ses clients",
-      "view": "Voir les noms et numéros des clients de ses ventes"
+      "view": "Voir les noms et numéros des clients de ses ventes",
+      "manage": "Voir les totaux, filtres et « Achète d'habitude » des clients, et garder des notes privées"
     },
     "ownOffers": {
       "title": "Ses offres",
@@ -922,6 +1136,10 @@
     "ownReports": {
       "title": "Ses rapports",
       "view": "Voir les rapports de ventes de sa boutique"
+    },
+    "ownProfit": {
+      "title": "Son bénéfice",
+      "view": "Voir le bénéfice, les prix de revient et la valeur du stock de sa boutique"
     },
     "ownTeam": {
       "title": "Son équipe",
@@ -941,6 +1159,11 @@
       "title": "Envoi d'e-mails",
       "view": "Voir les e-mails envoyés et programmés",
       "send": "Écrire, tester, envoyer et programmer des e-mails"
+    },
+    "categorySuggestions": {
+      "title": "Suggestions de catégories",
+      "view": "Voir les suggestions de catégories des vendeurs",
+      "manage": "Marquer les suggestions comme ajoutées ou refusées"
     }
   },
   "AdminRoles": {
@@ -1237,6 +1460,10 @@
       "rejected": "Changement de modèle refusé",
       "reverted": "Retour au modèle précédent"
     },
+    "categorySuggestion": {
+      "done": "A marqué une suggestion de catégorie comme ajoutée",
+      "declined": "A refusé une suggestion de catégorie"
+    },
     "support": {
       "enter": "Entrée dans une boutique en mode support",
       "exit": "Sortie du mode support"
@@ -1347,9 +1574,9 @@
   "Legal": {
     "termsTitle": "Conditions d'utilisation",
     "privacyTitle": "Politique de confidentialité",
-    "placeholderNotice": "Ceci est une version courte provisoire. La version complète sera publiée avant le lancement officiel de {brand}.",
+    "lastUpdated": "Dernière mise à jour : décembre 2026",
     "termsS1Title": "Utiliser {brand}",
-    "termsS1Body": "{brand} vous permet d'ouvrir une boutique en ligne pour votre commerce de mode et de la partager avec un lien. Vous devez donner des informations exactes et garder votre mot de passe secret.",
+    "termsS1Body": "{brand} vous permet d'ouvrir une boutique en ligne pour votre activité et de la partager avec un lien. Vous devez donner des informations exactes et garder votre mot de passe secret.",
     "termsS2Title": "Votre boutique et vos produits",
     "termsS2Body": "Vous êtes responsable des produits, photos, prix et descriptions que vous publiez. Ne publiez rien d'illégal, de trompeur ou que vous n'avez pas le droit d'utiliser. Nous pouvons suspendre une boutique qui ne respecte pas ces règles.",
     "termsS3Title": "Commandes et paiements",
@@ -1385,7 +1612,7 @@
     "comingSoon": "Bientôt",
     "ctaBandTitle": "Arrêtez d'envoyer 20 photos dans chaque discussion. Envoyez <hl>un seul lien</hl>.",
     "ctaBandSubtitle": "Tout votre catalogue, toujours à jour, dans un lien que vos clients ouvrent sur n'importe quel téléphone.",
-    "footerTagline": "Des boutiques en ligne pour les petits commerces de mode. Un seul lien, des commandes sur WhatsApp.",
+    "footerTagline": "Votre boutique sur un seul lien. Vos clients commandent directement sur WhatsApp.",
     "footerPages": "{brand}",
     "footerAccount": "Compte",
     "footerContact": "Contact",
@@ -1835,7 +2062,7 @@
   "Home": {
     "metaTitle": "{brand} · Créez votre boutique, partagez un lien, recevez vos commandes sur WhatsApp",
     "metaDescription": "Choisissez vos couleurs et votre style, ajoutez vos produits et partagez un seul lien. Vos clients commandent directement sur votre WhatsApp. {months, plural, one {# mois} other {# mois}} offerts sur {plan}, sans moyen de paiement.",
-    "badge": "Conçu pour les vendeurs de mode",
+    "badge": "Une boutique pour chaque vendeur",
     "heroTitle": "Créez votre boutique. Partagez un lien. Recevez des <hl>commandes</hl>.",
     "heroSubtitle": "Choisissez vos couleurs et votre style, ajoutez vos produits et partagez un seul lien. Vos clients commandent directement sur votre WhatsApp.",
     "seeDemo": "Voir une boutique démo",
@@ -1956,7 +2183,15 @@
     "linkRowTitle": "Un lien pour tout votre catalogue",
     "whatsappRowTitle": "Des commandes prêtes à traiter",
     "phoneRowTitle": "Pensé pour tous les téléphones",
-    "dashboardRowTitle": "Vos produits sous contrôle"
+    "dashboardRowTitle": "Vos produits sous contrôle",
+    "analyticsRowTitle": "Voyez comment va votre boutique",
+    "analyticsDetail": "Une seule page montre vos ventes d'un jour, d'une semaine, d'un mois ou de dates de votre choix, à côté de la période précédente. L'offre gratuite montre vos chiffres clés ; les offres payantes ajoutent les tendances, les meilleures ventes, le bénéfice et vos chiffres en fichier.",
+    "analyticsBullet1": "Ventes comparées à la période précédente",
+    "analyticsBullet2": "Meilleures ventes, bénéfice et visites avec les offres payantes",
+    "analyticsBullet3": "Téléchargez vos produits vendus en fichier",
+    "analyticsRevenue": "Chiffre d'affaires",
+    "analyticsSales": "Ventes",
+    "analyticsUp": "+{percent}"
   },
   "Pricing": {
     "metaTitle": "Tarifs · {brand}",
@@ -1972,7 +2207,7 @@
     "ctaTrial": "Essai gratuit",
     "yearlyNote": "Payez à l'année et obtenez {months, plural, one {# mois} other {# mois}} offerts.",
     "currencyNote": "Prix en KSh. D'autres devises arrivent bientôt.",
-    "mpesaNote": "Paiement par M-Pesa",
+    "mpesaNote": "Payez par M-Pesa ou par carte",
     "compareTitle": "Comparer toutes les fonctions",
     "compareSwipe": "Faites glisser pour voir toutes les formules →",
     "compareCaption": "Fonctions incluses dans chaque formule",
@@ -2006,7 +2241,7 @@
       "q2": "Puis-je changer de formule ?",
       "a2": "Oui, depuis votre tableau de bord. L'essai gratuit concerne {plan} uniquement. {business} n'a pas d'essai : le choisir met fin à votre essai et démarre {business} le jour même. Descendre de formule ne supprime jamais rien.",
       "q3": "Comment payer ?",
-      "a3": "Avec M-Pesa, depuis votre tableau de bord. Vous payez {days} jours à la fois et rien ne se renouvelle tout seul."
+      "a3": "Par M-Pesa ou par carte, depuis votre tableau de bord. Vous payez {days} jours à la fois et rien ne se renouvelle tout seul."
     },
     "everythingIn": "Tout ce qu'inclut {plan}",
     "ctaBuy": "Choisir {plan}",
@@ -2070,12 +2305,12 @@
         "q2": "Que comprennent les formules ?",
         "a2": "{free} vous permet de commencer avec quelques produits. {plan} ajoute plus de produits, tous les styles de boutique, les soldes et les statistiques. {business} ajoute les produits illimités, les codes promo et les comptes d'équipe. Consultez la page Tarifs pour les limites exactes.",
         "q3": "Comment paierai-je une formule ?",
-        "a3": "Avec M-Pesa, depuis votre tableau de bord. Vous payez {days} jours à la fois ; rien ne se renouvelle tout seul."
+        "a3": "Par M-Pesa ou par carte, depuis votre tableau de bord. Vous payez {days} jours à la fois ; rien ne se renouvelle tout seul."
       },
       "account": {
         "title": "Compte",
         "q1": "J'ai oublié mon mot de passe. Que faire ?",
-        "a1": "Contactez-nous via WhatsApp ou e-mail ci-dessous et nous vous aiderons à retrouver l'accès à votre boutique.",
+        "a1": "Vous pouvez le réinitialiser vous-même. Sur la page de connexion, choisissez « Mot de passe oublié ? », saisissez votre e-mail et nous vous enverrons un code à 6 chiffres. Saisissez-le, puis choisissez un nouveau mot de passe. Toujours bloqué ? Contactez-nous via les coordonnées ci-dessous.",
         "q2": "Puis-je changer la langue de ma boutique ?",
         "a2": "Oui. Votre boutique peut être en anglais ou en français, depuis ses paramètres. Vos clients la voient toujours dans la langue choisie.",
         "q3": "Comment supprimer mon compte ?",
@@ -2128,6 +2363,18 @@
       "expired": "Expiré"
     },
     "testComplete": "Valider (test)",
+    "receipt": "Reçu",
+    "receiptTitle": "Reçu de paiement",
+    "receiptHint": "Gardez-le comme preuve de paiement.",
+    "receiptPlan": "Forfait",
+    "receiptAmount": "Montant payé",
+    "receiptCredit": "Crédit pour les jours non utilisés",
+    "receiptDate": "Date du paiement",
+    "receiptReference": "Référence",
+    "receiptEnds": "Forfait valable jusqu'au",
+    "receiptWith": "Payé avec",
+    "receiptMethods": { "mpesa": "M-Pesa", "card": "Carte", "any": "M-Pesa ou carte", "mock": "Paiement test" },
+    "testPayment": "Paiement test",
     "testFail": "Faire échouer (test)",
     "bannerTrialEnding": "{count, plural, =0 {Votre essai gratuit se termine aujourd'hui.} one {Votre essai gratuit se termine dans # jour.} other {Votre essai gratuit se termine dans # jours.}} Choisissez un forfait pour garder les fonctionnalités {plan}.",
     "bannerPlanEnding": "{count, plural, =0 {Votre forfait {plan} se termine aujourd'hui.} one {Votre forfait {plan} se termine dans # jour.} other {Votre forfait {plan} se termine dans # jours.}} Payez à nouveau pour le garder.",
@@ -2164,9 +2411,15 @@
       "days": "{count, plural, one {# jour} other {# jours}}",
       "newEnd": "Nouvelle date de fin",
       "total": "Vous payez",
-      "reassurance": "Sans engagement, résiliable à tout moment. Vous gardez votre boutique et tous vos produits. Paiement avec M-Pesa.",
-      "pay": "Payer {amount} avec M-Pesa",
+      "reassurance": "Sans engagement, résiliable à tout moment. Vous gardez votre boutique et tous vos produits. Paiement par M-Pesa ou par carte.",
+      "payTitle": "Comment voulez-vous payer ?",
+      "chooseCountry": "Pays",
+      "chooseMethod": "Moyen de paiement",
+      "methods": { "mpesa": "M-Pesa", "card": "Carte" },
+      "notAvailable": "Pas encore disponible en {country}. Contactez-nous, nous vous aiderons.",
       "starting": "Démarrage…",
+      "testPayment": "Paiement test",
+      "testPaymentHint": "Aucun argent réel n'est débité : c'est le mode test.",
       "notNow": "Pas maintenant",
       "downgradeTitle": "Passer à {plan} ?",
       "keepShop": "Vous gardez votre boutique et tous vos produits.",
@@ -2231,7 +2484,11 @@
     "unavailableTitle": "Les paiements de test sont désactivés",
     "unavailableBody": "Le paiement de test est désactivé sur ce serveur.",
     "backToBilling": "Retour à mon forfait",
-    "credit": "Crédit pour vos jours payés restants : −{amount}"
+    "credit": "Crédit pour vos jours payés restants : −{amount}",
+    "testPayment": "Paiement test",
+    "testPaymentHint": "Aucun argent réel n'est débité : c'est le mode test.",
+    "redirecting": "Redirection vers la page de paiement…",
+    "checking": "Vérification de votre paiement…"
   },
   "AdminBilling": {
     "subscriptionsTitle": "Abonnements",
@@ -2403,7 +2660,8 @@
         "adminDeleted": "Un administrateur a supprimé votre code de réduction {code}. Motif : {reason}"
       },
       "product": {
-        "soldOut": "{name} est épuisé."
+        "soldOut": "{name} est épuisé.",
+        "fewLeft": "Il ne reste que {count, plural, one {# pièce} other {# pièces}} de {name}."
       },
       "report": {
         "ready": "Votre rapport de {month} est prêt."
@@ -2430,6 +2688,9 @@
       "support": {
         "edited": "Le support {brand} a modifié {shop}.",
         "grantEnded": "L'accès du support {brand} à {shop} est terminé."
+      },
+      "categorySuggestion": {
+        "submitted": "{shopName} suggère la catégorie « {name} »"
       }
     },
     "actions": {
@@ -2779,7 +3040,11 @@
     },
     "stockManagement": {
       "name": "Gestion du stock",
-      "description": "Pièces en stock : Stock faible à 3 ou moins, Épuisé à 0, et une notification quand la dernière pièce est vendue."
+      "description": "Pièces en stock : Stock faible à 3 ou moins, Épuisé à 0. Enregistrer une vente retire des pièces du stock."
+    },
+    "stockExport": {
+      "name": "Export du stock",
+      "description": "Téléchargez la page Stock en fichier CSV."
     },
     "bulkUpload": {
       "name": "Import en masse",
@@ -2795,7 +3060,7 @@
     },
     "allTemplates": {
       "name": "Tous les modèles de boutique",
-      "description": "Tous les modèles de boutique (mise en page et design). Sans cela, la boutique affiche le modèle Classique ; un modèle enregistré revient après une mise à niveau."
+      "description": "Tous les modèles de boutique (mise en page et design). Sans cela, la boutique garde le modèle qu’elle a publié, mais ne peut pas en changer."
     },
     "colorsLogoBanner": {
       "name": "Couleurs, logo et bannière",
@@ -2833,21 +3098,13 @@
       "name": "Suivi des commandes",
       "description": "Statuts de commande (nouvelle, confirmée, livrée). Pas encore construit ; vérifié à sa sortie."
     },
-    "customerList": {
-      "name": "Liste de clients",
-      "description": "Clients et historique de commandes. Pas encore construit."
-    },
     "shopStats": {
-      "name": "Statistiques",
-      "description": "Vues, clics WhatsApp et produits les plus vus dans le tableau de bord."
+      "name": "Vues et clics de la boutique",
+      "description": "Vues de la boutique et clics WhatsApp dans Analytics."
     },
     "salesReports": {
-      "name": "Suivi des ventes",
-      "description": "Marquer des produits comme vendus et voir ventes, chiffre d'affaires et réductions par date, source et produit."
-    },
-    "advancedStats": {
-      "name": "Statistiques avancées",
-      "description": "Tendances, meilleures ventes, sources des visiteurs. Pas encore construit."
+      "name": "Rapport mensuel par email",
+      "description": "Le rapport mensuel des ventes envoyé par email."
     },
     "teamMembers": {
       "name": "Membres d'équipe",
@@ -2888,6 +3145,30 @@
     "shopFilters": {
       "name": "Filtres complets",
       "description": "Vos clients cherchent et filtrent par prix, taille, couleur, promo et nouveautés. Les boutiques Free ont les catégories et le tri."
+    },
+    "salesHistoryMonths": {
+      "name": "Historique des ventes",
+      "description": "Nombre de mois de ventes visibles. Les ventes plus anciennes sont conservées, jamais supprimées."
+    },
+    "salesInsights": {
+      "name": "Analyse des ventes",
+      "description": "Analytics : ventes par jour, semaine et mois, meilleures ventes, bénéfice et export CSV."
+    },
+    "salesAttribution": {
+      "name": "Qui a enregistré chaque vente",
+      "description": "Montre quel membre de l'équipe a enregistré chaque vente."
+    },
+    "salesRefunds": {
+      "name": "Retours et remboursements",
+      "description": "Enregistrez un retour partiel ou total avec remboursement et remettez les pièces en stock."
+    },
+    "lowStockAlerts": {
+      "name": "Alertes de stock faible",
+      "description": "Une notification quand il ne reste que quelques pièces d'un produit."
+    },
+    "offerResults": {
+      "name": "Résultats des offres",
+      "description": "Chiffre d'affaires des offres et des codes de réduction dans Analytics."
     }
   },
   "PlanAreas": {
@@ -3270,11 +3551,12 @@
       "confirming": "Enregistrement…",
       "recorded": "Vente enregistrée",
       "recordedSoldOut": "Vente enregistrée. Le produit est maintenant épuisé.",
-      "locked": "L'enregistrement des ventes est disponible avec {plan}.",
       "piecesLeft": "{count, plural, one {# pièce restante} other {# pièces restantes}}",
       "leaves": "Après cette vente : {count, plural, =0 {plus aucune pièce, le produit sera Épuisé} one {# pièce} other {# pièces}}.",
       "noPieces": "Épuisé : ajoutez des pièces au produit pour enregistrer une vente.",
-      "notEnough": "Plus que {count, plural, one {# pièce} other {# pièces}}."
+      "notEnough": "Plus que {count, plural, one {# pièce} other {# pièces}}.",
+      "note": "Note (facultatif)",
+      "noteHint": "Rien que pour vous, {max} caractères au maximum."
     },
     "sources": {
       "whatsapp": "WhatsApp",
@@ -3289,7 +3571,8 @@
       "option": "Choisissez-en un.",
       "date": "Choisissez une date des deux dernières années, pas dans le futur.",
       "phone": "Saisissez un numéro valide.",
-      "name": "60 caractères au plus."
+      "name": "60 caractères au plus.",
+      "note": "200 caractères au maximum."
     },
     "filters": {
       "range": "Période",
@@ -3315,7 +3598,9 @@
     "emptyFilter": "Aucune vente ne correspond à ces filtres.",
     "truncated": "Affichage des {count} dernières ventes. Choisissez une période plus courte pour toutes les voir.",
     "row": {
-      "quantity": "× {count}"
+      "quantity": "× {count}",
+      "returned": "{count, plural, one {# retourné} other {# retournés}}",
+      "fullDetails": "Voir le détail"
     },
     "details": {
       "title": "Vente",
@@ -3343,7 +3628,14 @@
       "productDeleted": "Ce produit a été supprimé. La vente garde ce qu'il était au moment de la vente.",
       "edit": "Modifier",
       "reverse": "Annuler la vente",
-      "recordedBy": "Enregistrée par"
+      "recordedBy": "Enregistrée par",
+      "refund": "Retour ou remboursement",
+      "refundLocked": "Les retours et remboursements sont disponibles sur une offre supérieure.",
+      "refunded": "Retourné",
+      "refundedLine": "{count, plural, one {# article} other {# articles}}, {amount} remboursés",
+      "kept": "Gardé par le client",
+      "keptLine": "{count, plural, one {# article} other {# articles}}, {total}",
+      "note": "Note"
     },
     "edit": {
       "title": "Modifier la vente",
@@ -3362,17 +3654,7 @@
       "piecesBack": "{count, plural, one {# pièce revient} other {# pièces reviennent}} dans le stock du produit."
     },
     "lock": {
-      "title": "Le suivi des ventes est disponible avec {plan}",
-      "body": "Marquez vos produits comme vendus en un geste et voyez vos ventes, votre chiffre d'affaires et vos réductions par date, source et produit.",
-      "bodyKept": "{count, plural, one {Votre # vente est conservée.} other {Vos # ventes sont conservées.}} Elles réapparaissent quand vous passez au forfait supérieur.",
-      "action": "Passer à {plan}",
-      "menuItem": "Marquer comme vendu (disponible avec {plan})"
-    },
-    "sample": {
-      "label": "Exemple",
-      "dress": "Robe en wax",
-      "sandals": "Sandales en cuir",
-      "necklace": "Collier de perles"
+      "action": "Passer à {plan}"
     },
     "history": {
       "title": "Ventes et historique",
@@ -3386,107 +3668,48 @@
         "sold": "Vendu",
         "saleEdited": "Vente modifiée",
         "saleReversed": "Vente annulée",
-        "deleted": "Supprimé"
+        "deleted": "Supprimé",
+        "saleRefunded": "Vente remboursée",
+        "restocked": "Stock ajouté",
+        "corrected": "Stock corrigé"
       },
-      "by": "par {name}"
+      "by": "par {name}",
+      "olderTitle": "Les ventes plus anciennes sont conservées",
+      "olderBody": "Votre offre affiche {count, plural, one {le dernier mois} other {les # derniers mois}} de ventes. Les ventes plus anciennes ne sont pas supprimées : elles réapparaissent quand vous changez d'offre."
     },
     "status": {
       "recorded": "Comptée",
       "reversed": "Annulée"
-    }
-  },
-  "Reports": {
-    "title": "Rapports",
-    "month": "Mois",
-    "download": "Télécharger le CSV",
-    "print": "Imprimer ou enregistrer en PDF",
-    "downloadFailed": "Le fichier n'a pas pu être créé. Réessayez.",
-    "line": {
-      "up": "Vous avez vendu {items, plural, one {# article} other {# articles}} pour {revenue}, soit {percent} % de plus qu'en {previous}.",
-      "down": "Vous avez vendu {items, plural, one {# article} other {# articles}} pour {revenue}, soit {percent} % de moins qu'en {previous}.",
-      "same": "Vous avez vendu {items, plural, one {# article} other {# articles}} pour {revenue}, autant qu'en {previous}.",
-      "first": "Vous avez vendu {items, plural, one {# article} other {# articles}} pour {revenue}."
     },
-    "cards": {
-      "label": "Chiffres clés",
-      "revenue": "Chiffre d'affaires",
-      "items": "Articles vendus",
-      "sales": "Ventes",
-      "average": "Vente moyenne",
-      "discounts": "Réductions accordées"
+    "refund": {
+      "title": "Retour ou remboursement",
+      "body": "Combien d'articles sur {count} sont revenus ?",
+      "quantity": "Articles retournés",
+      "decrease": "Un de moins",
+      "increase": "Un de plus",
+      "amount": "Argent rendu",
+      "amountHint": "{max} au maximum. Saisissez 0 si vous n'avez rien rendu.",
+      "restock": "Remettre les articles retournés en stock",
+      "confirm": "Enregistrer le retour",
+      "done": "Retour enregistré"
     },
-    "change": {
-      "up": "+{percent} % par rapport à {month}",
-      "down": "−{percent} % par rapport à {month}",
-      "same": "Comme en {month}",
-      "new": "Rien en {month}"
+    "link": {
+      "notAllowedTitle": "Vous ne pouvez pas enregistrer cette vente",
+      "notAllowedBody": "Ce lien concerne une boutique où vous ne pouvez pas enregistrer de ventes. Demandez au propriétaire, ou ouvrez votre page Ventes.",
+      "productGoneTitle": "Produit introuvable",
+      "productGoneBody": "Ce produit n'existe plus. Vous pouvez quand même enregistrer une vente depuis votre page Ventes.",
+      "forShop": "Pour {shop}"
     },
-    "top": {
-      "title": "Meilleurs produits",
-      "byRevenue": "Par chiffre d'affaires",
-      "byPieces": "Par pièces",
-      "pieces": "{count, plural, one {# pièce} other {# pièces}}",
-      "open": "Voir les ventes de {name}"
+    "period": {
+      "last7": "7 jours",
+      "last30": "30 jours",
+      "thisMonth": "Ce mois-ci",
+      "all": "Tout"
     },
-    "byDay": {
-      "title": "Ventes par jour",
-      "caption": "Chiffre d'affaires de chaque jour de {month}",
-      "day": "Jour",
-      "revenue": "Chiffre d'affaires",
-      "sales": "Ventes",
-      "bar": "{date} : {revenue}, {sales, plural, =0 {aucune vente} one {# vente} other {# ventes}}"
+    "fab": {
+      "hideLabel": "Masquer le texte"
     },
-    "bySource": {
-      "title": "Ventes par source"
-    },
-    "byCategory": {
-      "title": "Ventes par catégorie"
-    },
-    "rowLine": "{sales, plural, one {# vente} other {# ventes}} · {revenue}",
-    "taps": {
-      "title": "Clics WhatsApp et ventes",
-      "taps": "Clics",
-      "sales": "Ventes",
-      "ratio": "Environ 1 vente pour {taps, plural, one {# clic} other {# clics}}.",
-      "noTaps": "Aucun clic sur vos boutons Commander ce mois-ci.",
-      "note": "Clics sur les boutons Commander de votre boutique, comptés par jour UTC. Un clic n'est pas un chiffre d'affaires."
-    },
-    "empty": {
-      "title": "Aucune vente en {month}",
-      "body": "Chaque vente que vous enregistrez apparaît dans le rapport du mois.",
-      "action": "Aller aux ventes"
-    },
-    "truncated": "Ce mois compte beaucoup de ventes : le rapport porte sur les {count} premières.",
-    "lock": {
-      "title": "Les rapports mensuels sont disponibles avec {plan}",
-      "body": "Voyez chaque mois votre chiffre d'affaires, vos meilleurs produits et vos ventes par jour et par source, et téléchargez-le en fichier.",
-      "bodyKept": "{count, plural, one {Votre # vente est conservée} other {Vos # ventes sont conservées}} et apparaîtront dans vos rapports quand vous passerez au forfait supérieur.",
-      "action": "Passer à {plan}"
-    },
-    "sample": {
-      "label": "Exemple",
-      "dress": "Robe en wax",
-      "sandals": "Sandales en cuir",
-      "necklace": "Collier de perles"
-    },
-    "printTitle": "Rapport des ventes",
-    "printMeta": "{shop} · {month}",
-    "csv": {
-      "date": "Date",
-      "product": "Produit",
-      "size": "Taille",
-      "color": "Couleur",
-      "quantity": "Quantité",
-      "unitPrice": "Prix par article",
-      "normalPrice": "Prix normal",
-      "discount": "Réduction",
-      "total": "Total",
-      "currency": "Devise",
-      "source": "Source",
-      "offer": "Offre",
-      "customerName": "Client",
-      "customerPhone": "Téléphone du client"
-    }
+    "seeAnalytics": "Voir les analytics"
   },
   "Emails": {
     "layout": {
@@ -3567,10 +3790,10 @@
         "viewer": "Lecteur"
       },
       "roleBodies": {
-        "manager": "Tout dans la boutique : produits, offres, apparence, ventes, clients, statistiques, rapports et réglages. Le forfait, la facturation et l'équipe restent au propriétaire.",
+        "manager": "Tout dans la boutique : produits, offres, apparence, ventes, clients, analytics (bénéfice compris) et réglages. Le forfait, la facturation et l'équipe restent au propriétaire.",
         "seller": "Enregistrer des ventes, voir les clients et consulter les produits.",
         "editor": "Ajouter et modifier des produits, lancer des offres et des codes promo, et créer l'apparence de la boutique.",
-        "viewer": "Voir les statistiques et les rapports de ventes de la boutique."
+        "viewer": "Voir les analytics de la boutique : ventes, vues et clics WhatsApp. Sans bénéfice ni prix d'achat."
       },
       "button": "Accepter l'invitation",
       "expires": "Ce lien ne fonctionne qu'une fois et expire dans {days} jours. Connectez-vous ou créez un compte gratuit pour rejoindre l'équipe.",
@@ -3624,6 +3847,16 @@
       "safe": "Vos données sont en sécurité : rien n'est supprimé. Vos produits, photos, styles et offres sont conservés ; ce que {free} n'inclut pas est seulement mis en pause.",
       "upgrade": "Vous pouvez changer de forfait à tout moment, et tout revient aussitôt.",
       "button": "Changer de forfait"
+    },
+    "renewalReminder": {
+      "subjectOne": "{plan} se termine demain : payez pour le garder",
+      "subjectOther": "{plan} se termine dans {days} jours : payez pour le garder",
+      "preheader": "Votre forfait {plan} se termine le {date}. Payez par M-Pesa ou par carte.",
+      "headingOne": "Votre forfait {plan} se termine demain",
+      "headingOther": "Votre forfait {plan} se termine dans {days} jours",
+      "intro": "{plan} court jusqu'au {date}. Rien ne se renouvelle tout seul : payez {price} par M-Pesa ou par carte pour ajouter 30 jours.",
+      "keep": "Si vous ne payez pas, votre boutique garde {plan} encore {grace} jours, puis passe à {free}. Rien n'est supprimé.",
+      "button": "Payer maintenant"
     },
     "planReceipt": {
       "subjectUpgrade": "Reçu : vous êtes maintenant sur {plan}",
@@ -3745,7 +3978,7 @@
     },
     "viewer": {
       "name": "Lecteur",
-      "description": "Statistiques et rapports uniquement."
+      "description": "Analytics uniquement, sans bénéfice."
     },
     "support": {
       "name": "Support {brand}",
@@ -3910,7 +4143,13 @@
         "hidden": "a masqué {target} de la boutique",
         "shown": "a de nouveau affiché {target} dans la boutique",
         "featured": "a mis {target} en avant",
-        "unfeatured": "a retiré {target} de la mise en avant"
+        "unfeatured": "a retiré {target} de la mise en avant",
+        "mixFirst": "a gardé {target} en premier dans l’ordre mélangé",
+        "unmixFirst": "ne garde plus {target} en premier"
+      },
+      "stock": {
+        "added": "a ajouté {quantity} au stock de {target}",
+        "adjusted": "a corrigé le stock de {target} de {fromPieces} à {toPieces} : {reason}"
       },
       "offer": {
         "created": "a créé l'offre {target}",
@@ -3929,13 +4168,21 @@
       "sale": {
         "recorded": "a marqué {target} comme vendu",
         "edited": "a modifié une vente de {target}",
-        "reversed": "a annulé une vente de {target}"
+        "reversed": "a annulé une vente de {target}",
+        "refunded": "a remboursé une vente de {target}"
+      },
+      "customer": {
+        "updated": "a modifié le client {target}",
+        "noteEdited": "a modifié la note du client {target}"
       },
       "shop": {
         "settingsUpdated": "a modifié les réglages de la boutique",
+        "mixOn": "a activé l’ordre mélangé des produits",
+        "mixOff": "a désactivé l’ordre mélangé des produits",
         "changeRequested": "a demandé à changer {field}",
         "claimed": "a repris la boutique",
-        "offerAccepted": "a accepté la boutique préparée par {brand}"
+        "offerAccepted": "a accepté la boutique préparée par {brand}",
+        "currencyChanged": "a changé la devise de la boutique de {from} à {to}{rate, select, none {} other { et converti les prix (1 {from} = {rate} {to})}}"
       },
       "look": {
         "published": "a publié une nouvelle apparence"
@@ -4354,6 +4601,302 @@
       "confirmBody": "L'e-mail part par petits lots en arrière-plan. Vous pouvez l'arrêter depuis la liste.",
       "back": "Retour",
       "confirm": "Envoyer à {count, plural, one {1 personne} other {# personnes}}"
+    }
+  },
+  "CurrencyChange": {
+    "title": "Devise",
+    "body": "La devise dans laquelle vos prix s'affichent sur votre boutique, vos offres, vos codes et vos messages WhatsApp.",
+    "label": "Devise de la boutique",
+    "save": "Enregistrer",
+    "done": "Votre boutique utilise maintenant {currency}.",
+    "short": {
+      "USD": "USD",
+      "KES": "KSh",
+      "CDF": "CDF",
+      "EUR": "EUR"
+    },
+    "dialog": {
+      "title": "Passer de {from} à {to} ?",
+      "intro": "Vérifiez ce qui change avant de confirmer.",
+      "changes": {
+        "shop": "Vos pages de boutique, cartes produit, filtres, offres, codes de réduction et commandes WhatsApp afficheront les prix en {to}.",
+        "offers": "Les offres et codes à montant fixe gardent leur chiffre, sauf si vous convertissez."
+      },
+      "keeps": {
+        "sales": "Vos ventes passées et vos rapports restent en {from}. Elles ne sont jamais converties ni mélangées à d'autres totaux."
+      },
+      "convert": "Convertir tous mes prix",
+      "convertOn": "Les prix, prix d'achat et offres et codes à montant fixe sont multipliés par votre taux. Les offres en pourcentage ne changent pas.",
+      "convertOff": "Les prix gardent les mêmes chiffres : 25 reste 25 en {to}. Vérifiez-les ensuite.",
+      "rate": "Taux de change ({from} vers {to})",
+      "rateInvalid": "Saisissez un nombre supérieur à 0, avec 4 décimales au plus.",
+      "tooHigh": "Certains prix convertis seraient trop élevés. Vérifiez le taux.",
+      "counts": "{products, plural, one {# produit} other {# produits}}, {offers, plural, one {# offre} other {# offres}} et {codes, plural, one {# code} other {# codes}} seront convertis.",
+      "warnSame": "Vos prix ne seront pas convertis : un produit à 25 {from} coûtera 25 {to}.",
+      "cancel": "Annuler",
+      "confirm": "Passer en {to}"
+    },
+    "shownIn": "Affiché en",
+    "shownInHint": "Les ventes passées restent dans la devise où elles ont été faites."
+  },
+  "CategorySuggest": {
+    "title": "Suggérer une catégorie",
+    "body": "Vous ne trouvez pas la bonne catégorie ? Dites-nous ce qui manque. Choisissez « Autre » pour l'instant ; nous examinerons votre demande.",
+    "name": "Nom de la catégorie",
+    "namePlaceholder": "ex. Robes de mariée",
+    "note": "Quelque chose à ajouter ? (facultatif)",
+    "submit": "Envoyer la suggestion",
+    "sending": "Envoi…",
+    "sent": "Merci ! Nous examinerons votre suggestion."
+  },
+  "AdminCategorySuggestions": {
+    "title": "Suggestions de catégories",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts",
+    "askedOn": "Suggérée le",
+    "shop": "Boutique",
+    "name": "Catégorie",
+    "note": "Note",
+    "actions": "Actions",
+    "new": "Nouvelle",
+    "done": "Ajoutée",
+    "declined": "Refusée",
+    "markDone": "Marquer ajoutée",
+    "markDeclined": "Refuser",
+    "emptyTitle": "Aucune suggestion",
+    "emptyBody": "Les catégories demandées par les vendeurs apparaissent ici. Ajoutez la catégorie à la liste centrale, puis marquez-la comme ajoutée.",
+    "noNote": "Pas de note"
+  },
+  "Customers": {
+    "daysAgo": "{days, plural, =0 {aujourd'hui} one {il y a # jour} other {il y a # jours}}",
+    "pills": {
+      "label": "Filtrer les clients",
+      "all": "Tous",
+      "new": "Nouveaux",
+      "repeat": "Fidèles",
+      "top": "Meilleurs clients",
+      "once": "Un seul achat",
+      "inactive": "Inactifs"
+    },
+    "usually": {
+      "title": "Achète d'habitude",
+      "colors": "Couleurs",
+      "categories": "Catégories",
+      "sizes": "Tailles",
+      "spend": "Dépense habituelle"
+    },
+    "purchases": {
+      "title": "Achats",
+      "size": "Taille {size}"
+    },
+    "note": {
+      "label": "Note",
+      "placeholder": "Quelque chose à retenir sur ce client",
+      "reminder": "N'enregistrez pas de données personnelles sensibles.",
+      "count": "{count} / {max}",
+      "save": "Enregistrer la note",
+      "saved": "Note enregistrée.",
+      "removed": "Note supprimée."
+    },
+
+    "title": "Clients",
+    "search": "Rechercher un client",
+    "name": "Nom",
+    "noName": "Sans nom",
+    "phone": "Téléphone",
+    "orders": "Achats",
+    "ordersLine": "{orders, plural, one {# vente} other {# ventes}} · {items, plural, one {# article} other {# articles}}",
+    "spent": "Dépensé",
+    "last": "Dernier achat",
+    "details": {
+      "view": "Voir les détails",
+      "open": "Voir les détails de {name}",
+      "title": "Client",
+      "totalSpent": "Total dépensé",
+      "lastPurchase": "Dernier achat",
+      "lastProduct": "Dernier article acheté",
+      "viewSales": "Voir les ventes",
+      "notFound": "Ce client est introuvable."
+    },
+    "emptyTitle": "Aucun client pour le moment",
+    "emptyBody": "Quand vous enregistrez une vente avec le nom ou le téléphone du client, il apparaît ici.",
+    "emptyFilter": "Aucun client ne correspond à votre recherche.",
+    "truncated": "Construite à partir de vos dernières ventes uniquement.",
+    "picker": {
+      "label": "Retrouver un client",
+      "placeholder": "Rechercher par nom ou téléphone",
+      "returning": "Client habitué",
+      "edit": "Modifier",
+      "clear": "Choisir un autre client",
+      "none": "Aucun client trouvé. Remplissez les informations ci-dessous."
+    },
+    "edit": {
+      "title": "Modifier le client",
+      "hint": "Les nouvelles informations s'affichent sur toutes les ventes de ce client.",
+      "name": "Nom",
+      "phone": "Téléphone",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saved": "Client mis à jour.",
+      "button": "Modifier",
+      "action": "Modifier {name}"
+    },
+    "validation": {
+      "tooLong": "La note est trop longue (500 caractères au maximum).",
+      "name": "Le nom est trop long (60 caractères au plus).",
+      "phone": "Entrez un numéro de téléphone valide.",
+      "empty": "Entrez un nom ou un numéro de téléphone."
+    }
+  },
+  "Analytics": {
+    "title": "Analytics",
+    "period": {
+      "label": "Période",
+      "day": "Jour",
+      "week": "Semaine",
+      "month": "Mois",
+      "custom": "Personnalisée",
+      "previous": "Période précédente",
+      "next": "Période suivante",
+      "toDate": "{range} (à ce jour)",
+      "dates": "Dates"
+    },
+    "history": {
+      "title": "Les anciennes ventes sont conservées",
+      "body": "Votre offre affiche les {count, plural, one {# dernier mois} other {# derniers mois}} de ventes. Les ventes plus anciennes ne sont pas supprimées : elles réapparaissent quand vous passez à une offre supérieure.",
+      "action": "Passer à {plan}",
+      "allOlder": "Toute cette période est plus ancienne que l'historique de votre offre."
+    },
+    "truncated": "Cette période compte beaucoup de ventes : les chiffres couvrent les {count} premières.",
+    "empty": {
+      "title": "Aucune vente sur cette période",
+      "body": "Chaque vente que vous enregistrez apparaît ici.",
+      "action": "Aller aux ventes"
+    },
+    "cards": {
+      "label": "Chiffres clés",
+      "revenue": "Chiffre d'affaires",
+      "sales": "Ventes",
+      "items": "Articles vendus",
+      "average": "Vente moyenne",
+      "profit": "Bénéfice"
+    },
+    "change": {
+      "up": "+{percent} %",
+      "down": "−{percent} %",
+      "same": "Inchangé",
+      "new": "Nouveau",
+      "unavailable": "—",
+      "vs": "vs {range}",
+      "unavailableHint": "Rien à comparer : cette période est plus ancienne que l'historique de votre offre."
+    },
+    "profit": {
+      "margin": "Marge {percent} %",
+      "unknown": "{count, plural, one {# vente sans prix d'achat est exclue.} other {# ventes sans prix d'achat sont exclues.}}"
+    },
+    "trends": {
+      "title": "Ventes dans le temps",
+      "day": "Par jour",
+      "week": "Par semaine",
+      "month": "Par mois",
+      "caption": "Chiffre d'affaires dans le temps",
+      "bar": "{date} : {revenue}, {sales, plural, =0 {aucune vente} one {# vente} other {# ventes}}"
+    },
+    "best": {
+      "title": "Meilleures ventes",
+      "byRevenue": "Par chiffre d'affaires",
+      "byPieces": "Par pièces",
+      "pieces": "{count, plural, one {# pièce} other {# pièces}}",
+      "open": "Voir les ventes de {name}"
+    },
+    "least": {
+      "title": "Les moins vendus"
+    },
+    "unsold": {
+      "title": "Stock invendu",
+      "hint": "En stock, sans vente sur cette période",
+      "inStock": "{count} en stock",
+      "more": "+{count} autres",
+      "value": "Valeur du stock",
+      "valueUnknown": "{count, plural, one {# produit sans prix d'achat est exclu.} other {# produits sans prix d'achat sont exclus.}}"
+    },
+    "bySource": {
+      "title": "Ventes par source"
+    },
+    "byCategory": {
+      "title": "Ventes par catégorie"
+    },
+    "rowLine": "{sales, plural, one {# vente} other {# ventes}} · {revenue}",
+    "traffic": {
+      "title": "Visites de la boutique",
+      "views": "Vues de la boutique",
+      "productViews": "Vues de produits",
+      "taps": "Clics WhatsApp",
+      "note": "Comptés par jour UTC : un jour peut différer un peu de vos jours de vente. Les clics ne sont pas du chiffre d'affaires."
+    },
+    "returns": {
+      "title": "Retours",
+      "line": "{items, plural, one {# article retourné} other {# articles retournés}} sur {sales, plural, one {# vente} other {# ventes}}",
+      "amount": "Remboursé"
+    },
+    "customers": {
+      "title": "Clients",
+      "new": "Nouveaux",
+      "returning": "Fidèles",
+      "anonymous": "Sans détails",
+      "note": "Fidèle = a déjà acheté avant cette période. Les ventes sans nom ni téléphone sont comptées à part."
+    },
+    "team": {
+      "title": "Par membre de l'équipe"
+    },
+    "offers": {
+      "title": "Offres et codes",
+      "full": "Plein tarif",
+      "sale": "En offre",
+      "code": "Avec un code",
+      "topCodes": "Codes les plus utilisés"
+    },
+    "products": {
+      "title": "Produits vendus",
+      "search": "Rechercher par nom",
+      "sort": "Trier par",
+      "sortItems": "Pièces",
+      "sortRevenue": "Chiffre d'affaires",
+      "sortMargin": "Marge",
+      "sortName": "Nom",
+      "product": "Produit",
+      "items": "Pièces",
+      "revenue": "Chiffre d'affaires",
+      "cost": "Coût",
+      "margin": "Marge",
+      "empty": "Aucun produit vendu sur cette période.",
+      "noMatch": "Aucun produit ne correspond à votre recherche.",
+      "download": "Télécharger le CSV",
+      "open": "Voir les ventes de {name}",
+      "csvName": "produits-vendus"
+    },
+    "lock": {
+      "action": "Passer à {plan}",
+      "salesInsights": {
+        "title": "Tendances, meilleures ventes et bénéfice sont disponibles avec {plan}",
+        "body": "Voyez vos ventes par jour, semaine et mois, vos meilleures ventes, votre bénéfice calculé avec les prix d'achat, et téléchargez-les en fichier, avec tout votre historique de ventes."
+      },
+      "shopStats": {
+        "title": "Les vues et les clics sont disponibles avec {plan}",
+        "body": "Voyez combien de personnes visitent votre boutique et touchent vos boutons Commander."
+      },
+      "salesRefunds": {
+        "title": "Les retours sont disponibles avec {plan}",
+        "body": "Enregistrez les retours et voyez ce qui a été remboursé."
+      },
+      "salesAttribution": {
+        "title": "Les ventes par membre de l'équipe sont disponibles avec {plan}",
+        "body": "Voyez quel membre de l'équipe a enregistré chaque vente."
+      },
+      "offerResults": {
+        "title": "Les résultats des offres et codes sont disponibles avec {plan}",
+        "body": "Voyez le chiffre d'affaires apporté par vos offres et vos codes de réduction."
+      }
     }
   }
 }

@@ -12,14 +12,15 @@ import {
 } from "lucide-react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState, type ReactNode } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { api } from "../../../convex/_generated/api"
 import { formatMoney } from "../../../convex/lib/money"
 import { isPaidPlan } from "../../../convex/lib/plans"
 import { EmptyState, LoadingState } from "@/components/states/states"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { useErrorMessage } from "@/lib/use-error-message"
 import { TestControls } from "./payment-history"
@@ -38,6 +39,10 @@ const backLink = buttonVariants({ variant: "outline", className: "w-full sm:w-au
 export function CheckoutView({ paymentId }: { paymentId: string }) {
   const t = useTranslations("Checkout")
   const payment = useQuery(api.billing.payment, { paymentId })
+  const params = useSearchParams()
+  // Paystack sends the buyer back with ?reference=…&trxref=…
+  const returned = params.has("reference") || params.has("trxref")
+  usePaystackFlow(payment ?? null, returned)
 
   if (payment === undefined) return <LoadingState />
   if (payment === null) {
@@ -47,7 +52,7 @@ export function CheckoutView({ paymentId }: { paymentId: string }) {
         title={t("notFoundTitle")}
         body={t("notFoundBody")}
         action={
-          <Link href="/dashboard/billing" className={backLink}>
+          <Link href="/dashboard/plan" className={backLink}>
             {t("backToBilling")}
           </Link>
         }
@@ -57,7 +62,7 @@ export function CheckoutView({ paymentId }: { paymentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <Summary payment={payment} />
-      <Step payment={payment} />
+      <Step payment={payment} returned={returned} />
     </div>
   )
 }
@@ -75,6 +80,12 @@ function Summary({ payment }: { payment: Payment }) {
           {formatMoney(payment.amountMinor, payment.currency, locale)}
         </p>
       </div>
+      {payment.paystackTest ? (
+        <p role="note" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <Badge variant="secondary">{t("testPayment")}</Badge>
+          {t("testPaymentHint")}
+        </p>
+      ) : null}
       {payment.creditMinor > 0 ? (
         <p className="text-sm text-muted-foreground">
           {t("credit", { amount: formatMoney(payment.creditMinor, payment.currency, locale) })}
@@ -84,7 +95,7 @@ function Summary({ payment }: { payment: Payment }) {
   )
 }
 
-function Step({ payment }: { payment: Payment }) {
+function Step({ payment, returned }: { payment: Payment; returned: boolean }) {
   const t = useTranslations("Checkout")
   const planName = usePlanName()
   const format = useFormatter()
@@ -106,7 +117,7 @@ function Step({ payment }: { payment: Payment }) {
                 })
           }
           action={
-            <Link href="/dashboard/billing" className={buttonVariants({ className: "w-full sm:w-auto" })}>
+            <Link href="/dashboard/plan" className={buttonVariants({ className: "w-full sm:w-auto" })}>
               {t("backToBilling")}
             </Link>
           }
@@ -118,7 +129,7 @@ function Step({ payment }: { payment: Payment }) {
           icon={<XCircleIcon className="text-destructive" />}
           title={t("failedTitle")}
           body={t("failedBody")}
-          action={<RetryActions plan={payment.plan} />}
+          action={<RetryActions plan={payment.plan} country={payment.country} method={payment.method} />}
         />
       )
     case "cancelled":
@@ -129,20 +140,36 @@ function Step({ payment }: { payment: Payment }) {
           title={payment.status === "cancelled" ? t("cancelledTitle") : t("expiredTitle")}
           body={payment.status === "cancelled" ? t("cancelledBody") : t("expiredBody")}
           action={
-            <Link href="/dashboard/billing" className={backLink}>
+            <Link href="/dashboard/plan" className={backLink}>
               {t("backToBilling")}
             </Link>
           }
         />
       )
     case "pending":
-      return <PendingStep payment={payment} />
+      return <PendingStep payment={payment} returned={returned} />
   }
 }
 
-function PendingStep({ payment }: { payment: Payment }) {
+function PendingStep({ payment, returned }: { payment: Payment; returned: boolean }) {
   const t = useTranslations("Checkout")
   const next = payment.next
+
+  // Back from Paystack: the result is being confirmed, not "continue to payment".
+  if (returned && payment.provider === "paystack") {
+    return (
+      <Result
+        icon={<ClockIcon className="text-muted-foreground" />}
+        title={t("pendingTitle")}
+        body={t("checking")}
+        action={
+          <Link href="/dashboard/plan" className={backLink}>
+            {t("backToBilling")}
+          </Link>
+        }
+      />
+    )
+  }
 
   if (payment.pendingReportedAt !== null) {
     return (
@@ -158,7 +185,7 @@ function PendingStep({ payment }: { payment: Payment }) {
                 <TestControls paymentId={payment._id} />
               </div>
             ) : null}
-            <Link href="/dashboard/billing" className={backLink}>
+            <Link href="/dashboard/plan" className={backLink}>
               {t("backToBilling")}
             </Link>
           </div>
@@ -200,6 +227,47 @@ function PendingStep({ payment }: { payment: Payment }) {
       action={<CancelButton payment={payment} />}
     />
   )
+}
+
+/**
+ * The Paystack hosted checkout, from our side:
+ * - a fresh payment sends the buyer to Paystack once (a flag per payment, so
+ *   the browser's Back button doesn't bounce them forward again);
+ * - on return, and while the result is still pending, the server is asked
+ *   for the real result (`confirmReturn`) so the screen doesn't depend on
+ *   the webhook's timing. The server decides; nothing here changes a plan.
+ */
+function usePaystackFlow(payment: Payment | null, returned: boolean) {
+  const confirm = useMutation(api.billing.confirmReturn)
+  const polls = useRef(0)
+  const id = payment?._id
+  const status = payment?.status
+  const isPaystack = payment?.provider === "paystack"
+  const redirectUrl = payment?.next?.kind === "redirect" ? payment.next.url : null
+
+  useEffect(() => {
+    if (!id || !isPaystack || status === "succeeded" || !returned) return
+    const ask = () => void confirm({ paymentId: id }).catch(() => undefined)
+    ask()
+    const timer = setInterval(() => {
+      polls.current += 1
+      if (polls.current > 24) clearInterval(timer)
+      else ask()
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [id, isPaystack, status, returned, confirm])
+
+  useEffect(() => {
+    if (!id || !isPaystack || returned || status !== "pending" || !redirectUrl) return
+    const key = `vano.paystackRedirected.${id}`
+    try {
+      if (sessionStorage.getItem(key)) return
+      sessionStorage.setItem(key, "1")
+    } catch {
+      return
+    }
+    window.location.assign(redirectUrl)
+  }, [id, isPaystack, returned, status, redirectUrl])
 }
 
 /** Development-only test checkout: the seller plays the payment provider. */
@@ -257,7 +325,7 @@ function CancelButton({ payment, disabled = false }: { payment: Payment; disable
       onClick={async () => {
         try {
           await cancel({ paymentId: payment._id })
-          router.push("/dashboard/billing")
+          router.push("/dashboard/plan")
         } catch (error) {
           toast.error(errorMessage(error))
         }
@@ -268,7 +336,15 @@ function CancelButton({ payment, disabled = false }: { payment: Payment; disable
   )
 }
 
-function RetryActions({ plan }: { plan: Payment["plan"] }) {
+function RetryActions({
+  plan,
+  country,
+  method,
+}: {
+  plan: Payment["plan"]
+  country: Payment["country"]
+  method: Payment["method"]
+}) {
   const t = useTranslations("Checkout")
   const startCheckout = useMutation(api.billing.startCheckout)
   const router = useRouter()
@@ -282,8 +358,10 @@ function RetryActions({ plan }: { plan: Payment["plan"] }) {
           onClick={async () => {
             setBusy(true)
             try {
-              const paymentId = await startCheckout({ plan })
-              router.push(`/dashboard/billing/checkout/${paymentId}`)
+              const paymentId = await startCheckout(
+                country !== null && method !== null ? { plan, country, method } : { plan },
+              )
+              router.push(`/dashboard/plan/checkout/${paymentId}`)
             } catch (error) {
               toast.error(errorMessage(error))
               setBusy(false)
@@ -293,7 +371,7 @@ function RetryActions({ plan }: { plan: Payment["plan"] }) {
           {t("tryAgain")}
         </Button>
       ) : null}
-      <Link href="/dashboard/billing" className={backLink}>
+      <Link href="/dashboard/plan" className={backLink}>
         {t("backToBilling")}
       </Link>
     </div>

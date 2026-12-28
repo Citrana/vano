@@ -290,7 +290,7 @@ export function SectionsSection({
           <span className="text-sm font-medium">{t("about")}</span>
           <span className="text-xs text-pretty text-muted-foreground">
             {t("aboutHelp")}{" "}
-            <Link href="/dashboard/settings" className="font-medium text-foreground underline underline-offset-4">
+            <Link href="/dashboard/settings/shop" className="font-medium text-foreground underline underline-offset-4">
               {t("aboutLink")}
             </Link>
           </span>

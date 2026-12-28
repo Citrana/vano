@@ -261,8 +261,6 @@ export type ShownFlags = {
   sectionsEntitled: boolean;
   /** The announcement bar is live and the plan includes `announcementBar`. */
   announcementShown: boolean;
-  /** `allTemplates`: a template other than Classic (with its slides and highlights). Missing = false. */
-  templateEntitled?: boolean;
 };
 
 /**
@@ -288,16 +286,16 @@ export function shownLook(published: StoredLook | null | undefined, flags: Shown
   const { sections, announcement } = published.overrides;
   if (sections) overrides.sections = flags.sectionsEntitled ? sections : freeSectionsOf(sections);
   if (announcement && flags.announcementShown) overrides.announcement = announcement;
-  // CLAUDE.md "Shop templates": a template other than Classic, with its own
-  // parts (slides, highlights, spotlight, hero cards, promo banners), only while the plan includes `allTemplates`;
-  // otherwise Classic, and nothing saved is lost.
+  // CLAUDE.md "Shop templates": the published template, with its own parts
+  // (slides, highlights, spotlight, hero cards, promo banners), shows on every
+  // plan: a shop keeps what it published when its plan ends.
   delete overrides.slides;
   delete overrides.highlights;
   delete overrides.spotlight;
   delete overrides.heroCards;
   delete overrides.promoBanners;
   const result: StoredLook = { v: 1, preset: look.preset, overrides };
-  if (flags.templateEntitled && published.template && published.template !== FREE_TEMPLATE) {
+  if (published.template && published.template !== FREE_TEMPLATE) {
     result.template = published.template;
     if (published.overrides.slides) overrides.slides = published.overrides.slides;
     if (published.overrides.highlights) overrides.highlights = published.overrides.highlights;

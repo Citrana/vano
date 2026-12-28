@@ -57,7 +57,7 @@ export function CodesList() {
   const newButton = locked ? null : full ? (
     <span className="text-xs text-muted-foreground">{t("full")}</span>
   ) : (
-    <Link href="/dashboard/discount-codes/new" className={buttonVariants()}>
+    <Link href="/dashboard/promotions/discount-codes/new" className={buttonVariants()}>
       <PlusIcon />
       {t("new")}
     </Link>

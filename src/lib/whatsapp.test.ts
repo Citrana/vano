@@ -1,10 +1,11 @@
 import { createTranslator } from "next-intl"
-import { describe, expect, test } from "vitest"
+import { describe, expect, test, vi } from "vitest"
 import en from "../../messages/en.json"
 import fr from "../../messages/fr.json"
 import { formatMoney } from "../../convex/lib/money"
 import { colorLabel } from "../../convex/lib/colors"
-import { buildOrderMessage, waChatLink, waShareLink } from "./whatsapp"
+import { recordSaleUrl } from "./site"
+import { buildOrderMessage, orderHref, waChatLink, waShareLink } from "./whatsapp"
 
 describe("whatsapp", () => {
   test("order message in English, with size and colour", () => {
@@ -95,5 +96,20 @@ describe("whatsapp", () => {
   test("links", () => {
     expect(waChatLink("+243812345678", "a b&c")).toBe("https://wa.me/243812345678?text=a%20b%26c")
     expect(waShareLink("hi\nthere")).toBe("https://wa.me/?text=hi%0Athere")
+  })
+
+  test("the seller line 'Sold? Record it' follows the link; none in demo messages", () => {
+    const t = createTranslator({ locale: "en", messages: en, namespace: "Public" })
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://vano.app")
+    const recordUrl = recordSaleUrl("chez-amani", "abc", { size: "M", color: "red", code: "AMANI10" })
+    expect(recordUrl).toContain("/dashboard/sales/record?shop=chez-amani&product=abc&size=M&color=red&qty=1&code=AMANI10")
+    expect(recordUrl).not.toMatch(/price|token|secret/i)
+    const base = { product: "Robe", price: "$25", url: "https://vano.app/s/p", recordUrl, demoNote: "demo" }
+    const lines = buildOrderMessage(t, base).split("\n")
+    expect(lines.at(-2)).toBe("Link: https://vano.app/s/p")
+    expect(lines.at(-1)).toBe(`Sold? Record it: ${recordUrl}`)
+    expect(decodeURIComponent(orderHref(t, { ...base, whatsappNumber: "+243812345678" }))).toContain("Sold? Record it:")
+    expect(decodeURIComponent(orderHref(t, { ...base, demo: true }))).not.toContain("Sold? Record it")
+    expect(buildOrderMessage(t, { ...base, recordUrl: undefined })).not.toContain("Record it")
   })
 })

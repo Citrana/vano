@@ -75,7 +75,7 @@ export function SaleRow({ sale, currency, now, locked }: { sale: SaleRowData; cu
           </DropdownMenuTrigger>
           <DropdownMenuContent className="min-w-48">
             {!locked ? (
-              <DropdownMenuItem className="min-h-11" onClick={() => router.push(`/dashboard/offers/${sale._id}`)}>
+              <DropdownMenuItem className="min-h-11" onClick={() => router.push(`/dashboard/promotions/offers/${sale._id}`)}>
                 <PencilIcon /> {tc("edit")}
               </DropdownMenuItem>
             ) : null}
@@ -87,7 +87,7 @@ export function SaleRow({ sale, currency, now, locked }: { sale: SaleRowData; cu
                   try {
                     const id = await duplicate({ saleId: sale._id, name: t("copyName", { name: sale.name }).slice(0, 60) })
                     toast.success(t("duplicated"))
-                    router.push(`/dashboard/offers/${id}`)
+                    router.push(`/dashboard/promotions/offers/${id}`)
                   } catch (error) {
                     toast.error(errorMessage(error))
                   } finally {

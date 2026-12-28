@@ -16,12 +16,15 @@ function TagInput({
   value,
   onChange,
   placeholder,
+  disabled,
   ...aria
 }: {
   id: string
   value: string[]
   onChange: (tags: string[]) => void
   placeholder?: string
+  /** Off (e.g. sizes that "Don't apply"): nothing can be typed or removed. */
+  disabled?: boolean
   "aria-invalid"?: boolean
   "aria-describedby"?: string
 }) {
@@ -39,7 +42,8 @@ function TagInput({
     <div
       className={cn(
         "flex min-h-11 flex-wrap items-center gap-1.5 rounded-md border border-input bg-card px-2 py-1.5 focus-within:border-ring focus-within:outline-2 focus-within:outline-solid focus-within:outline-ring md:min-h-9",
-        aria["aria-invalid"] && "border-destructive"
+        aria["aria-invalid"] && "border-destructive",
+        disabled && "opacity-50"
       )}
     >
       {value.map((tag) => (
@@ -47,6 +51,7 @@ function TagInput({
           {tag}
           <button
             type="button"
+            disabled={disabled}
             onClick={() => onChange(value.filter((v) => v !== tag))}
             className="inline-flex size-6 items-center justify-center rounded hover:bg-foreground/10"
             aria-label={t("remove", { tag })}
@@ -57,6 +62,7 @@ function TagInput({
       ))}
       <input
         id={id}
+        disabled={disabled}
         value={draft}
         placeholder={value.length === 0 ? placeholder : undefined}
         enterKeyHint="done"

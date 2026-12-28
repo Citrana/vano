@@ -20,6 +20,7 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
       "WhatsApp orders",
       "1 basic shop look",
       "1 basic shop template",
+      "Last 2 months of sales",
     ])
   })
   test("Pro adds to Free (no 'Everything in Free'), leading with sales", () => {
@@ -32,8 +33,10 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
       "All shop looks, colors, profile photo styles, and banner",
       "All shop templates",
       "Categories, sizes, and colors",
-      "Shop stats (views, WhatsApp clicks, best-viewed products)",
+      "Shop views and WhatsApp taps in Analytics",
       "Priority support",
+      "Full sales history",
+      "Analytics: sales by day, week and month, best sellers, profit and CSV export",
     ])
   })
   test("Business and Enterprise say 'Everything in …' then what they add", () => {
@@ -43,7 +46,7 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
       "Discount codes for customers",
       "Team accounts with roles",
       "Order tracking (new, confirmed, delivered)",
-      "Sales tracking and monthly reports",
+      "Monthly sales report by email",
     ])
     expect(labels("enterprise")).toEqual([
       "Everything in Business",
@@ -87,7 +90,7 @@ describe("addedFeatures (the upgrade dialog's unlocks)", () => {
       "Discount codes for customers",
       "Team accounts with roles",
       "Order tracking (new, confirmed, delivered)",
-      "Sales tracking and monthly reports",
+      "Monthly sales report by email",
     ])
   })
   test("Free → Business includes the Pro features too, never something already there", () => {
@@ -120,8 +123,8 @@ describe("admin changes show up on the pricing page", () => {
       withFeatureValue(withFeatureValue(DEFAULT_PLAN_CONFIG, "products", "free", 15), "shopStats", "free", true),
     )
     expect(labels("free", changed)).toContain("Up to 15 products")
-    expect(labels("free", changed)).toContain("Shop stats (views, WhatsApp clicks, best-viewed products)")
-    expect(labels("pro", changed)).not.toContain("Shop stats (views, WhatsApp clicks, best-viewed products)")
+    expect(labels("free", changed)).toContain("Shop views and WhatsApp taps in Analytics")
+    expect(labels("pro", changed)).not.toContain("Shop views and WhatsApp taps in Analytics")
     expect(row("shopStats", changed).cells.free).toBe(true)
   })
 })

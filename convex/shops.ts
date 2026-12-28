@@ -4,7 +4,7 @@ import { v, type Infer } from "convex/values";
 import { query } from "./_generated/server";
 import { accountMutation, requirePermission } from "./lib/access";
 import { canOpenShop } from "./lib/accounts";
-import { categoryValidator, languageValidator, LIMITS } from "./lib/catalog";
+import { languageValidator, LIMITS } from "./lib/catalog";
 import { cleanShopName } from "./lib/changeRequests";
 import { fail } from "./lib/errors";
 import { urlOf } from "./lib/images";
@@ -33,7 +33,6 @@ import { logShopActivity } from "./lib/shopActivity";
 const settingsInput = v.object({
   currency: currencyValidator,
   language: languageValidator,
-  categories: v.array(categoryValidator),
   description: v.optional(v.string()),
   city: v.string(),
   country: v.string(),
@@ -44,6 +43,8 @@ const settingsInput = v.object({
   socials: v.optional(socialsValidator),
   /** IANA zone (lib/timeZone.ts). Not sent = kept as it is. */
   timeZone: v.optional(v.string()),
+  /** Mix the product order on each visit (CLAUDE.md "Mixed product order"). Not sent = kept. */
+  mixProducts: v.optional(v.boolean()),
 });
 type SettingsInput = Infer<typeof settingsInput>;
 
@@ -62,9 +63,6 @@ export type ShopInput = Infer<typeof shopInput>;
 
 /** Validates and normalizes the settings; every key is present (undefined = cleared). */
 function cleanSettings(input: SettingsInput): SettingsInput {
-  const categories = [...new Set(input.categories)];
-  if (categories.length === 0) fail("CATEGORIES_REQUIRED");
-
   const description = input.description?.trim() || undefined;
   if (description && description.length > LIMITS.shopDescriptionMax) {
     fail("DESCRIPTION_TOO_LONG");
@@ -85,12 +83,12 @@ function cleanSettings(input: SettingsInput): SettingsInput {
     ...info.value,
     currency: input.currency,
     language: input.language,
-    categories,
     description,
     city,
     country,
     logoId: input.logoId,
     timeZone,
+    mixProducts: input.mixProducts,
   };
 }
 
@@ -205,9 +203,7 @@ export const create = accountMutation({
 /**
  * Saves the directly editable settings. Name, link and WhatsApp number
  * aren't accepted here (change requests). A replaced or removed logo is
- * deleted from storage; a category still used by a product can't be
- * removed; the currency is locked once the shop has products (their
- * prices are in it).
+ * deleted from storage; the currency is never changed here (`shopCurrency.change`).
  */
 export const update = sellerMutation({
   permission: "ownShop.manage",
@@ -217,24 +213,9 @@ export const update = sellerMutation({
     const shop = await requireOwnShop(ctx);
     const input = cleanSettings(args);
 
-    if (input.currency !== shop.currency) {
-      const anyProduct = await ctx.db
-        .query("products")
-        .withIndex("by_shopId", (q) => q.eq("shopId", shop._id))
-        .first();
-      if (anyProduct) fail("CURRENCY_LOCKED");
-    }
-
-    const removed = shop.categories.filter((c) => !input.categories.includes(c));
-    for (const category of removed) {
-      const used = await ctx.db
-        .query("products")
-        .withIndex("by_shopId_and_category", (q) =>
-          q.eq("shopId", shop._id).eq("category", category),
-        )
-        .first();
-      if (used) fail("CATEGORY_IN_USE");
-    }
+    // The currency changes only through `shopCurrency.change` (confirmation,
+    // optional conversion, activity); this call never switches it.
+    if (input.currency !== shop.currency) fail("CURRENCY_LOCKED");
 
     if (input.logoId && input.logoId !== shop.logoId) {
       await claimImages(ctx, shop, [input.logoId]);
@@ -248,8 +229,17 @@ export const update = sellerMutation({
     // A patch: only these keys change (undefined clears an optional one),
     // so protected fields, status and onboarding progress are untouched.
     // The time zone is never cleared: not sent = kept.
-    await ctx.db.patch("shops", shop._id, { ...input, timeZone: input.timeZone ?? shop.timeZone });
+    const mixBefore = shop.mixProducts !== false;
+    const mixAfter = input.mixProducts ?? mixBefore;
+    await ctx.db.patch("shops", shop._id, {
+      ...input,
+      timeZone: input.timeZone ?? shop.timeZone,
+      mixProducts: input.mixProducts ?? shop.mixProducts,
+    });
     await logShopActivity(ctx, shop, { actor: ctx.user, kind: "shop.settingsUpdated", targetLabel: shop.name });
+    if (mixAfter !== mixBefore) {
+      await logShopActivity(ctx, shop, { actor: ctx.user, kind: mixAfter ? "shop.mixOn" : "shop.mixOff", targetLabel: shop.name });
+    }
     return null;
   },
 });

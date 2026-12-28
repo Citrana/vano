@@ -3,7 +3,7 @@
 import { LockIcon } from "lucide-react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { useId, type ReactNode } from "react"
+import { Fragment, useId, type ReactNode } from "react"
 import { cn } from "cn"
 import { CountBadge, countLabel } from "@/features/notifications/count-badge"
 import { countFor, groupNav, isNavActive, type NavCounts, type NavItem } from "./nav-model"
@@ -22,6 +22,12 @@ export type SideNavProps<T extends NavItem> = {
   /** Whether the item needs a plan feature the shop doesn't have. */
   locked?: (item: T) => boolean
   lockLabel?: (item: T) => string
+  /** A small muted line under the label (e.g. "Pro · 30 days left"); hidden in the icon rail. */
+  sublabel?: (item: T) => string | null
+  /** Accessible name of an item's `action` shortcut. */
+  actionLabel?: (item: T) => string
+  /** A thin divider is drawn before this item (flat lists). */
+  separatorBefore?: (item: T) => boolean
   /** Icon rail: labels become tooltips (and stay for screen readers). */
   collapsed?: boolean
   onNavigate?: () => void
@@ -49,7 +55,12 @@ export function SideNav<T extends NavItem>(props: SideNavProps<T>) {
       ) : (
         <ul className="flex flex-col gap-1">
           {items.map((item) => (
-            <NavLink key={item.key} item={item} {...props} />
+            <Fragment key={item.key}>
+              {props.separatorBefore?.(item) ? (
+                <li role="separator" aria-hidden className="mx-3 my-1 border-t border-border" />
+              ) : null}
+              <NavLink item={item} {...props} />
+            </Fragment>
           ))}
         </ul>
       )}
@@ -84,32 +95,40 @@ function NavLink<T extends NavItem>({
   badgeLabel,
   locked,
   lockLabel,
+  actionLabel,
+  sublabel,
   collapsed,
   onNavigate,
 }: SideNavProps<T> & { item: T }) {
   const pathname = usePathname()
   const active = !item.external && isNavActive(item, pathname)
   const text = label(item)
+  const subtext = sublabel?.(item) ?? null
   const count = countFor(item, counts)
   const isLocked = locked?.(item) ?? false
   const Icon = item.icon
   const Anchor = item.external ? "a" : Link
+  const Action = item.action?.icon
 
   return (
-    <li>
+    <li className="relative">
       <Anchor
         href={item.href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
-        title={collapsed ? text : undefined}
+        title={collapsed ? (subtext ? `${text}: ${subtext}` : text) : undefined}
         className={cn(
           "focus-ring relative flex min-h-11 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:min-h-9 [&_svg]:size-4 [&_svg]:shrink-0",
           active && "bg-secondary font-semibold text-foreground hover:bg-secondary",
           collapsed && "justify-center px-0",
+          Action && !collapsed && "pr-11",
         )}
       >
         <Icon aria-hidden />
-        <span className={cn("flex-1 truncate text-left", collapsed && "sr-only")}>{text}</span>
+        <span className={cn("flex min-w-0 flex-1 flex-col text-left", collapsed && "sr-only")}>
+          <span className="truncate">{text}</span>
+          {subtext ? <span className="truncate text-xs font-normal text-muted-foreground">{subtext}</span> : null}
+        </span>
         {count ? (
           <>
             {collapsed ? (
@@ -132,6 +151,17 @@ function NavLink<T extends NavItem>({
           </>
         ) : null}
       </Anchor>
+      {item.action && Action && !collapsed ? (
+        <Link
+          href={item.action.href}
+          onClick={onNavigate}
+          aria-label={actionLabel?.(item)}
+          title={actionLabel?.(item)}
+          className="focus-ring absolute top-1/2 right-1 flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:size-7 [&_svg]:size-4"
+        >
+          <Action aria-hidden />
+        </Link>
+      ) : null}
     </li>
   )
 }

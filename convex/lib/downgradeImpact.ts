@@ -2,7 +2,6 @@ import { isFreeLook } from "./looks/presets";
 import { isFreeSections } from "./looks/sections";
 import { withoutPromo } from "./looks/clean";
 import type { StoredLook } from "./looks/validators";
-import { needsTemplatePlan } from "./templates/registry";
 import { productCap, type FeatureFlag, type PlanLimits } from "./planFeatures";
 
 /**
@@ -49,11 +48,8 @@ export function downgradeImpactOf(input: DowngradeInput): DowngradeImpact {
     sales: loses(input, "salesPromotions") ? input.liveSales : 0,
     discountCodes: loses(input, "discountCodes") ? input.liveCodes : 0,
     productsHidden: Math.max(0, input.visibleProducts - productCap(input.target)),
-    // A template other than Classic goes back to Classic too (same line: "goes back to Classic").
-    look:
-      published !== null &&
-      ((loses(input, "allLooks") && !isFreeLook(withoutPromo(published))) ||
-        (loses(input, "allTemplates") && needsTemplatePlan(published))),
+    // The published template is kept on every plan, so only the look's design can go back to Classic.
+    look: published !== null && loses(input, "allLooks") && !isFreeLook(withoutPromo(published)),
     sections: loses(input, "featuredSections") && published !== null && !isFreeSections(published.overrides.sections),
     eventBanner: loses(input, "salesPromotions") && published?.overrides.promo !== undefined,
     promoBar: loses(input, "announcementBar") && published?.overrides.announcement !== undefined,

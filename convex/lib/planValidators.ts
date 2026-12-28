@@ -63,6 +63,7 @@ export const limitsValidator = v.object({
   products: v.union(v.number(), v.null()),
   photosPerProduct: v.number(),
   teamMembers: v.number(),
+  salesHistoryMonths: v.union(v.number(), v.null()),
   features: v.array(v.string()),
 });
 
@@ -71,6 +72,7 @@ export function toLimitsResult(limits: PlanLimits): Infer<typeof limitsValidator
     products: limits.products,
     photosPerProduct: limits.photosPerProduct,
     teamMembers: limits.teamMembers,
+    salesHistoryMonths: limits.salesHistoryMonths,
     features: [...limits.features],
   };
 }

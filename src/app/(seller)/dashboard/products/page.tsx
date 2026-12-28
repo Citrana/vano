@@ -1,5 +1,6 @@
 "use client"
 
+import { Suspense } from "react"
 import { useQuery } from "convex/react"
 import { useTranslations } from "next-intl"
 import { api } from "../../../../../convex/_generated/api"
@@ -23,9 +24,13 @@ export default function ProductsPage() {
     <div className="flex flex-col">
       <PageTitle
         title={t("products")}
+        subtitle={t("subtitle")}
         action={products.length > 0 && canEdit ? <AddProductButton productCount={products.length} /> : null}
       />
-      <ProductsSection shop={shop} products={products} canEdit={canEdit} />
+      {/* The list keeps its filters in the address (useSearchParams). */}
+      <Suspense fallback={<LoadingState />}>
+        <ProductsSection shop={shop} products={products} canEdit={canEdit} />
+      </Suspense>
     </div>
   )
 }

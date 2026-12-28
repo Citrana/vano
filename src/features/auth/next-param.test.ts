@@ -6,7 +6,7 @@ const TOKEN = "ab".repeat(32)
 describe("next param", () => {
   test("keeps internal paths only", () => {
     expect(nextParam(`/join/${TOKEN}`)).toBe(`/join/${TOKEN}`)
-    expect(nextParam("/dashboard/team")).toBe("/dashboard/team")
+    expect(nextParam("/dashboard/settings/team")).toBe("/dashboard/settings/team")
     for (const bad of ["//evil.com", "https://evil.com", "/\\evil.com", "join", "/a b", "javascript:alert(1)", undefined, ["/x"]]) {
       expect(nextParam(bad as string | undefined)).toBeUndefined()
     }

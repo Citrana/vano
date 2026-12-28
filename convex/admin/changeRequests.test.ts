@@ -67,7 +67,6 @@ describe("admin.changeRequests permissions", () => {
       slug: "admin-shop",
       currency: "USD",
       language: "en",
-      categories: ["clothes"],
       whatsappNumber: "+243812345670",
       city: "Goma",
       country: "CD",

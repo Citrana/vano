@@ -259,6 +259,16 @@ export function templateDeclaration(look: { template?: TemplateId }): TemplateDe
   return TEMPLATES[templateOf(look)];
 }
 
+/**
+ * Whether a shop may have `template` in its look. Classic is on every plan;
+ * the others need `allTemplates`, except the template the shop already has
+ * live: a shop keeps what it published when its plan ends (CLAUDE.md "Shop
+ * templates"), the plan only gates choosing a different one.
+ */
+export function canUseTemplate(entitled: boolean, live: TemplateId, template: TemplateId): boolean {
+  return template === FREE_TEMPLATE || entitled || template === live;
+}
+
 /** Whether publishing this look needs the `allTemplates` plan feature. */
 export function needsTemplatePlan(look: { template?: TemplateId }): boolean {
   return templateOf(look) !== FREE_TEMPLATE;

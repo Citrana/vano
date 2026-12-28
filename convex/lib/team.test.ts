@@ -10,6 +10,7 @@ const limits = (teamMembers: number, teams = true): PlanLimits => ({
   products: null,
   photosPerProduct: 6,
   teamMembers,
+  salesHistoryMonths: null,
   features: teams ? ["teamRoles"] : [],
 });
 const m = (id: string, joinedAt: number, status: "active" | "suspended" = "active") => ({
@@ -27,13 +28,21 @@ describe("team rules", () => {
     }
     expect(TEAM_ROLES.editor).not.toContain("ownSales.manage");
     expect(TEAM_ROLES.editor).not.toContain("ownReports.view");
-    expect(TEAM_ROLES.viewer).toEqual(["ownShop.view", "ownStats.view", "ownReports.view"]);
+    expect(TEAM_ROLES.viewer).toEqual(["ownShop.view", "ownStock.view", "ownStats.view", "ownReports.view"]);
+    // Stock: Manager and Editor add / adjust; Seller and Viewer only look; the value stays profit-level.
+    expect(TEAM_ROLES.manager).toContain("ownStock.manage");
+    expect(TEAM_ROLES.editor).toContain("ownStock.manage");
+    for (const role of ["seller", "viewer"] as const) {
+      expect(TEAM_ROLES[role]).toContain("ownStock.view");
+      expect(TEAM_ROLES[role]).not.toContain("ownStock.manage");
+    }
+    for (const role of ["seller", "editor", "viewer"] as const) expect(TEAM_ROLES[role]).not.toContain("ownProfit.view");
   });
 
   test("effective permissions keep admin ones and narrow seller ones", () => {
     const global = new Set([...SELLER_PERMISSIONS, "users.view" as const]);
     expect([...effectivePermissions(global, "viewer")].sort()).toEqual(
-      ["ownReports.view", "ownShop.view", "ownStats.view", "users.view"].sort(),
+      ["ownReports.view", "ownShop.view", "ownStats.view", "ownStock.view", "users.view"].sort(),
     );
     expect(effectivePermissions(global, "owner").size).toBe(global.size);
   });

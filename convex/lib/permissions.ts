@@ -39,6 +39,8 @@ export const PERMISSION_GROUPS = {
    * decideOwn: also decide those of a shop you own or belong to.
    */
   templateRequests: ["view", "decide", "decideOwn"],
+  /** Sellers' "Suggest a category" requests: see them; mark them handled (CLAUDE.md "Categories"). */
+  categorySuggestions: ["view", "manage"],
   /**
    * The seller's own shop — always combined with the ownership checks.
    * view: open the dashboard of the current shop (every team role);
@@ -46,6 +48,8 @@ export const PERMISSION_GROUPS = {
    */
   ownShop: ["view", "manage"],
   ownProducts: ["view", "manage"],
+  /** The Stock page: view what is left; manage = add stock, adjust, running-low level. */
+  ownStock: ["view", "manage"],
   /** Offers (sales), discount codes and the Promo bar. */
   ownOffers: ["manage"],
   /** The shop look editor (draft, publish, event banner). */
@@ -55,10 +59,15 @@ export const PERMISSION_GROUPS = {
   ownBilling: ["manage"],
   /** Record, edit and reverse their own shop's sales (CLAUDE.md "Sales tracking"). */
   ownSales: ["manage"],
-  /** See the customer name and phone of their own shop's sales (a future team role may lack it). */
-  ownCustomers: ["view"],
+  /**
+   * view: see the customer name and phone of their own shop's sales;
+   * manage: customer insights (totals, filters, "Usually buys") and the private note (owner and Manager).
+   */
+  ownCustomers: ["view", "manage"],
   /** Monthly sales reports and their CSV export. */
   ownReports: ["view"],
+  /** Profit, cost prices and stock value (owner and Manager only, CLAUDE.md "Analytics"). */
+  ownProfit: ["view"],
   /** Invite, change and remove team members (only the shop owner, CLAUDE.md "Team accounts"). */
   ownTeam: ["manage"],
   /** The shop's activity history (who did what). */
@@ -80,6 +89,7 @@ export const ALL_PERMISSIONS: readonly Permission[] = PERMISSION_AREAS.flatMap((
 const SELLER_AREAS: readonly PermissionArea[] = [
   "ownShop",
   "ownProducts",
+  "ownStock",
   "ownOffers",
   "ownLook",
   "ownStats",
@@ -87,6 +97,7 @@ const SELLER_AREAS: readonly PermissionArea[] = [
   "ownSales",
   "ownCustomers",
   "ownReports",
+  "ownProfit",
   "ownTeam",
   "ownActivity",
 ];

@@ -129,9 +129,9 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   locked, no admin role for an unverified login: `ACCOUNT_NOT_VERIFIED`) and call `logAdminAction` in the same mutation. "Never on their
   own shop" (`assertNotOwnShop`) covers shops they own **or** belong to.
 - Seller permissions are fine-grained per area (`ownShop.view/manage`,
-  `ownProducts.view/manage`, `ownOffers`, `ownLook`, `ownSales`,
-  `ownCustomers`, `ownStats`, `ownReports`, `ownBilling`, `ownTeam`,
-  `ownActivity`); the global `seller` role holds them all, a team role a
+  `ownProducts.view/manage`, `ownStock.view/manage`, `ownOffers`, `ownLook`, `ownSales`,
+  `ownCustomers.view/manage`, `ownStats`, `ownReports`, `ownProfit`, `ownBilling`,
+  `ownTeam`, `ownActivity`); the global `seller` role holds them all, a team role a
   subset (see "Team accounts").
 
 ## Team accounts
@@ -139,8 +139,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 - Business shops (`teamRoles` plan feature) add people with a **preset
   role**, defined **only** in `convex/lib/team.ts` (`TEAM_ROLES`): Manager
   (everything but plan, billing, team), Seller (record sales, customers,
-  view products), Editor (products, offers, shop look), Viewer (stats and
-  reports). The owner is never a `shopMembers` row and always holds every
+  view products and stock), Editor (products, stock, offers, shop look),
+  Viewer (analytics without profit, view stock). The owner is never a `shopMembers` row and always holds every
   seller permission; `ownBilling.manage` and `ownTeam.manage` are owner
   only (`OWNER_ONLY`, tested). Never check a role by name: check a
   permission.
@@ -261,10 +261,22 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `minorToInput`, `formatMoney`) and `<MoneyInput>` — never parse or format
   money by hand.
 
+- **Switching the shop's currency** (`convex/shopCurrency.ts`, rules in
+  `convex/lib/currencyChange.ts`): owner and Managers (`ownShop.manage`),
+  never support mode; `shops.update` never changes it. The seller picks
+  from `SWITCHABLE_CURRENCIES` (USD, KES; a new one = its code there, a
+  `Currencies.*` label and a rounding step), confirms a dialog and may tick
+  "Convert all my prices" with a typed rate (`convertMinor`: rounded to the
+  currency's step; prices, cost prices and the amount / price discounts of
+  offers and codes; percent untouched). One transaction, at most
+  `CONVERT_MAX_DOCS` documents, `shop.currencyChanged` in Activity.
+  Recorded sales keep their own `currency`: Sales and Analytics total **one
+  currency at a time** (`CurrencySwitch`), never summed.
+
 ## Shared validation
 
 - Rules shared by client and server live as pure helpers in `convex/lib/`
-  (`slug.ts`, `phone.ts`, `catalog.ts`, `money.ts`, `images.ts`). Client
+  (`slug.ts`, `phone.ts`, `catalog.ts` (see "Categories"), `money.ts`, `images.ts`). Client
   Zod schemas (`src/features/*/schemas.ts`) call them, server mutations
   call them again. Never duplicate a rule.
 - Slugs: lowercase `a-z 0-9 -`, 3–30 chars, unique, not in
@@ -272,6 +284,36 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `RESERVED_SLUGS` (a test checks it).
 - WhatsApp numbers are stored E.164 (`+243…`), validated with
   `libphonenumber-js`.
+
+## Categories
+
+- **One fixed list**: `CATEGORIES` in `convex/lib/catalog.ts` (key, group
+  `fashion | electronics | beauty | home | others`, `hasSizes`,
+  `codePrefix`). `CATEGORY_KEYS`, `categoryValidator`, `CATEGORY_GROUPS`,
+  `CODE_PREFIX` are derived from it; order = display order everywhere
+  (groups, then inside a group, `other` last). Names are
+  `Categories.<key>` / `Categories.groups.<group>` (EN + FR). Keys are
+  stable ids: never rename or remove one in use; a new category = a row,
+  both names, nothing else. Sellers never create categories.
+- **No per-shop list**: products may use any category. `shops.categories`
+  is legacy (optional, ignored, never written). What a shop "has" is
+  **derived from its products**: `shopCategoriesInUse` (seller editors:
+  Look sections, offers, codes; admin screens), `usedCategoriesOf`, and
+  `public.*` return only categories of visible products, in the central
+  order. Menus, filters, tiles and category sections show only those.
+- Product form: `CategoryCombobox` (searchable, grouped, no free text,
+  `category-search.ts` folds accents) + a "Suggest a category" link. A
+  suggestion is `categorySuggestions.suggest` (`ownProducts.manage`, 2–40
+  chars, one open per shop and name, `categorySuggestion` rate limit), it
+  notifies `categorySuggestions.view` admins (`/admin/category-suggestions`,
+  `decide` needs `.manage`, audited). It never changes the list.
+- **Sizes "Doesn't apply"** (`products.sizesNotApplicable`, optional): the
+  switch defaults from the category's `hasSizes` until the seller touches it
+  (never for a saved product); when on, `sizes` is stored empty and the
+  server refuses sizes (`SIZES_NOT_APPLICABLE`). A product without the field
+  keeps its sizes untouched.
+- Rollout: widening only, no data is rewritten (`migrations:categoriesV1Status`
+  reports products with an unknown key, expected 0).
 
 ## Images
 
@@ -414,6 +456,16 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   never changes a final payment and extends a plan once (`appliedAt`).
 - The mock provider runs only with `PAYMENTS_PROVIDER=mock` **and**
   `PAYMENTS_MOCK_ENABLED=true` on the deployment. Never set them on prod.
+- **Paystack** (Kenya, KES, M-Pesa or card; `payments/paystack.ts`, docs/payments.md
+  section 16) is live whenever the Convex env `PAYSTACK_SECRET_KEY` is set (server
+  only: never logged, returned or sent to the browser; `sk_test…` shows a "Test
+  payment" label); it wins over the mock. The webhook `POST /paystack/webhook`
+  checks `x-paystack-signature`, then Paystack's verify API, then `applyEvent`,
+  which also compares amount, currency, payment, shop and plan with our row.
+  The plan dialog asks for a country, then a method (M-Pesa, Card): the only list
+  is `convex/lib/paymentMethods.ts`, a method picks the provider channel, and the
+  provider's name is never shown to buyers. Renewal reminders (7 / 3 / 1 days, email + notification) are
+  `renewalReminderJobs.run`.
 - Admins grant / extend plans with `billing.manage`, a reason, never on
   their own shop (`assertNotOwnShop`).
 
@@ -549,7 +601,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 
 - The optional `sections` facet (`convex/lib/looks/sections.ts`): the
   ordered section list (`sale`, `newArrivals`, `featured`, `backInStock`,
-  one `category` per picked category, `all`), the product layout
+  one `category` per category in use, `all`), the product layout
   (`grid2 | grid3 | large`) and the About switch. A missing facet =
   `DEFAULT_SECTIONS` (All products, 2 columns, About on).
   `buildShopSections` is the one rule for what shows (off or empty
@@ -712,9 +764,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   "Volt"; never its name, logo, text or photos; credit-removal licence pending before
   release). It adds the `productTabs` section, the `bannerLeft` / `bannerRight` slots
   (`homeCards: ["pair"]` in the declaration), and reuses the spotlight facet as the card
-  beside its slider (`resolveLook` gates it on `editable`). Categories (electronics, home, beauty, jewelry…, `CATEGORY_KEYS` / `CATEGORY_GROUPS` in
-  `convex/lib/catalog.ts`) are shared by every template and shop; a new one needs a key, a
-  group, a `CODE_PREFIX` and EN/FR `Categories.*`, no template code.
+  beside its slider (`resolveLook` gates it on `editable`). Categories are the central list (see "Categories"), shared by every
+  template and shop; a new one is a row in `CATEGORIES` and EN/FR `Categories.*`, no template code.
 - Aura is rebuilt from an MIT template (docs/shop-templates.md "Aura";
   never its name, logo or branded photos).
 - Ember is rebuilt from an MIT template (docs/shop-templates.md "Ember";
@@ -744,10 +795,13 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   reverts (7 days). `saveDraft` / `publish` keep the live template while a
   switch needs review: never write a published template any other way.
   Onboarding has a "Choose a template" step (`/onboarding/template`).
-- Plans: Classic on every plan; the others (with their slides and
-  highlights) need `allTemplates` (`shopLooks.publish` →
-  `PLAN_FEATURE_LOCKED`); visitors see Classic without it (`shownLook`
-  `templateEntitled`), the saved template comes back on upgrade.
+- Plans: Classic on every plan; `allTemplates` gates only **choosing a
+  different template** (`canUseTemplate`, registry; `shopLooks.publish` and
+  `templateRequests.submit` → `PLAN_FEATURE_LOCKED`). A shop **keeps the
+  template it has published** when its plan ends: visitors still see it with
+  its slides, highlights and cards (`shownLook` never reads the plan for it),
+  the seller can still edit and re-publish it (`shopLooks.mine.templatesUsable`),
+  and the downgrade dialog doesn't list it.
 - Scope: the home (`/[slug]`) and product pages, plus only the pages a
   template declares in `pages` (the owner's decision: Metro, Aura, Volt and
   Ember have `/shop`, `/about`, `/contact`; routes share `shop-templates/menu-page.tsx`, and a
@@ -766,6 +820,35 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   the same data rules (whole product photos, no surface shadows, order
   through `orderHref`), except where an exception is recorded (Metro's,
   Ember's shadows).
+
+## Mixed product order
+
+- Live shop pages show products in a **different order on each visit**
+  (`shops.mixProducts`, missing = on; switch "Mix product order on each
+  visit" in Shop settings, `ownShop.manage`: owner and Managers, any plan,
+  logged `shop.mixOn` / `shop.mixOff`). Off = the seller's own order.
+- **One function**, `mixProducts` (`convex/lib/mixProducts.ts`, seeded,
+  never adds / drops / repeats), read through **one hook**,
+  `useMixedOrder` (`use-mixed-products.tsx`), used only by `ShopSections`
+  and `useListing`: templates never shuffle. Live pages wrap the shop in
+  `MixProvider` (`[slug]/(shop)/page.tsx`, `menu-page.tsx`); previews, the
+  demo and the template gallery have none, so they keep the given order.
+- It runs **in the browser**: the server render and hydration keep the
+  newest-first order (stable HTML for search engines and caches), the mix
+  applies after mount. The seed is per slug in `sessionStorage`: back /
+  forward, paging and client navigation keep the order; a reload or a new
+  tab mixes again.
+- Sorts: `mixed` is the default (omitted from the link, labelled
+  "Recommended"); Newest (explicit, by `createdAt`) and the price sorts are
+  the visitor's choice and are never mixed. Sections pick their products
+  from the newest-first list, then follow the mixed order inside; "New
+  arrivals" stays newest first; carousels / tabs / spotlight are untouched.
+- **Keep first**: `products.mixFirstAt` (`products.setMixFirst`,
+  `ownProducts.manage`, up to `MIX_FIRST_MAX` = 3 shown products,
+  `MIX_FIRST_LIMIT`, logged `product.mixFirst` / `unmixFirst`), separate
+  from `pinnedAt` (plan-limit visibility). Pins lead the mix; they matter
+  only while mixing is on (the field is kept). `public.shopBySlug` returns
+  `mixProducts` and a per-product `mixFirst` flag, nothing else.
 
 ## Sales
 
@@ -860,7 +943,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 
 - **Naming**: "sales" in code means promotions (`sales` table,
   `convex/sales.ts`, `Sales.*` texts), shown to sellers as **Offers**
-  (`/dashboard/offers`). A sale a seller *made* is a **recorded sale**:
+  (`/dashboard/promotions/offers`). A sale a seller *made* is a **recorded sale**:
   the `salesRecords` table, `convex/salesRecords.ts`,
   `convex/lib/salesRecords/`, `src/features/sales-records/`,
   `SalesRecords.*` texts, shown as **Sales** (`/dashboard/sales`). Never
@@ -892,7 +975,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   only on products saved before, which are never blocked on the shop but
   must get one on their next save), rules only in `convex/lib/stock.ts`
   (`stockFlags`, `takePieces`, `FEW_LEFT_MAX` = 3, `isTracked`). Tracked
-  = a count and the `stockManagement` plan feature (without it the count
+  = a count and the `stockManagement` plan feature (on every plan by default; without it the count
   is stored but ignored and the manual switches work, as after a downgrade).
   While tracked: "Few left" at 3 or fewer, "Sold out" at 0, each recorded
   sale takes its quantity (never more: `SALES_RECORD_STOCK`) and stores
@@ -942,36 +1025,165 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 - A reversed sale stays listed (`status: "reversed"`) and is excluded
   from every total (`sumRecords`). Edits send `expectedVersion`
   (`SALES_RECORD_STALE`); a reversed sale can't change.
-- **Business only**: the `salesReports` plan feature. `requireCan` on
-  every write, `hasFeature` in every read (`locked`). A downgrade hides
-  sales, never deletes them.
+- **Every plan records sales** (no plan check on `record`, `update`,
+  `reverse`, `quote`, the list or the page). Plans only differ by:
+  `salesHistoryMonths` (limit: Free 2 calendar months, Pro+ all; older
+  sales are **kept, never deleted**, just not listed, totalled, edited or
+  undone: `lib/salesRecords/history.ts` `historyCutoffDay`, `SALES_HISTORY_LOCKED`,
+  `listMine.hiddenOlder`); `salesInsights` (Pro: Analytics trends by
+  day / week / month, best sellers, the products table with its CSV, profit
+  from `unitCost`, profit only with `ownProfit.view`: see "Analytics"); `salesAttribution` (Business:
+  `recordedBy` is `null` without it); `salesRefunds` (Business: partial
+  returns, `salesRecords.refund`, `refundedQuantity` / `refundedAmount`,
+  `netOf`; every total, report, customer list and profit counts what is
+  left, a sale with a return can't be edited, only undone; `restock`
+  gives pieces back and lowers `piecesTaken`); `lowStockAlerts` (Business:
+  `product.fewLeft` notification from `notifyFewLeft`; the sold-out notice
+  is on every plan); `discountCodes`
+  (Business: the code field of the dialog); `salesReports` (Business:
+  the monthly report email only; the Reports page is Analytics now). `stockManagement` is on every
+  plan. Queries take a browser `now` (`useHistoryNow`, hourly) because they
+  never read the clock. A downgrade hides sales, never deletes them.
+  `migrations:salesAllPlansV1` moves a deployed `planConfig` to this.
+- **"Sold? Record it" link**: the WhatsApp order message ends with
+  `Public.orderRecord` + `recordSaleUrl` (`src/lib/site.ts`:
+  `/dashboard/sales/record?shop=<slug>&product=<id>&size=&color=&qty=&code=`,
+  never in demo messages, no secret, no price). The page
+  (`record-sale-page.tsx`) asks `recordLink.resolve` what the signed-in caller
+  may open (own shop or a team role with `ownSales.manage`; everything else
+  is the same `notAllowed`), switches shop with `team.switchShop`, pre-fills
+  the form and prices through `quote`; `record` checks everything again. A
+  signed-out visitor is sent to `/login?next=` (`SellerGate`). The sidebar
+  Sales item has a quick "Record a sale" action (`NavItem.action`).
 - **Dates**: each sale stores `soldAt` (UTC) and `day` ("YYYY-MM-DD" in
   the shop's time zone, `shops.timeZone`, IANA, `lib/timeZone.ts`; UTC
   until set). Reports group by `day` (`by_shopId_and_day`). The zone is
   set from the browser at sign-up or on the first sale, and edited in
   Shop settings; `src/lib/local-time.ts` shares its maths.
+- **Customers table**: a customer is a `customers` row (`name?`, `phone?` E.164 unique per
+  shop, `nameKey` for phone-less ones), written only through `lib/customerStore.ts`
+  (`findOrCreateCustomer`: phone, else name; a typed name never overwrites) and
+  `customers.update`. A new sale stores `customerId` only, so editing a customer reaches every
+  sale; readers join through `loadCustomers` / `customerOfRecord` / `withCustomerDetails`
+  (legacy sales keep `customerName` / `customerPhone` until `migrations:customersV1` links
+  them). **Every plan**: `customers.search` (while recording: name or phone digits, phone shown
+  small under the name; `CustomerPicker`) and `customers.update` (`EditCustomerDialog`, from
+  the record dialog and the Customers page; `CUSTOMER_PHONE_TAKEN`, activity
+  `customer.updated`); both need `ownSales.manage` + `ownCustomers.view`. The Customers
+  page / list are on **every plan** (no `customerList` feature, no cap; a stored key is
+  ignored). Purged with the shop.
+- **Customer insights** (`/dashboard/sales/customers`, every plan): rules **only** in
+  `convex/lib/salesRecords/customerInsights.ts` (pure): filter pills `SEGMENTS`
+  (All, New = first purchase < `NEW_DAYS` 30, Repeat = 2+ purchases, Top spenders =
+  top `TOP_SHARE` 10% by total spent within the shown currency, Spent once, Inactive =
+  `INACTIVE_DAYS` 60+ days), computed in the browser with `useHistoryNow` and kept in the
+  address (`segment`); no column sorting (newest purchase first); inactive rows get a soft
+  `blush` tint. The row opens the side panel (`DetailsDrawer`, like Products):
+  `customers.details` gives purchase lines after returns, totals **per currency**,
+  "Usually buys" (`usuallyBuys`: from 2 purchases, colours, categories, sizes grouped
+  **by category**, typical spend; only details that exist) and the private note
+  (`customers.note`, max `NOTE_MAX` 500, `customers.setNote`, empty clears it, logged as
+  `customer.noteEdited` without the text; there is no delete-customer). All of it needs
+  `ownCustomers.manage` (owner and Manager); other roles (Seller) get name and phone only
+  (`customers.list` returns zeros, `canInsights: false`). No WhatsApp button, no avatar.
 - **Customer data** (name, phone): returned to sellers only with
   `ownCustomers.view` (a future team role may lack it); recording needs
   `ownSales.manage`. Admins see totals with `shops.view`; names and
   phones need `shops.viewCustomers` and a reason, never on their own
   shop, through the `admin/salesRecords.revealCustomers` mutation, which
   logs `salesRecord.customersViewed` in the same transaction.
-- **Reports** (`/dashboard/reports`, `convex/reports.ts`, Business via
-  `salesReports`): one month ("YYYY-MM") in the shop's time zone — a day
-  range on each sale's stored `day`, so zone maths is never redone. Rules
-  only in `convex/lib/salesRecords/report.ts` (`buildReport`, `change`,
-  `monthRange`, `previousMonth`, `currentMonth`): confirmed sales only,
-  from the snapshot, compared with the previous month. WhatsApp taps come
-  from `shopDailyStats` (UTC days) and are shown as taps, never revenue.
-  The CSV reuses `salesRecords.listMine` (`src/features/reports/csv.ts`);
-  Print shows a print-only summary (`print:` + `data-print-hide` on the
-  seller shell). `reportJobs.monthly` (daily cron at a fixed UTC hour)
-  sends `report.ready` on each shop's local 1st, only with the plan and
-  at least one confirmed sale, deduped per shop and month.
+- **Monthly report email / notification** (`reportJobs.monthly`, daily cron
+  at a fixed UTC hour): sends `report.ready` on each shop's local 1st, only
+  with `salesReports` and at least one confirmed sale, deduped per shop and
+  month; it links to Analytics for that month. The page itself is
+  "Analytics". The report rules stay in `convex/lib/salesRecords/report.ts`
+  (`summarize`, `change`, `monthRange`, `previousMonth`, `currentMonth`,
+  `topProducts`, `productTotals`, `group`), reused by Analytics.
 - "Mark as sold" is one dialog (`RecordSaleDialog`) opened from the
   product list menu, the product page and the Sales page ("Record a
   sale" → `PickProductDialog`). The Sales page keeps its filters in the
   address (`range`, `from`, `to`, `source`, `product`, `q`, `open`).
+
+## Stock
+
+- **The Stock page** (`/dashboard/stock`, menu item right after Products):
+  what's left and what's selling, on every plan. Code: `convex/stock.ts`
+  (`overview`, `history`, `add`, `adjust`, `setLowAt`), pure rules **only** in
+  `convex/lib/stockPage.ts` (`stockStatus`, `leftOf`, `addProblem`,
+  `adjustProblem`, `lowLevel`), UI in `src/features/stock/`. It reuses the
+  pieces count (`products.pieces`, see "Sales tracking"); never a second count.
+- **One writer of the count**: `lib/productStock.ts`. `applyPieces` takes an
+  optional `PiecesEvent` and then writes the move to `productEvents` with
+  `change` and `balance` (new optional fields; kinds `restocked`, `corrected`
+  added; old rows simply lack them and aren't listed). `moveStock` is the
+  Add / Adjust entry. Sales (`record`, `update`, `reverse`, `refund`) and the
+  product form's count change (logged as `corrected`) all go through it, so
+  balances never drift. `products.update` carries over `soldPieces`,
+  `lastSoldAt` and `lowStockAt` (it uses `replace`).
+- **"Left of X"** = left + `products.soldPieces` (net pieces sold, kept by
+  `applyPieces`, backfilled by `migrations:stockTotalsV1`; run it per
+  deployment). `lastSoldAt` is the latest sale's date. Stock never goes below
+  zero (`takePieces`, `adjustProblem`). Stock stays per product (no per-size).
+- **Statuses**: available, running low (`0 < left <= lowStockAt`, default 3),
+  sold out, and `noCount` for an older product with no count (listed, never
+  totalled; Adjust sets its first count). `lowStockAt` only changes this page:
+  the shop's "Few left" badge and the Business `lowStockAlerts` stay at the
+  fixed `FEW_LEFT_MAX` (3).
+- **Roles**: `ownStock.view` (every team role) and `ownStock.manage` (owner,
+  Manager, Editor: add, adjust, running-low level). Seller and Viewer only
+  view. **Stock value** needs `ownProfit.view` (owner and Manager): the server
+  sends `null`, the CSV omits the column. Every add and adjustment is logged
+  (`stock.added`, `stock.adjusted` in Activity, with quantity / from → to /
+  reason).
+- **Plans**: no plan check on the page, statuses, Add stock or Adjust. The
+  history uses the Sales window (`historyCutoff`, `salesHistoryMonths`, Free 2
+  months, older moves kept). The CSV is the Pro flag `stockExport`
+  (`overview.canExport`). Business keeps `lowStockAlerts`.
+
+## Analytics
+
+- **One page for sellers**, `/dashboard/analytics`, replaces Stats and Reports
+  (`/dashboard/stats` and `/dashboard/reports` redirect through
+  `src/lib/legacy-redirects.ts`; a report link's `?month=` is kept). There is
+  no Print. Code: `convex/analytics.ts` (the one query, `summary`), pure rules
+  in `convex/lib/analytics/` (`period.ts`: `previousRange`, `clampToHistory`,
+  `comparisonFor`, `ANALYTICS_MAX_DAYS` = 366; `build.ts`: `buildAnalytics`,
+  `customerMix`, `fillDays/Weeks/Months`), UI in `src/features/analytics/`
+  (`period.ts` is the picker's pure rules). It **reuses** `buildInsights`,
+  `summarize`, `change`, `topProducts`, `productTotals`, `group`, `profitOf`,
+  `netRecords`, `historyCutoffDay`, `shopStatsTotals`, `shopCodes`; never
+  recount what they count. The monthly report email is unchanged.
+- **Periods**: Day / Week (Monday first) / Month / Custom in the address
+  (`?period=&date=` or `?from=&to=`); the page asks for the period up to today.
+  The comparison is chosen by `previousRange(range, kind)`: a month → the
+  month before up to the same day (whole when this one is whole), a week → the
+  week before for the same days, a day → the day before, custom → the same
+  number of days right before. Sales use the shop's days (`salesRecords.day`);
+  views and taps use the same strings as UTC days (a note says so). Queries
+  take the browser `now`; they never read the clock.
+- **Every part is checked on its own** on the server, by permission **and**
+  plan, and returns `null` (this role never sees it: no placeholder) or
+  `{ locked: true }` (the plan lacks it: the page shows `PlanLockCard`, one
+  per feature, never hidden silently). Sales numbers: `ownSales.manage` or
+  `ownReports.view`; views, taps and code uses: `ownStats.view` + `shopStats`
+  (Pro); unsold stock: sales permission + `ownProducts.view`; customers:
+  `ownCustomers.view`, every plan; team, returns, offers and codes:
+  the sales permission + `salesAttribution` / `salesRefunds` / `offerResults`
+  (Business). Free: key numbers, by source and category, unsold stock.
+  Pro `salesInsights`: trends, best / least sold, products table + CSV
+  (aggregated, no customer data), profit. Editors have no analytics.
+- **Profit, cost prices and stock value** need `ownProfit.view`: the owner and
+  Managers only (Seller, Editor and Viewer never get them; the server sends
+  `null`, not a hidden number). Support mode holds it like a Manager.
+- **Free plan**: the range is cut at the history window (`salesHistoryMonths`,
+  older sales kept, never deleted) with an upgrade note; a comparison whose
+  previous period starts before it is `null` and shown as "—".
+- Not built (on purpose): visitor sources, stock value over time, order
+  conversion, taps-to-sales ratio. A new section = a field in `summary`
+  (checked by its own permission and plan), a card, EN / FR texts.
+- `migrations:analyticsPlansV1` moves a deployed `planConfig` (adds
+  `offerResults`, refreshes the reworded rows; `advancedStats`, never built,
+  is gone).
 
 ## Protected shop changes
 
@@ -1190,7 +1402,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   headline. Selected chips / toggles use `chip-selected` (ink), badges
   plum. Button fills use `--coral-strong` and WhatsApp `--whatsapp` so
   white text passes WCAG AA; plain `--coral` text only at >= 24px.
-- **Charts** (seller Reports): one hue, `--chart` (`bg-chart`, checked
+- **Charts** (seller Analytics): one hue, `--chart` (`bg-chart`, checked
   for 3:1 on cards), thin bars with 4px rounded ends on the baseline, a
   hidden table with the same numbers, growth only under `motion-safe:`.
   Number tiles use the shared `StatTile` (`src/components/stats/`).
@@ -1218,13 +1430,26 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `<RequirePermission permission="…">`. Sidebar sections are defined only
   in `src/features/admin/shell/nav.ts` (flip `ready` when a page ships).
   Hiding a link or button is never security — the Convex function checks.
-- **Seller menu**: one list, `SELLER_NAV` (`src/features/seller-nav/seller-nav.ts`:
-  key, icon, link, group, permission, plan `feature`, `badge`, `mobile`, `ready`)
-  with labels in `Seller.nav.<key>`. The desktop sidebar, the phone bottom bar
-  and its "More" sheet all read it; adding a page = one line. `ready: false`
-  items never show; a `feature` the plan lacks shows a lock and still opens the
-  page (which explains the plan). Badges come from real tables
-  (`useSellerNavCounts`), never from notifications. Menus are drawn by the
+- **Seller menu**: one flat list, `SELLER_NAV` (`src/features/seller-nav/seller-nav.ts`:
+  key, icon, link, permission, `match`, plan `feature`, `badge`, `mobile`, `ready`; no
+  group titles) in the order Home, Analytics, Products, Stock, Sales, Promotions, Look, Plan & billing (`/dashboard/plan`, owner only; a muted
+  line under the label shows the plan and days left, `SideNav` `sublabel`), then a
+  thin divider and Settings (`DIVIDER_BEFORE`); labels in `Seller.nav.<key>`. Sales,
+  Promotions and Settings hold **tabs**, declared only in `SELLER_TABS` (Sales: Sales |
+  Customers; Promotions: Offers | Discount codes; Settings: Shop | Team | Activity;
+  each tab carries its old page's permission and plan `feature`, labels
+  `Seller.tabs.<key>`). The item's permission is "any of its tabs", its link opens the
+  first tab the viewer may open (`sectionHref`), `pagePermission` checks each tab's own
+  page, `SectionTabs` (section layouts) draws the tab bar only on a tab's own address and
+  hides tabs the role can't open (a lock marks a plan-locked tab, which still opens its
+  page). Pages live at `/dashboard/sales[/customers]`, `/dashboard/promotions/offers|discount-codes`,
+  `/dashboard/settings/shop|team|activity`; the old addresses redirect
+  (`src/lib/legacy-redirects.ts`). "Help" (the support mailto, `HelpLink`) sits at the
+  bottom above "Collapse menu" and in the phone "More" sheet. The desktop sidebar, the
+  phone bottom bar (Home, Products, Sales, Promotions + More) and its sheet all read the
+  list; adding a page = one line. `ready: false` items never show; a `feature` the plan
+  lacks shows a lock and still opens the page (which explains the plan). Badges come from
+  real tables (`useSellerNavCounts`), never from notifications. Menus are drawn by the
   shared `SideNav` (`src/components/shell/nav/`), also used by the admin
   sidebar. Phones reserve the bottom bar with `--bottom-bar`: sticky footers
   use `bottom-[var(--bottom-bar,0px)]`, never `bottom-0`.
@@ -1240,6 +1465,13 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `StatusTag` (one tone map in `status-tones.ts`). A list whose days are
   in the shop's time zone (recorded sales) passes `timeZone` to its date
   filter; admin lists stay in UTC.
+- **Products list** (`src/features/product/`): the shared `DataTable` (photo + name, category, price, status;
+  "View details" + "⋯" menu per row), search by name / code, category (the fixed grouped list) and status
+  filters (`PRODUCTS_SPEC`, `matchesProduct`, `productStatus` in `table-spec.ts`), 10 rows a page, all
+  client-side over `products.listMine`. A row opens `ProductDetailsPanel` (`?open=`, full screen on phones):
+  photos, every stored detail, the Sold out / Few left / Featured switches, pin button, Edit, Mark as sold,
+  show / hide, delete (actions shared with the menu in `product-actions.tsx`). Cost price and profit show
+  only with `ownProfit.view`. No stock UI beyond the existing pieces count.
 - Pure modules imported by Vitest use relative imports (Vitest has no `@/`
   alias).
 
@@ -1265,6 +1497,7 @@ convex/
   shopLooks.ts      # shop look draft / publish (lib/looks/: model, presets, contrast, sections)
                     # lib/templates/: shop template ids, declarations, switching
   productJobs.ts    # ends "Back in stock"
+  stock.ts               # Stock page (lib/stockPage.ts: rules)
   sales.ts saleJobs.ts   # seller sales, start/end jobs (lib/sales/: rules)
   salesRecords.ts        # recorded sales (lib/salesRecords/: rules)
   discountCodes.ts discountCodeJobs.ts   # discount codes (lib/discountCodes/: rules)

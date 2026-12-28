@@ -55,7 +55,6 @@ export function shopArgs(overrides: Partial<ShopArgs> = {}): ShopArgs {
     slug: "chez-amani",
     currency: "USD",
     language: "fr",
-    categories: ["clothes", "shoes"],
     description: "Mode femme à Goma",
     whatsappNumber: "+243 812 345 678",
     city: "Goma",
@@ -70,7 +69,6 @@ export function settingsArgs(overrides: Partial<ShopArgs> = {}) {
   return {
     currency: a.currency,
     language: a.language,
-    categories: a.categories,
     description: a.description,
     city: a.city,
     country: a.country,
@@ -83,7 +81,6 @@ export type ShopArgs = {
   slug: string;
   currency: "USD" | "CDF" | "KES" | "EUR";
   language: "en" | "fr";
-  categories: Array<Category>;
   description?: string;
   whatsappNumber: string;
   city: string;
@@ -107,9 +104,10 @@ export async function productArgs(
   overrides: Partial<{
     name: string;
     price: number;
-    category: ShopArgs["categories"][number];
+    category: Category;
     description: string;
     sizes: string[];
+    sizesNotApplicable: boolean;
     colors: string[];
     imageIds: Id<"_storage">[];
     soldOut: boolean;
@@ -223,4 +221,24 @@ export async function insertProducts(
     );
   }
   return ids;
+}
+
+/**
+ * Takes `stockManagement` off every plan (the admin can): the pieces count is
+ * stored but ignored and the manual Sold out / Few left switches work, as for
+ * products saved before counts existed. Stock management is on every plan by default.
+ */
+export async function stockManagementOff(t: T): Promise<void> {
+  await t.run(async (ctx) => {
+    const { readPlanConfig, writePlanConfig } = await import("./planConfig");
+    const config = await readPlanConfig(ctx);
+    const stock = config.features.stockManagement;
+    const off = { free: false, pro: false, business: false, enterprise: false };
+    await writePlanConfig(
+      ctx,
+      { plans: config.plans, features: { ...config.features, stockManagement: { ...stock, values: off } } },
+      config.version,
+      null,
+    );
+  });
 }

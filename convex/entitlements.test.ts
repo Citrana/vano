@@ -200,11 +200,11 @@ describe("central check: plans", () => {
     const t = newTest();
     const { me, shopId } = await freeShop(t);
     const end = Date.now() + 30 * DAY_MS;
-    expect(await limitsOf(me)).toEqual({ products: 10, photosPerProduct: 3, teamMembers: 0, features: [] });
+    expect(await limitsOf(me)).toEqual({ products: 10, photosPerProduct: 3, teamMembers: 0, salesHistoryMonths: 2, features: ["stockManagement"] });
     expect(await statsLocked(me)).toBe(true);
 
     await setSubscription(t, shopId, { plan: "pro", status: "trialing", periodEnd: end });
-    expect(await limitsOf(me)).toMatchObject({ products: 50, photosPerProduct: 6, features: ["allLooks", "allTemplates", "featuredSections", "announcementBar", "shopFilters", "salesPromotions", "shopStats"] });
+    expect(await limitsOf(me)).toMatchObject({ products: 50, photosPerProduct: 6, features: expect.arrayContaining(["allLooks", "allTemplates", "featuredSections", "announcementBar", "shopFilters", "salesPromotions", "shopStats", "salesInsights", "stockManagement"]) });
     expect(await statsLocked(me)).toBe(false);
 
     await setSubscription(t, shopId, { plan: "pro", status: "active", periodEnd: end });

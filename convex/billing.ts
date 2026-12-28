@@ -9,6 +9,7 @@ import { getEntitlements, hiddenFromShop, shopProducts, visibleProductIds } from
 import { fail } from "./lib/errors";
 import { shopDowngradeImpact } from "./lib/shopDowngrade";
 import { currencyValidator } from "./lib/money";
+import { methodAllowed, methodValidator } from "./lib/paymentMethods";
 import { readPlanConfig } from "./lib/planConfig";
 import { limitsValidator, toLimitsResult } from "./lib/planValidators";
 import { isPendingChange } from "./lib/planEmails";
@@ -31,6 +32,7 @@ import {
 import { requireOwnShop, sellerMutation, sellerQuery, type SellerMutationCtx } from "./lib/seller";
 import { applyEvent, logPayment } from "./payments/core";
 import { mockEvent } from "./payments/mock";
+import { paystackTestMode } from "./payments/paystack";
 import { activeProvider, mockEnabled } from "./payments/registry";
 import {
   isOpenPayment,
@@ -58,6 +60,11 @@ const paymentRow = v.object({
   currency: currencyValidator,
   status: paymentStatusValidator,
   provider: providerIdValidator,
+  /** The provider's reference, shown on the receipt. */
+  reference: v.union(v.string(), v.null()),
+  /** What the buyer chose in the plan dialog (null on older payments). */
+  country: v.union(v.string(), v.null()),
+  method: v.union(methodValidator, v.null()),
   pendingReportedAt: v.union(v.number(), v.null()),
   completedAt: v.union(v.number(), v.null()),
   periodEndAfter: v.union(v.number(), v.null()),
@@ -73,6 +80,9 @@ function toRow(p: Doc<"payments">) {
     currency: p.currency,
     status: p.status,
     provider: p.provider,
+    reference: p.providerRef ?? null,
+    country: p.country ?? null,
+    method: p.method ?? null,
     pendingReportedAt: p.pendingReportedAt ?? null,
     completedAt: p.completedAt ?? null,
     periodEndAfter: p.periodEndAfter ?? null,
@@ -123,7 +133,7 @@ export const mine = sellerQuery({
     /** The resolved limits (plan config + exceptions), for `canShopDo` in the UI. */
     limits: limitsValidator,
     usage: v.object({ products: v.number(), overLimit: v.number(), pinned: v.number() }),
-    payments: v.object({ available: v.boolean(), testMode: v.boolean() }),
+    payments: v.object({ available: v.boolean(), testMode: v.boolean(), paystackTest: v.boolean() }),
     openPaymentId: v.union(v.id("payments"), v.null()),
     /** A lower plan the seller chose, still waiting for the current plan's end ("Keep my plan"). */
     pendingChange: v.union(
@@ -153,7 +163,7 @@ export const mine = sellerQuery({
         overLimit: listed.filter((p) => !visible.has(p._id)).length,
         pinned: listed.filter((p) => p.pinnedAt !== undefined).length,
       },
-      payments: { available: activeProvider() !== null, testMode: mockEnabled() },
+      payments: { available: activeProvider() !== null, testMode: mockEnabled(), paystackTest: paystackTestMode() },
       openPaymentId: open[0]?._id ?? null,
       pendingChange: change ? { _id: change._id, toPlan: change.toPlan, effectiveAt: change.effectiveAt } : null,
     };
@@ -220,6 +230,7 @@ export const payment = sellerQuery({
       ...paymentRow.fields,
       next: v.union(nextActionValidator, v.null()),
       testMode: v.boolean(),
+      paystackTest: v.boolean(),
     }),
   ),
   handler: async (ctx, { paymentId }) => {
@@ -227,7 +238,12 @@ export const payment = sellerQuery({
     const id = ctx.db.normalizeId("payments", paymentId);
     const p = id ? await ctx.db.get("payments", id) : null;
     if (!p || p.shopId !== shop._id) return null;
-    return { ...toRow(p), next: p.next ?? null, testMode: mockEnabled() };
+    return {
+      ...toRow(p),
+      next: p.next ?? null,
+      testMode: mockEnabled(),
+      paystackTest: p.provider === "paystack" && paystackTestMode(),
+    };
   },
 });
 
@@ -242,12 +258,15 @@ export const payment = sellerQuery({
  */
 export const startCheckout = sellerMutation({
   permission: PERMISSION,
-  args: { plan: paidPlanValidator },
+  args: { plan: paidPlanValidator, country: v.optional(v.string()), method: v.optional(methodValidator) },
   returns: v.id("payments"),
-  handler: async (ctx, { plan }) => {
+  handler: async (ctx, { plan, country, method }) => {
     const shop = await requireOwnShop(ctx);
     const provider = activeProvider();
     if (provider === null) fail("PAYMENTS_UNAVAILABLE");
+    // The buyer's country and method (plan dialog): only a listed pair is accepted.
+    if ((country === undefined) !== (method === undefined)) fail("PAYMENTS_UNAVAILABLE");
+    if (country !== undefined && method !== undefined && !methodAllowed(country, method)) fail("PAYMENTS_UNAVAILABLE");
     const config = await readPlanConfig(ctx);
     const price = config.plans[plan].monthlyMinor;
     if (!config.plans[plan].visible || price === null || price <= 0) fail("PLAN_INVALID");
@@ -255,7 +274,14 @@ export const startCheckout = sellerMutation({
     if (quote.kind === "downgrade" || quote.amountMinor <= 0) fail("PLAN_INVALID");
 
     for (const open of await openPayments(ctx, shop._id)) {
-      if (open.plan === plan && open.provider === provider.id && open.amountMinor === quote.amountMinor) return open._id;
+      if (
+        open.plan === plan &&
+        open.provider === provider.id &&
+        open.amountMinor === quote.amountMinor &&
+        open.method === method
+      ) {
+        return open._id;
+      }
       await cancelOpenPayment(ctx, open);
     }
 
@@ -264,6 +290,8 @@ export const startCheckout = sellerMutation({
       shopName: shop.name,
       userId: ctx.user._id,
       plan,
+      country,
+      method,
       amountMinor: quote.amountMinor,
       creditMinor: quote.creditMinor > 0 ? quote.creditMinor : undefined,
       currency: PLAN_CURRENCY,
@@ -273,6 +301,25 @@ export const startCheckout = sellerMutation({
     await logPayment(ctx, (await ctx.db.get("payments", paymentId))!, "payment.started", ctx.user);
     await ctx.scheduler.runAfter(0, internal.payments.core.startWithProvider, { paymentId });
     return paymentId;
+  },
+});
+
+/**
+ * The buyer is back from the hosted checkout (or waiting on an M-Pesa
+ * prompt): asks the provider for the real result now, so the screen doesn't
+ * depend on the webhook's timing. The result goes through `applyEvent`
+ * like the webhook's, so both together still extend the plan once.
+ */
+export const confirmReturn = sellerMutation({
+  permission: PERMISSION,
+  args: { paymentId: v.id("payments") },
+  returns: v.null(),
+  handler: async (ctx, { paymentId }) => {
+    const payment = await requireOwnPayment(ctx, paymentId);
+    if (payment.provider === "paystack" && payment.providerRef && payment.status !== "succeeded") {
+      await ctx.scheduler.runAfter(0, internal.payments.core.refreshStatus, { paymentId, includeClosed: true });
+    }
+    return null;
   },
 });
 

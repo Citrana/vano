@@ -12,7 +12,7 @@ import { formatMoney, type Currency } from "../../../convex/lib/money"
 import type { PublicSale } from "../../../convex/lib/sales/active"
 import type { OrderLabel } from "../../../convex/lib/looks/buttonDesigns"
 import { buttonVariants } from "@/components/ui/button"
-import { productUrl } from "@/lib/site"
+import { productUrl, recordSaleUrl } from "@/lib/site"
 import { orderHref } from "@/lib/whatsapp"
 import { useColorLabel } from "@/lib/use-color-label"
 import { useShopOrder } from "./order-context"
@@ -368,6 +368,7 @@ export function useCardOrder({
       price: formatMoney(current ? current.price : normal, order.currency, locale),
       normalPrice: current ? formatMoney(current.original, order.currency, locale) : undefined,
       url: productUrl(order.slug, productId),
+      recordUrl: recordSaleUrl(order.slug, productId, { color: colors.length === 1 ? colors[0] : undefined }),
       whatsappNumber: order.whatsappNumber,
       demo: order.demo,
       demoNote: t("demoOrderNote"),

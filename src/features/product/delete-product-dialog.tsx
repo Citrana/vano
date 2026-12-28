@@ -20,11 +20,14 @@ export function DeleteProductDialog({
   name,
   open: controlledOpen,
   onOpenChange,
+  onDeleted,
 }: {
   productId: Id<"products">
   name: string
   open?: boolean
   onOpenChange?: (open: boolean) => void
+  /** Called once the product is deleted (e.g. to close its details panel). */
+  onDeleted?: () => void
 }) {
   const t = useTranslations("Dashboard")
   const tc = useTranslations("Common")
@@ -42,6 +45,7 @@ export function DeleteProductDialog({
       await remove({ productId })
       toast.success(t("deleted"))
       setOpen(false)
+      onDeleted?.()
     } catch (error) {
       toast.error(errorMessage(error))
     } finally {

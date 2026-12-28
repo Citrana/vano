@@ -106,6 +106,23 @@ describe("applyShopFilters", () => {
     expect(apply({ sort: "priceDesc" })).toEqual(["d", "c", "a", "b"])
     expect(apply({})).toEqual(["a", "b", "c", "d"])
   })
+
+  it("keeps the given (mixed) order by default; an explicit Newest sorts by date added", () => {
+    const dated = [
+      { ...products[0], createdAt: 10 },
+      { ...products[1], createdAt: 30 },
+      { ...products[2], createdAt: 20 },
+    ]
+    const run = (sort: ShopFilters["sort"]) => applyShopFilters(dated, { ...NO_FILTERS, sort }).map((p) => p._id)
+    expect(run("mixed")).toEqual(["a", "b", "c"])
+    expect(run("newest")).toEqual(["b", "c", "a"])
+    // Mixed is the default and stays out of the link; Newest is a choice and is written.
+    expect(shopFiltersToQuery({ ...NO_FILTERS, sort: "mixed" })).toBe("")
+    expect(shopFiltersToQuery({ ...NO_FILTERS, sort: "newest" })).toBe("?sort=newest")
+    expect(parseShopFilters({}).sort).toBe("mixed")
+    expect(parseShopFilters({ sort: "newest" }).sort).toBe("newest")
+    expect(isFiltering({ ...NO_FILTERS, sort: "mixed" })).toBe(false)
+  })
 })
 
 describe("filterOptions", () => {

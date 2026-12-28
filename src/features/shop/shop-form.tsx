@@ -22,9 +22,9 @@ import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { RequiredFieldsHint } from "@/components/ui/required-fields-hint"
+import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { shopUrl } from "@/lib/site"
-import { CategoryPicker } from "./category-picker"
 import { countryOptions } from "./countries"
 import { timeZoneOptions } from "./time-zones"
 import { DialCodeSelect } from "./dial-code-select"
@@ -68,8 +68,6 @@ const FIELD_OF: Partial<Record<ErrorCode, keyof ShopFormValues>> = {
   CITY_INVALID: "city",
   COUNTRY_INVALID: "country",
   PHONE_INVALID: "whatsappNumber",
-  CATEGORIES_REQUIRED: "categories",
-  CATEGORY_IN_USE: "categories",
   INFO_TOO_LONG: "openingHours",
   SOCIAL_INVALID: "instagram",
   TIME_ZONE_INVALID: "timeZone",
@@ -96,7 +94,7 @@ export function ShopForm({
   initialLogoUrl?: string | null
   /** Edit mode: renders a protected field (name, link, WhatsApp). */
   protectedField?: (field: ProtectedField) => ReactNode
-  /** Edit mode: the shop has products, so the currency can't change. */
+  /** Edit mode: the currency is shown read-only (changed in the Currency card). */
   currencyLocked?: boolean
   /** Replaces the button's text (an admin creating an assisted shop). */
   submitLabel?: string
@@ -119,7 +117,6 @@ export function ShopForm({
       slug: "",
       currency: "USD",
       language: locale,
-      categories: [],
       description: "",
       whatsappNumber: "",
       whatsappCountry: "CD",
@@ -274,23 +271,6 @@ export function ShopForm({
             )}
           </Field>
         </div>
-
-        <Field id="categories" label={t("categories")} required error={errors.categories?.message}>
-          {(p) => (
-            <Controller
-              control={control}
-              name="categories"
-              render={({ field }) => (
-                <CategoryPicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  invalid={p["aria-invalid"]}
-                  describedBy={p["aria-describedby"]}
-                />
-              )}
-            />
-          )}
-        </Field>
 
         <Field
           id="description"
@@ -481,7 +461,25 @@ export function ShopForm({
         </Card>
       ) : null}
 
-      <div className="sticky bottom-[var(--bottom-bar,0px)] -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+      {mode === "edit" ? (
+        <Card className="gap-3">
+          <Controller
+            control={control}
+            name="mixProducts"
+            render={({ field }) => (
+              <label className="flex items-start justify-between gap-4">
+                <span className="flex flex-col gap-1">
+                  <span className="text-sm font-medium">{t("mixProducts")}</span>
+                  <span className="text-sm text-muted-foreground">{t("mixProductsHelp")}</span>
+                </span>
+                <Switch checked={field.value !== false} onCheckedChange={field.onChange} />
+              </label>
+            )}
+          />
+        </Card>
+      ) : null}
+
+      <div data-sticky-footer className="sticky bottom-[var(--bottom-bar,0px)] -mx-4 border-t bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
         <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={isSubmitting || logoBusy}>
           {submitLabel !== undefined && !isSubmitting
             ? submitLabel

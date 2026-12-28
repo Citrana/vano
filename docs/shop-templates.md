@@ -165,8 +165,9 @@ A new feature goes into the model or a shared block, so every template gets it.
 - **Plans:**
   - Classic is on every plan (`FREE_TEMPLATE`).
   - The other templates, with their slides and highlights, need the `allTemplates` plan feature (Pro and Business by default, editable on the admin Plans & features page).
-  - `shopLooks.publish` refuses one without it (`PLAN_FEATURE_LOCKED`). Drafts save on every plan.
-  - Visitors see Classic while the plan lacks it (`shownLook`, `templateEntitled`). The saved template comes back after an upgrade, and the downgrade dialog lists it with the look.
+  - The plan gates **choosing a different template**, not keeping the live one (`canUseTemplate` in the registry). `shopLooks.publish` refuses a switch to another non-Classic template without it (`PLAN_FEATURE_LOCKED`); `templateRequests.submit` does too. Drafts save on every plan.
+  - A shop keeps the template it has published when its plan ends: visitors still see it, with its slides, highlights, spotlight, hero cards and promo banners (`shownLook` no longer reads the plan for it), and the seller can still edit and re-publish it. The downgrade dialog doesn't list it.
+  - Leaving it (to Classic) is instant without the plan; going back to it, or to any other non-Classic template, needs the plan.
 - Existing shops have no `template`, so they are Classic and see no change.
 - Onboarding: after the shop is created, `/onboarding/template` offers the picker with a live preview.
   - Continue saves and publishes; a template the plan lacks is saved as a draft.
@@ -179,7 +180,7 @@ Switching the template of a live shop is a request a Shopvano admin approves (`c
 - **Instant** (rule: `needsTemplateReview`):
   - a new shop until its first publish (`shops.firstTemplateOpen`, set by `shops.create`; shops from before have none);
   - while the admin setting "Review template switches" is off (`platformSettings.templateApproval`, on by default);
-  - going to Classic without `allTemplates`, since visitors already see Classic.
+  - going to Classic without `allTemplates`: the shop is leaving a template it couldn't pick again, so there is nothing to review.
 - **Request:** from the editor's switch preview. The shop is unchanged and shows "Pending review". One pending per shop, cancellable. Only the owner and Managers (`ownShop.manage`). Meanwhile `saveDraft` and `publish` keep the live template; other edits publish as usual.
 - **Approve:** the published look and the draft switch at once. Refused for a shop you own or belong to unless you have `templateRequests.decideOwn` (super admins; logged with `ownShop`), for a suspended shop or a plan without the template.
 - **Reject:** a reason is required and shown to the seller.

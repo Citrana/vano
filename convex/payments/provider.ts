@@ -21,6 +21,12 @@ export type StartInput = {
   description: string;
   /** E.164, for providers that push a prompt to a phone (M-Pesa STK). */
   phone?: string;
+  /** The payer's email, for hosted checkouts that need one (Paystack). */
+  email?: string;
+  /** Provider channels the hosted page may offer (`channelsOf(method)`); absent = all. */
+  channels?: string[];
+  shopId?: Id<"shops">;
+  plan?: string;
 };
 
 export type StartResult = {

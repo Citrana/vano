@@ -5,11 +5,12 @@ import { audienceValidator, categoryValidator, cleanTags, conditionValidator, LI
 import { hasPermission } from "./lib/access";
 import { normalizeProductCode, productCodeProblem, suggestProductCode } from "./lib/productCode";
 import { fail } from "./lib/errors";
+import { MIX_FIRST_MAX } from "./lib/mixProducts";
 import { urlOf } from "./lib/images";
 import { costPriceProblem, priceProblem } from "./lib/money";
 import { onProductCreated } from "./lib/platformStats";
 import { deleteProduct } from "./lib/productWrites";
-import { applyStock, piecesTracked, stockUpdate } from "./lib/productStock";
+import { applyStock, piecesTracked, recordProductEvent, stockUpdate } from "./lib/productStock";
 import { isTracked, piecesProblem, stockFlags } from "./lib/stock";
 import { canShopDo, getEntitlements, hiddenFromShop, requireCan, shopProducts, visibleProductIds } from "./lib/entitlements";
 import { logShopActivity } from "./lib/shopActivity";
@@ -31,6 +32,8 @@ const productInput = v.object({
   category: categoryValidator,
   description: v.optional(v.string()),
   sizes: v.array(v.string()),
+  /** The seller said sizes don't apply ("Doesn't apply" switch): then `sizes` must be empty. */
+  sizesNotApplicable: v.optional(v.boolean()),
   colors: v.array(v.string()),
   imageIds: v.array(v.id("_storage")),
   soldOut: v.boolean(),
@@ -48,13 +51,12 @@ const productInput = v.object({
 });
 type ProductInput = Infer<typeof productInput>;
 
-function cleanProductInput(shop: Doc<"shops">, input: ProductInput, options: { creating: boolean }): ProductInput {
+function cleanProductInput(input: ProductInput, options: { creating: boolean }): ProductInput {
   const name = input.name.trim();
   if (name.length < LIMITS.productNameMin || name.length > LIMITS.productNameMax) {
     fail("NAME_INVALID");
   }
   if (priceProblem(input.price) !== null) fail("PRICE_INVALID");
-  if (!shop.categories.includes(input.category)) fail("CATEGORY_NOT_IN_SHOP");
 
   const description = input.description?.trim() || undefined;
   if (description && description.length > LIMITS.productDescriptionMax) {
@@ -62,6 +64,7 @@ function cleanProductInput(shop: Doc<"shops">, input: ProductInput, options: { c
   }
   const sizes = cleanTags(input.sizes);
   if (tagsProblem(sizes) !== null) fail("TAGS_INVALID");
+  if (input.sizesNotApplicable === true && sizes.length > 0) fail("SIZES_NOT_APPLICABLE");
   if (colorsProblem(input.colors) !== null) fail("COLORS_INVALID");
   const colors = cleanColors(input.colors);
 
@@ -79,6 +82,7 @@ function cleanProductInput(shop: Doc<"shops">, input: ProductInput, options: { c
     category: input.category,
     description,
     sizes,
+    sizesNotApplicable: input.sizesNotApplicable === true ? true : undefined,
     colors,
     imageIds,
     soldOut: input.soldOut,
@@ -140,6 +144,7 @@ export const listMine = sellerQuery({
         hidden: p.hidden ?? false,
         overLimit: !hiddenFromShop(p) && !visible.has(p._id),
         pinned: p.pinnedAt !== undefined,
+        mixFirst: p.mixFirstAt !== undefined,
         featured: p.featured === true,
         fewLeft: p.fewLeft === true,
         backInStock: p.backInStock === true,
@@ -217,7 +222,7 @@ export const create = sellerMutation({
   returns: v.id("products"),
   handler: async (ctx, args) => {
     const shop = await requireOwnShop(ctx);
-    const input = cleanProductInput(shop, args, { creating: true });
+    const input = cleanProductInput(args, { creating: true });
     await assertCodeFree(ctx, shop, input.code);
     const existing = await ctx.db
       .query("products")
@@ -250,7 +255,7 @@ export const update = sellerMutation({
     const { shop, product } = await requireOwnProduct(ctx, productId);
     // Pieces and cost price are required here too, so an older product
     // without them gets them on its first save (CLAUDE.md "Sales tracking").
-    const input = cleanProductInput(shop, args, { creating: false });
+    const input = cleanProductInput(args, { creating: false });
     await assertCodeFree(ctx, shop, input.code, productId);
     await requireCan(ctx, shop, {
       kind: "setPhotos",
@@ -264,7 +269,7 @@ export const update = sellerMutation({
       input.imageIds.filter((id) => !known.has(id)),
     );
     await deleteFilesNotIn(ctx, product.imageIds, input.imageIds);
-    // `hidden` (admin), `pinnedAt`, `featured` and the stock labels (own
+    // `hidden` (admin), `pinnedAt`, `mixFirstAt`, `featured` and the stock labels (own
     // actions) aren't form fields; carry them over or `replace` would drop
     // them. Turning "Sold out" off here also marks it back in stock.
     const now = Date.now();
@@ -278,9 +283,23 @@ export const update = sellerMutation({
       hidden: product.hidden,
       hiddenBySeller: product.hiddenBySeller,
       pinnedAt: product.pinnedAt,
+      mixFirstAt: product.mixFirstAt,
       featured: product.featured,
+      // Stock page counters (own actions, not form fields).
+      soldPieces: product.soldPieces,
+      lastSoldAt: product.lastSoldAt,
+      lowStockAt: product.lowStockAt,
       updatedAt: now,
     });
+    // A new count typed in the form is a correction in the stock history (so balances never drift).
+    if (input.pieces !== product.pieces) {
+      await recordProductEvent(ctx, product, "corrected", {
+        at: now,
+        byUserId: ctx.user._id,
+        change: input.pieces - (product.pieces ?? 0),
+        balance: input.pieces,
+      });
+    }
     await logProduct(ctx, shop, "product.updated", { _id: productId, name: input.name });
     return null;
   },
@@ -310,6 +329,29 @@ export const setFeatured = sellerMutation({
     if ((product.featured === true) === featured) return null;
     await ctx.db.patch("products", productId, { featured: featured || undefined });
     await logProduct(ctx, shop, featured ? "product.featured" : "product.unfeatured", product);
+    return null;
+  },
+});
+
+/**
+ * Keeps a product first in the shop's mixed order (CLAUDE.md "Mixed
+ * product order"), at most `MIX_FIRST_MAX` shown products. Any plan.
+ * Separate from `setPinned` (plan-limit visibility).
+ */
+export const setMixFirst = sellerMutation({
+  permission: "ownProducts.manage",
+  args: { productId: v.id("products"), first: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { productId, first }) => {
+    const { shop, product } = await requireOwnProduct(ctx, productId);
+    if (first === (product.mixFirstAt !== undefined)) return null;
+    if (first) {
+      const products = await shopProducts(ctx, shop._id);
+      const count = products.filter((p) => p.mixFirstAt !== undefined && !hiddenFromShop(p)).length;
+      if (count >= MIX_FIRST_MAX) fail("MIX_FIRST_LIMIT");
+    }
+    await ctx.db.patch("products", productId, { mixFirstAt: first ? Date.now() : undefined });
+    await logProduct(ctx, shop, first ? "product.mixFirst" : "product.unmixFirst", product);
     return null;
   },
 });

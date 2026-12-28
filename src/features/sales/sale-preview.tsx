@@ -34,7 +34,6 @@ export function SalePreview({
       decorationShown: false,
       sectionsEntitled: mine?.sectionsEntitled ?? false,
       announcementShown: false,
-      templateEntitled: mine?.templatesEntitled ?? false,
     }),
   )
   // CLAUDE.md "Shop templates": the card as the shop's template draws it.

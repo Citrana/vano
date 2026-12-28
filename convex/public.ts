@@ -1,3 +1,4 @@
+import { usedCategoriesOf, type Category } from "./lib/catalog";
 import { hiddenUntilAccepted } from "./lib/assisted";
 import { v } from "convex/values";
 import { normalizeLegacyColors } from "./lib/colors";
@@ -37,16 +38,25 @@ function suspendedMarker(shop: Doc<"shops">) {
   return { suspended: true as const, name: shop.name, language: shop.language };
 }
 
+/** The categories of the products visitors can see (CLAUDE.md "Categories"). */
+async function visibleCategories(ctx: QueryCtx, shop: Doc<"shops">): Promise<Category[]> {
+  const products = await shopProducts(ctx, shop._id);
+  const { limits } = await getEntitlements(ctx, shop);
+  const visible = visibleProductIds(products, limits);
+  return usedCategoriesOf(products.filter((p) => visible.has(p._id)));
+}
+
 const isSuspended = (shop: Doc<"shops">) => shop.status === "suspended";
 
-async function publicShop(ctx: QueryCtx, shop: Doc<"shops">) {
+/** `categories`: the ones the visible products use (computed when not given). */
+async function publicShop(ctx: QueryCtx, shop: Doc<"shops">, categories?: Category[]) {
   return {
     _id: shop._id,
     name: shop.name,
     slug: shop.slug,
     currency: shop.currency,
     language: shop.language,
-    categories: shop.categories,
+    categories: categories ?? (await visibleCategories(ctx, shop)),
     description: shop.description ?? null,
     /** About and contact (shown when the look's About switch is on, only the filled parts). */
     openingHours: shop.openingHours ?? null,
@@ -60,6 +70,8 @@ async function publicShop(ctx: QueryCtx, shop: Doc<"shops">) {
     city: shop.city,
     country: shop.country,
     logoUrl: await urlOf(ctx, shop.logoId),
+    /** Whether the page mixes the product order on each visit (missing = on). */
+    mixProducts: shop.mixProducts !== false,
     /** The published look, or the free look when the plan doesn't include it. Never the draft. */
     look: await publicLookFor(ctx, shop),
   };
@@ -123,8 +135,8 @@ export const shopBySlug = query({
     // Hidden by an admin or over the plan limit: never shown.
     const visible = visibleProductIds(products, limits);
     const sales = await liveSalesFor(ctx, shop);
-    const publicInfo = await publicShop(ctx, shop);
     const shown = products.filter((p) => visible.has(p._id));
+    const publicInfo = await publicShop(ctx, shop, usedCategoriesOf(shown));
     const covers = await Promise.all(shown.map((p) => urlOf(ctx, p.imageIds[0])));
     const applied = shown.map((p) => bestSaleFor(p, sales, shop.currency));
     // CLAUDE.md "Shop templates": a template's spotlight band, only for a product visitors see.
@@ -180,6 +192,8 @@ export const shopBySlug = query({
           /** Optional details: a badge and shop filters. Never the cost price. */
           condition: p.condition ?? null,
           audience: p.audience ?? null,
+          /** Kept first in the mixed order (only matters while the shop mixes). */
+          mixFirst: p.mixFirstAt !== undefined,
           /** The seller's product code, only for the WhatsApp order message. */
           code: p.code ?? null,
           /** When it was added (the page shows "New" for NEW_BADGE_DAYS). */

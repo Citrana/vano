@@ -25,14 +25,17 @@ export const recordOfferValidator = v.union(
 );
 export type RecordOffer = Infer<typeof recordOfferValidator>;
 
-export const PRODUCT_EVENT_KINDS = ["soldOut", "backOnSale", "sold", "saleEdited", "saleReversed", "deleted"] as const;
+export const PRODUCT_EVENT_KINDS = ["soldOut", "backOnSale", "sold", "saleEdited", "saleReversed", "saleRefunded", "deleted", "restocked", "corrected"] as const;
 export const productEventKindValidator = v.union(
   v.literal("soldOut"),
   v.literal("backOnSale"),
   v.literal("sold"),
   v.literal("saleEdited"),
   v.literal("saleReversed"),
+  v.literal("saleRefunded"),
   v.literal("deleted"),
+  v.literal("restocked"),
+  v.literal("corrected"),
 );
 export type ProductEventKind = Infer<typeof productEventKindValidator>;
 
@@ -47,8 +50,12 @@ export const recordInputFields = {
   /** A discount code the customer used (optional; recomputed here). */
   code: v.optional(v.string()),
   source: saleSourceValidator,
+  /** A customer picked from the search (typed name / phone are then ignored). */
+  customerId: v.optional(v.id("customers")),
   customerName: v.optional(v.string()),
   customerPhone: v.optional(v.string()),
+  /** A private note about the sale or the customer (optional). */
+  note: v.optional(v.string()),
   soldAt: v.number(),
   /** The browser's zone: saved on the shop if it has none yet. */
   timeZone: v.optional(v.string()),

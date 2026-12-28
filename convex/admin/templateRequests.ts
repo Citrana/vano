@@ -1,3 +1,4 @@
+import { shopCategoriesInUse } from "../lib/shopCategories";
 import { paginationOptsValidator, paginationResultValidator } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
@@ -161,7 +162,7 @@ export const get = adminQuery({
         ownerEmail: owner?.email ?? null,
         language: shop.language,
         currency: shop.currency,
-        categories: shop.categories,
+        categories: await shopCategoriesInUse(ctx, shop._id, { includeHidden: true }),
         description: shop.description ?? null,
         city: shop.city,
         country: shop.country,

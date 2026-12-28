@@ -25,6 +25,7 @@ import type { GridColumns } from "./product-layout"
 import { SaleCountdown } from "./sale"
 import { FilterPanel } from "./filters/filter-panel"
 import { useShopSkin } from "./shop-skin"
+import { useMixedOrder } from "./use-mixed-products"
 
 /**
  * The shop's products as the seller arranged them (CLAUDE.md "Shop
@@ -76,7 +77,13 @@ export function ShopSections({
   const skin = useShopSkin()
   const { filters: chosen, update } = useShopFilters(initialFilters ?? NO_FILTERS, { syncUrl })
   const options = useMemo(() => filterOptions(products), [products])
-  const built = buildShopSections(sections, products)
+  // This visit's mixed order (CLAUDE.md "Mixed product order"): sections pick their products from the
+  // newest-first list (New arrivals stays newest first), then follow the mixed order inside.
+  const mixed = useMixedOrder(products)
+  const rank = useMemo(() => new Map(mixed.map((p, i) => [p._id, i])), [mixed])
+  const built = buildShopSections(sections, products).map((section) =>
+    mixed === products || section.id === "newArrivals" ? section : { ...section, products: [...section.products].sort((a, b) => rank.get(a._id)! - rank.get(b._id)!) },
+  )
   if (built.length === 0) return <EmptyState title={t("empty")} />
   // A lone "All products" list needs no heading (today's page).
   const headings = built.length > 1 || built[0].id !== "all" || blocks !== undefined
@@ -84,7 +91,7 @@ export function ShopSections({
   // Only what this shop offers counts (the page already dropped the rest from the link).
   const filters = limitShopFilters(chosen, access, options)
   const filtering = showBar && isFiltering(filters)
-  const results = filtering ? applyShopFilters(products, filters) : products
+  const results = filtering ? applyShopFilters(mixed, filters) : mixed
   const chips = activeFilterChips(filters)
 
   // A template with a filter sidebar (`ShopSkin.filters`): the panel beside the products on wide screens.

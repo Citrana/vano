@@ -9,13 +9,13 @@ export default function DashboardLayout({ children }: LayoutProps<"/dashboard">)
   return (
     <SellerGate need="shop">
       <SellerShell>
-        <div data-print-hide>
+        <div>
           <AnnouncementBanner />
           <ShopSuspendedBanner />
           <BillingBanner />
         </div>
-        {/* Phones: room for the bottom bar (`--bottom-bar`, set by SellerShell). */}
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-[calc(var(--bottom-bar)+1.5rem)] md:pb-12">
+        {/* Room for the bottom bar (`--bottom-bar`, set by SellerShell) and the floating Record a sale button. */}
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 pb-[calc(var(--bottom-bar)+6rem)] md:pb-24">
           <SellerPageGuard>{children}</SellerPageGuard>
         </main>
       </SellerShell>

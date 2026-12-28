@@ -33,6 +33,9 @@ crons.daily("announce monthly reports", { hourUTC: 6, minuteUTC: 0 }, internal.r
 // (EAT, UTC+3, no daylight saving). CLAUDE.md "Emails", convex/lib/trialEmails.ts.
 crons.daily("send trial reminder emails", { hourUTC: 6, minuteUTC: 0 }, internal.trialEmailJobs.plan, {});
 
+// Renewal reminders for paid plans (7, 3 and 1 days left): email + notification, at 09:00 Nairobi.
+crons.daily("send renewal reminders", { hourUTC: 6, minuteUTC: 30 }, internal.renewalReminderJobs.run, {});
+
 // Expired sign-up / password reset codes are deleted (CLAUDE.md "Auth codes").
 crons.interval("clean up auth codes", { hours: 1 }, internal.authCodeJobs.cleanup, {});
 

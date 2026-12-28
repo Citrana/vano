@@ -565,26 +565,3 @@
   50% { rotate: 3deg; }
 }
 
-/* Printing a report (Reports → Print → Save as PDF): plain white pages,
-   no shadows, cards kept whole. Screens hide print-only blocks with
-   `hidden print:block`; the seller shell hides itself with `print:hidden`. */
-@media print {
-  @page {
-    margin: 14mm;
-  }
-  html,
-  body {
-    background: #ffffff !important;
-  }
-  * {
-    box-shadow: none !important;
-  }
-  .print-avoid-break {
-    break-inside: avoid;
-  }
-  /* The seller shell (header, sidebar, bottom bar, banners) and screen-only parts. */
-  [data-print-hide] {
-    display: none !important;
-  }
-}
-

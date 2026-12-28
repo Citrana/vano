@@ -25,7 +25,7 @@ export function StatTile({
   return (
     <div
       className={cn(
-        "print-avoid-break flex min-w-0 flex-col gap-1.5 rounded-lg p-3 sm:p-4",
+        "flex min-w-0 flex-col gap-1.5 rounded-lg p-3 sm:p-4",
         tone === "muted" ? "bg-muted/60" : "border bg-card",
         className,
       )}

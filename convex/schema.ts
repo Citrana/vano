@@ -38,6 +38,7 @@ import {
   paymentStatusValidator,
   providerIdValidator,
 } from "./payments/types";
+import { methodValidator } from "./lib/paymentMethods";
 import { exceptionEndValidator, featureValueValidator, planConfigFields } from "./lib/planValidators";
 import {
   planChangeStatusValidator,
@@ -163,7 +164,10 @@ export default defineSchema({
     slug: v.string(),
     currency: currencyValidator,
     language: languageValidator,
-    categories: v.array(categoryValidator),
+    /** Legacy (before the central list): ignored, never read. Categories in use come from products. */
+    categories: v.optional(v.array(categoryValidator)),
+    /** Mix the product order on each visit (lib/mixProducts.ts); missing = on. */
+    mixProducts: v.optional(v.boolean()),
     description: v.optional(v.string()),
     /** About and contact (lib/shopInfo.ts): free text, shown only when filled. */
     openingHours: v.optional(v.string()),
@@ -247,6 +251,8 @@ export default defineSchema({
     category: categoryValidator,
     description: v.optional(v.string()),
     sizes: v.array(v.string()),
+    /** Sizes "Doesn't apply" (sizes is empty). Missing = not said (old products). */
+    sizesNotApplicable: v.optional(v.boolean()),
     colors: v.array(v.string()),
     /** 1–6 images; the first one is the cover. */
     imageIds: v.array(v.id("_storage")),
@@ -277,6 +283,14 @@ export default defineSchema({
      */
     pieces: v.optional(v.number()),
     /**
+     * Stock page (CLAUDE.md "Stock"): net pieces sold all time and when the
+     * last one sold, kept by `applyPieces`; the level (default
+     * FEW_LEFT_MAX) at which the Stock page says "Running low".
+     */
+    soldPieces: v.optional(v.number()),
+    lastSoldAt: v.optional(v.number()),
+    lowStockAt: v.optional(v.number()),
+    /**
      * What the seller paid per piece, integer minor units, 0 or more.
      * Private: required by the form, missing on older products, never
      * returned by public queries, only to sellers with `ownProducts.manage`.
@@ -291,6 +305,8 @@ export default defineSchema({
     code: v.optional(v.string()),
     /** Hidden from the shop by its seller (they can show it again; `hidden` is the admin's). */
     hiddenBySeller: v.optional(v.boolean()),
+    /** "Keep first" in the mixed order (lib/mixProducts.ts); separate from `pinnedAt`. */
+    mixFirstAt: v.optional(v.number()),
   })
     .index("by_shopId", ["shopId"])
     .index("by_shopId_and_category", ["shopId", "category"])
@@ -298,6 +314,28 @@ export default defineSchema({
     .index("by_hidden_and_category", ["hidden", "category"])
     .index("by_category", ["category"])
     .searchIndex("search_name", { searchField: "name", filterFields: ["hidden", "category"] }),
+
+  /**
+   * A shop's customers (CLAUDE.md "Sales tracking"): people the seller typed
+   * or picked when recording a sale. Personal data: returned only with
+   * `ownCustomers.view`. Written only through `lib/customerStore.ts` and
+   * `convex/customers.ts`; purged with the shop.
+   */
+  customers: defineTable({
+    shopId: v.id("shops"),
+    name: v.optional(v.string()),
+    /** E.164; unique per shop. */
+    phone: v.optional(v.string()),
+    /** Lower-cased name, only while there is no phone (to find the same person again). */
+    nameKey: v.optional(v.string()),
+    /** Private note (owner and Manager only, max `NOTE_MAX`); removed by clearing it, purged with the shop. */
+    note: v.optional(v.string()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_shopId_and_phone", ["shopId", "phone"])
+    .index("by_shopId_and_nameKey", ["shopId", "nameKey"])
+    .index("by_shopId_and_updatedAt", ["shopId", "updatedAt"]),
 
   /**
    * Recorded sales (CLAUDE.md "Sales tracking"): one row per sale a seller
@@ -331,6 +369,14 @@ export default defineSchema({
     customerName: v.optional(v.string()),
     /** E.164. */
     customerPhone: v.optional(v.string()),
+    /**
+     * The customer (`customers` table). New sales store only this link, so an
+     * edit of the customer reaches every sale; older sales keep `customerName`
+     * / `customerPhone` until `migrations:customersV1` links them.
+     */
+    customerId: v.optional(v.id("customers")),
+    /** Optional private note (personal data, like the customer). */
+    note: v.optional(v.string()),
     soldAt: v.number(),
     /** "YYYY-MM-DD" of `soldAt` in the shop's time zone (reports). */
     day: v.string(),
@@ -344,6 +390,9 @@ export default defineSchema({
      */
     unitCost: v.optional(v.number()),
     status: recordStatusValidator,
+    /** Returned items and the money given back (Business "returns and refunds"); the sale keeps its original figures. */
+    refundedQuantity: v.optional(v.number()),
+    refundedAmount: v.optional(v.number()),
     reversedAt: v.optional(v.number()),
     createdBy: v.id("users"),
     updatedAt: v.number(),
@@ -352,7 +401,8 @@ export default defineSchema({
     .index("by_shopId_and_day", ["shopId", "day"])
     .index("by_shopId_and_soldAt", ["shopId", "soldAt"])
     .index("by_productId", ["productId"])
-    .index("by_photoId", ["photoId"]),
+    .index("by_photoId", ["photoId"])
+    .index("by_customerId", ["customerId"]),
 
   /**
    * A product's history (sold out on / off, sold, sale edited / reversed,
@@ -365,6 +415,10 @@ export default defineSchema({
     productName: v.string(),
     kind: productEventKindValidator,
     salesRecordId: v.optional(v.id("salesRecords")),
+    /** Pieces moved (negative = taken) and the count right after; missing on older rows. */
+    change: v.optional(v.number()),
+    balance: v.optional(v.number()),
+    note: v.optional(v.string()),
     at: v.number(),
     byUserId: v.optional(v.id("users")),
   })
@@ -483,6 +537,23 @@ export default defineSchema({
    * "Shop templates"). One pending per shop. `revertUntil` is set on approval
    * and cleared when the window ends (templateRequests.endRevert).
    */
+  /** A seller's "Suggest a category" request (CLAUDE.md "Categories"); admins mark it handled. Never creates a category. */
+  categorySuggestions: defineTable({
+    shopId: v.id("shops"),
+    userId: v.id("users"),
+    shopName: v.string(),
+    /** As typed (2–40 characters). */
+    name: v.string(),
+    /** Lower case, single spaces: the duplicate check per shop. */
+    nameKey: v.string(),
+    note: v.optional(v.string()),
+    status: v.union(v.literal("new"), v.literal("done"), v.literal("declined")),
+    decidedBy: v.optional(v.id("users")),
+    decidedAt: v.optional(v.number()),
+  })
+    .index("by_status", ["status"])
+    .index("by_shopId_and_nameKey", ["shopId", "nameKey"]),
+
   templateRequests: defineTable({
     shopId: v.id("shops"),
     requesterId: v.id("users"),
@@ -611,6 +682,9 @@ export default defineSchema({
     /** Set once the provider accepted it (status → pending). */
     next: v.optional(nextActionValidator),
     status: paymentStatusValidator,
+    /** What the buyer chose in the plan dialog (lib/paymentMethods.ts); absent on older payments. */
+    country: v.optional(v.string()),
+    method: v.optional(methodValidator),
     /** The provider said "still processing" (e.g. waiting for the bank). */
     pendingReportedAt: v.optional(v.number()),
     failureCode: v.optional(v.string()),
@@ -674,6 +748,20 @@ export default defineSchema({
     sentAt: v.number(),
   })
     .index("by_shopId_and_kind_and_trialEnd", ["shopId", "kind", "trialEnd"])
+    .index("by_day", ["day"]),
+
+  /**
+   * Renewal reminder emails for paid plans (convex/renewalReminderJobs.ts,
+   * docs/payments.md): one row per shop × plan end × reminder (7, 3, 1 days).
+   */
+  renewalReminders: defineTable({
+    shopId: v.id("shops"),
+    periodEnd: v.number(),
+    days: v.number(),
+    day: v.string(),
+    sentAt: v.number(),
+  })
+    .index("by_shopId_and_periodEnd", ["shopId", "periodEnd"])
     .index("by_day", ["day"]),
 
   /**

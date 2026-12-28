@@ -107,8 +107,8 @@ const FEATURES: Record<FeatureKey, Seed> = {
     values: PRO,
     pricing: both(
       80,
-      "Shop stats (views, WhatsApp clicks, best-viewed products)",
-      "Statistiques (vues, clics WhatsApp, produits les plus vus)",
+      "Shop views and WhatsApp taps in Analytics",
+      "Vues de la boutique et clics WhatsApp dans Analytics",
     ),
   },
   prioritySupport: { values: PRO, pricing: both(90, "Priority support", "Assistance prioritaire") },
@@ -120,7 +120,7 @@ const FEATURES: Record<FeatureKey, Seed> = {
   },
   salesReports: {
     values: BUSINESS,
-    pricing: both(130, "Sales tracking and monthly reports", "Suivi des ventes et rapports mensuels"),
+    pricing: both(130, "Monthly sales report by email", "Rapport mensuel des ventes par email"),
   },
   multiShop: {
     values: ENTERPRISE,
@@ -172,19 +172,47 @@ const FEATURES: Record<FeatureKey, Seed> = {
   },
   stockLabels: { values: PRO, pricing: tableOnly(250, "Low-stock and Sold out labels", "Étiquettes Stock faible et Épuisé") },
   stockManagement: {
-    values: BUSINESS,
-    pricing: tableOnly(260, "Stock management with low-stock alerts", "Gestion du stock avec alertes de stock faible"),
+    values: ALL,
+    pricing: tableOnly(260, "Stock goes down automatically when you record a sale", "Le stock baisse automatiquement quand vous enregistrez une vente"),
   },
-  customerList: {
-    values: BUSINESS,
-    pricing: tableOnly(270, "Customer list with order history", "Liste de clients avec historique des commandes"),
+  stockExport: {
+    values: PRO,
+    pricing: tableOnly(261, "Stock page: download your stock as CSV", "Page Stock : téléchargez votre stock en CSV"),
   },
-  advancedStats: {
+  salesHistoryMonths: {
+    values: [2, null, null, null],
+    pricing: {
+      ...both(125, "Sales history", "Historique des ventes"),
+      cardLabel: { en: "Last {count} months of sales", fr: "Les {count} derniers mois de ventes" },
+      unlimitedLabel: { en: "Full sales history", fr: "Historique complet des ventes" },
+    },
+  },
+  salesInsights: {
+    values: PRO,
+    pricing: both(
+      126,
+      "Analytics: sales by day, week and month, best sellers, profit and CSV export",
+      "Analytics : ventes par jour, semaine et mois, meilleures ventes, bénéfice et export CSV",
+    ),
+  },
+  salesAttribution: {
+    values: BUSINESS,
+    pricing: tableOnly(131, "See which team member recorded each sale", "Voyez quel membre de l'équipe a enregistré chaque vente"),
+  },
+  salesRefunds: {
+    values: BUSINESS,
+    pricing: tableOnly(132, "Returns and refunds on sales", "Retours et remboursements sur les ventes"),
+  },
+  lowStockAlerts: {
+    values: BUSINESS,
+    pricing: tableOnly(133, "Low-stock alerts", "Alertes de stock faible"),
+  },
+  offerResults: {
     values: BUSINESS,
     pricing: tableOnly(
       280,
-      "Advanced stats (sales trends, best sellers, visitor sources)",
-      "Statistiques avancées (tendances, meilleures ventes, sources des visiteurs)",
+      "Revenue from offers and discount codes",
+      "Chiffre d'affaires des offres et des codes de réduction",
     ),
   },
   bulkUpload: {

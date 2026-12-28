@@ -4,7 +4,7 @@ import { CheckIcon, LockIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import { useId, useMemo } from "react"
 import { cn } from "cn"
-import { FREE_TEMPLATE, TEMPLATE_IDS, type TemplateId } from "../../../../convex/lib/templates/registry"
+import { canUseTemplate, FREE_TEMPLATE, TEMPLATE_IDS, type TemplateId } from "../../../../convex/lib/templates/registry"
 import { Badge } from "@/components/ui/badge"
 import { useUpgradePlanName } from "@/features/billing/use-plan-catalog"
 import { TemplateCardPreview } from "@/features/marketing/templates/card-preview"
@@ -22,12 +22,15 @@ import { buildShopModel } from "../page-model"
 export function TemplatePicker({
   value,
   entitled,
+  live = FREE_TEMPLATE,
   disabled = false,
   onSelect,
 }: {
   value: TemplateId
   /** `allTemplates`: every template, else Classic only. */
   entitled: boolean
+  /** The shop's live template: kept on any plan, so never locked. */
+  live?: TemplateId
   disabled?: boolean
   onSelect: (id: TemplateId) => void
 }) {
@@ -40,7 +43,7 @@ export function TemplatePicker({
     <ul aria-label={t("pickerLabel")} className="grid grid-cols-2 gap-3">
       {samples.map(({ id, model }) => {
         const selected = id === value
-        const locked = !entitled && id !== FREE_TEMPLATE
+        const locked = !canUseTemplate(entitled, live, id)
         const name = `${ids}-${id}`
         return (
           <li key={id} className={cn("group relative flex flex-col gap-2", disabled && "opacity-60")}>

@@ -3,7 +3,6 @@
 import { useMutation, useQuery } from "convex/react"
 import { CheckIcon, PauseCircleIcon, ShieldCheckIcon } from "lucide-react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
-import { useRouter } from "next/navigation"
 import { useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { cn } from "cn"
@@ -22,6 +21,8 @@ import {
   type SubscriptionState,
 } from "../../../convex/lib/subscriptions"
 import { LoadingState } from "@/components/states/states"
+import { Badge } from "@/components/ui/badge"
+import { PaymentMethodPicker } from "./payment-method-picker"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { addedFeatures, formatPlanPrice } from "@/features/marketing/pricing/plans"
@@ -110,10 +111,6 @@ function PurchaseBody({
   const planName = usePlanName()
   const locale = useLocale()
   const date = useLongDate()
-  const router = useRouter()
-  const errorMessage = useErrorMessage()
-  const startCheckout = useMutation(api.billing.startCheckout)
-  const [pending, setPending] = useState(false)
 
   const prices = catalogPrices(catalog)
   const quote = quotePurchase(state, target, now, prices)
@@ -125,17 +122,6 @@ function PurchaseBody({
   const trialing = state.status === "trialing"
   const isRenew = quote.kind === "renew"
   const unlocks = isRenew ? [] : addedFeatures(catalog, from, target, locale).slice(0, UNLOCKS_MAX)
-
-  async function pay() {
-    setPending(true)
-    try {
-      const paymentId = await startCheckout({ plan: target })
-      router.push(`/dashboard/billing/checkout/${paymentId}`)
-    } catch (error) {
-      toast.error(errorMessage(error))
-      setPending(false)
-    }
-  }
 
   return (
     <>
@@ -188,13 +174,17 @@ function PurchaseBody({
       />
 
       <Reassurance />
+      {billing.payments.paystackTest ? (
+        <p role="note" className="text-sm text-muted-foreground">
+          <Badge variant="secondary">{t("testPayment")}</Badge> {t("testPaymentHint")}
+        </p>
+      ) : null}
+
+      <PaymentMethodPicker plan={target} available={billing.payments.available} />
 
       <DialogFooter className="sticky -bottom-5 -mx-5 -mb-5 border-t bg-popover px-5 pt-3 pb-5">
         <Button variant="ghost" onClick={onClose}>
           {t("notNow")}
-        </Button>
-        <Button onClick={pay} disabled={pending || !billing.payments.available}>
-          {pending ? t("starting") : t("pay", { amount })}
         </Button>
       </DialogFooter>
     </>

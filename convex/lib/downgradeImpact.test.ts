@@ -35,6 +35,13 @@ describe("downgradeImpactOf", () => {
     expect(hasImpact(impact)).toBe(false);
   });
 
+  test("a published template alone is never lost on a downgrade (it is kept on every plan)", () => {
+    const withTemplate = { ...FREE_LOOK, template: "metro" as const };
+    const impact = downgradeImpactOf(base({ current: limits("pro"), target: limits("free"), published: withTemplate }));
+    expect(impact.look).toBe(false);
+    expect(hasImpact(impact)).toBe(false);
+  });
+
   test("a feature the target keeps never pauses", () => {
     expect(downgradeImpactOf(base({ current: limits("pro"), target: limits("pro"), liveSales: 5 })).sales).toBe(0);
   });

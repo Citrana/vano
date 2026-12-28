@@ -10,7 +10,8 @@ import { countFor, isNavActive, splitForMobile } from "@/components/shell/nav/na
 import { SideNav } from "@/components/shell/nav/side-nav"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { CountBadge, countLabel } from "@/features/notifications/count-badge"
-import { SELLER_NAV_GROUPS, type SellerNavItem } from "./seller-nav"
+import { HelpLink } from "./help-link"
+import type { SellerNavItem } from "./seller-nav"
 import type { useSellerNav } from "./use-seller-nav"
 
 const tabClass = (active: boolean) =>
@@ -78,7 +79,6 @@ export function SellerBottomBar({ nav }: { nav: ReturnType<typeof useSellerNav> 
 
   return (
     <nav
-      data-print-hide
       aria-label={t("menu")}
       className="fixed inset-x-0 bottom-0 z-30 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
@@ -108,15 +108,17 @@ export function SellerBottomBar({ nav }: { nav: ReturnType<typeof useSellerNav> 
                 <SideNav
                   items={more}
                   ariaLabel={t("moreTitle")}
-                  groups={SELLER_NAV_GROUPS}
-                  groupLabel={nav.groupLabel}
+                  separatorBefore={nav.separatorBefore}
                   label={nav.label}
                   counts={nav.counts}
                   badgeLabel={(count) => t("badge", { count })}
                   locked={nav.locked}
                   lockLabel={nav.lockLabel}
+                  actionLabel={nav.actionLabel}
+                  sublabel={nav.sublabel}
                   onNavigate={() => setOpen(false)}
                 />
+                <HelpLink item={nav.help} onNavigate={() => setOpen(false)} />
               </SheetContent>
             </Sheet>
           </li>

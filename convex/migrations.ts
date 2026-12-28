@@ -2,8 +2,10 @@ import type { PaginationResult } from "convex/server";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
+import { findOrCreateCustomer } from "./lib/customerStore";
 import { internalMutation, internalQuery, type MutationCtx, type QueryCtx } from "./_generated/server";
 import { renameOldBrand } from "./lib/brand";
+import { isCategory } from "./lib/catalog";
 import { COLOR_KEYS, normalizeLegacyColor, type ColorKey } from "./lib/colors";
 import { backfill, readPlatformTotals } from "./lib/platformStats";
 import { ensureBuiltInRoles } from "./lib/roles";
@@ -12,7 +14,8 @@ import type { PresetId } from "./lib/looks/validators";
 import { loggedValue } from "./lib/shopChanges";
 import { notify } from "./lib/notify";
 import { readPlanConfig, seedPlanConfig, writePlanConfig } from "./lib/planConfig";
-import { gainedFeatures } from "./lib/planFeatures";
+import { DEFAULT_PLAN_CONFIG } from "./lib/planDefaults";
+import { gainedFeatures, withFeatureValue, type PlanConfigData } from "./lib/planFeatures";
 import { startTrial, subscriptionDoc } from "./lib/subscriptions";
 
 /**
@@ -427,6 +430,110 @@ export const plansV1Status = internalQuery({
 });
 
 // ---------------------------------------------------------------------------
+// salesAllPlansV1: recording sales moves to every plan. Stock counting is
+// now on every plan, the new sales features (history, insights, refunds…)
+// are stored with their seed values, and the reworded rows are refreshed.
+//   npx convex run migrations:salesAllPlansV1
+//   npx convex run migrations:salesAllPlansV1Status
+
+const SALES_ALL_PLANS_V1 = "salesAllPlansV1";
+const SALES_V1_KEYS = [
+  "stockManagement",
+  "salesHistoryMonths",
+  "salesInsights",
+  "salesAttribution",
+  "salesRefunds",
+  "lowStockAlerts",
+  "salesReports",
+] as const;
+
+export const salesAllPlansV1 = internalMutation({
+  args: {},
+  returns: v.union(v.literal("updated"), v.literal("no_config"), v.literal("already_done")),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, SALES_ALL_PLANS_V1);
+    if (run?.status === "done") return "already_done" as const;
+    const live = await readPlanConfig(ctx);
+    let next: PlanConfigData = live;
+    for (const key of SALES_V1_KEYS) {
+      const seed = DEFAULT_PLAN_CONFIG.features[key];
+      for (const plan of ["free", "pro", "business", "enterprise"] as const) {
+        next = withFeatureValue(next, key, plan, seed.values[plan]);
+      }
+      next = { ...next, features: { ...next.features, [key]: { ...next.features[key], pricing: seed.pricing } } };
+    }
+    const stored = live.updatedAt !== null;
+    if (stored) await writePlanConfig(ctx, next, live.version, null);
+    const now = Date.now();
+    if (run) await ctx.db.patch("migrations", run._id, { status: "done", doneAt: now });
+    else await ctx.db.insert("migrations", { name: SALES_ALL_PLANS_V1, status: "done", startedAt: now, doneAt: now });
+    return stored ? ("updated" as const) : ("no_config" as const);
+  },
+});
+
+export const salesAllPlansV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    status: v.union(v.literal("not_started"), v.literal("running"), v.literal("done")),
+    doneAt: v.union(v.number(), v.null()),
+  }),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, SALES_ALL_PLANS_V1);
+    return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
+  },
+});
+
+// ---------------------------------------------------------------------------
+// analyticsPlansV1: Stats and Reports became one Analytics page. The unbuilt
+// "advanced stats" promise is gone (a stored row is simply ignored), the new
+// `offerResults` feature gets its seed values and the reworded rows are
+// refreshed (CLAUDE.md "Analytics").
+//   npx convex run migrations:analyticsPlansV1
+//   npx convex run migrations:analyticsPlansV1Status
+
+const ANALYTICS_PLANS_V1 = "analyticsPlansV1";
+const ANALYTICS_V1_KEYS = ["shopStats", "salesReports", "salesInsights", "offerResults"] as const;
+
+export const analyticsPlansV1 = internalMutation({
+  args: {},
+  returns: v.union(v.literal("updated"), v.literal("no_config"), v.literal("already_done")),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, ANALYTICS_PLANS_V1);
+    if (run?.status === "done") return "already_done" as const;
+    const live = await readPlanConfig(ctx);
+    let next: PlanConfigData = live;
+    for (const key of ANALYTICS_V1_KEYS) {
+      const seed = DEFAULT_PLAN_CONFIG.features[key];
+      // Only the new feature takes the seed values; the others keep what the admin set.
+      if (key === "offerResults") {
+        for (const plan of ["free", "pro", "business", "enterprise"] as const) {
+          next = withFeatureValue(next, key, plan, seed.values[plan]);
+        }
+      }
+      next = { ...next, features: { ...next.features, [key]: { ...next.features[key], pricing: seed.pricing } } };
+    }
+    const stored = live.updatedAt !== null;
+    if (stored) await writePlanConfig(ctx, next, live.version, null);
+    const now = Date.now();
+    if (run) await ctx.db.patch("migrations", run._id, { status: "done", doneAt: now });
+    else await ctx.db.insert("migrations", { name: ANALYTICS_PLANS_V1, status: "done", startedAt: now, doneAt: now });
+    return stored ? ("updated" as const) : ("no_config" as const);
+  },
+});
+
+export const analyticsPlansV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    status: v.union(v.literal("not_started"), v.literal("running"), v.literal("done")),
+    doneAt: v.union(v.number(), v.null()),
+  }),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, ANALYTICS_PLANS_V1);
+    return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
+  },
+});
+
+// ---------------------------------------------------------------------------
 // brandRenameV1: the product was renamed; the plan config keeps its own
 // copy of the pricing-page texts ("Your Shopvano link"), so they are renamed once.
 
@@ -655,6 +762,161 @@ export const productColorsV1Status = internalQuery({
   }),
   handler: async (ctx) => {
     const run = await findRun(ctx, PRODUCT_COLORS_V1);
+    return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null, counts: run?.counts ?? {} };
+  },
+});
+
+// ---------------------------------------------------------------------------
+// categoriesV1: read-only check for the central category list (CLAUDE.md
+// "Categories"). Nothing is rewritten: every old key stays valid, products
+// keep their category and `shops.categories` is just ignored. Run after the
+// deploy; `unknownProducts` should be 0 (a product whose stored category isn't
+// in the list would also have failed the schema push).
+
+export const categoriesV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    products: v.number(),
+    unknownProducts: v.number(),
+    shopsWithLegacyCategories: v.number(),
+  }),
+  handler: async (ctx) => {
+    let products = 0;
+    let unknownProducts = 0;
+    for await (const p of ctx.db.query("products")) {
+      products += 1;
+      if (!isCategory(p.category)) unknownProducts += 1;
+    }
+    let shopsWithLegacyCategories = 0;
+    for await (const s of ctx.db.query("shops")) {
+      if (s.categories !== undefined) shopsWithLegacyCategories += 1;
+    }
+    return { products, unknownProducts, shopsWithLegacyCategories };
+  },
+});
+
+const CUSTOMERS_V1 = "customersV1";
+
+/**
+ * customersV1: links recorded sales that carry a customer name / phone to a
+ * `customers` row (found by phone, else name; created when missing). The
+ * legacy fields stay on the sale (never deleted). Safe to run again.
+ *   npx convex run migrations:customersV1
+ *   npx convex run migrations:customersV1Status
+ */
+export const customersV1 = internalMutation({
+  args: {},
+  returns: v.union(v.literal("started"), v.literal("already_running"), v.literal("already_done")),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, CUSTOMERS_V1);
+    if (run?.status === "done") return "already_done" as const;
+    if (run?.status === "running") return "already_running" as const;
+    await ctx.db.insert("migrations", { name: CUSTOMERS_V1, status: "running", startedAt: Date.now() });
+    await ctx.scheduler.runAfter(0, internal.migrations.customersV1Step, { cursor: null });
+    return "started" as const;
+  },
+});
+
+export const customersV1Step = internalMutation({
+  args: { cursor: v.union(v.string(), v.null()) },
+  returns: v.null(),
+  handler: async (ctx, { cursor }) => {
+    const page = await ctx.db.query("salesRecords").paginate({ numItems: BATCH, cursor });
+    for (const record of page.page) {
+      if (record.customerId !== undefined) continue;
+      const id = await findOrCreateCustomer(
+        ctx,
+        record.shopId,
+        { name: record.customerName, phone: record.customerPhone },
+        record.soldAt,
+      );
+      if (id !== null) await ctx.db.patch("salesRecords", record._id, { customerId: id });
+    }
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.migrations.customersV1Step, { cursor: page.continueCursor });
+      return null;
+    }
+    const run = await findRun(ctx, CUSTOMERS_V1);
+    if (run) await ctx.db.patch("migrations", run._id, { status: "done", doneAt: Date.now() });
+    return null;
+  },
+});
+
+export const customersV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    status: v.union(v.literal("not_started"), v.literal("running"), v.literal("done")),
+    doneAt: v.union(v.number(), v.null()),
+  }),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, CUSTOMERS_V1);
+    return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
+  },
+});
+
+// ---------------------------------------------------------------------------
+// stockTotalsV1: the Stock page reads two counters on each product
+// (`soldPieces`, `lastSoldAt`, CLAUDE.md "Stock"), kept by every sale from now
+// on. This fills them from the sales recorded before: pieces taken by sales
+// that are not reversed, and the date of the latest one. Absolute (not
+// incremental), so it is safe to run again. Run after the deploy.
+//   npx convex run migrations:stockTotalsV1
+//   npx convex run migrations:stockTotalsV1Status
+
+const STOCK_TOTALS_V1 = "stockTotalsV1";
+
+export const stockTotalsV1 = internalMutation({
+  args: {},
+  returns: v.union(v.literal("started"), v.literal("already_running"), v.literal("already_done")),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, STOCK_TOTALS_V1);
+    if (run?.status === "done") return "already_done" as const;
+    if (run?.status === "running") return "already_running" as const;
+    await ctx.db.insert("migrations", { name: STOCK_TOTALS_V1, status: "running", startedAt: Date.now(), counts: {} });
+    await ctx.scheduler.runAfter(0, internal.migrations.stockTotalsV1Step, { cursor: null });
+    return "started" as const;
+  },
+});
+
+export const stockTotalsV1Step = internalMutation({
+  args: { cursor: v.union(v.string(), v.null()) },
+  returns: v.null(),
+  handler: async (ctx, { cursor }) => {
+    const page = await ctx.db.query("products").paginate({ numItems: BATCH, cursor });
+    let changed = 0;
+    for (const product of page.page) {
+      let soldPieces = 0;
+      let lastSoldAt: number | undefined;
+      for await (const record of ctx.db.query("salesRecords").withIndex("by_productId", (q) => q.eq("productId", product._id))) {
+        if (record.status === "reversed") continue;
+        soldPieces += record.piecesTaken ?? 0;
+        lastSoldAt = Math.max(lastSoldAt ?? 0, record.soldAt);
+      }
+      if (product.soldPieces === soldPieces && product.lastSoldAt === lastSoldAt) continue;
+      await ctx.db.patch("products", product._id, { soldPieces, lastSoldAt });
+      changed++;
+    }
+    const run = await findRun(ctx, STOCK_TOTALS_V1);
+    if (run) {
+      const total = { ...(run.counts ?? {}) };
+      total.products = (total.products ?? 0) + page.page.length;
+      total.changed = (total.changed ?? 0) + changed;
+      await ctx.db.patch("migrations", run._id, { counts: total, ...(page.isDone ? { status: "done" as const, doneAt: Date.now() } : {}) });
+    }
+    if (!page.isDone) await ctx.scheduler.runAfter(0, internal.migrations.stockTotalsV1Step, { cursor: page.continueCursor });
+    return null;
+  },
+});
+
+export const stockTotalsV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    status: v.union(v.literal("not_started"), v.literal("running"), v.literal("done")),
+    doneAt: v.union(v.number(), v.null()),
+    counts: v.record(v.string(), v.number()),
+  }),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, STOCK_TOTALS_V1);
     return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null, counts: run?.counts ?? {} };
   },
 });

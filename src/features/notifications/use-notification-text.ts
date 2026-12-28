@@ -40,6 +40,8 @@ export function useNotificationText(): (data: NotificationData, now: number) => 
           value: value(data.field, data.value),
           reason: data.reason,
         })
+      case "categorySuggestion.submitted":
+        return t("types.categorySuggestion.submitted", { shopName: data.shopName, name: data.name })
       case "templateRequest.submitted":
         return t("types.templateRequest.submitted", { shopName: data.shopName, template: templates(`names.${data.template}`) })
       case "templateRequest.approved":
@@ -93,6 +95,8 @@ export function useNotificationText(): (data: NotificationData, now: number) => 
         return t("types.discountCode.adminPaused", { code: data.code, reason: data.reason })
       case "discountCode.adminDeleted":
         return t("types.discountCode.adminDeleted", { code: data.code, reason: data.reason })
+      case "product.fewLeft":
+        return t("types.product.fewLeft", { name: data.name, count: data.pieces })
       case "product.soldOut":
         return t("types.product.soldOut", { name: data.name })
       case "report.ready":

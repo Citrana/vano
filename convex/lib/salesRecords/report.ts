@@ -1,7 +1,7 @@
 import type { Category } from "../catalog";
 import { localDay } from "../timeZone";
-import { sumRecords, type RecordTotals } from "./pricing";
-import { SALE_SOURCES, type SaleSource } from "./validators";
+import { netOf, sumRecords, type RecordTotals } from "./pricing";
+import { SALE_SOURCES, type RecordOffer, type SaleSource } from "./validators";
 
 /**
  * Monthly reports (CLAUDE.md "Sales tracking"), pure. A month is
@@ -68,6 +68,16 @@ export type ReportRecord = {
   quantity: number;
   total: number;
   discount: number;
+  /** Returns (Business): reports count what is left of the sale. */
+  refundedQuantity?: number;
+  refundedAmount?: number;
+  unitCost?: number;
+  /** The offer the customer got (Business "offer results"). */
+  offer?: RecordOffer;
+  /** Who recorded it (Business "by team member"). */
+  createdBy?: string;
+  customerName?: string;
+  customerPhone?: string;
 };
 
 export type ReportSummary = RecordTotals & { average: number };
@@ -92,31 +102,9 @@ export function summarize(records: readonly ReportRecord[]): ReportSummary {
 
 /** The month's report from its sales (any order; reversed ones and other months are left out). */
 export function buildReport(records: readonly ReportRecord[], month: string): Report {
-  const counted = records.filter((r) => r.status === "recorded" && monthOf(r.day) === month);
+  const counted = netRecords(records.filter((r) => r.status === "recorded" && monthOf(r.day) === month));
 
-  const products = new Map<string, TopProduct & { latest: number }>();
-  for (const r of counted) {
-    const p = products.get(r.productId) ?? { productId: r.productId, name: r.productName, photoId: r.photoId ?? null, revenue: 0, items: 0, latest: -1 };
-    p.revenue += r.total;
-    p.items += r.quantity;
-    // The latest sale's snapshot names the product (it may have been renamed).
-    if (r.soldAt > p.latest) {
-      p.latest = r.soldAt;
-      p.name = r.productName;
-      p.photoId = r.photoId ?? null;
-    }
-    products.set(r.productId, p);
-  }
-  const all: TopProduct[] = [...products.values()].map((p) => ({
-    productId: p.productId,
-    name: p.name,
-    photoId: p.photoId,
-    revenue: p.revenue,
-    items: p.items,
-  }));
-  const byName = (a: TopProduct, b: TopProduct) => a.name.localeCompare(b.name);
-  const topByRevenue = [...all].sort((a, b) => b.revenue - a.revenue || b.items - a.items || byName(a, b)).slice(0, TOP_PRODUCTS);
-  const topByPieces = [...all].sort((a, b) => b.items - a.items || b.revenue - a.revenue || byName(a, b)).slice(0, TOP_PRODUCTS);
+  const { topByRevenue, topByPieces } = topProducts(counted);
 
   const { from } = monthRange(month);
   const byDay: DayBar[] = Array.from({ length: daysInMonth(month) }, (_, i) => ({
@@ -144,7 +132,7 @@ export function buildReport(records: readonly ReportRecord[], month: string): Re
 }
 
 /** Totals per key, biggest revenue first; `keys` lists every key to show, zeros included. */
-function group<K extends string>(records: readonly ReportRecord[], keyOf: (r: ReportRecord) => K, keys: readonly K[] = []): GroupRow<K>[] {
+export function group<K extends string>(records: readonly ReportRecord[], keyOf: (r: ReportRecord) => K, keys: readonly K[] = []): GroupRow<K>[] {
   const rows = new Map<K, GroupRow<K>>(keys.map((key) => [key, { key, revenue: 0, sales: 0, items: 0 }]));
   for (const r of records) {
     const key = keyOf(r);
@@ -176,4 +164,60 @@ export function summaryChanges(current: ReportSummary, previous: ReportSummary) 
     average: change(current.average, previous.average),
     discounts: change(current.discounts, previous.discounts),
   };
+}
+
+export type ProductTotals = TopProduct & {
+  /** Cost of the pieces sold, only for sales that carry a cost price. */
+  cost: number;
+  /** Revenue of the sales that carry a cost price (the margin's base). */
+  costedRevenue: number;
+};
+
+/** Every product that sold, from counted sales (already net): totals and cost, unordered. */
+export function productTotals(counted: readonly ReportRecord[]): ProductTotals[] {
+  const products = new Map<string, ProductTotals>();
+  // The latest sale's snapshot names the product (it may have been renamed).
+  const latest = new Map<string, number>();
+  for (const r of counted) {
+    const p = products.get(r.productId) ?? {
+      productId: r.productId,
+      name: r.productName,
+      photoId: r.photoId ?? null,
+      revenue: 0,
+      items: 0,
+      cost: 0,
+      costedRevenue: 0,
+    };
+    p.revenue += r.total;
+    p.items += r.quantity;
+    if (r.unitCost !== undefined) {
+      p.cost += r.unitCost * r.quantity;
+      p.costedRevenue += r.total;
+    }
+    if (r.soldAt > (latest.get(r.productId) ?? -1)) {
+      latest.set(r.productId, r.soldAt);
+      p.name = r.productName;
+      p.photoId = r.photoId ?? null;
+    }
+    products.set(r.productId, p);
+  }
+  return [...products.values()];
+}
+
+const byName = (a: TopProduct, b: TopProduct) => a.name.localeCompare(b.name);
+
+/** Best sellers of counted sales (already net), by revenue and by pieces. */
+export function topProducts(counted: readonly ReportRecord[]): { topByRevenue: TopProduct[]; topByPieces: TopProduct[] } {
+  const all: TopProduct[] = productTotals(counted).map(({ productId, name, photoId, revenue, items }) => ({ productId, name, photoId, revenue, items }));
+  const topByRevenue = [...all].sort((a, b) => b.revenue - a.revenue || b.items - a.items || byName(a, b)).slice(0, TOP_PRODUCTS);
+  const topByPieces = [...all].sort((a, b) => b.items - a.items || b.revenue - a.revenue || byName(a, b)).slice(0, TOP_PRODUCTS);
+  return { topByRevenue, topByPieces };
+}
+
+/** Sales as they stand after returns (fully returned ones dropped), with the refund fields cleared. */
+export function netRecords<R extends ReportRecord>(records: readonly R[]): R[] {
+  return records.flatMap((r) => {
+    const net = netOf(r);
+    return net.quantity === 0 ? [] : [{ ...r, quantity: net.quantity, total: net.total, refundedQuantity: 0, refundedAmount: 0 }];
+  });
 }

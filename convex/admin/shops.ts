@@ -12,7 +12,8 @@ import { deleteShopNow } from "../lib/shopDelete";
 import { onProductDeleted, onShopDayStatsDeleted } from "../lib/platformStats";
 import { deleteFilesNotIn } from "../lib/seller";
 import { deleteSale } from "../lib/sales/store";
-import { categoryValidator, languageValidator, LIMITS, type Category } from "../lib/catalog";
+import { categoryValidator, languageValidator, LIMITS, usedCategoriesOf, type Category } from "../lib/catalog";
+import { shopCategoriesInUse, shopUsesCategory } from "../lib/shopCategories";
 import { urlOf } from "../lib/images";
 import { currencyValidator, type Currency } from "../lib/money";
 import { shopStatusValidator } from "../lib/permissions";
@@ -77,9 +78,9 @@ function pageOfShops(
     }
     return ctx.db.query("shops").order(order);
   })();
-  // Categories are an array (not indexable): filtered while paginating, so
+  // "Uses a category" is a lookup per shop: filtered while paginating, so
   // a page can come back shorter than asked.
-  const query = category ? filter(base, (shop) => shop.categories.includes(category)) : base;
+  const query = category ? filter(base, (shop) => shopUsesCategory(ctx, shop._id, category)) : base;
   return query.paginate(paginationOpts);
 }
 
@@ -108,7 +109,7 @@ export const list = adminQuery({
         slug: shop.slug,
         status: shop.status ?? ("active" as const),
         currency: shop.currency,
-        categories: shop.categories,
+        categories: await shopCategoriesInUse(ctx, shop._id, { includeHidden: true }),
         city: shop.city,
         country: shop.country,
         ownerEmail: await ownerEmail(ctx, shop.ownerId),
@@ -158,7 +159,7 @@ export const get = adminQuery({
       status: shop.status ?? "active",
       currency: shop.currency,
       language: shop.language,
-      categories: shop.categories,
+      categories: usedCategoriesOf(products),
       description: shop.description ?? null,
       whatsappNumber: shop.whatsappNumber,
       city: shop.city,
@@ -305,6 +306,16 @@ export const purgeShop = internalMutation({
       return null;
     }
 
+    const customers = await ctx.db
+      .query("customers")
+      .withIndex("by_shopId_and_updatedAt", (q) => q.eq("shopId", shopId))
+      .take(STATS_PER_BATCH);
+    if (customers.length > 0) {
+      for (const customer of customers) await ctx.db.delete("customers", customer._id);
+      await again();
+      return null;
+    }
+
     const events = await ctx.db
       .query("productEvents")
       .withIndex("by_shopId", (q) => q.eq("shopId", shopId))
@@ -401,6 +412,16 @@ export const purgeShop = internalMutation({
       .take(STATS_PER_BATCH);
     if (trialEmails.length > 0) {
       for (const row of trialEmails) await ctx.db.delete("trialEmails", row._id);
+      await again();
+      return null;
+    }
+
+    const reminders = await ctx.db
+      .query("renewalReminders")
+      .withIndex("by_shopId_and_periodEnd", (q) => q.eq("shopId", shopId))
+      .take(STATS_PER_BATCH);
+    if (reminders.length > 0) {
+      for (const row of reminders) await ctx.db.delete("renewalReminders", row._id);
       await again();
       return null;
     }

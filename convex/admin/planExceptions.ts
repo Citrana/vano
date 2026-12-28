@@ -85,6 +85,7 @@ function planValue(limits: PlanLimits, key: FeatureKey): FeatureValue {
   if (key === "products") return limits.products;
   if (key === "photosPerProduct") return limits.photosPerProduct;
   if (key === "teamMembers") return limits.teamMembers;
+  if (key === "salesHistoryMonths") return limits.salesHistoryMonths;
   return (limits.features as readonly string[]).includes(key);
 }
 

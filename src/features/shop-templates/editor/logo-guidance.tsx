@@ -39,7 +39,7 @@ export function LogoGuidance({ shop }: { shop: { name: string; logoUrl: string |
           ))}
         </ul>
       </div>
-      <Link href="/dashboard/settings" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
+      <Link href="/dashboard/settings/shop" className={buttonVariants({ variant: "outline", className: "w-fit" })}>
         {shop.logoUrl ? t("change") : t("add")}
       </Link>
     </div>

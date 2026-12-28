@@ -41,6 +41,7 @@ function publicShopOf(slug: string, shop: SampleShop) {
     city: shop.city,
     country: shop.country,
     logoUrl: null,
+    mixProducts: false,
     look: shop.look,
   }
 }
@@ -62,6 +63,7 @@ export function sampleShopPage(shop: SampleShop, slug: string, now: number = Dat
     condition: p.condition ?? null,
     audience: p.audience ?? null,
     code: null,
+    mixFirst: false,
     // "New" is worked out from the age, like a real product's.
     createdAt: now - (p.isNew ? DAY_MS : 60 * DAY_MS),
     coverUrl: p.photos[0],

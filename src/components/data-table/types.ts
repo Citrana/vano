@@ -22,7 +22,8 @@ export type Column<Row> = {
   srOnlyHeader?: boolean
 }
 
-export type SelectOption = { value: string; label: string }
+/** `group`: options with the same group sit under one heading (`<optgroup>`). */
+export type SelectOption = { value: string; label: string; group?: string }
 
 /** A filter in the Filters popover; `key`s are also the URL keys. */
 export type FilterDef =
