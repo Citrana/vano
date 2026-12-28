@@ -1,5 +1,6 @@
 import {
   ChartColumnIcon,
+  CreditCardIcon,
   HouseIcon,
   LifeBuoyIcon,
   PackageIcon,
@@ -33,9 +34,9 @@ import type { NavItem } from "../../components/shell/nav/nav-model"
 /** Live counts that can badge a seller item (none yet: add a key and its source in `useSellerNavCounts`). */
 export type SellerNavBadge = never
 
-export type SellerNavKey = "home" | "analytics" | "products" | "stock" | "sales" | "promotions" | "look" | "settings" | "support"
+export type SellerNavKey = "home" | "analytics" | "products" | "stock" | "sales" | "promotions" | "look" | "plan" | "settings" | "support"
 
-export type SellerTabKey = "sales" | "customers" | "offers" | "discountCodes" | "shop" | "plan" | "team" | "activity"
+export type SellerTabKey = "sales" | "customers" | "offers" | "discountCodes" | "shop" | "team" | "activity"
 
 export type SellerNavItem = NavItem<SellerNavKey, never, SellerNavBadge>
 
@@ -63,7 +64,6 @@ export const SELLER_TABS: Record<SellerSection, readonly SellerTab[]> = {
   ],
   settings: [
     { key: "shop", href: "/dashboard/settings/shop", permission: "ownShop.manage" },
-    { key: "plan", href: "/dashboard/settings/plan", permission: "ownBilling.manage" },
     { key: "team", href: "/dashboard/settings/team", permission: "ownTeam.manage", feature: "teamRoles" },
     { key: "activity", href: "/dashboard/settings/activity", permission: "ownActivity.view", feature: "teamRoles" },
   ],
@@ -100,6 +100,8 @@ export const SELLER_NAV: readonly SellerNavItem[] = [
   { key: "sales", href: "/dashboard/sales", icon: ReceiptTextIcon, permission: tabPermissions("sales"), match: ["/dashboard/sales"], action: { href: "/dashboard/sales/record", icon: PlusIcon }, mobile: "tab", ready: true },
   { key: "promotions", href: "/dashboard/promotions/offers", icon: TagIcon, permission: tabPermissions("promotions"), match: ["/dashboard/promotions"], mobile: "tab", ready: true },
   { key: "look", href: "/dashboard/look", icon: PaletteIcon, permission: "ownLook.manage", ready: true },
+  // Plan, payments and billing (was a Settings tab); the item shows the plan and days left under its label.
+  { key: "plan", href: "/dashboard/plan", icon: CreditCardIcon, permission: "ownBilling.manage", ready: true },
   { key: "settings", href: "/dashboard/settings/shop", icon: SettingsIcon, permission: tabPermissions("settings"), match: ["/dashboard/settings"], ready: true },
   // A mailto, not a page ("Help" at the bottom of the menu): `useSellerNav` adds the translated subject. Open to every role.
   { key: "support", href: `mailto:${contactEmail}`, icon: LifeBuoyIcon, external: true, ready: true },

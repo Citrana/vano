@@ -12,7 +12,7 @@ export default function CheckoutPage() {
   const { paymentId } = useParams<{ paymentId: string }>()
   return (
     <div className="mx-auto w-full max-w-lg">
-      <PageTitle title={t("title")} backHref="/dashboard/settings/plan" backLabel={tc("back")} />
+      <PageTitle title={t("title")} backHref="/dashboard/plan" backLabel={tc("back")} />
       <Suspense>
         <CheckoutView paymentId={paymentId} />
       </Suspense>

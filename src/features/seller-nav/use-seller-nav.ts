@@ -5,10 +5,11 @@ import { useTranslations } from "next-intl"
 import { useCallback, useSyncExternalStore } from "react"
 import { api } from "../../../convex/_generated/api"
 import { canShopDo } from "../../../convex/lib/entitlements"
+import { daysLeft } from "../../../convex/lib/plans"
 import { toPlanLimits } from "../../../convex/lib/planFeatures"
 import { visibleNav, type NavCounts } from "@/components/shell/nav/nav-model"
-import { useShopLimits } from "@/features/billing/use-billing"
-import { useUpgradePlanNames } from "@/features/billing/use-plan-catalog"
+import { useMyBilling, useNow, useShopLimits } from "@/features/billing/use-billing"
+import { usePlanName, useUpgradePlanNames } from "@/features/billing/use-plan-catalog"
 import { supportHref } from "@/features/marketing/shared/site-config"
 import { DIVIDER_BEFORE, sectionHref, SELLER_NAV, type SellerNavBadge, type SellerNavItem, type SellerSection, type SellerTab } from "./seller-nav"
 
@@ -29,11 +30,16 @@ const SECTION_ITEM_KEYS: Record<string, true> = { sales: true, promotions: true,
  */
 export function useSellerNav() {
   const t = useTranslations("Seller")
+  const tb = useTranslations("Billing")
   const ts = useTranslations("Support")
   const viewer = useQuery(api.users.viewer, {})
   const billing = useShopLimits()
   const upgradePlan = useUpgradePlanNames()
   const counts = useSellerNavCounts()
+  const planName = usePlanName()
+  // null for roles that can't see billing; the Plan item is hidden for them anyway.
+  const myBilling = useMyBilling()
+  const now = useNow()
   const permissions = viewer?.permissions ?? []
   // A tabbed item opens its first tab the viewer may open; Help is a mailto: only its subject needs the viewer's language.
   const all = visibleNav(permissions, SELLER_NAV).map((item) =>
@@ -71,6 +77,13 @@ export function useSellerNav() {
     tabLockLabel: (tab: SellerTab) => (tab.feature ? t("locked", { plan: upgradePlan(tab.feature) }) : ""),
     actionLabel: () => t("nav.recordSaleAction"),
     lockLabel: (item: SellerNavItem) => (item.feature ? t("locked", { plan: upgradePlan(item.feature) }) : ""),
+    /** "Pro · 30 days left" under "Plan & billing"; just the plan name when nothing is running; nothing while loading. */
+    sublabel: (item: SellerNavItem) => {
+      if (item.key !== "plan" || !myBilling) return null
+      const name = planName(myBilling.effectivePlan)
+      const running = (myBilling.status === "trialing" || myBilling.status === "active") && myBilling.periodEnd !== null
+      return running ? t("nav.planLine", { plan: name, left: tb("daysLeft", { count: daysLeft(myBilling.periodEnd!, now) }) }) : name
+    },
     separatorBefore: (item: SellerNavItem) => item.key === DIVIDER_BEFORE,
   }
 }

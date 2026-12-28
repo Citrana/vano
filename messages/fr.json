@@ -481,7 +481,9 @@
       "recordSaleAction": "Enregistrer une vente",
       "analytics": "Analytics",
       "help": "Aide",
-      "promotions": "Promotions"
+      "promotions": "Promotions",
+      "plan": "Forfait et facturation",
+      "planLine": "{plan} · {left}"
     },
     "collapse": "Réduire le menu",
     "expand": "Agrandir le menu",
@@ -494,7 +496,6 @@
       "offers": "Offres",
       "discountCodes": "Codes promo",
       "shop": "Boutique",
-      "plan": "Forfait",
       "team": "Équipe",
       "activity": "Historique"
     },

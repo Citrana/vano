@@ -18,7 +18,7 @@ const tabs = (section: keyof typeof SELLER_TABS, permissions: readonly string[])
 
 describe("seller nav", () => {
   test("one flat list in the agreed order, Help last, no group titles", () => {
-    expect(SELLER_NAV.map((i) => i.key)).toEqual(["home", "analytics", "products", "stock", "sales", "promotions", "look", "settings", "support"])
+    expect(SELLER_NAV.map((i) => i.key)).toEqual(["home", "analytics", "products", "stock", "sales", "promotions", "look", "plan", "settings", "support"])
     expect(SELLER_NAV.some((i) => "group" in i)).toBe(false)
     expect((en.Seller as Record<string, unknown>).groups).toBeUndefined()
   })
@@ -63,8 +63,8 @@ describe("seller nav", () => {
     expect(tabs("sales", SELLER_PERMISSIONS)).toEqual(["sales", "customers"])
     expect(tabs("sales", role("viewer"))).toEqual([])
     expect(tabs("promotions", SELLER_PERMISSIONS)).toEqual(["offers", "discountCodes"])
-    expect(tabs("settings", SELLER_PERMISSIONS)).toEqual(["shop", "plan", "team", "activity"])
-    // Plan and Team are owner only; Activity is for Managers.
+    expect(tabs("settings", SELLER_PERMISSIONS)).toEqual(["shop", "team", "activity"])
+    // Team is owner only; Activity is for Managers.
     expect(tabs("settings", role("manager"))).toEqual(["shop", "activity"])
     expect(tabs("settings", role("editor"))).toEqual([])
     expect(tabs("settings", role("seller"))).toEqual([])
@@ -91,7 +91,8 @@ describe("seller nav", () => {
     expect(sectionOfTab("/dashboard/sales/customers/")).toBe("sales")
     expect(sectionOfTab("/dashboard/promotions/offers/new")).toBeNull()
     expect(sectionOfTab("/dashboard/sales/record")).toBeNull()
-    expect(sectionOfTab("/dashboard/settings/plan/checkout/p1")).toBeNull()
+    expect(sectionOfTab("/dashboard/plan/checkout/p1")).toBeNull()
+    expect(sectionOfTab("/dashboard/plan")).toBeNull()
   })
 
   test("pagePermission: each page keeps its own permission", () => {
@@ -101,8 +102,8 @@ describe("seller nav", () => {
     expect(pagePermission("/dashboard/stock")).toBe("ownStock.view")
     expect(pagePermission("/dashboard/promotions/offers/xyz")).toBe("ownOffers.manage")
     expect(pagePermission("/dashboard/promotions/discount-codes/new")).toBe("ownOffers.manage")
-    expect(pagePermission("/dashboard/settings/plan")).toBe("ownBilling.manage")
-    expect(pagePermission("/dashboard/settings/plan/checkout/p1")).toBe("ownBilling.manage")
+    expect(pagePermission("/dashboard/plan")).toBe("ownBilling.manage")
+    expect(pagePermission("/dashboard/plan/checkout/p1")).toBe("ownBilling.manage")
     expect(pagePermission("/dashboard/settings/team")).toBe("ownTeam.manage")
     expect(pagePermission("/dashboard/settings/activity")).toBe("ownActivity.view")
     expect(pagePermission("/dashboard/settings/shop")).toBe("ownShop.manage")
@@ -113,6 +114,14 @@ describe("seller nav", () => {
     expect(pagePermission("/dashboard/notifications")).toBeNull()
   })
 
+  test("Plan & billing is owner only and sits just before Settings", () => {
+    expect(find("plan").permission).toBe("ownBilling.manage")
+    expect(menu(SELLER_PERMISSIONS)).toContain("plan")
+    for (const r of ["manager", "seller", "editor", "viewer"] as const) expect(menu(role(r))).not.toContain("plan")
+    const keys = SELLER_NAV.map((i) => i.key)
+    expect(keys.indexOf("plan")).toBe(keys.indexOf("settings") - 1)
+  })
+
   test("Analytics: Editors never see it; Seller, Viewer and Manager do", () => {
     const sees = (r: keyof typeof TEAM_ROLES) => menu(role(r)).includes("analytics")
     expect({ manager: sees("manager"), seller: sees("seller"), editor: sees("editor"), viewer: sees("viewer") }).toEqual({ manager: true, seller: true, editor: false, viewer: true })
@@ -121,7 +130,7 @@ describe("seller nav", () => {
   test("phones: Home, Products, Sales and Promotions tabs, the rest in More", () => {
     const { tabs: bar, more } = splitForMobile(ready)
     expect(bar.map((i) => i.key)).toEqual(["home", "products", "sales", "promotions"])
-    expect(more.map((i) => i.key)).toEqual(["analytics", "stock", "look", "settings", "support"])
+    expect(more.map((i) => i.key)).toEqual(["analytics", "stock", "look", "plan", "settings", "support"])
   })
 
   test("the current page is highlighted, sub-pages included", () => {
@@ -133,7 +142,9 @@ describe("seller nav", () => {
     expect(active("/dashboard/sales")).toEqual(["sales"])
     expect(active("/dashboard/sales/record")).toEqual(["sales"])
     expect(active("/dashboard/sales/customers")).toEqual(["sales"])
-    expect(active("/dashboard/settings/plan/checkout/p1")).toEqual(["settings"])
+    expect(active("/dashboard/plan/checkout/p1")).toEqual(["plan"])
+    expect(active("/dashboard/plan")).toEqual(["plan"])
+    expect(active("/dashboard/settings/shop")).toEqual(["settings"])
     expect(active("/dashboard/settings/team")).toEqual(["settings"])
     expect(active("/dashboard/look")).toEqual(["look"])
     expect(active("/dashboard/analytics")).toEqual(["analytics"])

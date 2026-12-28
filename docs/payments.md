@@ -6,11 +6,20 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-28 19:55 CAT (UTC+02:00)**
+**Last updated: 2026-12-28 20:15 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-28 20:15 CAT (UTC+02:00)**: the Plan page left Settings and is now its own
+  seller menu item, **Plan & billing** (just above Settings, card icon, plan + days left under
+  the label). Address change only, no payment, plan or limit rule changed:
+  `/dashboard/settings/plan` → `/dashboard/plan` (checkout: `/dashboard/plan/checkout/<id>`).
+  The old addresses (incl. `/dashboard/billing`) redirect permanently with their query string
+  (`?upgrade=`, `?keep=`, Paystack's `?reference=`), so emails, notifications and the Paystack
+  `callback_url` still pointing at `/dashboard/settings/plan/...` keep working. Access is
+  unchanged (`ownBilling.manage`, owner only).
 
 - **2026-12-28 19:55 CAT (UTC+02:00)**: the plan dialog's pay button became a **country +
   payment-method picker** (section 16): the buyer picks a country, then logo + name buttons
@@ -453,7 +462,7 @@ which every product list depends on. Raising it needs paginated lists.
 | `convex/migrations.ts` | `billingV1`: a trial for shops created before billing |
 | `src/features/billing/` | Seller UI: plan card, plan options and dialogs, payment history, checkout, banner, locked stats card |
 | `src/features/admin/billing/` | Admin UI: list columns and URL specs (on the shared `DataTable`), payment drawer, shop plan panel, grant/extend dialog |
-| `src/app/(seller)/dashboard/settings/plan/` | `/dashboard/settings/plan` and `/dashboard/settings/plan/checkout/[paymentId]` |
+| `src/app/(seller)/dashboard/plan/` | `/dashboard/plan` and `/dashboard/plan/checkout/[paymentId]` (the old `/dashboard/settings/plan/...` redirects here) |
 | `src/app/admin/{subscriptions,payments,plans}/` | Admin pages |
 | `src/features/admin/plans/` | "Plans & features" page (plan cards, features grid on `DataTable`, feature drawer, impact dialog) and the shop exceptions card |
 
@@ -564,7 +573,7 @@ in the same transaction.
 ## 5. Payment flow
 
 ```
-Seller picks a plan (/dashboard/settings/plan)
+Seller picks a plan (/dashboard/plan)
   │  plan change dialog shows the amount and the new end date (quotePurchase preview)
   ▼
 billing.startCheckout({ plan })                 [seller mutation]
@@ -934,7 +943,7 @@ Owner picks Pro or Business → country → method button (Kenya: M-Pesa or Card
   billing.startCheckout        amount + plan from Plans & features (quotePurchase), never the browser
   startWithProvider (action)   POST /transaction/initialize  → reference vano-<paymentId>, authorization_url
   checkout page                sends the buyer once to Paystack's hosted page
-  Paystack → back to /dashboard/settings/plan/checkout/<id>?reference=…
+  Paystack → back to /dashboard/settings/plan/checkout/<id>?reference=… (redirects to /dashboard/plan/checkout/<id>, query kept)
      billing.confirmReturn     asks Paystack's verify API now (and every 5 s while pending)
   Paystack → POST /paystack/webhook   (charge.success)
      · x-paystack-signature = HMAC-SHA512(raw body, secret key), constant-time compare → else 401
