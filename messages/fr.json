@@ -406,7 +406,6 @@
       "title": "Ajouter du stock",
       "body": "Ajoutez les pièces reçues. Elles s'ajoutent à ce qui reste.",
       "product": "Produit",
-      "pick": "Choisir un produit",
       "current": "{count} restants",
       "quantity": "Quantité à ajouter",
       "quantityInvalid": "Saisissez un nombre entier de 1 à {max}.",
@@ -414,7 +413,25 @@
       "notePlaceholder": "ex. Nouvelle livraison",
       "submit": "Ajouter au stock",
       "saving": "Ajout…",
-      "done": "{count, plural, one {# pièce ajoutée} other {# pièces ajoutées}} à {name}"
+      "done": "{count, plural, one {# pièce ajoutée} other {# pièces ajoutées}} à {name}",
+      "pick": "Choisir un produit",
+      "pickSearch": "Rechercher un produit",
+      "pickNone": "Aucun produit trouvé.",
+      "noCount": "Pas encore de stock",
+      "quantityHelp": "Un nombre entier de 1 à {max}.",
+      "quantityDecrease": "Un de moins",
+      "quantityIncrease": "Un de plus",
+      "startingStock": "Stock de départ",
+      "startingStockHelp": "Ce produit n'a pas encore de stock. Cela définit son premier stock.",
+      "preview": "Maintenant {now}, après ajout de {added} : {total}",
+      "previewNone": "Pas de stock, après ajout de {added} : {total}",
+      "noteChips": {
+        "delivery": "Nouvelle livraison",
+        "returned": "Article retourné",
+        "correction": "Correction"
+      },
+      "submitAnother": "Enregistrer et en ajouter un autre",
+      "addedAnother": "{count, plural, one {# pièce ajoutée} other {# pièces ajoutées}} à {name}. Ajoutez-en un autre."
     },
     "adjust": {
       "button": "Corriger le stock",
