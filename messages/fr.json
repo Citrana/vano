@@ -2308,7 +2308,7 @@
       "account": {
         "title": "Compte",
         "q1": "J'ai oublié mon mot de passe. Que faire ?",
-        "a1": "Contactez-nous via WhatsApp ou e-mail ci-dessous et nous vous aiderons à retrouver l'accès à votre boutique.",
+        "a1": "Vous pouvez le réinitialiser vous-même. Sur la page de connexion, choisissez « Mot de passe oublié ? », saisissez votre e-mail et nous vous enverrons un code à 6 chiffres. Saisissez-le, puis choisissez un nouveau mot de passe. Toujours bloqué ? Contactez-nous via les coordonnées ci-dessous.",
         "q2": "Puis-je changer la langue de ma boutique ?",
         "a2": "Oui. Votre boutique peut être en anglais ou en français, depuis ses paramètres. Vos clients la voient toujours dans la langue choisie.",
         "q3": "Comment supprimer mon compte ?",
