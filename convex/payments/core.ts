@@ -10,6 +10,7 @@ import {
 import { sendPaymentReceipt } from "../emails/planEmails";
 import { logAdminAction, type AuditAction } from "../lib/audit";
 import { minorToInput } from "../lib/money";
+import { channelsOf, methodValidator } from "../lib/paymentMethods";
 import { notify } from "../lib/notify";
 import { DAY_MS, isPaidPlan } from "../lib/plans";
 import { readPlanConfig } from "../lib/planConfig";
@@ -243,6 +244,7 @@ export const paymentForStart = internalQuery({
       plan: v.string(),
       shopId: v.id("shops"),
       email: v.union(v.string(), v.null()),
+      method: v.union(methodValidator, v.null()),
     }),
   ),
   handler: async (ctx, { paymentId }) => {
@@ -257,6 +259,7 @@ export const paymentForStart = internalQuery({
       plan: p.plan,
       shopId: p.shopId,
       email: payer?.email ?? null,
+      method: p.method ?? null,
     };
   },
 });
@@ -280,6 +283,7 @@ export const startWithProvider = internalAction({
         currency: "KES",
         description: `${BRAND_NAME} ${payment.plan}`,
         email: payment.email ?? undefined,
+        channels: channelsOf(payment.method ?? undefined),
         shopId: payment.shopId,
         plan: payment.plan,
       });

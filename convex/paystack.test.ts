@@ -184,6 +184,54 @@ describe("webhook", () => {
   });
 });
 
+describe("country and payment method", () => {
+  const initChannels = () => calls.find((c) => c.url.includes("/transaction/initialize"))?.body?.channels;
+  const start = async (t: T, args: { country?: string; method?: "mpesa" | "card" }) => {
+    const seller = await sellerWithShop(t);
+    await setSubscription(t, seller.shopId, { plan: "free", status: "free" });
+    const me = as(t, seller.userId);
+    const paymentId = await me.mutation(api.billing.startCheckout, { plan: "pro", ...args });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    return { me, paymentId };
+  };
+
+  test("M-Pesa opens mobile money only, Card opens card only, no choice keeps both", async () => {
+    await start(newTest(), { country: "KE", method: "mpesa" });
+    expect(initChannels()).toEqual(["mobile_money"]);
+    calls.length = 0;
+    await start(newTest(), { country: "KE", method: "card" });
+    expect(initChannels()).toEqual(["card"]);
+    calls.length = 0;
+    await start(newTest(), {});
+    expect(initChannels()).toEqual(["card", "mobile_money"]);
+  });
+
+  test("the choice is stored and returned for the receipt", async () => {
+    const t = newTest();
+    const { me, paymentId } = await start(t, { country: "KE", method: "mpesa" });
+    expect(await paymentOf(t, paymentId)).toMatchObject({ country: "KE", method: "mpesa" });
+    expect(await me.query(api.billing.payment, { paymentId })).toMatchObject({ country: "KE", method: "mpesa" });
+  });
+
+  test("an unsupported country, or a country without its method, is refused", async () => {
+    const t = newTest();
+    const seller = await sellerWithShop(t);
+    const me = as(t, seller.userId);
+    await expect(me.mutation(api.billing.startCheckout, { plan: "pro", country: "CD", method: "mpesa" })).rejects.toThrow(/PAYMENTS_UNAVAILABLE/);
+    await expect(me.mutation(api.billing.startCheckout, { plan: "pro", country: "KE" })).rejects.toThrow(/PAYMENTS_UNAVAILABLE/);
+    await expect(me.mutation(api.billing.startCheckout, { plan: "pro", method: "card" })).rejects.toThrow(/PAYMENTS_UNAVAILABLE/);
+  });
+
+  test("the same choice reuses the open checkout; another method replaces it", async () => {
+    const t = newTest();
+    const { me, paymentId } = await start(t, { country: "KE", method: "mpesa" });
+    expect(await me.mutation(api.billing.startCheckout, { plan: "pro", country: "KE", method: "mpesa" })).toBe(paymentId);
+    const other = await me.mutation(api.billing.startCheckout, { plan: "pro", country: "KE", method: "card" });
+    expect(other).not.toBe(paymentId);
+    expect((await paymentOf(t, paymentId))?.status).toBe("cancelled");
+  });
+});
+
 describe("renewing and upgrading", () => {
   test("a renewal extends from the current end", async () => {
     const t = newTest();

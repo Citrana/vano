@@ -34,7 +34,8 @@
       "error": "{brand} support: something went wrong",
       "notFound": "{brand} support: page not found",
       "legal": "{brand} support: question about the legal pages",
-      "dashboard": "{brand} support: help with my shop"
+      "dashboard": "{brand} support: help with my shop",
+      "payments": "{brand} support: paying from my country"
     }
   },
   "Colors": {
@@ -2371,7 +2372,7 @@
     "receiptReference": "Reference",
     "receiptEnds": "Plan runs until",
     "receiptWith": "Paid with",
-    "receiptProviders": { "paystack": "Paystack (M-Pesa or card)", "mock": "Test payment" },
+    "receiptMethods": { "mpesa": "M-Pesa", "card": "Card", "any": "M-Pesa or card", "mock": "Test payment" },
     "testPayment": "Test payment",
     "testFail": "Fail (test)",
     "bannerTrialEnding": "{count, plural, =0 {Your free trial ends today.} one {Your free trial ends in # day.} other {Your free trial ends in # days.}} Choose a plan to keep your {plan} features.",
@@ -2410,10 +2411,14 @@
       "newEnd": "New end date",
       "total": "You pay",
       "reassurance": "No contract, cancel anytime. You keep your shop and all your products. Pay with M-Pesa or card.",
-      "pay": "Pay {amount} with Paystack",
+      "payTitle": "How do you want to pay?",
+      "chooseCountry": "Country",
+      "chooseMethod": "Payment method",
+      "methods": { "mpesa": "M-Pesa", "card": "Card" },
+      "notAvailable": "Not available yet in {country}. Contact us and we'll help.",
       "starting": "Starting…",
       "testPayment": "Test payment",
-      "testPaymentHint": "No real money moves: this is Paystack's test mode.",
+      "testPaymentHint": "No real money moves: this is test mode.",
       "notNow": "Not now",
       "downgradeTitle": "Switch to {plan}?",
       "keepShop": "You'll keep your shop and all your products.",
@@ -2480,9 +2485,9 @@
     "backToBilling": "Back to my plan",
     "credit": "Credit for your paid days left: −{amount}",
     "testPayment": "Test payment",
-    "testPaymentHint": "No real money moves: this is Paystack's test mode.",
-    "redirecting": "Taking you to Paystack…",
-    "checking": "Checking your payment with Paystack…"
+    "testPaymentHint": "No real money moves: this is test mode.",
+    "redirecting": "Taking you to the payment page…",
+    "checking": "Checking your payment…"
   },
   "AdminBilling": {
     "subscriptionsTitle": "Subscriptions",

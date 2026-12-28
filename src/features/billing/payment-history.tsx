@@ -85,7 +85,7 @@ function ReceiptButton({ payment }: { payment: PaymentRow }) {
     ...(payment.periodEndAfter !== null
       ? [[t("receiptEnds"), format.dateTime(new Date(payment.periodEndAfter), { dateStyle: "long" })] as [string, string]]
       : []),
-    [t("receiptWith"), t(`receiptProviders.${payment.provider}`)],
+    [t("receiptWith"), t(payment.provider === "mock" ? "receiptMethods.mock" : `receiptMethods.${payment.method ?? "any"}`)],
   ]
   return (
     <>

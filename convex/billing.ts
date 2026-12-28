@@ -9,6 +9,7 @@ import { getEntitlements, hiddenFromShop, shopProducts, visibleProductIds } from
 import { fail } from "./lib/errors";
 import { shopDowngradeImpact } from "./lib/shopDowngrade";
 import { currencyValidator } from "./lib/money";
+import { methodAllowed, methodValidator } from "./lib/paymentMethods";
 import { readPlanConfig } from "./lib/planConfig";
 import { limitsValidator, toLimitsResult } from "./lib/planValidators";
 import { isPendingChange } from "./lib/planEmails";
@@ -61,6 +62,9 @@ const paymentRow = v.object({
   provider: providerIdValidator,
   /** The provider's reference, shown on the receipt. */
   reference: v.union(v.string(), v.null()),
+  /** What the buyer chose in the plan dialog (null on older payments). */
+  country: v.union(v.string(), v.null()),
+  method: v.union(methodValidator, v.null()),
   pendingReportedAt: v.union(v.number(), v.null()),
   completedAt: v.union(v.number(), v.null()),
   periodEndAfter: v.union(v.number(), v.null()),
@@ -77,6 +81,8 @@ function toRow(p: Doc<"payments">) {
     status: p.status,
     provider: p.provider,
     reference: p.providerRef ?? null,
+    country: p.country ?? null,
+    method: p.method ?? null,
     pendingReportedAt: p.pendingReportedAt ?? null,
     completedAt: p.completedAt ?? null,
     periodEndAfter: p.periodEndAfter ?? null,
@@ -252,12 +258,15 @@ export const payment = sellerQuery({
  */
 export const startCheckout = sellerMutation({
   permission: PERMISSION,
-  args: { plan: paidPlanValidator },
+  args: { plan: paidPlanValidator, country: v.optional(v.string()), method: v.optional(methodValidator) },
   returns: v.id("payments"),
-  handler: async (ctx, { plan }) => {
+  handler: async (ctx, { plan, country, method }) => {
     const shop = await requireOwnShop(ctx);
     const provider = activeProvider();
     if (provider === null) fail("PAYMENTS_UNAVAILABLE");
+    // The buyer's country and method (plan dialog): only a listed pair is accepted.
+    if ((country === undefined) !== (method === undefined)) fail("PAYMENTS_UNAVAILABLE");
+    if (country !== undefined && method !== undefined && !methodAllowed(country, method)) fail("PAYMENTS_UNAVAILABLE");
     const config = await readPlanConfig(ctx);
     const price = config.plans[plan].monthlyMinor;
     if (!config.plans[plan].visible || price === null || price <= 0) fail("PLAN_INVALID");
@@ -265,7 +274,14 @@ export const startCheckout = sellerMutation({
     if (quote.kind === "downgrade" || quote.amountMinor <= 0) fail("PLAN_INVALID");
 
     for (const open of await openPayments(ctx, shop._id)) {
-      if (open.plan === plan && open.provider === provider.id && open.amountMinor === quote.amountMinor) return open._id;
+      if (
+        open.plan === plan &&
+        open.provider === provider.id &&
+        open.amountMinor === quote.amountMinor &&
+        open.method === method
+      ) {
+        return open._id;
+      }
       await cancelOpenPayment(ctx, open);
     }
 
@@ -274,6 +290,8 @@ export const startCheckout = sellerMutation({
       shopName: shop.name,
       userId: ctx.user._id,
       plan,
+      country,
+      method,
       amountMinor: quote.amountMinor,
       creditMinor: quote.creditMinor > 0 ? quote.creditMinor : undefined,
       currency: PLAN_CURRENCY,

@@ -6,11 +6,24 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-28 19:20 CAT (UTC+02:00)**
+**Last updated: 2026-12-28 19:55 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-28 19:55 CAT (UTC+02:00)**: the plan dialog's pay button became a **country +
+  payment-method picker** (section 16): the buyer picks a country, then logo + name buttons
+  for that country's methods (Kenya: M-Pesa, Card; other countries: "Not available yet,
+  contact us"). The method restricts the hosted page's channel (M-Pesa = `mobile_money`,
+  Card = `card`). The only list is `convex/lib/paymentMethods.ts`; `payments.country` /
+  `payments.method` are stored (optional); `startCheckout` takes optional `country` +
+  `method` and refuses an unlisted pair (`PAYMENTS_UNAVAILABLE`). The provider's name is no
+  longer shown anywhere in the UI (guard test `src/lib/provider-name-guard.test.ts`).
+  Amount, plan, webhook, `applyEvent` and receipts are unchanged. Files:
+  `convex/lib/paymentMethods.ts`, `convex/{billing,schema}.ts`, `convex/payments/{core,provider,paystack}.ts`,
+  `src/features/billing/payment-method-picker.tsx`, `plan-change-dialog.tsx`, `checkout-view.tsx`,
+  `payment-history.tsx`, `messages/*.json`.
 
 - **2026-12-28 19:20 CAT (UTC+02:00)**: **Paystack (Kenya, KES) replaces the mock as the
   real provider**, test keys first (section 16). New provider `convex/payments/paystack.ts`
@@ -917,7 +930,7 @@ content in `templates/planEmails.ts`, texts in `Emails.planReceipt.*` /
 ### How it works
 
 ```
-Owner picks Pro or Business → "Pay {amount} with Paystack" (card or M-Pesa)
+Owner picks Pro or Business → country → method button (Kenya: M-Pesa or Card)
   billing.startCheckout        amount + plan from Plans & features (quotePurchase), never the browser
   startWithProvider (action)   POST /transaction/initialize  → reference vano-<paymentId>, authorization_url
   checkout page                sends the buyer once to Paystack's hosted page
@@ -947,6 +960,15 @@ Owner picks Pro or Business → "Pay {amount} with Paystack" (card or M-Pesa)
   entries and the in-app notification (sections 13, 15). Admins see all payments (and the
   reference) in `/admin/payments`; their manual grants / extensions are unchanged. Only the
   owner (`ownBilling.manage`) can pay.
+- **Country and method** (`convex/lib/paymentMethods.ts`, the only list; add a country or
+  method there + `Billing.change.methods.*` and its logo): Kenya offers M-Pesa and Card. The
+  dialog shows the country (default: the shop's), then a logo + name button per method;
+  other countries show "Not available yet" with a contact link. M-Pesa opens the hosted page
+  with `channels: ["mobile_money"]`, Card with `["card"]` (`channelsOf`). `startCheckout`
+  checks the pair again and stores it on the payment; an open checkout is reused only for the
+  same method. Logos are the official files in `src/assets/images/logo/` (M-Pesa); Card uses
+  the standard card icon until a logo file is added. **The provider's name is never shown to
+  buyers** (no message names it; `src/lib/provider-name-guard.test.ts`).
 - **Test label**: with an `sk_test_` key the checkout, the plan dialog and the history show "Test payment".
 
 ### Renewal reminders

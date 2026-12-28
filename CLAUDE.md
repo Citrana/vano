@@ -462,7 +462,9 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   payment" label); it wins over the mock. The webhook `POST /paystack/webhook`
   checks `x-paystack-signature`, then Paystack's verify API, then `applyEvent`,
   which also compares amount, currency, payment, shop and plan with our row.
-  Renewal reminders (7 / 3 / 1 days, email + notification) are
+  The plan dialog asks for a country, then a method (M-Pesa, Card): the only list
+  is `convex/lib/paymentMethods.ts`, a method picks the provider channel, and the
+  provider's name is never shown to buyers. Renewal reminders (7 / 3 / 1 days, email + notification) are
   `renewalReminderJobs.run`.
 - Admins grant / extend plans with `billing.manage`, a reason, never on
   their own shop (`assertNotOwnShop`).

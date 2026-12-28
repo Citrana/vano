@@ -141,6 +141,7 @@ import type * as lib_mixProducts from "../lib/mixProducts.js";
 import type * as lib_money from "../lib/money.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_onboarding from "../lib/onboarding.js";
+import type * as lib_paymentMethods from "../lib/paymentMethods.js";
 import type * as lib_permissions from "../lib/permissions.js";
 import type * as lib_phone from "../lib/phone.js";
 import type * as lib_planCatalog from "../lib/planCatalog.js";
@@ -382,6 +383,7 @@ declare const fullApi: ApiFromModules<{
   "lib/money": typeof lib_money;
   "lib/notify": typeof lib_notify;
   "lib/onboarding": typeof lib_onboarding;
+  "lib/paymentMethods": typeof lib_paymentMethods;
   "lib/permissions": typeof lib_permissions;
   "lib/phone": typeof lib_phone;
   "lib/planCatalog": typeof lib_planCatalog;

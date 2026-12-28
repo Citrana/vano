@@ -129,7 +129,7 @@ function Step({ payment, returned }: { payment: Payment; returned: boolean }) {
           icon={<XCircleIcon className="text-destructive" />}
           title={t("failedTitle")}
           body={t("failedBody")}
-          action={<RetryActions plan={payment.plan} />}
+          action={<RetryActions plan={payment.plan} country={payment.country} method={payment.method} />}
         />
       )
     case "cancelled":
@@ -336,7 +336,15 @@ function CancelButton({ payment, disabled = false }: { payment: Payment; disable
   )
 }
 
-function RetryActions({ plan }: { plan: Payment["plan"] }) {
+function RetryActions({
+  plan,
+  country,
+  method,
+}: {
+  plan: Payment["plan"]
+  country: Payment["country"]
+  method: Payment["method"]
+}) {
   const t = useTranslations("Checkout")
   const startCheckout = useMutation(api.billing.startCheckout)
   const router = useRouter()
@@ -350,7 +358,9 @@ function RetryActions({ plan }: { plan: Payment["plan"] }) {
           onClick={async () => {
             setBusy(true)
             try {
-              const paymentId = await startCheckout({ plan })
+              const paymentId = await startCheckout(
+                country !== null && method !== null ? { plan, country, method } : { plan },
+              )
               router.push(`/dashboard/settings/plan/checkout/${paymentId}`)
             } catch (error) {
               toast.error(errorMessage(error))

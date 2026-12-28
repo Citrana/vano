@@ -23,6 +23,8 @@ export type StartInput = {
   phone?: string;
   /** The payer's email, for hosted checkouts that need one (Paystack). */
   email?: string;
+  /** Provider channels the hosted page may offer (`channelsOf(method)`); absent = all. */
+  channels?: string[];
   shopId?: Id<"shops">;
   plan?: string;
 };

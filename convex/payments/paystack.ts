@@ -145,7 +145,7 @@ export async function readWebhook(raw: string, signature: string | null): Promis
 export const paystackProvider: PaymentProvider = {
   id: "paystack",
 
-  async start({ paymentId, amountMinor, currency, email, shopId, plan }) {
+  async start({ paymentId, amountMinor, currency, email, shopId, plan, channels }) {
     const secret = paystackKey();
     const site = process.env.SITE_URL?.replace(/\/+$/, "");
     if (!secret || !site || !email) throw new Error("Paystack is not configured");
@@ -158,7 +158,7 @@ export const paystackProvider: PaymentProvider = {
         amount: amountMinor,
         currency,
         reference,
-        channels: ["card", "mobile_money"],
+        channels: channels ?? ["card", "mobile_money"],
         callback_url: `${site}/dashboard/settings/plan/checkout/${paymentId}`,
         metadata: { paymentId, shopId, plan },
       }),
