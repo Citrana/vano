@@ -1572,7 +1572,7 @@
   "Legal": {
     "termsTitle": "Conditions d'utilisation",
     "privacyTitle": "Politique de confidentialité",
-    "placeholderNotice": "Ceci est une version courte provisoire. La version complète sera publiée avant le lancement officiel de {brand}.",
+    "lastUpdated": "Dernière mise à jour : décembre 2026",
     "termsS1Title": "Utiliser {brand}",
     "termsS1Body": "{brand} vous permet d'ouvrir une boutique en ligne pour votre commerce de mode et de la partager avec un lien. Vous devez donner des informations exactes et garder votre mot de passe secret.",
     "termsS2Title": "Votre boutique et vos produits",
