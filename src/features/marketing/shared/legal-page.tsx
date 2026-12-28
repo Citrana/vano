@@ -1,4 +1,3 @@
-import { InfoIcon } from "lucide-react"
 import { getTranslations } from "next-intl/server"
 import { SupportLink } from "@/components/support/support-link"
 
@@ -14,10 +13,7 @@ export async function LegalPage({ page }: { page: LegalKey }) {
         <h1 className="font-heading text-3xl leading-tight font-extrabold tracking-tight md:text-5xl">
           {t(`${page}Title`)}
         </h1>
-        <p role="note" className="flex items-start gap-2 rounded-xl bg-blush px-4 py-3 text-base">
-          <InfoIcon className="mt-0.5 size-5 shrink-0 text-plum" aria-hidden />
-          {t("placeholderNotice")}
-        </p>
+        <p className="-mt-4 text-sm text-muted-foreground">{t("lastUpdated")}</p>
         {sections.map((n) => (
           <section key={n} className="flex flex-col gap-2">
             <h2 className="text-xl font-bold">{t(`${page}S${n}Title`)}</h2>

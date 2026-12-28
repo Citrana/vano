@@ -1572,9 +1572,9 @@
   "Legal": {
     "termsTitle": "Conditions d'utilisation",
     "privacyTitle": "Politique de confidentialité",
-    "placeholderNotice": "Ceci est une version courte provisoire. La version complète sera publiée avant le lancement officiel de {brand}.",
+    "lastUpdated": "Dernière mise à jour : décembre 2026",
     "termsS1Title": "Utiliser {brand}",
-    "termsS1Body": "{brand} vous permet d'ouvrir une boutique en ligne pour votre commerce de mode et de la partager avec un lien. Vous devez donner des informations exactes et garder votre mot de passe secret.",
+    "termsS1Body": "{brand} vous permet d'ouvrir une boutique en ligne pour votre activité et de la partager avec un lien. Vous devez donner des informations exactes et garder votre mot de passe secret.",
     "termsS2Title": "Votre boutique et vos produits",
     "termsS2Body": "Vous êtes responsable des produits, photos, prix et descriptions que vous publiez. Ne publiez rien d'illégal, de trompeur ou que vous n'avez pas le droit d'utiliser. Nous pouvons suspendre une boutique qui ne respecte pas ces règles.",
     "termsS3Title": "Commandes et paiements",
