@@ -55,7 +55,7 @@ export const SELLER_HOME = "/dashboard"
 export const SELLER_TABS: Record<SellerSection, readonly SellerTab[]> = {
   sales: [
     { key: "sales", href: "/dashboard/sales", permission: "ownSales.manage" },
-    { key: "customers", href: "/dashboard/sales/customers", permission: "ownCustomers.view", feature: "customerList" },
+    { key: "customers", href: "/dashboard/sales/customers", permission: "ownCustomers.view" },
   ],
   promotions: [
     { key: "offers", href: "/dashboard/promotions/offers", permission: "ownOffers.manage", feature: "salesPromotions" },

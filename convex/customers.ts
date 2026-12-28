@@ -1,29 +1,30 @@
 import { v } from "convex/values";
+import type { Doc, Id } from "./_generated/dataModel";
 import { hasPermission } from "./lib/access";
 import { fail } from "./lib/errors";
 import { cleanCustomerPhone, customerNameProblem } from "./lib/salesRecords/rules";
 import { nameKeyOf, requireShopCustomer, withCustomerDetails } from "./lib/customerStore";
 import { logShopActivity } from "./lib/shopActivity";
 import { requireOwnShop, sellerMutation, sellerQuery } from "./lib/seller";
-import { hasFeature } from "./lib/entitlements";
 import { currencyValidator } from "./lib/money";
 import { buildCustomers } from "./lib/salesRecords/customers";
+import { customerNoteProblem, usuallyBuys } from "./lib/salesRecords/customerInsights";
+import { netOf } from "./lib/salesRecords/pricing";
 import { LIST_MAX } from "./lib/salesRecords/rules";
 import { shopTimeZone } from "./lib/timeZone";
 
 /**
- * The customer list (CLAUDE.md "Sales tracking"): Business (`customerList`).
- * Built from the shop's recorded sales (name and phone typed when recording),
+ * The customer list (CLAUDE.md "Sales tracking"), on every plan. Built from the shop's recorded sales (name and phone typed when recording),
  * grouped by phone (else by name): orders, items, total spent after returns,
  * last purchase. Personal data: `ownCustomers.view` only; one currency at a
- * time. Without the plan: `locked`.
+ * time. Totals and dates need `ownCustomers.manage` (owner, Manager): other
+ * roles get the name and phone only (`canInsights`).
  */
 export const list = sellerQuery({
   permission: "ownCustomers.view",
   args: { currency: v.optional(currencyValidator) },
   handler: async (ctx, args) => {
     const shop = await requireOwnShop(ctx);
-    if (!(await hasFeature(ctx, shop, "customerList"))) return { locked: true as const };
     const loaded = await ctx.db
       .query("salesRecords")
       .withIndex("by_shopId_and_soldAt", (q) => q.eq("shopId", shop._id))
@@ -31,21 +32,25 @@ export const list = sellerQuery({
       .take(LIST_MAX + 1);
     const currency = args.currency ?? shop.currency;
     const currencies = [shop.currency, ...new Set(loaded.map((r) => r.currency).filter((c) => c !== shop.currency))];
+    const canInsights = hasPermission(ctx.access, "ownCustomers.manage");
+    const built = buildCustomers(
+      await withCustomerDetails(
+        ctx,
+        loaded.slice(0, LIST_MAX).filter((r) => r.currency === currency),
+      ),
+    );
     return {
-      locked: false as const,
       currency,
+      canInsights,
       currencies,
       timeZone: shopTimeZone(shop),
       country: shop.country,
       /** Editing needs the same permissions as recording a sale. */
       canEdit: hasPermission(ctx.access, "ownSales.manage"),
       truncated: loaded.length > LIST_MAX,
-      customers: buildCustomers(
-        await withCustomerDetails(
-          ctx,
-          loaded.slice(0, LIST_MAX).filter((r) => r.currency === currency),
-        ),
-      ),
+      customers: canInsights
+        ? built
+        : built.map((c) => ({ ...c, orders: 0, items: 0, spent: 0, firstAt: 0, lastAt: 0, lastProduct: "" })),
     };
   },
 });
@@ -139,5 +144,101 @@ export const update = sellerMutation({
       targetLabel: name ?? phone ?? "",
     });
     return { _id: customer._id, name: name ?? null, phone: phone ?? null };
+  },
+});
+
+/** Purchases read for one customer's panel. */
+const DETAILS_MAX = 500;
+
+/**
+ * One customer's panel (owner and Managers, `ownCustomers.manage`): purchase
+ * lines after returns, totals per currency (never mixed), "Usually buys" per
+ * currency and the private note. Reversed and fully returned sales are left
+ * out. Another shop's customer is NOT_FOUND.
+ */
+export const details = sellerQuery({
+  permission: "ownCustomers.manage",
+  args: { customerId: v.id("customers") },
+  handler: async (ctx, { customerId }) => {
+    if (!hasPermission(ctx.access, "ownCustomers.view")) fail("FORBIDDEN");
+    const shop = await requireOwnShop(ctx);
+    const customer = await requireShopCustomer(ctx, shop._id, customerId);
+    const records = await ctx.db
+      .query("salesRecords")
+      .withIndex("by_customerId", (q) => q.eq("customerId", customerId))
+      .order("desc")
+      .take(DETAILS_MAX);
+    const lines: {
+      _id: Id<"salesRecords">;
+      productName: string;
+      category: Doc<"salesRecords">["category"];
+      size: string | null;
+      color: string | null;
+      quantity: number;
+      total: number;
+      currency: Doc<"salesRecords">["currency"];
+      soldAt: number;
+    }[] = [];
+    for (const r of records) {
+      if (r.status !== "recorded") continue;
+      const net = netOf(r);
+      if (net.quantity === 0) continue;
+      lines.push({
+        _id: r._id,
+        productName: r.productName,
+        category: r.category,
+        size: r.size ?? null,
+        color: r.color ?? null,
+        quantity: net.quantity,
+        total: net.total,
+        currency: r.currency,
+        soldAt: r.soldAt,
+      });
+    }
+    const currencies = [...new Set(lines.map((l) => l.currency))];
+    return {
+      note: customer.note ?? "",
+      truncated: records.length === DETAILS_MAX,
+      lines,
+      byCurrency: currencies.map((currency) => {
+        const own = lines.filter((l) => l.currency === currency);
+        return {
+          currency,
+          purchases: own.length,
+          items: own.reduce((n, l) => n + l.quantity, 0),
+          spent: own.reduce((n, l) => n + l.total, 0),
+          usually: usuallyBuys(
+            own.map((l) => ({ category: l.category, size: l.size ?? undefined, color: l.color ?? undefined, quantity: l.quantity, total: l.total })),
+            own.length,
+          ),
+        };
+      }),
+    };
+  },
+});
+
+/**
+ * Saves or clears a customer's private note (owner and Managers). Empty
+ * clears it. The note text is never written to Activity.
+ */
+export const setNote = sellerMutation({
+  permission: "ownSales.manage",
+  args: { customerId: v.id("customers"), note: v.string() },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    if (!hasPermission(ctx.access, "ownCustomers.manage")) fail("FORBIDDEN");
+    const shop = await requireOwnShop(ctx);
+    const customer = await requireShopCustomer(ctx, shop._id, args.customerId);
+    if (customerNoteProblem(args.note) !== null) fail("CUSTOMER_NOTE_TOO_LONG");
+    const note = args.note.trim() || undefined;
+    if (note === customer.note) return null;
+    await ctx.db.patch("customers", customer._id, { note });
+    await logShopActivity(ctx, shop, {
+      actor: ctx.user,
+      kind: "customer.noteEdited",
+      targetId: customer._id,
+      targetLabel: customer.name ?? customer.phone ?? "",
+    });
+    return null;
   },
 });

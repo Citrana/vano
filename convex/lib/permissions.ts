@@ -59,8 +59,11 @@ export const PERMISSION_GROUPS = {
   ownBilling: ["manage"],
   /** Record, edit and reverse their own shop's sales (CLAUDE.md "Sales tracking"). */
   ownSales: ["manage"],
-  /** See the customer name and phone of their own shop's sales (a future team role may lack it). */
-  ownCustomers: ["view"],
+  /**
+   * view: see the customer name and phone of their own shop's sales;
+   * manage: customer insights (totals, filters, "Usually buys") and the private note (owner and Manager).
+   */
+  ownCustomers: ["view", "manage"],
   /** Monthly sales reports and their CSV export. */
   ownReports: ["view"],
   /** Profit, cost prices and stock value (owner and Manager only, CLAUDE.md "Analytics"). */

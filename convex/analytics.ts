@@ -222,7 +222,6 @@ export const summary = sellerQuery({
       offers = (await feature("offerResults")) ? { locked: false, ...a.offers } : LOCKED;
 
       if (!can("ownCustomers.view")) customers = null;
-      else if (!(await feature("customerList"))) customers = LOCKED;
       else {
         const earlier = range
           ? await ctx.db

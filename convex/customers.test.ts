@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { as, newTest, productArgs, sellerWithShop, setSubscription, type T } from "./lib/test.utils";
+import { as, insertUser, newTest, productArgs, sellerWithShop, setSubscription, type T } from "./lib/test.utils";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
@@ -106,7 +106,7 @@ describe("customers.update", () => {
     const { t, me, neema } = await setup();
     await me.mutation(api.customers.update, { customerId: neema._id, name: "Neema K.", phone: "0812 000 000" });
     const list = await me.query(api.customers.list, {});
-    expect(list.locked ? [] : list.customers.map((c) => [c.name, c.phone]).sort()).toContainEqual(["Neema K.", "+243812000000"]);
+    expect(list.customers.map((c) => [c.name, c.phone]).sort()).toContainEqual(["Neema K.", "+243812000000"]);
     const sales = await me.query(api.salesRecords.listMine, { now: NOW, from: "2026-11-01", to: "2026-11-30", search: "k." });
     expect(sales.rows).toHaveLength(1);
     expect(sales.rows[0]).toMatchObject({ customerName: "Neema K.", customerPhone: "+243812000000" });
@@ -161,5 +161,82 @@ describe("migrations:customersV1", () => {
     expect(ra!.customerName).toBe("Neema");
     expect(await t.mutation(internal.migrations.customersV1, {})).toBe("already_done");
     expect(await t.query(internal.migrations.customersV1Status, {})).toMatchObject({ status: "done" });
+  });
+});
+
+describe("customers: insights, details and notes", () => {
+  async function setup(plan: "business" | "free" = "free") {
+    const t = newTest();
+    const s = await shopWithBag(t, "amani@shop.cd", "chez-amani", plan);
+    await s.me.mutation(api.salesRecords.record, sale(s.bag, { customerName: "Neema", customerPhone: "0812345678", size: undefined }));
+    await s.me.mutation(api.salesRecords.record, sale(s.bag, { customerName: "Neema", customerPhone: "0812345678", soldAt: NOW - 3 * DAY }));
+    const [neema] = await rows(t);
+    return { t, ...s, neema };
+  }
+  async function memberOf(t: T, shopId: Id<"shops">, role: "manager" | "seller") {
+    const userId = await insertUser(t, `${role}@team.cd`);
+    await t.run((ctx) => ctx.db.insert("shopMembers", { shopId, userId, role, status: "active", invitedBy: userId, joinedAt: NOW }));
+    return as(t, userId);
+  }
+
+  test("the list works on the free plan and carries the first purchase", async () => {
+    const { me } = await setup();
+    const list = await me.query(api.customers.list, {});
+    expect(list.canInsights).toBe(true);
+    expect(list.customers).toHaveLength(1);
+    expect(list.customers[0]).toMatchObject({ orders: 2, firstAt: NOW - 3 * DAY, lastAt: NOW - HOUR });
+  });
+
+  test("a Seller team member sees the name and phone only", async () => {
+    const { t, shopId } = await setup("business");
+    const seller = await memberOf(t, shopId, "seller");
+    const list = await seller.query(api.customers.list, {});
+    expect(list.canInsights).toBe(false);
+    expect(list.customers[0]).toMatchObject({ name: "Neema", phone: "+243812345678", orders: 0, spent: 0, lastAt: 0, lastProduct: "" });
+  });
+
+  test("details: totals, lines and Usually buys; reversed sales are left out", async () => {
+    const { me, neema, bag } = await setup();
+    const reversed = await me.mutation(api.salesRecords.record, sale(bag, { customerId: neema._id }));
+    await me.mutation(api.salesRecords.reverse, { recordId: reversed, expectedVersion: 1 });
+    const d = await me.query(api.customers.details, { customerId: neema._id });
+    expect(d.lines).toHaveLength(2);
+    expect(d.byCurrency).toHaveLength(1);
+    expect(d.byCurrency[0]).toMatchObject({ purchases: 2, items: 2, spent: 20_000 });
+    expect(d.byCurrency[0].usually?.typicalSpend).toBe(10_000);
+    expect(d.note).toBe("");
+  });
+
+  test("details: Seller role is refused, another shop's customer is NOT_FOUND", async () => {
+    const { t, shopId, neema } = await setup("business");
+    const seller = await memberOf(t, shopId, "seller");
+    await expect(seller.query(api.customers.details, { customerId: neema._id })).rejects.toThrow(/FORBIDDEN/);
+    const other = await shopWithBag(t, "b@shop.cd", "boutique-b");
+    await expect(other.me.query(api.customers.details, { customerId: neema._id })).rejects.toThrow(/NOT_FOUND/);
+  });
+
+  test("setNote saves, clears, limits to 500 and logs without the text", async () => {
+    const { t, me, neema } = await setup();
+    await me.mutation(api.customers.setNote, { customerId: neema._id, note: "  Prefers delivery  " });
+    expect((await me.query(api.customers.details, { customerId: neema._id })).note).toBe("Prefers delivery");
+    await expect(me.mutation(api.customers.setNote, { customerId: neema._id, note: "x".repeat(501) })).rejects.toThrow(/CUSTOMER_NOTE_TOO_LONG/);
+    await me.mutation(api.customers.setNote, { customerId: neema._id, note: "x".repeat(500) });
+    await me.mutation(api.customers.setNote, { customerId: neema._id, note: "   " });
+    expect((await rows(t))[0].note).toBeUndefined();
+    const log = await t.run((ctx) => ctx.db.query("shopActivity").collect());
+    const edits = log.filter((a) => a.kind === "customer.noteEdited");
+    expect(edits).toHaveLength(3);
+    expect(JSON.stringify(edits)).not.toContain("delivery");
+  });
+
+  test("setNote: Seller role and other shops are refused; editing the customer keeps the note", async () => {
+    const { t, me, shopId, neema } = await setup("business");
+    const seller = await memberOf(t, shopId, "seller");
+    await expect(seller.mutation(api.customers.setNote, { customerId: neema._id, note: "hi" })).rejects.toThrow(/FORBIDDEN/);
+    const other = await shopWithBag(t, "b@shop.cd", "boutique-b");
+    await expect(other.me.mutation(api.customers.setNote, { customerId: neema._id, note: "hi" })).rejects.toThrow(/NOT_FOUND/);
+    await me.mutation(api.customers.setNote, { customerId: neema._id, note: "keep" });
+    await me.mutation(api.customers.update, { customerId: neema._id, name: "Neema K." });
+    expect((await rows(t))[0].note).toBe("keep");
   });
 });

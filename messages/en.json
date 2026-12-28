@@ -152,6 +152,7 @@
     "SALES_RECORD_OPTION": "Pick one of the product's sizes and colors.",
     "SALES_RECORD_CUSTOMER": "Check the customer's name (60 characters at most) and phone number.",
     "CUSTOMER_PHONE_TAKEN": "Another customer already has this phone number.",
+    "CUSTOMER_NOTE_TOO_LONG": "The note is too long (500 characters at most).",
     "SALES_RECORD_STALE": "This sale was changed in the meantime. Close it and open it again.",
     "SALES_RECORD_REVERSED": "This sale was reversed. It can't be changed anymore.",
     "TIME_ZONE_INVALID": "Pick a time zone from the list.",
@@ -1119,7 +1120,8 @@
     },
     "ownCustomers": {
       "title": "Own customers",
-      "view": "See customer names and phone numbers of their sales"
+      "view": "See customer names and phone numbers of their sales",
+      "manage": "See customer totals, filters and \"Usually buys\", and keep private notes"
     },
     "ownOffers": {
       "title": "Own offers",
@@ -3072,10 +3074,6 @@
       "name": "Order tracking",
       "description": "Order statuses (new, confirmed, delivered). Not built yet; checked once it ships."
     },
-    "customerList": {
-      "name": "Customer list",
-      "description": "Customers built from recorded sales, with what they bought."
-    },
     "shopStats": {
       "name": "Shop views and taps",
       "description": "Shop views and WhatsApp taps in Analytics."
@@ -4140,7 +4138,8 @@
         "refunded": "refunded a sale of {target}"
       },
       "customer": {
-        "updated": "updated the customer {target}"
+        "updated": "updated the customer {target}",
+        "noteEdited": "edited the note of the customer {target}"
       },
       "shop": {
         "settingsUpdated": "updated the shop settings",
@@ -5203,6 +5202,37 @@
     "noNote": "No note"
   },
   "Customers": {
+    "daysAgo": "{days, plural, =0 {today} one {# day ago} other {# days ago}}",
+    "pills": {
+      "label": "Filter customers",
+      "all": "All",
+      "new": "New",
+      "repeat": "Repeat",
+      "top": "Top spenders",
+      "once": "Spent once",
+      "inactive": "Inactive"
+    },
+    "usually": {
+      "title": "Usually buys",
+      "colors": "Colors",
+      "categories": "Categories",
+      "sizes": "Sizes",
+      "spend": "Typical spend"
+    },
+    "purchases": {
+      "title": "Purchases",
+      "size": "Size {size}"
+    },
+    "note": {
+      "label": "Note",
+      "placeholder": "Something to remember about this customer",
+      "reminder": "Don't save sensitive personal details.",
+      "count": "{count} / {max}",
+      "save": "Save note",
+      "saved": "Note saved.",
+      "removed": "Note removed."
+    },
+
     "title": "Customers",
     "search": "Search customers",
     "name": "Name",
@@ -5213,6 +5243,8 @@
     "spent": "Spent",
     "last": "Last purchase",
     "details": {
+      "view": "View details",
+      "open": "View details for {name}",
       "title": "Customer",
       "totalSpent": "Total spent",
       "lastPurchase": "Last purchase",
@@ -5224,11 +5256,6 @@
     "emptyBody": "When you record a sale with the customer's name or phone, they show here.",
     "emptyFilter": "No customers match your search.",
     "truncated": "Built from your latest sales only.",
-    "lock": {
-      "title": "The customer list is available on {plan}",
-      "body": "See who bought from you, how much they spent and when they last bought, built from the sales you record.",
-      "action": "Upgrade to {plan}"
-    },
     "picker": {
       "label": "Find a returning customer",
       "placeholder": "Search by name or phone",
@@ -5249,6 +5276,7 @@
       "action": "Edit {name}"
     },
     "validation": {
+      "tooLong": "The note is too long (500 characters at most).",
       "name": "The name is too long (60 characters at most).",
       "phone": "Enter a valid phone number.",
       "empty": "Enter a name or a phone number."
@@ -5394,10 +5422,6 @@
       "salesRefunds": {
         "title": "Returns are available on {plan}",
         "body": "Record returns and see what was given back."
-      },
-      "customerList": {
-        "title": "Customers are available on {plan}",
-        "body": "See how many new and returning customers you have."
       },
       "salesAttribution": {
         "title": "Sales by team member are available on {plan}",

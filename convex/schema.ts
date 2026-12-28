@@ -327,6 +327,8 @@ export default defineSchema({
     phone: v.optional(v.string()),
     /** Lower-cased name, only while there is no phone (to find the same person again). */
     nameKey: v.optional(v.string()),
+    /** Private note (owner and Manager only, max `NOTE_MAX`); removed by clearing it, purged with the shop. */
+    note: v.optional(v.string()),
     createdAt: v.number(),
     updatedAt: v.number(),
   })

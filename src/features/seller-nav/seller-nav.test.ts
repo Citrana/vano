@@ -70,9 +70,9 @@ describe("seller nav", () => {
     expect(tabs("settings", role("seller"))).toEqual([])
   })
 
-  test("Customers stays Business-only, the others keep their plan feature", () => {
+  test("Customers is on every plan, the others keep their plan feature", () => {
     const feature = (key: string) => Object.values(SELLER_TABS).flat().find((t) => t.key === key)?.feature
-    expect(feature("customers")).toBe("customerList")
+    expect(feature("customers")).toBeUndefined()
     expect(feature("sales")).toBeUndefined()
     expect(feature("offers")).toBe("salesPromotions")
     expect(feature("discountCodes")).toBe("discountCodes")

@@ -152,6 +152,7 @@
     "SALES_RECORD_OPTION": "Choisissez une des tailles et couleurs du produit.",
     "SALES_RECORD_CUSTOMER": "Vérifiez le nom du client (60 caractères au plus) et son numéro.",
     "CUSTOMER_PHONE_TAKEN": "Un autre client a déjà ce numéro.",
+    "CUSTOMER_NOTE_TOO_LONG": "La note est trop longue (500 caractères au maximum).",
     "SALES_RECORD_STALE": "Cette vente a été modifiée entre-temps. Fermez-la et rouvrez-la.",
     "SALES_RECORD_REVERSED": "Cette vente a été annulée. Elle ne peut plus être modifiée.",
     "TIME_ZONE_INVALID": "Choisissez un fuseau horaire dans la liste.",
@@ -1119,7 +1120,8 @@
     },
     "ownCustomers": {
       "title": "Ses clients",
-      "view": "Voir les noms et numéros des clients de ses ventes"
+      "view": "Voir les noms et numéros des clients de ses ventes",
+      "manage": "Voir les totaux, filtres et « Achète d'habitude » des clients, et garder des notes privées"
     },
     "ownOffers": {
       "title": "Ses offres",
@@ -3072,10 +3074,6 @@
       "name": "Suivi des commandes",
       "description": "Statuts de commande (nouvelle, confirmée, livrée). Pas encore construit ; vérifié à sa sortie."
     },
-    "customerList": {
-      "name": "Liste de clients",
-      "description": "Clients construits à partir des ventes enregistrées, avec leurs achats."
-    },
     "shopStats": {
       "name": "Vues et clics de la boutique",
       "description": "Vues de la boutique et clics WhatsApp dans Analytics."
@@ -4140,7 +4138,8 @@
         "refunded": "a remboursé une vente de {target}"
       },
       "customer": {
-        "updated": "a modifié le client {target}"
+        "updated": "a modifié le client {target}",
+        "noteEdited": "a modifié la note du client {target}"
       },
       "shop": {
         "settingsUpdated": "a modifié les réglages de la boutique",
@@ -4635,6 +4634,37 @@
     "noNote": "Pas de note"
   },
   "Customers": {
+    "daysAgo": "{days, plural, =0 {aujourd'hui} one {il y a # jour} other {il y a # jours}}",
+    "pills": {
+      "label": "Filtrer les clients",
+      "all": "Tous",
+      "new": "Nouveaux",
+      "repeat": "Fidèles",
+      "top": "Meilleurs clients",
+      "once": "Un seul achat",
+      "inactive": "Inactifs"
+    },
+    "usually": {
+      "title": "Achète d'habitude",
+      "colors": "Couleurs",
+      "categories": "Catégories",
+      "sizes": "Tailles",
+      "spend": "Dépense habituelle"
+    },
+    "purchases": {
+      "title": "Achats",
+      "size": "Taille {size}"
+    },
+    "note": {
+      "label": "Note",
+      "placeholder": "Quelque chose à retenir sur ce client",
+      "reminder": "N'enregistrez pas de données personnelles sensibles.",
+      "count": "{count} / {max}",
+      "save": "Enregistrer la note",
+      "saved": "Note enregistrée.",
+      "removed": "Note supprimée."
+    },
+
     "title": "Clients",
     "search": "Rechercher un client",
     "name": "Nom",
@@ -4645,6 +4675,8 @@
     "spent": "Dépensé",
     "last": "Dernier achat",
     "details": {
+      "view": "Voir les détails",
+      "open": "Voir les détails de {name}",
       "title": "Client",
       "totalSpent": "Total dépensé",
       "lastPurchase": "Dernier achat",
@@ -4656,11 +4688,6 @@
     "emptyBody": "Quand vous enregistrez une vente avec le nom ou le téléphone du client, il apparaît ici.",
     "emptyFilter": "Aucun client ne correspond à votre recherche.",
     "truncated": "Construite à partir de vos dernières ventes uniquement.",
-    "lock": {
-      "title": "La liste de clients est disponible sur {plan}",
-      "body": "Voyez qui a acheté chez vous, combien et quand, d'après les ventes que vous enregistrez.",
-      "action": "Passer à {plan}"
-    },
     "picker": {
       "label": "Retrouver un client",
       "placeholder": "Rechercher par nom ou téléphone",
@@ -4681,6 +4708,7 @@
       "action": "Modifier {name}"
     },
     "validation": {
+      "tooLong": "La note est trop longue (500 caractères au maximum).",
       "name": "Le nom est trop long (60 caractères au plus).",
       "phone": "Entrez un numéro de téléphone valide.",
       "empty": "Entrez un nom ou un numéro de téléphone."
@@ -4826,10 +4854,6 @@
       "salesRefunds": {
         "title": "Les retours sont disponibles avec {plan}",
         "body": "Enregistrez les retours et voyez ce qui a été remboursé."
-      },
-      "customerList": {
-        "title": "Les clients sont disponibles avec {plan}",
-        "body": "Voyez combien de clients sont nouveaux et combien sont fidèles."
       },
       "salesAttribution": {
         "title": "Les ventes par membre de l'équipe sont disponibles avec {plan}",

@@ -6,11 +6,22 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-28 11:22 CAT (UTC+02:00)**
+**Last updated: 2026-12-28 16:00 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-28 16:00 CAT (UTC+02:00)**: the **Customers tab is on every plan**
+  (CLAUDE.md "Sales tracking" / "Customer insights"). The plan feature
+  `customerList` (Business) is removed from `FEATURES` and the seed; the list, filters,
+  "Usually buys" and notes have no plan check and no customer cap, and the Analytics
+  customers card no longer locks. The pricing comparison row disappears with the key
+  (it is derived from the catalogue). A deployed `planConfig` needs **no migration**: a
+  stored key that no longer exists is ignored. Insights are gated by the new permission
+  `ownCustomers.manage` (owner and Manager), not by plan. Files:
+  `convex/lib/planFeatures.ts`, `planDefaults.ts`, `convex/customers.ts`,
+  `convex/analytics.ts`, `convex/migrations.ts`, `messages/*.json`.
 
 - **2026-12-28 11:22 CAT (UTC+02:00)**: the seller **Stock page** (CLAUDE.md "Stock"). New enforced
   plan flag `stockExport` (Pro and up, seed `planDefaults.ts`, EN/FR

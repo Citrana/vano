@@ -130,7 +130,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   own shop" (`assertNotOwnShop`) covers shops they own **or** belong to.
 - Seller permissions are fine-grained per area (`ownShop.view/manage`,
   `ownProducts.view/manage`, `ownStock.view/manage`, `ownOffers`, `ownLook`, `ownSales`,
-  `ownCustomers`, `ownStats`, `ownReports`, `ownProfit`, `ownBilling`,
+  `ownCustomers.view/manage`, `ownStats`, `ownReports`, `ownProfit`, `ownBilling`,
   `ownTeam`, `ownActivity`); the global `seller` role holds them all, a team role a
   subset (see "Team accounts").
 
@@ -1029,8 +1029,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   left, a sale with a return can't be edited, only undone; `restock`
   gives pieces back and lowers `piecesTaken`); `lowStockAlerts` (Business:
   `product.fewLeft` notification from `notifyFewLeft`; the sold-out notice
-  is on every plan); `customerList` (Business: `customers.list`, built from
-  the sales' name / phone, `/dashboard/sales/customers`); `discountCodes`
+  is on every plan); `discountCodes`
   (Business: the code field of the dialog); `salesReports` (Business:
   the monthly report email only; the Reports page is Analytics now). `stockManagement` is on every
   plan. Queries take a browser `now` (`useHistoryNow`, hourly) because they
@@ -1061,7 +1060,22 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   small under the name; `CustomerPicker`) and `customers.update` (`EditCustomerDialog`, from
   the record dialog and the Customers page; `CUSTOMER_PHONE_TAKEN`, activity
   `customer.updated`); both need `ownSales.manage` + `ownCustomers.view`. The Customers
-  page / list stay Business (`customerList`). Purged with the shop.
+  page / list are on **every plan** (no `customerList` feature, no cap; a stored key is
+  ignored). Purged with the shop.
+- **Customer insights** (`/dashboard/sales/customers`, every plan): rules **only** in
+  `convex/lib/salesRecords/customerInsights.ts` (pure): filter pills `SEGMENTS`
+  (All, New = first purchase < `NEW_DAYS` 30, Repeat = 2+ purchases, Top spenders =
+  top `TOP_SHARE` 10% by total spent within the shown currency, Spent once, Inactive =
+  `INACTIVE_DAYS` 60+ days), computed in the browser with `useHistoryNow` and kept in the
+  address (`segment`); no column sorting (newest purchase first); inactive rows get a soft
+  `blush` tint. The row opens the side panel (`DetailsDrawer`, like Products):
+  `customers.details` gives purchase lines after returns, totals **per currency**,
+  "Usually buys" (`usuallyBuys`: from 2 purchases, colours, categories, sizes grouped
+  **by category**, typical spend; only details that exist) and the private note
+  (`customers.note`, max `NOTE_MAX` 500, `customers.setNote`, empty clears it, logged as
+  `customer.noteEdited` without the text; there is no delete-customer). All of it needs
+  `ownCustomers.manage` (owner and Manager); other roles (Seller) get name and phone only
+  (`customers.list` returns zeros, `canInsights: false`). No WhatsApp button, no avatar.
 - **Customer data** (name, phone): returned to sellers only with
   `ownCustomers.view` (a future team role may lack it); recording needs
   `ownSales.manage`. Admins see totals with `shops.view`; names and
@@ -1143,7 +1157,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   per feature, never hidden silently). Sales numbers: `ownSales.manage` or
   `ownReports.view`; views, taps and code uses: `ownStats.view` + `shopStats`
   (Pro); unsold stock: sales permission + `ownProducts.view`; customers:
-  `ownCustomers.view` + `customerList`; team, returns, offers and codes:
+  `ownCustomers.view`, every plan; team, returns, offers and codes:
   the sales permission + `salesAttribution` / `salesRefunds` / `offerResults`
   (Business). Free: key numbers, by source and category, unsold stock.
   Pro `salesInsights`: trends, best / least sold, products table + CSV

@@ -152,7 +152,6 @@ function Body({
       ["shopStats", data.traffic],
       ["salesRefunds", data.returns],
       ["offerResults", data.offers],
-      ["customerList", data.customers],
       ["salesAttribution", data.team],
     ] as const
   ).flatMap(([feature, part]) => {

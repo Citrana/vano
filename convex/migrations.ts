@@ -444,7 +444,6 @@ const SALES_V1_KEYS = [
   "salesAttribution",
   "salesRefunds",
   "lowStockAlerts",
-  "customerList",
   "salesReports",
 ] as const;
 

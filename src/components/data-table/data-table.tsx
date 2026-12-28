@@ -59,6 +59,8 @@ export type DataTableProps<Row> = {
   rowAction?: (row: Row) => ReactNode
   /** Calmer look: no frame or header tint on phones, soft dividers, each phone row a card. */
   calm?: boolean
+  /** Extra classes for one row (e.g. a soft tint). Applied before the open-row highlight. */
+  rowClassName?: (row: Row) => string | undefined
 }
 
 const HIDE_BELOW = { lg: "hidden lg:table-cell", xl: "hidden xl:table-cell" } as const
@@ -143,6 +145,7 @@ function DesktopTable<Row>({
   stickyHeader = true,
   renderExpanded,
   rowAction,
+  rowClassName,
   calm,
 }: DataTableProps<Row>) {
   const t = useTranslations("DataTable")
@@ -206,6 +209,7 @@ function DesktopTable<Row>({
                   aria-selected={selection ? selected : undefined}
                   className={cn(
                     "group relative h-12 transition-colors hover:bg-muted/50 has-[[data-row-button]:focus-visible]:bg-muted/50",
+                    rowClassName?.(row),
                     (id === activeRowId || selected) && "bg-secondary/60 hover:bg-secondary/60",
                   )}
                 >
@@ -320,7 +324,7 @@ function HeaderCell<Row>({ column, sort }: { column: Column<Row>; sort?: DataTab
   )
 }
 
-function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, onRowOpen, activeRowId, selection, renderExpanded, rowAction, calm }: DataTableProps<Row>) {
+function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, onRowOpen, activeRowId, selection, renderExpanded, rowAction, calm, rowClassName }: DataTableProps<Row>) {
   const t = useTranslations("DataTable")
   const [expanded, setExpanded] = useState<string | null>(null)
   const panelId = useId()
@@ -348,7 +352,7 @@ function MobileList<Row>({ columns, rows, getRowId, loading, skeletonRows = 10, 
         const isOpen = renderExpanded !== undefined && expanded === id
         const activate = () => (renderExpanded ? setExpanded(isOpen ? null : id) : onRowOpen(row))
         return (
-          <li key={id} className={cn(calm && "overflow-hidden rounded-xl bg-card", (id === activeRowId || selected) && "bg-secondary/60")}>
+          <li key={id} className={cn(calm && "overflow-hidden rounded-xl bg-card", rowClassName?.(row), (id === activeRowId || selected) && "bg-secondary/60")}>
             <div className="flex items-stretch">
             {selection ? (
               <label className="flex w-11 shrink-0 items-center justify-center">
