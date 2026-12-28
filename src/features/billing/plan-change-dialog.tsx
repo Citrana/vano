@@ -22,6 +22,7 @@ import {
   type SubscriptionState,
 } from "../../../convex/lib/subscriptions"
 import { LoadingState } from "@/components/states/states"
+import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { addedFeatures, formatPlanPrice } from "@/features/marketing/pricing/plans"
@@ -188,6 +189,11 @@ function PurchaseBody({
       />
 
       <Reassurance />
+      {billing.payments.paystackTest ? (
+        <p role="note" className="text-sm text-muted-foreground">
+          <Badge variant="secondary">{t("testPayment")}</Badge> {t("testPaymentHint")}
+        </p>
+      ) : null}
 
       <DialogFooter className="sticky -bottom-5 -mx-5 -mb-5 border-t bg-popover px-5 pt-3 pb-5">
         <Button variant="ghost" onClick={onClose}>

@@ -53,7 +53,7 @@ export default function BillingPage({
       <PendingChangeCard billing={billing} highlighted={keep !== null && keep === billing.pendingChange?._id} />
       <CurrentPlanCard billing={billing} now={now} />
       <PlanOptions billing={billing} shopName={shop.name} now={now} initialPlan={upgrade ?? null} />
-      <PaymentHistory testMode={billing.payments.testMode} />
+      <PaymentHistory testMode={billing.payments.testMode} paystackTest={billing.payments.paystackTest} />
     </div>
   )
 }
