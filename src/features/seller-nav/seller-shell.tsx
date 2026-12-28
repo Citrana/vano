@@ -70,6 +70,7 @@ export function SellerShell({ children }: { children: ReactNode }) {
             locked={nav.locked}
             lockLabel={nav.lockLabel}
             actionLabel={nav.actionLabel}
+            sublabel={nav.sublabel}
             collapsed={collapsed}
           />
           <div className="flex flex-col gap-1">

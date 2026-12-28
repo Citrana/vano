@@ -481,7 +481,9 @@
       "recordSaleAction": "Record a sale",
       "analytics": "Analytics",
       "help": "Help",
-      "promotions": "Promotions"
+      "promotions": "Promotions",
+      "plan": "Plan & billing",
+      "planLine": "{plan} · {left}"
     },
     "collapse": "Collapse menu",
     "expand": "Expand menu",
@@ -494,7 +496,6 @@
       "offers": "Offers",
       "discountCodes": "Discount codes",
       "shop": "Shop",
-      "plan": "Plan",
       "team": "Team",
       "activity": "Activity"
     },

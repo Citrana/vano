@@ -115,6 +115,7 @@ export function SellerBottomBar({ nav }: { nav: ReturnType<typeof useSellerNav> 
                   locked={nav.locked}
                   lockLabel={nav.lockLabel}
                   actionLabel={nav.actionLabel}
+                  sublabel={nav.sublabel}
                   onNavigate={() => setOpen(false)}
                 />
                 <HelpLink item={nav.help} onNavigate={() => setOpen(false)} />

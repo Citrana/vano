@@ -22,6 +22,8 @@ export type SideNavProps<T extends NavItem> = {
   /** Whether the item needs a plan feature the shop doesn't have. */
   locked?: (item: T) => boolean
   lockLabel?: (item: T) => string
+  /** A small muted line under the label (e.g. "Pro · 30 days left"); hidden in the icon rail. */
+  sublabel?: (item: T) => string | null
   /** Accessible name of an item's `action` shortcut. */
   actionLabel?: (item: T) => string
   /** A thin divider is drawn before this item (flat lists). */
@@ -94,12 +96,14 @@ function NavLink<T extends NavItem>({
   locked,
   lockLabel,
   actionLabel,
+  sublabel,
   collapsed,
   onNavigate,
 }: SideNavProps<T> & { item: T }) {
   const pathname = usePathname()
   const active = !item.external && isNavActive(item, pathname)
   const text = label(item)
+  const subtext = sublabel?.(item) ?? null
   const count = countFor(item, counts)
   const isLocked = locked?.(item) ?? false
   const Icon = item.icon
@@ -112,7 +116,7 @@ function NavLink<T extends NavItem>({
         href={item.href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
-        title={collapsed ? text : undefined}
+        title={collapsed ? (subtext ? `${text}: ${subtext}` : text) : undefined}
         className={cn(
           "focus-ring relative flex min-h-11 items-center gap-2.5 rounded-md px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground md:min-h-9 [&_svg]:size-4 [&_svg]:shrink-0",
           active && "bg-secondary font-semibold text-foreground hover:bg-secondary",
@@ -121,7 +125,10 @@ function NavLink<T extends NavItem>({
         )}
       >
         <Icon aria-hidden />
-        <span className={cn("flex-1 truncate text-left", collapsed && "sr-only")}>{text}</span>
+        <span className={cn("flex min-w-0 flex-1 flex-col text-left", collapsed && "sr-only")}>
+          <span className="truncate">{text}</span>
+          {subtext ? <span className="truncate text-xs font-normal text-muted-foreground">{subtext}</span> : null}
+        </span>
         {count ? (
           <>
             {collapsed ? (
