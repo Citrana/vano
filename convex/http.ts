@@ -2,6 +2,7 @@ import { httpRouter } from "convex/server";
 import { internal } from "./_generated/api";
 import { httpAction } from "./_generated/server";
 import { auth } from "./auth";
+import { readWebhook } from "./payments/paystack";
 import { providerById } from "./payments/registry";
 
 const http = httpRouter();
@@ -24,6 +25,26 @@ http.route({
     const event = await provider.parseCallback(request);
     if (!event) return new Response("Rejected", { status: 400 });
     await ctx.runMutation(internal.payments.core.applyResult, { provider: provider.id, event });
+    return new Response(null, { status: 200 });
+  }),
+});
+
+/**
+ * Paystack webhook: POST /paystack/webhook. Wrong signature = 401 and
+ * nothing changes; events we don't act on = 200 (so Paystack stops
+ * retrying); a charge is verified with Paystack's API before it is applied,
+ * once per reference (`applyEvent` dedupes). docs/payments.md "Paystack".
+ */
+http.route({
+  path: "/paystack/webhook",
+  method: "POST",
+  handler: httpAction(async (ctx, request) => {
+    const result = await readWebhook(await request.text(), request.headers.get("x-paystack-signature"));
+    if (result.kind === "rejected") return new Response("Rejected", { status: 401 });
+    if (result.kind === "unavailable") return new Response("Try again", { status: 503 });
+    if (result.kind === "event") {
+      await ctx.runMutation(internal.payments.core.applyResult, { provider: "paystack", event: result.event });
+    }
     return new Response(null, { status: 200 });
   }),
 });

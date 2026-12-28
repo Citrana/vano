@@ -456,6 +456,16 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   never changes a final payment and extends a plan once (`appliedAt`).
 - The mock provider runs only with `PAYMENTS_PROVIDER=mock` **and**
   `PAYMENTS_MOCK_ENABLED=true` on the deployment. Never set them on prod.
+- **Paystack** (Kenya, KES, M-Pesa or card; `payments/paystack.ts`, docs/payments.md
+  section 16) is live whenever the Convex env `PAYSTACK_SECRET_KEY` is set (server
+  only: never logged, returned or sent to the browser; `sk_test…` shows a "Test
+  payment" label); it wins over the mock. The webhook `POST /paystack/webhook`
+  checks `x-paystack-signature`, then Paystack's verify API, then `applyEvent`,
+  which also compares amount, currency, payment, shop and plan with our row.
+  The plan dialog asks for a country, then a method (M-Pesa, Card): the only list
+  is `convex/lib/paymentMethods.ts`, a method picks the provider channel, and the
+  provider's name is never shown to buyers. Renewal reminders (7 / 3 / 1 days, email + notification) are
+  `renewalReminderJobs.run`.
 - Admins grant / extend plans with `billing.manage`, a reason, never on
   their own shop (`assertNotOwnShop`).
 

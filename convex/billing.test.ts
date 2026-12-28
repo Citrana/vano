@@ -275,7 +275,7 @@ describe("mock results", () => {
     const { me, paymentId } = await checkout(t);
     vi.stubEnv("PAYMENTS_MOCK_ENABLED", "false");
     await expect(me.mutation(api.billing.mockSimulate, { paymentId, outcome: "succeeded" })).rejects.toThrow(/PAYMENTS_UNAVAILABLE/);
-    expect((await me.query(api.billing.mine, {})).payments).toEqual({ available: false, testMode: false });
+    expect((await me.query(api.billing.mine, {})).payments).toEqual({ available: false, testMode: false, paystackTest: false });
   });
 
   test("another seller's payment is NOT_FOUND / null", async () => {

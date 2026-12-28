@@ -5,7 +5,7 @@ import { buttonVariants } from "@/components/ui/button"
 import { contactEmail, supportHref } from "@/features/marketing/shared/site-config"
 
 /** Where the link sits: picks the prefilled subject (`Support.subject.<context>`). */
-export type SupportContext = "help" | "footer" | "error" | "notFound" | "legal" | "dashboard"
+export type SupportContext = "help" | "footer" | "error" | "notFound" | "legal" | "dashboard" | "payments"
 
 /**
  * The one "write to support" link (address from `site-config.ts`, subject

@@ -38,6 +38,7 @@ import {
   paymentStatusValidator,
   providerIdValidator,
 } from "./payments/types";
+import { methodValidator } from "./lib/paymentMethods";
 import { exceptionEndValidator, featureValueValidator, planConfigFields } from "./lib/planValidators";
 import {
   planChangeStatusValidator,
@@ -681,6 +682,9 @@ export default defineSchema({
     /** Set once the provider accepted it (status → pending). */
     next: v.optional(nextActionValidator),
     status: paymentStatusValidator,
+    /** What the buyer chose in the plan dialog (lib/paymentMethods.ts); absent on older payments. */
+    country: v.optional(v.string()),
+    method: v.optional(methodValidator),
     /** The provider said "still processing" (e.g. waiting for the bank). */
     pendingReportedAt: v.optional(v.number()),
     failureCode: v.optional(v.string()),
@@ -744,6 +748,20 @@ export default defineSchema({
     sentAt: v.number(),
   })
     .index("by_shopId_and_kind_and_trialEnd", ["shopId", "kind", "trialEnd"])
+    .index("by_day", ["day"]),
+
+  /**
+   * Renewal reminder emails for paid plans (convex/renewalReminderJobs.ts,
+   * docs/payments.md): one row per shop × plan end × reminder (7, 3, 1 days).
+   */
+  renewalReminders: defineTable({
+    shopId: v.id("shops"),
+    periodEnd: v.number(),
+    days: v.number(),
+    day: v.string(),
+    sentAt: v.number(),
+  })
+    .index("by_shopId_and_periodEnd", ["shopId", "periodEnd"])
     .index("by_day", ["day"]),
 
   /**
