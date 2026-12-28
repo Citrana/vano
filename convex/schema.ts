@@ -747,6 +747,20 @@ export default defineSchema({
     .index("by_day", ["day"]),
 
   /**
+   * Renewal reminder emails for paid plans (convex/renewalReminderJobs.ts,
+   * docs/payments.md): one row per shop × plan end × reminder (7, 3, 1 days).
+   */
+  renewalReminders: defineTable({
+    shopId: v.id("shops"),
+    periodEnd: v.number(),
+    days: v.number(),
+    day: v.string(),
+    sentAt: v.number(),
+  })
+    .index("by_shopId_and_periodEnd", ["shopId", "periodEnd"])
+    .index("by_day", ["day"]),
+
+  /**
    * Admin campaign emails (CLAUDE.md "Campaign emails"). Written only by
    * convex/admin/campaigns.ts and convex/campaignJobs.ts. `counts` is kept
    * up to date with every recipient change (no scans).

@@ -416,6 +416,16 @@ export const purgeShop = internalMutation({
       return null;
     }
 
+    const reminders = await ctx.db
+      .query("renewalReminders")
+      .withIndex("by_shopId_and_periodEnd", (q) => q.eq("shopId", shopId))
+      .take(STATS_PER_BATCH);
+    if (reminders.length > 0) {
+      for (const row of reminders) await ctx.db.delete("renewalReminders", row._id);
+      await again();
+      return null;
+    }
+
     const templateRequests = await ctx.db
       .query("templateRequests")
       .withIndex("by_shopId", (q) => q.eq("shopId", shopId))

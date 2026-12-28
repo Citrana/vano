@@ -2205,7 +2205,7 @@
     "ctaTrial": "Start free trial",
     "yearlyNote": "Pay yearly and get {months, plural, one {# month} other {# months}} free.",
     "currencyNote": "Prices in KSh. Other currencies coming soon.",
-    "mpesaNote": "Pay with M-Pesa",
+    "mpesaNote": "Pay with M-Pesa or card",
     "compareTitle": "Compare all features",
     "compareSwipe": "Swipe to see all plans →",
     "compareCaption": "Features included in each plan",
@@ -2239,7 +2239,7 @@
       "q2": "Can I change plans?",
       "a2": "Yes, from your dashboard. The free trial is on {plan} only. {business} has no trial: choosing it ends your trial and starts {business} the same day. Moving down never deletes anything.",
       "q3": "How do I pay?",
-      "a3": "With M-Pesa, from your dashboard. You pay for {days} days at a time and nothing renews by itself."
+      "a3": "With M-Pesa or card, from your dashboard. You pay for {days} days at a time and nothing renews by itself."
     },
     "everythingIn": "Everything in {plan}",
     "ctaBuy": "Get {plan}",
@@ -2303,7 +2303,7 @@
         "q2": "What do the plans include?",
         "a2": "{free} gets you started with a few products. {plan} adds more products, every shop look, sales and shop stats. {business} adds unlimited products, discount codes and team accounts. See the Pricing page for the exact limits.",
         "q3": "How will I pay for a plan?",
-        "a3": "With M-Pesa, from your dashboard. You pay for {days} days at a time; nothing renews by itself."
+        "a3": "With M-Pesa or card, from your dashboard. You pay for {days} days at a time; nothing renews by itself."
       },
       "account": {
         "title": "Account",
@@ -2361,6 +2361,18 @@
       "expired": "Expired"
     },
     "testComplete": "Complete (test)",
+    "receipt": "Receipt",
+    "receiptTitle": "Payment receipt",
+    "receiptHint": "Keep this as your proof of payment.",
+    "receiptPlan": "Plan",
+    "receiptAmount": "Amount paid",
+    "receiptCredit": "Credit for unused days",
+    "receiptDate": "Payment date",
+    "receiptReference": "Reference",
+    "receiptEnds": "Plan runs until",
+    "receiptWith": "Paid with",
+    "receiptProviders": { "paystack": "Paystack (M-Pesa or card)", "mock": "Test payment" },
+    "testPayment": "Test payment",
     "testFail": "Fail (test)",
     "bannerTrialEnding": "{count, plural, =0 {Your free trial ends today.} one {Your free trial ends in # day.} other {Your free trial ends in # days.}} Choose a plan to keep your {plan} features.",
     "bannerPlanEnding": "{count, plural, =0 {Your {plan} plan ends today.} one {Your {plan} plan ends in # day.} other {Your {plan} plan ends in # days.}} Pay again to keep it.",
@@ -2397,9 +2409,11 @@
       "days": "{count, plural, one {# day} other {# days}}",
       "newEnd": "New end date",
       "total": "You pay",
-      "reassurance": "No contract, cancel anytime. You keep your shop and all your products. Pay with M-Pesa.",
-      "pay": "Pay {amount} with M-Pesa",
+      "reassurance": "No contract, cancel anytime. You keep your shop and all your products. Pay with M-Pesa or card.",
+      "pay": "Pay {amount} with Paystack",
       "starting": "Starting…",
+      "testPayment": "Test payment",
+      "testPaymentHint": "No real money moves: this is Paystack's test mode.",
       "notNow": "Not now",
       "downgradeTitle": "Switch to {plan}?",
       "keepShop": "You'll keep your shop and all your products.",
@@ -2464,7 +2478,11 @@
     "unavailableTitle": "Test payments are off",
     "unavailableBody": "The test checkout is turned off on this server.",
     "backToBilling": "Back to my plan",
-    "credit": "Credit for your paid days left: −{amount}"
+    "credit": "Credit for your paid days left: −{amount}",
+    "testPayment": "Test payment",
+    "testPaymentHint": "No real money moves: this is Paystack's test mode.",
+    "redirecting": "Taking you to Paystack…",
+    "checking": "Checking your payment with Paystack…"
   },
   "AdminBilling": {
     "subscriptionsTitle": "Subscriptions",
@@ -3823,6 +3841,16 @@
       "safe": "Your data is safe: nothing is deleted. Your products, photos, looks and offers are all kept; the parts {free} doesn't include are only paused.",
       "upgrade": "You can upgrade anytime, and everything comes back right away.",
       "button": "Upgrade"
+    },
+    "renewalReminder": {
+      "subjectOne": "{plan} ends tomorrow: pay now to keep it",
+      "subjectOther": "{plan} ends in {days} days: pay now to keep it",
+      "preheader": "Your {plan} plan ends on {date}. Pay with M-Pesa or card.",
+      "headingOne": "Your {plan} plan ends tomorrow",
+      "headingOther": "Your {plan} plan ends in {days} days",
+      "intro": "{plan} runs until {date}. Nothing renews by itself: pay {price} with M-Pesa or card to add 30 days.",
+      "keep": "If you don't pay, your shop keeps {plan} for {grace} more days, then moves to {free}. Nothing is deleted.",
+      "button": "Pay now"
     },
     "planReceipt": {
       "subjectUpgrade": "Receipt: you're now on {plan}",

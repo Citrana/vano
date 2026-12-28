@@ -106,6 +106,35 @@ const FINAL_ACTIONS: Record<Exclude<PaymentOutcome, "pending" | "succeeded">, Au
   expired: "payment.expired",
 };
 
+/**
+ * Money Paystack really took (verified, matching) after we had closed the
+ * payment (the buyer retried a failed card on the same transaction, or paid
+ * after cancelling): the plan is still given, once. Never for a payment
+ * already applied or one refused for a mismatch.
+ */
+function lateSuccess(provider: ProviderId, payment: Doc<"payments">, event: ProviderEvent): boolean {
+  return (
+    provider === "paystack" &&
+    event.outcome === "succeeded" &&
+    payment.appliedAt === undefined &&
+    payment.status !== "succeeded" &&
+    payment.failureCode !== "charge_mismatch" &&
+    chargeMatches(payment, event)
+  );
+}
+
+function chargeMatches(payment: Doc<"payments">, event: ProviderEvent): boolean {
+  const charged = event.charged;
+  return (
+    charged !== undefined &&
+    charged.amountMinor === payment.amountMinor &&
+    charged.currency === payment.currency &&
+    charged.paymentId === payment._id &&
+    charged.shopId === payment.shopId &&
+    charged.plan === payment.plan
+  );
+}
+
 /** Applies one provider result. See the file comment for the guarantees. */
 export async function applyEvent(
   ctx: MutationCtx,
@@ -134,11 +163,20 @@ export async function applyEvent(
     outcome: event.outcome,
     receivedAt: now,
   });
-  if (!isOpenPayment(payment.status)) return "ignored";
+  if (!isOpenPayment(payment.status) && !lateSuccess(provider, payment, event)) return "ignored";
 
   if (event.outcome === "pending") {
     await ctx.db.patch("payments", payment._id, { status: "pending", pendingReportedAt: now });
     await logPayment(ctx, payment, "payment.pending");
+    return "recorded";
+  }
+
+  // A real provider's success must match what we asked it to charge: same
+  // amount, currency, payment, shop and plan. Otherwise it never extends a plan.
+  if (event.outcome === "succeeded" && provider !== "mock" && !chargeMatches(payment, event)) {
+    await ctx.db.patch("payments", payment._id, { status: "failed", failureCode: "charge_mismatch", completedAt: now });
+    await logPayment(ctx, payment, "payment.failed");
+    await notifyPaymentFailed(ctx, payment);
     return "recorded";
   }
 
@@ -203,13 +241,23 @@ export const paymentForStart = internalQuery({
       amountMinor: v.number(),
       currency: v.string(),
       plan: v.string(),
+      shopId: v.id("shops"),
+      email: v.union(v.string(), v.null()),
     }),
   ),
   handler: async (ctx, { paymentId }) => {
     const p = await ctx.db.get("payments", paymentId);
-    return p
-      ? { status: p.status, provider: p.provider, amountMinor: p.amountMinor, currency: p.currency, plan: p.plan }
-      : null;
+    if (!p) return null;
+    const payer = await ctx.db.get("users", p.userId);
+    return {
+      status: p.status,
+      provider: p.provider,
+      amountMinor: p.amountMinor,
+      currency: p.currency,
+      plan: p.plan,
+      shopId: p.shopId,
+      email: payer?.email ?? null,
+    };
   },
 });
 
@@ -231,6 +279,9 @@ export const startWithProvider = internalAction({
         amountMinor: payment.amountMinor,
         currency: "KES",
         description: `${BRAND_NAME} ${payment.plan}`,
+        email: payment.email ?? undefined,
+        shopId: payment.shopId,
+        plan: payment.plan,
       });
       await ctx.runMutation(internal.payments.core.markPending, {
         paymentId,
@@ -317,22 +368,22 @@ export const reconcilePending = internalMutation({
 });
 
 export const paymentRef = internalQuery({
-  args: { paymentId: v.id("payments") },
+  args: { paymentId: v.id("payments"), includeClosed: v.optional(v.boolean()) },
   returns: v.union(v.null(), v.object({ provider: providerIdValidator, providerRef: v.string() })),
-  handler: async (ctx, { paymentId }) => {
+  handler: async (ctx, { paymentId, includeClosed }) => {
     const p = await ctx.db.get("payments", paymentId);
-    return p?.providerRef && isOpenPayment(p.status) ? { provider: p.provider, providerRef: p.providerRef } : null;
+    return p?.providerRef && (isOpenPayment(p.status) || (includeClosed === true && p.appliedAt === undefined)) ? { provider: p.provider, providerRef: p.providerRef } : null;
   },
 });
 
 /** Asks the provider for a payment's latest result and applies it. */
 export const refreshStatus = internalAction({
-  args: { paymentId: v.id("payments") },
+  args: { paymentId: v.id("payments"), includeClosed: v.optional(v.boolean()) },
   returns: v.null(),
-  handler: async (ctx, { paymentId }) => {
+  handler: async (ctx, { paymentId, includeClosed }) => {
     const ref: { provider: ProviderId; providerRef: string } | null = await ctx.runQuery(
       internal.payments.core.paymentRef,
-      { paymentId },
+      { paymentId, includeClosed },
     );
     if (!ref) return null;
     const provider = providerById(ref.provider);

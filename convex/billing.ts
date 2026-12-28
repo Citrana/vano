@@ -31,6 +31,7 @@ import {
 import { requireOwnShop, sellerMutation, sellerQuery, type SellerMutationCtx } from "./lib/seller";
 import { applyEvent, logPayment } from "./payments/core";
 import { mockEvent } from "./payments/mock";
+import { paystackTestMode } from "./payments/paystack";
 import { activeProvider, mockEnabled } from "./payments/registry";
 import {
   isOpenPayment,
@@ -58,6 +59,8 @@ const paymentRow = v.object({
   currency: currencyValidator,
   status: paymentStatusValidator,
   provider: providerIdValidator,
+  /** The provider's reference, shown on the receipt. */
+  reference: v.union(v.string(), v.null()),
   pendingReportedAt: v.union(v.number(), v.null()),
   completedAt: v.union(v.number(), v.null()),
   periodEndAfter: v.union(v.number(), v.null()),
@@ -73,6 +76,7 @@ function toRow(p: Doc<"payments">) {
     currency: p.currency,
     status: p.status,
     provider: p.provider,
+    reference: p.providerRef ?? null,
     pendingReportedAt: p.pendingReportedAt ?? null,
     completedAt: p.completedAt ?? null,
     periodEndAfter: p.periodEndAfter ?? null,
@@ -123,7 +127,7 @@ export const mine = sellerQuery({
     /** The resolved limits (plan config + exceptions), for `canShopDo` in the UI. */
     limits: limitsValidator,
     usage: v.object({ products: v.number(), overLimit: v.number(), pinned: v.number() }),
-    payments: v.object({ available: v.boolean(), testMode: v.boolean() }),
+    payments: v.object({ available: v.boolean(), testMode: v.boolean(), paystackTest: v.boolean() }),
     openPaymentId: v.union(v.id("payments"), v.null()),
     /** A lower plan the seller chose, still waiting for the current plan's end ("Keep my plan"). */
     pendingChange: v.union(
@@ -153,7 +157,7 @@ export const mine = sellerQuery({
         overLimit: listed.filter((p) => !visible.has(p._id)).length,
         pinned: listed.filter((p) => p.pinnedAt !== undefined).length,
       },
-      payments: { available: activeProvider() !== null, testMode: mockEnabled() },
+      payments: { available: activeProvider() !== null, testMode: mockEnabled(), paystackTest: paystackTestMode() },
       openPaymentId: open[0]?._id ?? null,
       pendingChange: change ? { _id: change._id, toPlan: change.toPlan, effectiveAt: change.effectiveAt } : null,
     };
@@ -220,6 +224,7 @@ export const payment = sellerQuery({
       ...paymentRow.fields,
       next: v.union(nextActionValidator, v.null()),
       testMode: v.boolean(),
+      paystackTest: v.boolean(),
     }),
   ),
   handler: async (ctx, { paymentId }) => {
@@ -227,7 +232,12 @@ export const payment = sellerQuery({
     const id = ctx.db.normalizeId("payments", paymentId);
     const p = id ? await ctx.db.get("payments", id) : null;
     if (!p || p.shopId !== shop._id) return null;
-    return { ...toRow(p), next: p.next ?? null, testMode: mockEnabled() };
+    return {
+      ...toRow(p),
+      next: p.next ?? null,
+      testMode: mockEnabled(),
+      paystackTest: p.provider === "paystack" && paystackTestMode(),
+    };
   },
 });
 
@@ -273,6 +283,25 @@ export const startCheckout = sellerMutation({
     await logPayment(ctx, (await ctx.db.get("payments", paymentId))!, "payment.started", ctx.user);
     await ctx.scheduler.runAfter(0, internal.payments.core.startWithProvider, { paymentId });
     return paymentId;
+  },
+});
+
+/**
+ * The buyer is back from the hosted checkout (or waiting on an M-Pesa
+ * prompt): asks the provider for the real result now, so the screen doesn't
+ * depend on the webhook's timing. The result goes through `applyEvent`
+ * like the webhook's, so both together still extend the plan once.
+ */
+export const confirmReturn = sellerMutation({
+  permission: PERMISSION,
+  args: { paymentId: v.id("payments") },
+  returns: v.null(),
+  handler: async (ctx, { paymentId }) => {
+    const payment = await requireOwnPayment(ctx, paymentId);
+    if (payment.provider === "paystack" && payment.providerRef && payment.status !== "succeeded") {
+      await ctx.scheduler.runAfter(0, internal.payments.core.refreshStatus, { paymentId, includeClosed: true });
+    }
+    return null;
   },
 });
 

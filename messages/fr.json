@@ -2205,7 +2205,7 @@
     "ctaTrial": "Essai gratuit",
     "yearlyNote": "Payez à l'année et obtenez {months, plural, one {# mois} other {# mois}} offerts.",
     "currencyNote": "Prix en KSh. D'autres devises arrivent bientôt.",
-    "mpesaNote": "Paiement par M-Pesa",
+    "mpesaNote": "Payez par M-Pesa ou par carte",
     "compareTitle": "Comparer toutes les fonctions",
     "compareSwipe": "Faites glisser pour voir toutes les formules →",
     "compareCaption": "Fonctions incluses dans chaque formule",
@@ -2239,7 +2239,7 @@
       "q2": "Puis-je changer de formule ?",
       "a2": "Oui, depuis votre tableau de bord. L'essai gratuit concerne {plan} uniquement. {business} n'a pas d'essai : le choisir met fin à votre essai et démarre {business} le jour même. Descendre de formule ne supprime jamais rien.",
       "q3": "Comment payer ?",
-      "a3": "Avec M-Pesa, depuis votre tableau de bord. Vous payez {days} jours à la fois et rien ne se renouvelle tout seul."
+      "a3": "Par M-Pesa ou par carte, depuis votre tableau de bord. Vous payez {days} jours à la fois et rien ne se renouvelle tout seul."
     },
     "everythingIn": "Tout ce qu'inclut {plan}",
     "ctaBuy": "Choisir {plan}",
@@ -2303,7 +2303,7 @@
         "q2": "Que comprennent les formules ?",
         "a2": "{free} vous permet de commencer avec quelques produits. {plan} ajoute plus de produits, tous les styles de boutique, les soldes et les statistiques. {business} ajoute les produits illimités, les codes promo et les comptes d'équipe. Consultez la page Tarifs pour les limites exactes.",
         "q3": "Comment paierai-je une formule ?",
-        "a3": "Avec M-Pesa, depuis votre tableau de bord. Vous payez {days} jours à la fois ; rien ne se renouvelle tout seul."
+        "a3": "Par M-Pesa ou par carte, depuis votre tableau de bord. Vous payez {days} jours à la fois ; rien ne se renouvelle tout seul."
       },
       "account": {
         "title": "Compte",
@@ -2361,6 +2361,18 @@
       "expired": "Expiré"
     },
     "testComplete": "Valider (test)",
+    "receipt": "Reçu",
+    "receiptTitle": "Reçu de paiement",
+    "receiptHint": "Gardez-le comme preuve de paiement.",
+    "receiptPlan": "Forfait",
+    "receiptAmount": "Montant payé",
+    "receiptCredit": "Crédit pour les jours non utilisés",
+    "receiptDate": "Date du paiement",
+    "receiptReference": "Référence",
+    "receiptEnds": "Forfait valable jusqu'au",
+    "receiptWith": "Payé avec",
+    "receiptProviders": { "paystack": "Paystack (M-Pesa ou carte)", "mock": "Paiement test" },
+    "testPayment": "Paiement test",
     "testFail": "Faire échouer (test)",
     "bannerTrialEnding": "{count, plural, =0 {Votre essai gratuit se termine aujourd'hui.} one {Votre essai gratuit se termine dans # jour.} other {Votre essai gratuit se termine dans # jours.}} Choisissez un forfait pour garder les fonctionnalités {plan}.",
     "bannerPlanEnding": "{count, plural, =0 {Votre forfait {plan} se termine aujourd'hui.} one {Votre forfait {plan} se termine dans # jour.} other {Votre forfait {plan} se termine dans # jours.}} Payez à nouveau pour le garder.",
@@ -2397,9 +2409,11 @@
       "days": "{count, plural, one {# jour} other {# jours}}",
       "newEnd": "Nouvelle date de fin",
       "total": "Vous payez",
-      "reassurance": "Sans engagement, résiliable à tout moment. Vous gardez votre boutique et tous vos produits. Paiement avec M-Pesa.",
-      "pay": "Payer {amount} avec M-Pesa",
+      "reassurance": "Sans engagement, résiliable à tout moment. Vous gardez votre boutique et tous vos produits. Paiement par M-Pesa ou par carte.",
+      "pay": "Payer {amount} avec Paystack",
       "starting": "Démarrage…",
+      "testPayment": "Paiement test",
+      "testPaymentHint": "Aucun argent réel n'est débité : c'est le mode test de Paystack.",
       "notNow": "Pas maintenant",
       "downgradeTitle": "Passer à {plan} ?",
       "keepShop": "Vous gardez votre boutique et tous vos produits.",
@@ -2464,7 +2478,11 @@
     "unavailableTitle": "Les paiements de test sont désactivés",
     "unavailableBody": "Le paiement de test est désactivé sur ce serveur.",
     "backToBilling": "Retour à mon forfait",
-    "credit": "Crédit pour vos jours payés restants : −{amount}"
+    "credit": "Crédit pour vos jours payés restants : −{amount}",
+    "testPayment": "Paiement test",
+    "testPaymentHint": "Aucun argent réel n'est débité : c'est le mode test de Paystack.",
+    "redirecting": "Redirection vers Paystack…",
+    "checking": "Vérification de votre paiement auprès de Paystack…"
   },
   "AdminBilling": {
     "subscriptionsTitle": "Abonnements",
@@ -3823,6 +3841,16 @@
       "safe": "Vos données sont en sécurité : rien n'est supprimé. Vos produits, photos, styles et offres sont conservés ; ce que {free} n'inclut pas est seulement mis en pause.",
       "upgrade": "Vous pouvez changer de forfait à tout moment, et tout revient aussitôt.",
       "button": "Changer de forfait"
+    },
+    "renewalReminder": {
+      "subjectOne": "{plan} se termine demain : payez pour le garder",
+      "subjectOther": "{plan} se termine dans {days} jours : payez pour le garder",
+      "preheader": "Votre forfait {plan} se termine le {date}. Payez par M-Pesa ou par carte.",
+      "headingOne": "Votre forfait {plan} se termine demain",
+      "headingOther": "Votre forfait {plan} se termine dans {days} jours",
+      "intro": "{plan} court jusqu'au {date}. Rien ne se renouvelle tout seul : payez {price} par M-Pesa ou par carte pour ajouter 30 jours.",
+      "keep": "Si vous ne payez pas, votre boutique garde {plan} encore {grace} jours, puis passe à {free}. Rien n'est supprimé.",
+      "button": "Payer maintenant"
     },
     "planReceipt": {
       "subjectUpgrade": "Reçu : vous êtes maintenant sur {plan}",

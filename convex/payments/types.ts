@@ -6,8 +6,8 @@ import { v, type Infer } from "convex/values";
  * implement `PaymentProvider` (provider.ts) and register it in registry.ts.
  */
 
-export const PROVIDER_IDS = ["mock"] as const;
-export const providerIdValidator = v.literal("mock");
+export const PROVIDER_IDS = ["mock", "paystack"] as const;
+export const providerIdValidator = v.union(v.literal("mock"), v.literal("paystack"));
 export type ProviderId = Infer<typeof providerIdValidator>;
 
 /**
@@ -47,6 +47,20 @@ export const providerEventValidator = v.object({
   providerRef: v.string(),
   outcome: paymentOutcomeValidator,
   failureCode: v.optional(v.string()),
+  /**
+   * What the provider says it charged, from its own verify API (never from a
+   * webhook body). `applyEvent` compares it with the payment row; a real
+   * provider's success without a match never extends a plan.
+   */
+  charged: v.optional(
+    v.object({
+      amountMinor: v.number(),
+      currency: v.string(),
+      paymentId: v.optional(v.string()),
+      shopId: v.optional(v.string()),
+      plan: v.optional(v.string()),
+    }),
+  ),
 });
 export type ProviderEvent = Infer<typeof providerEventValidator>;
 
