@@ -6,11 +6,27 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-28 16:00 CAT (UTC+02:00)**
+**Last updated: 2026-12-28 19:20 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-28 19:20 CAT (UTC+02:00)**: **Paystack (Kenya, KES) replaces the mock as the
+  real provider**, test keys first (section 16). New provider `convex/payments/paystack.ts`
+  (`paystack` in `PROVIDER_IDS`), chosen whenever `PAYSTACK_SECRET_KEY` is set (it wins
+  over the mock, which stays development-only); webhook `POST /paystack/webhook`
+  (signature, then Paystack's verify API); `ProviderEvent.charged` + `applyEvent` refuse a
+  success whose amount, currency, payment, shop or plan differ (`charge_mismatch`); a verified
+  success after a failed / cancelled / expired Paystack payment is still applied once
+  (`lateSuccess`); `billing.confirmReturn` asks Paystack on return; receipt dialog in the payment
+  history; "Test payment" label for `sk_test` keys; **renewal reminders** (email +
+  notification at 7, 3 and 1 days left, table `renewalReminders`, daily cron
+  `renewalReminderJobs.run`); pricing and plan dialog say "M-Pesa or card". Plan rules
+  unchanged (30 days, credit on Pro → Business, 3 grace days, downgrades). Files:
+  `convex/payments/{paystack,registry,types,provider,core}.ts`, `convex/{http,billing,crons,schema}.ts`,
+  `convex/renewalReminderJobs.ts`, `convex/lib/renewalReminders.ts`,
+  `convex/emails/templates/renewalReminder.ts`, `src/features/billing/*`, `messages/*.json`.
 
 - **2026-12-28 16:00 CAT (UTC+02:00)**: the **Customers tab is on every plan**
   (CLAUDE.md "Sales tracking" / "Customer insights"). The plan feature
@@ -391,9 +407,9 @@ which every product list depends on. Raising it needs paginated lists.
   pays again to add 30 days.
 - All prices are in **KES** minor units (×100), whatever the shop's own
   currency.
-- Payments go through one **provider interface**. Today the only provider
-  is a **mock** for development; M-Pesa (Daraja) or an aggregator plugs in
-  later without changing the rest of the app.
+- Payments go through one **provider interface**. The real provider is
+  **Paystack** (M-Pesa or card, KES, section 16); a **mock** remains for
+  development only.
 
 ## 2. Where things live
 
@@ -413,12 +429,14 @@ which every product list depends on. Raising it needs paginated lists.
 | `convex/payments/provider.ts` | The `PaymentProvider` interface |
 | `convex/payments/registry.ts` | Picks the live provider from env vars (`activeProvider`, `mockEnabled`, `providerById`) |
 | `convex/payments/mock.ts` | The mock provider and `mockEvent` |
+| `convex/payments/paystack.ts` | The Paystack provider: `start`, `verifyTransaction`, `readWebhook`, `validSignature`, `paystackTestMode` |
+| `convex/renewalReminderJobs.ts`, `convex/lib/renewalReminders.ts` | Renewal reminders (7 / 3 / 1 days): daily job and pure rules |
 | `convex/payments/core.ts` | `applyEvent` (the only code that applies results), `applyResult`, `startWithProvider`, `markPending`, `markStartFailed`, `reconcilePending`, `refreshStatus` |
-| `convex/billing.ts` | Seller API: `mine`, `payments`, `payment`, `startCheckout`, `cancelCheckout`, `mockSimulate` |
+| `convex/billing.ts` | Seller API: `mine`, `payments`, `payment`, `startCheckout`, `confirmReturn`, `cancelCheckout`, `mockSimulate` |
 | `convex/billingJobs.ts` | `expireDue` (ends trials and paid periods) |
 | `convex/crons.ts` | Hourly `expireDue`, daily `reconcilePending` |
 | `convex/admin/billing.ts` | Admin API: `subscriptions`, `payments`, `payment`, `forShop`, `grant`, `extend` |
-| `convex/http.ts` | Provider webhooks: `POST /payments/callback/<provider>` |
+| `convex/http.ts` | Provider webhooks: `POST /paystack/webhook`, `POST /payments/callback/<provider>` |
 | `convex/migrations.ts` | `billingV1`: a trial for shops created before billing |
 | `src/features/billing/` | Seller UI: plan card, plan options and dialogs, payment history, checkout, banner, locked stats card |
 | `src/features/admin/billing/` | Admin UI: list columns and URL specs (on the shared `DataTable`), payment drawer, shop plan panel, grant/extend dialog |
@@ -756,7 +774,9 @@ subscription row is on the trial from its creation date.
 
 | Where | Variable | Purpose |
 |---|---|---|
-| Convex | `PAYMENTS_PROVIDER` | Provider id (`mock` today). Unset = payments off |
+| Convex | `PAYSTACK_SECRET_KEY` | Paystack secret key (`sk_test_…` / `sk_live_…`). Server only: never logged, never sent to the browser. Set = Paystack is the live provider |
+| Convex | `SITE_URL` | Public site address: Paystack's return link, emails |
+| Convex | `PAYMENTS_PROVIDER` | `mock` for development only. Unset = payments off (when no Paystack key) |
 | Convex | `PAYMENTS_MOCK_ENABLED` | `true` lets the mock run. **Dev only** |
 
 ```bash
@@ -784,8 +804,8 @@ npx convex run billingJobs:expireDue
 ```
 
 Production checklist: run `billingV1 --prod` and `trialProOnlyV1 --prod` once; make sure
-`PAYMENTS_MOCK_ENABLED` is **not** set; set `PAYMENTS_PROVIDER` only once a
-real provider is implemented.
+`PAYMENTS_MOCK_ENABLED` is **not** set; use the live Paystack key only after
+the go-live steps in section 16.
 
 ## 12. Testing
 
@@ -817,6 +837,7 @@ so a retried webhook or job never sends it twice.
 | A payment fails (provider result or start failure) | payer | `payment.failed` | `notifyPaymentFailed` in `payments/core.ts` |
 | Same | `billing.view` admins (not the payer) | `admin.paymentFailed` | same |
 | Trial / plan ends within `EXPIRY_WARNING_DAYS` | shop owner, once per period | `plan.endingSoon` | daily cron `notificationJobs.endingSoon` |
+| A paid plan has 3 or 1 days left (7 shares the row above's key) | shop owner | `plan.endingSoon` | daily cron `renewalReminderJobs.run` (with the email, section 16) |
 | Same, if any | `billing.view` admins, once a day | `admin.endingSoon` | same |
 
 Cancelled and expired checkouts don't notify (the seller left or the
@@ -890,3 +911,79 @@ content in `templates/planEmails.ts`, texts in `Emails.planReceipt.*` /
 - **Failures**: the senders never throw (no owner, no address or no
   `SITE_URL` = skipped, logged with a masked address); delivery runs later
   with `sendEmail`'s retries, so the payment or the change always goes through.
+
+## 16. Paystack (Kenya, KES)
+
+### How it works
+
+```
+Owner picks Pro or Business → "Pay {amount} with Paystack" (card or M-Pesa)
+  billing.startCheckout        amount + plan from Plans & features (quotePurchase), never the browser
+  startWithProvider (action)   POST /transaction/initialize  → reference vano-<paymentId>, authorization_url
+  checkout page                sends the buyer once to Paystack's hosted page
+  Paystack → back to /dashboard/settings/plan/checkout/<id>?reference=…
+     billing.confirmReturn     asks Paystack's verify API now (and every 5 s while pending)
+  Paystack → POST /paystack/webhook   (charge.success)
+     · x-paystack-signature = HMAC-SHA512(raw body, secret key), constant-time compare → else 401
+     · only charge.success is acted on (other events: 200, nothing)
+     · GET /transaction/verify/<reference> → real status, amount, currency, metadata
+     · verify API unreachable → 503 (Paystack retries)
+  both paths → applyEvent (the only writer): dedupe by event id, amount / currency / payment / shop /
+  plan must match the payment row (else failed `charge_mismatch`, no time given), then applyPurchase
+```
+
+- **Amount** is in KES minor units (×100), the same as `payments.amountMinor`, which Paystack
+  also uses. **Plan period** is 30 days from `quotePurchase`: renew = from the current end;
+  Pro → Business starts Business now, minus the credit for paid Pro days (unchanged rule).
+- **Idempotent by reference**: the reference is `vano-<paymentId>` and `paymentEvents`
+  dedupes `(paystack, paystack_<reference>_<outcome>)`. A repeated webhook, or webhook + return,
+  gives the time once (`appliedAt`).
+- **Outcomes**: `success` → succeeded; `failed` / `reversed` → failed; `abandoned`, `ongoing`,
+  `pending` → pending (the buyer may still finish or retry on Paystack's page). A **verified**
+  success after we had closed the payment (failed, cancelled, expired) is still applied, once
+  (`lateSuccess`): money Paystack really took is never lost.
+- **Receipt / history / admin**: the Plan page lists every payment with a **Receipt** (plan,
+  amount, date, reference, new end date); `applyEvent` sends the receipt email, the activity
+  entries and the in-app notification (sections 13, 15). Admins see all payments (and the
+  reference) in `/admin/payments`; their manual grants / extensions are unchanged. Only the
+  owner (`ownBilling.manage`) can pay.
+- **Test label**: with an `sk_test_` key the checkout, the plan dialog and the history show "Test payment".
+
+### Renewal reminders
+
+Daily (06:30 UTC = 09:30 Nairobi), `renewalReminderJobs.run`: a **paid, active** plan with 7, 3 or 1
+days left gets an email (`Emails.renewalReminder`, "Pay now" → the Plan page) and a `plan.endingSoon`
+notification. Once per shop × plan end × step (`renewalReminders`; a closer step skips a missed
+earlier one; a payment moves the end, so the next period starts fresh). The 7-day notification
+shares its key with `notificationJobs.endingSoon`, so it never shows twice. At most
+`RENEWAL_EMAILS_PER_DAY` (30) a day, apart from trial emails (70). Trials keep their own emails
+(section 14); suspended shops and owners are skipped; a missing `SITE_URL` sends no email.
+
+### Test it (Paystack test mode)
+
+1. In the Paystack dashboard (Kenya business, **Test mode**) copy the **test secret key**.
+2. `npx convex env set PAYSTACK_SECRET_KEY sk_test_…` and `npx convex env set SITE_URL http://localhost:3000`
+   (dev deployment). With the key set, the mock is not used.
+3. Test webhook URL (Settings → API Keys & Webhooks): `https://<dev-deployment>.convex.site/paystack/webhook`.
+   Localhost can't receive webhooks; the return page's `confirmReturn` still completes the payment.
+4. Pay from the Plan page with a Paystack test card (see Paystack's test cards page) or the test M-Pesa
+   number they list for Kenya. Check: plan end date, receipt email (Convex logs in log mode), the
+   notification, Activity, `/admin/payments`.
+5. Check the signature rule by hand (expect 401, then 200):
+   `curl -i -X POST https://<dev>.convex.site/paystack/webhook -d '{}'` →
+   `401`; sign a body with `openssl dgst -sha512 -hmac "$KEY"` and send it in `x-paystack-signature`
+   with `{"event":"ping","data":{}}` → `200`.
+
+### Go-live steps
+
+1. Finish Paystack business verification for Kenya (KES, M-Pesa and cards enabled).
+2. Copy the **live secret key** (`sk_live_…`). On the **production** Convex deployment:
+   `npx convex env set PAYSTACK_SECRET_KEY sk_live_… --prod` and make sure `SITE_URL` is the public
+   address (`https://shopvano.com`). `PAYMENTS_PROVIDER` / `PAYMENTS_MOCK_ENABLED` stay **unset**.
+3. In Paystack (Live mode) → Settings → API Keys & Webhooks set the **live webhook URL**:
+   `https://<prod-deployment>.convex.site/paystack/webhook`.
+4. Check the plan prices on `/admin/plans` (they are what is charged).
+5. Pay the smallest real amount once (e.g. temporarily a low price, or a real Pro payment you
+   refund in Paystack) and confirm: plan activated, receipt email, notification, Activity, payment in admin.
+6. Watch the Convex logs and `/admin/payments` (failed payments notify billing admins) for the first days.
+7. Rotating the key: set the new `PAYSTACK_SECRET_KEY`; the old one stops working at once (signature and API).
