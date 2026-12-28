@@ -406,7 +406,6 @@
       "title": "Add stock",
       "body": "Add the pieces you received. They are added to what is left.",
       "product": "Product",
-      "pick": "Choose a product",
       "current": "{count} left",
       "quantity": "Quantity to add",
       "quantityInvalid": "Enter a whole number from 1 to {max}.",
@@ -414,7 +413,25 @@
       "notePlaceholder": "e.g. New delivery",
       "submit": "Add stock",
       "saving": "Adding…",
-      "done": "{count, plural, one {# piece} other {# pieces}} added to {name}"
+      "done": "{count, plural, one {# piece} other {# pieces}} added to {name}",
+      "pick": "Choose a product",
+      "pickSearch": "Search products",
+      "pickNone": "No product found.",
+      "noCount": "No count yet",
+      "quantityHelp": "A whole number from 1 to {max}.",
+      "quantityDecrease": "One less",
+      "quantityIncrease": "One more",
+      "startingStock": "Starting stock",
+      "startingStockHelp": "This product has no count yet. This sets its first count.",
+      "preview": "Now {now}, after adding {added}: {total}",
+      "previewNone": "Now no count, after adding {added}: {total}",
+      "noteChips": {
+        "delivery": "New delivery",
+        "returned": "Returned item",
+        "correction": "Correction"
+      },
+      "submitAnother": "Save and add another",
+      "addedAnother": "{count, plural, one {# piece} other {# pieces}} added to {name}. Add another."
     },
     "adjust": {
       "button": "Adjust stock",
