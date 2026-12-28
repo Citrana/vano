@@ -15,7 +15,8 @@ import { currencyValidator } from "./lib/money";
 import { urlOf } from "./lib/images";
 import { applyPieces, applyStock, notifyFewLeft, notifySoldOut, piecesTracked, recordProductEvent } from "./lib/productStock";
 import { takePieces } from "./lib/stock";
-import { historyCutoffDay, withinHistory } from "./lib/salesRecords/history";
+import { withinHistory } from "./lib/salesRecords/history";
+import { historyCutoff } from "./lib/salesRecords/historyWindow";
 import { saleForProduct } from "./lib/sales/store";
 import { currenciesOf, netOf, recordTotals, suggestedPrice, sumRecords } from "./lib/salesRecords/pricing";
 import {
@@ -56,12 +57,6 @@ import { localDay, shopTimeZone, timeZoneProblem } from "./lib/timeZone";
 
 const PERMISSION = "ownSales.manage" as const;
 const REFUNDS = { kind: "feature", feature: "salesRefunds" } as const;
-
-/** The first day of the sales history the shop's plan shows (null = all). `now` comes from the caller. */
-async function historyCutoff(ctx: QueryCtx, shop: Doc<"shops">, now?: number): Promise<string | null> {
-  const { limits } = await getEntitlements(ctx, shop, now);
-  return historyCutoffDay(limits.salesHistoryMonths, now ?? Date.now(), shopTimeZone(shop));
-}
 
 /** Mutations: a sale older than the plan's history can't be edited, refunded or undone. */
 async function requireWithinHistory(ctx: SellerMutationCtx, shop: Doc<"shops">, record: Doc<"salesRecords">, now: number) {
@@ -294,9 +289,9 @@ export const record = sellerMutation({
       version: 1,
     });
     const by = { byUserId: ctx.user._id, salesRecordId: recordId };
-    await recordProductEvent(ctx, product, "sold", { at: now, ...by });
-    if (left !== null) {
-      const soldOut = await applyPieces(ctx, product, left, now, by);
+    if (left === null) await recordProductEvent(ctx, product, "sold", { at: now, ...by });
+    else {
+      const soldOut = await applyPieces(ctx, product, left, now, by, { kind: "sold", soldAt: args.soldAt });
       await ctx.db.patch("salesRecords", recordId, { piecesTaken: args.quantity, markedSoldOut: soldOut });
       if (soldOut) await notifySoldOut(ctx, shop, product, now);
       else await notifyFewLeft(ctx, shop, product, left);
@@ -331,7 +326,7 @@ export const update = sellerMutation({
     if ((record.refundedQuantity ?? 0) > 0) fail("SALES_RECORD_REFUNDED");
     if (record.version !== expectedVersion) fail("SALES_RECORD_STALE");
     checkEdit(input, now);
-    const stock = await editStock(ctx, shop, record, input.quantity, now);
+    const { moved, ...stock } = await editStock(ctx, shop, record, input.quantity, now);
     const totals = recordTotals({ normalUnitPrice: record.normalUnitPrice, ...input });
     await ctx.db.patch("salesRecords", recordId, {
       ...input,
@@ -341,11 +336,14 @@ export const update = sellerMutation({
       updatedAt: now,
       version: record.version + 1,
     });
-    await recordProductEvent(ctx, recordSubject(record), "saleEdited", {
-      at: now,
-      byUserId: ctx.user._id,
-      salesRecordId: recordId,
-    });
+    // A quantity change that moved pieces already wrote its history row (with change and balance).
+    if (!moved) {
+      await recordProductEvent(ctx, recordSubject(record), "saleEdited", {
+        at: now,
+        byUserId: ctx.user._id,
+        salesRecordId: recordId,
+      });
+    }
     await logShopActivity(ctx, shop, {
       actor: ctx.user,
       kind: "sale.edited",
@@ -373,15 +371,15 @@ async function editStock(
   record: Doc<"salesRecords">,
   quantity: number,
   now: number,
-): Promise<{ piecesTaken?: number; markedSoldOut?: boolean }> {
+): Promise<{ piecesTaken?: number; markedSoldOut?: boolean; moved?: boolean }> {
   if (record.piecesTaken === undefined || quantity === record.piecesTaken) return {};
   const product = await recordProduct(ctx, record);
   if (!product || !(await piecesTracked(ctx, shop, product))) return {};
   const left = takePieces(product.pieces ?? 0, quantity - record.piecesTaken);
   if (left === "notEnough") fail("SALES_RECORD_STOCK");
-  const soldOut = await applyPieces(ctx, product, left, now, { byUserId: ctx.user._id, salesRecordId: record._id });
+  const soldOut = await applyPieces(ctx, product, left, now, { byUserId: ctx.user._id, salesRecordId: record._id }, { kind: "saleEdited" });
   if (soldOut) await notifySoldOut(ctx, shop, product, now);
-  return { piecesTaken: quantity, ...(soldOut ? { markedSoldOut: true } : {}) };
+  return { piecesTaken: quantity, moved: true, ...(soldOut ? { markedSoldOut: true } : {}) };
 }
 
 /** The product a record is about, for its history (it may be deleted). */
@@ -412,7 +410,6 @@ export const reverse = sellerMutation({
       version: record.version + 1,
     });
     const by = { byUserId: ctx.user._id, salesRecordId: recordId };
-    await recordProductEvent(ctx, recordSubject(record), "saleReversed", { at: now, ...by });
     await logShopActivity(ctx, shop, {
       actor: ctx.user,
       kind: "sale.reversed",
@@ -420,10 +417,13 @@ export const reverse = sellerMutation({
       targetLabel: record.productName,
     });
     const product = await recordProduct(ctx, record);
+    if (product && record.piecesTaken !== undefined && (await piecesTracked(ctx, shop, product))) {
+      await applyPieces(ctx, product, (product.pieces ?? 0) + record.piecesTaken, now, by, { kind: "saleReversed" });
+      return null;
+    }
+    await recordProductEvent(ctx, recordSubject(record), "saleReversed", { at: now, ...by });
     if (!product) return null;
-    if (record.piecesTaken !== undefined && (await piecesTracked(ctx, shop, product))) {
-      await applyPieces(ctx, product, (product.pieces ?? 0) + record.piecesTaken, now, by);
-    } else if (record.markedSoldOut && product.soldOut && !(await piecesTracked(ctx, shop, product))) {
+    if (record.markedSoldOut && product.soldOut && !(await piecesTracked(ctx, shop, product))) {
       await applyStock(ctx, product, false, now, by);
     }
     return null;
@@ -463,10 +463,12 @@ export const refund = sellerMutation({
     const by = { byUserId: ctx.user._id, salesRecordId: recordId };
     const product = await recordProduct(ctx, record);
     let piecesTaken = record.piecesTaken;
+    let moved = false;
     if (product && restock && record.piecesTaken !== undefined && (await piecesTracked(ctx, shop, product))) {
       const back = Math.min(quantity, record.piecesTaken);
-      await applyPieces(ctx, product, (product.pieces ?? 0) + back, now, by);
+      await applyPieces(ctx, product, (product.pieces ?? 0) + back, now, by, { kind: "saleRefunded" });
       piecesTaken = record.piecesTaken - back;
+      moved = back > 0;
     }
     await ctx.db.patch("salesRecords", recordId, {
       refundedQuantity: (record.refundedQuantity ?? 0) + quantity,
@@ -475,7 +477,7 @@ export const refund = sellerMutation({
       updatedAt: now,
       version: record.version + 1,
     });
-    await recordProductEvent(ctx, recordSubject(record), "saleRefunded", { at: now, ...by });
+    if (!moved) await recordProductEvent(ctx, recordSubject(record), "saleRefunded", { at: now, ...by });
     await logShopActivity(ctx, shop, {
       actor: ctx.user,
       kind: "sale.refunded",

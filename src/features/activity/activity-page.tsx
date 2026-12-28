@@ -87,6 +87,10 @@ function ActivityLine({ row }: { row: Row }) {
     previousRole: row.details?.previousRole ? roleName(row.details.previousRole) : "",
     from: row.details?.fromCurrency ? tShort(row.details.fromCurrency as "USD") : "",
     to: row.details?.toCurrency ? tShort(row.details.toCurrency as "USD") : "",
+    quantity: String(row.details?.quantity ?? 0),
+    fromPieces: String(row.details?.fromPieces ?? 0),
+    toPieces: String(row.details?.toPieces ?? 0),
+    reason: row.details?.reason ?? "",
     rate: row.details?.rate !== undefined ? String(row.details.rate) : "none",
     field: row.details?.field ? t(`fields.${row.details.field as "name" | "slug" | "whatsapp"}`) : "",
   }

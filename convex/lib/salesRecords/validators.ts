@@ -25,7 +25,7 @@ export const recordOfferValidator = v.union(
 );
 export type RecordOffer = Infer<typeof recordOfferValidator>;
 
-export const PRODUCT_EVENT_KINDS = ["soldOut", "backOnSale", "sold", "saleEdited", "saleReversed", "saleRefunded", "deleted"] as const;
+export const PRODUCT_EVENT_KINDS = ["soldOut", "backOnSale", "sold", "saleEdited", "saleReversed", "saleRefunded", "deleted", "restocked", "corrected"] as const;
 export const productEventKindValidator = v.union(
   v.literal("soldOut"),
   v.literal("backOnSale"),
@@ -34,6 +34,8 @@ export const productEventKindValidator = v.union(
   v.literal("saleReversed"),
   v.literal("saleRefunded"),
   v.literal("deleted"),
+  v.literal("restocked"),
+  v.literal("corrected"),
 );
 export type ProductEventKind = Infer<typeof productEventKindValidator>;
 

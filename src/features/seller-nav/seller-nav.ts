@@ -3,6 +3,7 @@ import {
   HouseIcon,
   LifeBuoyIcon,
   PackageIcon,
+  WarehouseIcon,
   PaletteIcon,
   PlusIcon,
   ReceiptTextIcon,
@@ -32,7 +33,7 @@ import type { NavItem } from "../../components/shell/nav/nav-model"
 /** Live counts that can badge a seller item (none yet: add a key and its source in `useSellerNavCounts`). */
 export type SellerNavBadge = never
 
-export type SellerNavKey = "home" | "analytics" | "products" | "sales" | "promotions" | "look" | "settings" | "support"
+export type SellerNavKey = "home" | "analytics" | "products" | "stock" | "sales" | "promotions" | "look" | "settings" | "support"
 
 export type SellerTabKey = "sales" | "customers" | "offers" | "discountCodes" | "shop" | "plan" | "team" | "activity"
 
@@ -94,6 +95,8 @@ export const SELLER_NAV: readonly SellerNavItem[] = [
   // Sales, stats and reports in one page; each part checks its own permission and plan on the server.
   { key: "analytics", href: "/dashboard/analytics", icon: ChartColumnIcon, permission: ["ownSales.manage", "ownReports.view", "ownStats.view"], ready: true },
   { key: "products", href: "/dashboard/products", icon: PackageIcon, permission: "ownProducts.view", mobile: "tab", ready: true },
+  // What's left and what's selling; every team role may open it, only some may change it (`ownStock.manage`).
+  { key: "stock", href: "/dashboard/stock", icon: WarehouseIcon, permission: "ownStock.view", ready: true },
   { key: "sales", href: "/dashboard/sales", icon: ReceiptTextIcon, permission: tabPermissions("sales"), match: ["/dashboard/sales"], action: { href: "/dashboard/sales/record", icon: PlusIcon }, mobile: "tab", ready: true },
   { key: "promotions", href: "/dashboard/promotions/offers", icon: TagIcon, permission: tabPermissions("promotions"), match: ["/dashboard/promotions"], mobile: "tab", ready: true },
   { key: "look", href: "/dashboard/look", icon: PaletteIcon, permission: "ownLook.manage", ready: true },

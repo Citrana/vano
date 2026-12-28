@@ -157,6 +157,7 @@
     "TIME_ZONE_INVALID": "Pick a time zone from the list.",
     "SALES_RECORD_STOCK": "There aren't enough pieces left for this sale.",
     "STOCK_INVALID": "Enter a number of pieces from 0 to 99,999, or leave it empty.",
+    "STOCK_REASON_REQUIRED": "Add a short reason for the correction.",
     "STOCK_TRACKED": "This product's pieces are counted: change the number of pieces instead.",
     "ANALYTICS_PERIOD_INVALID": "This period isn't valid.",
     "EMAIL_MISSING": "Your account has no email address, so the test email can't be sent.",
@@ -339,6 +340,109 @@
     "newPasswordTitle": "Choose a new password",
     "codeConfirmed": "Code confirmed for <strong>{email}</strong>."
   },
+  "Stock": {
+    "title": "Stock",
+    "subtitle": "What's left and what's selling",
+    "emptyTitle": "No products yet",
+    "emptyBody": "Add your first product and its stock will show here.",
+    "emptyFilter": "No products match these filters.",
+    "search": "Search name or code",
+    "never": "Never",
+    "leftOf": "{left} left of {total}",
+    "status": {
+      "available": "Available",
+      "runningLow": "Running low",
+      "soldOut": "Sold out",
+      "noCount": "No count yet"
+    },
+    "columns": {
+      "product": "Product",
+      "status": "Status",
+      "left": "Left",
+      "sold": "Sold (all time)",
+      "lastSold": "Last sold"
+    },
+    "filters": {
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "all": "All",
+      "category": "Category",
+      "allCategories": "All categories"
+    },
+    "summary": {
+      "units": "Units left",
+      "value": "Stock value (selling prices)",
+      "attention": "Running low / sold out",
+      "runningLow": "{count} running low",
+      "soldOut": "{count} sold out"
+    },
+    "detail": {
+      "summary": "Bought in <b>{bought}</b> · Sold (all time) <b>{sold}</b>",
+      "noCount": "This product has no stock count yet. Use Adjust stock to set it."
+    },
+    "history": {
+      "title": "History",
+      "empty": "No stock moves yet.",
+      "viewSale": "View sale",
+      "balance": "{count} left",
+      "window": "Showing the last {count, plural, one {# month} other {# months}}. Older moves are kept.",
+      "kinds": {
+        "sold": "Sold",
+        "saleEdited": "Sale edited",
+        "saleReversed": "Sale undone",
+        "saleRefunded": "Items returned",
+        "restocked": "Restocked",
+        "corrected": "Corrected"
+      }
+    },
+    "lowAt": {
+      "label": "Running low at",
+      "save": "Save",
+      "saved": "Saved",
+      "invalid": "Enter a whole number from 0 to {max}.",
+      "help": "Marked \"Running low\" when this many or fewer are left. Use 0 for none. Only affects this page."
+    },
+    "add": {
+      "title": "Add stock",
+      "body": "Add the pieces you received. They are added to what is left.",
+      "product": "Product",
+      "pick": "Choose a product",
+      "current": "{count} left",
+      "quantity": "Quantity to add",
+      "quantityInvalid": "Enter a whole number from 1 to {max}.",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. New delivery",
+      "submit": "Add stock",
+      "saving": "Adding…",
+      "done": "{count, plural, one {# piece} other {# pieces}} added to {name}"
+    },
+    "adjust": {
+      "button": "Adjust stock",
+      "title": "Adjust stock: {name}",
+      "body": "Set the correct count after checking your shelf. Stock never goes below zero.",
+      "count": "Correct count",
+      "countInvalid": "Enter a whole number, 0 or more.",
+      "reason": "Reason",
+      "reasonPlaceholder": "e.g. Two damaged, recount",
+      "reasonRequired": "Add a short reason.",
+      "submit": "Save count",
+      "saving": "Saving…",
+      "done": "{name} now has {count} left"
+    },
+    "export": {
+      "button": "Export CSV",
+      "lockTitle": "CSV export is on {plan}",
+      "lockBody": "Download your stock as a spreadsheet file.",
+      "lockAction": "Get {plan}"
+    },
+    "csv": {
+      "name": "stock",
+      "code": "Code",
+      "category": "Category",
+      "leftOf": "Left of",
+      "value": "Stock value ({currency})"
+    }
+  },
   "Seller": {
     "settings": "Shop settings",
     "viewShop": "View my shop",
@@ -349,6 +453,7 @@
     "nav": {
       "home": "Home",
       "products": "Products",
+      "stock": "Stock",
       "look": "Look",
       "settings": "Settings",
       "sales": "Sales",
@@ -963,6 +1068,11 @@
       "title": "Own products",
       "manage": "Manage their own products",
       "view": "View their shop's products"
+    },
+    "ownStock": {
+      "title": "Own stock",
+      "manage": "Add and adjust their shop's stock",
+      "view": "View their shop's stock"
     },
     "ownStats": {
       "title": "Own statistics",
@@ -2889,6 +2999,10 @@
       "name": "Stock management",
       "description": "Pieces in stock: Few left at 3 or fewer, Sold out at 0. Recording a sale takes pieces from stock."
     },
+    "stockExport": {
+      "name": "Stock export",
+      "description": "Download the Stock page as a CSV file."
+    },
     "bulkUpload": {
       "name": "Bulk upload",
       "description": "Add many products from a spreadsheet. Not built yet."
@@ -3516,7 +3630,9 @@
         "saleEdited": "Sale edited",
         "saleReversed": "Sale reversed",
         "deleted": "Deleted",
-        "saleRefunded": "Sale refunded"
+        "saleRefunded": "Sale refunded",
+        "restocked": "Stock added",
+        "corrected": "Stock corrected"
       },
       "by": "by {name}",
       "olderTitle": "Older sales are kept",
@@ -3981,6 +4097,10 @@
         "unfeatured": "stopped featuring {target}",
         "mixFirst": "kept {target} first in the mixed order",
         "unmixFirst": "stopped keeping {target} first"
+      },
+      "stock": {
+        "added": "added {quantity} to the stock of {target}",
+        "adjusted": "corrected the stock of {target} from {fromPieces} to {toPieces}: {reason}"
       },
       "offer": {
         "created": "created the offer {target}",

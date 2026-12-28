@@ -282,6 +282,14 @@ export default defineSchema({
      */
     pieces: v.optional(v.number()),
     /**
+     * Stock page (CLAUDE.md "Stock"): net pieces sold all time and when the
+     * last one sold, kept by `applyPieces`; the level (default
+     * FEW_LEFT_MAX) at which the Stock page says "Running low".
+     */
+    soldPieces: v.optional(v.number()),
+    lastSoldAt: v.optional(v.number()),
+    lowStockAt: v.optional(v.number()),
+    /**
      * What the seller paid per piece, integer minor units, 0 or more.
      * Private: required by the form, missing on older products, never
      * returned by public queries, only to sellers with `ownProducts.manage`.
@@ -404,6 +412,10 @@ export default defineSchema({
     productName: v.string(),
     kind: productEventKindValidator,
     salesRecordId: v.optional(v.id("salesRecords")),
+    /** Pieces moved (negative = taken) and the count right after; missing on older rows. */
+    change: v.optional(v.number()),
+    balance: v.optional(v.number()),
+    note: v.optional(v.string()),
     at: v.number(),
     byUserId: v.optional(v.id("users")),
   })

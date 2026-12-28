@@ -175,6 +175,10 @@ const FEATURES: Record<FeatureKey, Seed> = {
     values: ALL,
     pricing: tableOnly(260, "Stock goes down automatically when you record a sale", "Le stock baisse automatiquement quand vous enregistrez une vente"),
   },
+  stockExport: {
+    values: PRO,
+    pricing: tableOnly(261, "Stock page: download your stock as CSV", "Page Stock : téléchargez votre stock en CSV"),
+  },
   salesHistoryMonths: {
     values: [2, null, null, null],
     pricing: {

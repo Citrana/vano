@@ -854,3 +854,70 @@ export const customersV1Status = internalQuery({
     return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null };
   },
 });
+
+// ---------------------------------------------------------------------------
+// stockTotalsV1: the Stock page reads two counters on each product
+// (`soldPieces`, `lastSoldAt`, CLAUDE.md "Stock"), kept by every sale from now
+// on. This fills them from the sales recorded before: pieces taken by sales
+// that are not reversed, and the date of the latest one. Absolute (not
+// incremental), so it is safe to run again. Run after the deploy.
+//   npx convex run migrations:stockTotalsV1
+//   npx convex run migrations:stockTotalsV1Status
+
+const STOCK_TOTALS_V1 = "stockTotalsV1";
+
+export const stockTotalsV1 = internalMutation({
+  args: {},
+  returns: v.union(v.literal("started"), v.literal("already_running"), v.literal("already_done")),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, STOCK_TOTALS_V1);
+    if (run?.status === "done") return "already_done" as const;
+    if (run?.status === "running") return "already_running" as const;
+    await ctx.db.insert("migrations", { name: STOCK_TOTALS_V1, status: "running", startedAt: Date.now(), counts: {} });
+    await ctx.scheduler.runAfter(0, internal.migrations.stockTotalsV1Step, { cursor: null });
+    return "started" as const;
+  },
+});
+
+export const stockTotalsV1Step = internalMutation({
+  args: { cursor: v.union(v.string(), v.null()) },
+  returns: v.null(),
+  handler: async (ctx, { cursor }) => {
+    const page = await ctx.db.query("products").paginate({ numItems: BATCH, cursor });
+    let changed = 0;
+    for (const product of page.page) {
+      let soldPieces = 0;
+      let lastSoldAt: number | undefined;
+      for await (const record of ctx.db.query("salesRecords").withIndex("by_productId", (q) => q.eq("productId", product._id))) {
+        if (record.status === "reversed") continue;
+        soldPieces += record.piecesTaken ?? 0;
+        lastSoldAt = Math.max(lastSoldAt ?? 0, record.soldAt);
+      }
+      if (product.soldPieces === soldPieces && product.lastSoldAt === lastSoldAt) continue;
+      await ctx.db.patch("products", product._id, { soldPieces, lastSoldAt });
+      changed++;
+    }
+    const run = await findRun(ctx, STOCK_TOTALS_V1);
+    if (run) {
+      const total = { ...(run.counts ?? {}) };
+      total.products = (total.products ?? 0) + page.page.length;
+      total.changed = (total.changed ?? 0) + changed;
+      await ctx.db.patch("migrations", run._id, { counts: total, ...(page.isDone ? { status: "done" as const, doneAt: Date.now() } : {}) });
+    }
+    if (!page.isDone) await ctx.scheduler.runAfter(0, internal.migrations.stockTotalsV1Step, { cursor: page.continueCursor });
+    return null;
+  },
+});
+
+export const stockTotalsV1Status = internalQuery({
+  args: {},
+  returns: v.object({
+    status: v.union(v.literal("not_started"), v.literal("running"), v.literal("done")),
+    doneAt: v.union(v.number(), v.null()),
+    counts: v.record(v.string(), v.number()),
+  }),
+  handler: async (ctx) => {
+    const run = await findRun(ctx, STOCK_TOTALS_V1);
+    return { status: run?.status ?? ("not_started" as const), doneAt: run?.doneAt ?? null, counts: run?.counts ?? {} };
+  },
+});

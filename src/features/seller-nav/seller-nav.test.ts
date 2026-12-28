@@ -18,7 +18,7 @@ const tabs = (section: keyof typeof SELLER_TABS, permissions: readonly string[])
 
 describe("seller nav", () => {
   test("one flat list in the agreed order, Help last, no group titles", () => {
-    expect(SELLER_NAV.map((i) => i.key)).toEqual(["home", "analytics", "products", "sales", "promotions", "look", "settings", "support"])
+    expect(SELLER_NAV.map((i) => i.key)).toEqual(["home", "analytics", "products", "stock", "sales", "promotions", "look", "settings", "support"])
     expect(SELLER_NAV.some((i) => "group" in i)).toBe(false)
     expect((en.Seller as Record<string, unknown>).groups).toBeUndefined()
   })
@@ -51,11 +51,11 @@ describe("seller nav", () => {
   })
 
   test("each team role sees its own menu", () => {
-    expect(menu(role("manager"))).toEqual(["home", "analytics", "products", "sales", "promotions", "look", "settings"])
-    expect(menu(role("seller"))).toEqual(["home", "analytics", "products", "sales"])
-    expect(menu(role("editor"))).toEqual(["home", "products", "promotions", "look"])
-    // Viewers see analytics only: no Sales.
-    expect(menu(role("viewer"))).toEqual(["home", "analytics"])
+    expect(menu(role("manager"))).toEqual(["home", "analytics", "products", "stock", "sales", "promotions", "look", "settings"])
+    expect(menu(role("seller"))).toEqual(["home", "analytics", "products", "stock", "sales"])
+    expect(menu(role("editor"))).toEqual(["home", "products", "stock", "promotions", "look"])
+    // Viewers see analytics and the stock (view only): no Sales.
+    expect(menu(role("viewer"))).toEqual(["home", "analytics", "stock"])
     expect(menu(["ownShop.view", "ownShop.manage"])).toEqual(["home", "settings"])
   })
 
@@ -98,6 +98,7 @@ describe("seller nav", () => {
     expect(pagePermission("/dashboard")).toBe("ownShop.view")
     expect(pagePermission("/dashboard/products")).toBe("ownProducts.view")
     expect(pagePermission("/dashboard/products/new")).toBe("ownProducts.manage")
+    expect(pagePermission("/dashboard/stock")).toBe("ownStock.view")
     expect(pagePermission("/dashboard/promotions/offers/xyz")).toBe("ownOffers.manage")
     expect(pagePermission("/dashboard/promotions/discount-codes/new")).toBe("ownOffers.manage")
     expect(pagePermission("/dashboard/settings/plan")).toBe("ownBilling.manage")
@@ -120,7 +121,7 @@ describe("seller nav", () => {
   test("phones: Home, Products, Sales and Promotions tabs, the rest in More", () => {
     const { tabs: bar, more } = splitForMobile(ready)
     expect(bar.map((i) => i.key)).toEqual(["home", "products", "sales", "promotions"])
-    expect(more.map((i) => i.key)).toEqual(["analytics", "look", "settings", "support"])
+    expect(more.map((i) => i.key)).toEqual(["analytics", "stock", "look", "settings", "support"])
   })
 
   test("the current page is highlighted, sub-pages included", () => {

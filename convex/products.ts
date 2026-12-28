@@ -10,7 +10,7 @@ import { urlOf } from "./lib/images";
 import { costPriceProblem, priceProblem } from "./lib/money";
 import { onProductCreated } from "./lib/platformStats";
 import { deleteProduct } from "./lib/productWrites";
-import { applyStock, piecesTracked, stockUpdate } from "./lib/productStock";
+import { applyStock, piecesTracked, recordProductEvent, stockUpdate } from "./lib/productStock";
 import { isTracked, piecesProblem, stockFlags } from "./lib/stock";
 import { canShopDo, getEntitlements, hiddenFromShop, requireCan, shopProducts, visibleProductIds } from "./lib/entitlements";
 import { logShopActivity } from "./lib/shopActivity";
@@ -285,8 +285,21 @@ export const update = sellerMutation({
       pinnedAt: product.pinnedAt,
       mixFirstAt: product.mixFirstAt,
       featured: product.featured,
+      // Stock page counters (own actions, not form fields).
+      soldPieces: product.soldPieces,
+      lastSoldAt: product.lastSoldAt,
+      lowStockAt: product.lowStockAt,
       updatedAt: now,
     });
+    // A new count typed in the form is a correction in the stock history (so balances never drift).
+    if (input.pieces !== product.pieces) {
+      await recordProductEvent(ctx, product, "corrected", {
+        at: now,
+        byUserId: ctx.user._id,
+        change: input.pieces - (product.pieces ?? 0),
+        balance: input.pieces,
+      });
+    }
     await logProduct(ctx, shop, "product.updated", { _id: productId, name: input.name });
     return null;
   },

@@ -137,7 +137,8 @@ describe("recorded sales: snapshot", () => {
     expect(page.rows[0].photoUrl).not.toBeNull();
     const details = await me.query(api.salesRecords.get, { recordId: id, now: NOW });
     expect(details).toMatchObject({ productExists: false, piecesTaken: null });
-    expect(await events(t, dress)).toEqual(["sold", "deleted"]);
+    // The form's edit (count changed) is a correction in the stock history.
+    expect(await events(t, dress)).toEqual(["sold", "corrected", "deleted"]);
   });
 
   test("the offer is recomputed on the server: running sale, or the seller's code", async () => {
@@ -347,10 +348,11 @@ describe("product history", () => {
     await me.mutation(api.products.setSoldOut, { productId: dress, soldOut: true });
     await me.mutation(api.products.update, { productId: dress, ...(await productArgs(t, { name: "Robe", soldOut: false })) });
     await me.mutation(api.products.update, { productId: dress, ...(await productArgs(t, { name: "Robe", soldOut: false })) });
-    expect(await events(t, dress)).toEqual(["soldOut", "backOnSale"]);
+    // Repeating a save with the same count adds nothing; the first changed the count (a correction).
+    expect(await events(t, dress)).toEqual(["soldOut", "backOnSale", "corrected"]);
     expect((await productRow(t, dress))!.backInStock).toBe(true);
     const history = await me.query(api.salesRecords.productHistory, { productId: dress, now: NOW });
-    expect(history.events.map((e) => e.kind)).toEqual(["backOnSale", "soldOut"]);
+    expect(history.events.map((e) => e.kind)).toEqual(["corrected", "backOnSale", "soldOut"]);
   });
 });
 

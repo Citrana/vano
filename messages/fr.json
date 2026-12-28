@@ -157,6 +157,7 @@
     "TIME_ZONE_INVALID": "Choisissez un fuseau horaire dans la liste.",
     "SALES_RECORD_STOCK": "Il ne reste pas assez de pièces pour cette vente.",
     "STOCK_INVALID": "Saisissez un nombre de pièces de 0 à 99 999, ou laissez vide.",
+    "STOCK_REASON_REQUIRED": "Ajoutez une courte raison pour la correction.",
     "STOCK_TRACKED": "Les pièces de ce produit sont comptées : changez plutôt le nombre de pièces.",
     "ANALYTICS_PERIOD_INVALID": "Cette période n'est pas valide.",
     "EMAIL_MISSING": "Votre compte n'a pas d'adresse e-mail, l'e-mail de test ne peut donc pas être envoyé.",
@@ -339,6 +340,109 @@
     "newPasswordTitle": "Choisissez un nouveau mot de passe",
     "codeConfirmed": "Code confirmé pour <strong>{email}</strong>."
   },
+  "Stock": {
+    "title": "Stock",
+    "subtitle": "Ce qui reste et ce qui se vend",
+    "emptyTitle": "Pas encore de produit",
+    "emptyBody": "Ajoutez votre premier produit : son stock apparaîtra ici.",
+    "emptyFilter": "Aucun produit ne correspond à ces filtres.",
+    "search": "Rechercher un nom ou un code",
+    "never": "Jamais",
+    "leftOf": "{left} restants sur {total}",
+    "status": {
+      "available": "Disponible",
+      "runningLow": "Bientôt épuisé",
+      "soldOut": "Épuisé",
+      "noCount": "Pas encore compté"
+    },
+    "columns": {
+      "product": "Produit",
+      "status": "Statut",
+      "left": "Reste",
+      "sold": "Vendus (au total)",
+      "lastSold": "Dernière vente"
+    },
+    "filters": {
+      "status": "Statut",
+      "allStatuses": "Tous les statuts",
+      "all": "Tous",
+      "category": "Catégorie",
+      "allCategories": "Toutes les catégories"
+    },
+    "summary": {
+      "units": "Pièces restantes",
+      "value": "Valeur du stock (prix de vente)",
+      "attention": "Bientôt épuisés / épuisés",
+      "runningLow": "{count} bientôt épuisé(s)",
+      "soldOut": "{count} épuisé(s)"
+    },
+    "detail": {
+      "summary": "Acheté <b>{bought}</b> · Vendu (au total) <b>{sold}</b>",
+      "noCount": "Ce produit n'a pas encore de stock compté. Utilisez Corriger le stock pour l'indiquer."
+    },
+    "history": {
+      "title": "Historique",
+      "empty": "Aucun mouvement de stock pour l'instant.",
+      "viewSale": "Voir la vente",
+      "balance": "{count} restants",
+      "window": "Affichage des {count, plural, one {# dernier mois} other {# derniers mois}}. Les mouvements plus anciens sont conservés.",
+      "kinds": {
+        "sold": "Vendu",
+        "saleEdited": "Vente modifiée",
+        "saleReversed": "Vente annulée",
+        "saleRefunded": "Articles retournés",
+        "restocked": "Réapprovisionné",
+        "corrected": "Corrigé"
+      }
+    },
+    "lowAt": {
+      "label": "Bientôt épuisé à partir de",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "invalid": "Saisissez un nombre entier de 0 à {max}.",
+      "help": "Marqué « Bientôt épuisé » quand il en reste autant ou moins. Mettez 0 pour aucun. Ne change que cette page."
+    },
+    "add": {
+      "title": "Ajouter du stock",
+      "body": "Ajoutez les pièces reçues. Elles s'ajoutent à ce qui reste.",
+      "product": "Produit",
+      "pick": "Choisir un produit",
+      "current": "{count} restants",
+      "quantity": "Quantité à ajouter",
+      "quantityInvalid": "Saisissez un nombre entier de 1 à {max}.",
+      "note": "Note (facultatif)",
+      "notePlaceholder": "ex. Nouvelle livraison",
+      "submit": "Ajouter au stock",
+      "saving": "Ajout…",
+      "done": "{count, plural, one {# pièce ajoutée} other {# pièces ajoutées}} à {name}"
+    },
+    "adjust": {
+      "button": "Corriger le stock",
+      "title": "Corriger le stock : {name}",
+      "body": "Indiquez le bon nombre après avoir vérifié vos étagères. Le stock ne descend jamais sous zéro.",
+      "count": "Nombre exact",
+      "countInvalid": "Saisissez un nombre entier, 0 ou plus.",
+      "reason": "Raison",
+      "reasonPlaceholder": "ex. Deux abîmés, recomptage",
+      "reasonRequired": "Ajoutez une courte raison.",
+      "submit": "Enregistrer le nombre",
+      "saving": "Enregistrement…",
+      "done": "{name} : il en reste {count}"
+    },
+    "export": {
+      "button": "Exporter en CSV",
+      "lockTitle": "L'export CSV est inclus dans {plan}",
+      "lockBody": "Téléchargez votre stock dans un fichier tableur.",
+      "lockAction": "Passer à {plan}"
+    },
+    "csv": {
+      "name": "stock",
+      "code": "Code",
+      "category": "Catégorie",
+      "leftOf": "Reste sur",
+      "value": "Valeur du stock ({currency})"
+    }
+  },
   "Seller": {
     "settings": "Paramètres de la boutique",
     "viewShop": "Voir ma boutique",
@@ -349,6 +453,7 @@
     "nav": {
       "home": "Accueil",
       "products": "Produits",
+      "stock": "Stock",
       "look": "Style",
       "settings": "Paramètres",
       "sales": "Ventes",
@@ -963,6 +1068,11 @@
       "title": "Ses produits",
       "manage": "Gérer ses propres produits",
       "view": "Voir les produits de sa boutique"
+    },
+    "ownStock": {
+      "title": "Son stock",
+      "manage": "Ajouter et corriger le stock de sa boutique",
+      "view": "Voir le stock de sa boutique"
     },
     "ownStats": {
       "title": "Ses statistiques",
@@ -2889,6 +2999,10 @@
       "name": "Gestion du stock",
       "description": "Pièces en stock : Stock faible à 3 ou moins, Épuisé à 0. Enregistrer une vente retire des pièces du stock."
     },
+    "stockExport": {
+      "name": "Export du stock",
+      "description": "Téléchargez la page Stock en fichier CSV."
+    },
     "bulkUpload": {
       "name": "Import en masse",
       "description": "Ajouter des produits depuis un tableur. Pas encore construit."
@@ -3516,7 +3630,9 @@
         "saleEdited": "Vente modifiée",
         "saleReversed": "Vente annulée",
         "deleted": "Supprimé",
-        "saleRefunded": "Vente remboursée"
+        "saleRefunded": "Vente remboursée",
+        "restocked": "Stock ajouté",
+        "corrected": "Stock corrigé"
       },
       "by": "par {name}",
       "olderTitle": "Les ventes plus anciennes sont conservées",
@@ -3981,6 +4097,10 @@
         "unfeatured": "a retiré {target} de la mise en avant",
         "mixFirst": "a gardé {target} en premier dans l’ordre mélangé",
         "unmixFirst": "ne garde plus {target} en premier"
+      },
+      "stock": {
+        "added": "a ajouté {quantity} au stock de {target}",
+        "adjusted": "a corrigé le stock de {target} de {fromPieces} à {toPieces} : {reason}"
       },
       "offer": {
         "created": "a créé l'offre {target}",
