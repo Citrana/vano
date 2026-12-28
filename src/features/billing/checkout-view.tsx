@@ -52,7 +52,7 @@ export function CheckoutView({ paymentId }: { paymentId: string }) {
         title={t("notFoundTitle")}
         body={t("notFoundBody")}
         action={
-          <Link href="/dashboard/settings/plan" className={backLink}>
+          <Link href="/dashboard/plan" className={backLink}>
             {t("backToBilling")}
           </Link>
         }
@@ -117,7 +117,7 @@ function Step({ payment, returned }: { payment: Payment; returned: boolean }) {
                 })
           }
           action={
-            <Link href="/dashboard/settings/plan" className={buttonVariants({ className: "w-full sm:w-auto" })}>
+            <Link href="/dashboard/plan" className={buttonVariants({ className: "w-full sm:w-auto" })}>
               {t("backToBilling")}
             </Link>
           }
@@ -140,7 +140,7 @@ function Step({ payment, returned }: { payment: Payment; returned: boolean }) {
           title={payment.status === "cancelled" ? t("cancelledTitle") : t("expiredTitle")}
           body={payment.status === "cancelled" ? t("cancelledBody") : t("expiredBody")}
           action={
-            <Link href="/dashboard/settings/plan" className={backLink}>
+            <Link href="/dashboard/plan" className={backLink}>
               {t("backToBilling")}
             </Link>
           }
@@ -163,7 +163,7 @@ function PendingStep({ payment, returned }: { payment: Payment; returned: boolea
         title={t("pendingTitle")}
         body={t("checking")}
         action={
-          <Link href="/dashboard/settings/plan" className={backLink}>
+          <Link href="/dashboard/plan" className={backLink}>
             {t("backToBilling")}
           </Link>
         }
@@ -185,7 +185,7 @@ function PendingStep({ payment, returned }: { payment: Payment; returned: boolea
                 <TestControls paymentId={payment._id} />
               </div>
             ) : null}
-            <Link href="/dashboard/settings/plan" className={backLink}>
+            <Link href="/dashboard/plan" className={backLink}>
               {t("backToBilling")}
             </Link>
           </div>
@@ -325,7 +325,7 @@ function CancelButton({ payment, disabled = false }: { payment: Payment; disable
       onClick={async () => {
         try {
           await cancel({ paymentId: payment._id })
-          router.push("/dashboard/settings/plan")
+          router.push("/dashboard/plan")
         } catch (error) {
           toast.error(errorMessage(error))
         }
@@ -361,7 +361,7 @@ function RetryActions({
               const paymentId = await startCheckout(
                 country !== null && method !== null ? { plan, country, method } : { plan },
               )
-              router.push(`/dashboard/settings/plan/checkout/${paymentId}`)
+              router.push(`/dashboard/plan/checkout/${paymentId}`)
             } catch (error) {
               toast.error(errorMessage(error))
               setBusy(false)
@@ -371,7 +371,7 @@ function RetryActions({
           {t("tryAgain")}
         </Button>
       ) : null}
-      <Link href="/dashboard/settings/plan" className={backLink}>
+      <Link href="/dashboard/plan" className={backLink}>
         {t("backToBilling")}
       </Link>
     </div>

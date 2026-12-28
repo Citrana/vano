@@ -47,7 +47,7 @@ export function PaymentMethodPicker({ plan, available }: { plan: "pro" | "busine
     setStarting(method)
     try {
       const paymentId = await startCheckout({ plan, country, method })
-      router.push(`/dashboard/settings/plan/checkout/${paymentId}`)
+      router.push(`/dashboard/plan/checkout/${paymentId}`)
     } catch (error) {
       toast.error(errorMessage(error))
       setStarting(null)

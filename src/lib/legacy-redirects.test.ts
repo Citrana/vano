@@ -21,14 +21,15 @@ describe("legacy seller redirects", () => {
     expect(to("/dashboard/customers")).toBe("/dashboard/sales/customers")
     expect(to("/dashboard/offers/:path*")).toBe("/dashboard/promotions/offers/:path*")
     expect(to("/dashboard/discount-codes/:path*")).toBe("/dashboard/promotions/discount-codes/:path*")
-    expect(to("/dashboard/billing/:path*")).toBe("/dashboard/settings/plan/:path*")
+    expect(to("/dashboard/billing/:path*")).toBe("/dashboard/plan/:path*")
+    expect(to("/dashboard/settings/plan/:path*")).toBe("/dashboard/plan/:path*")
     expect(to("/dashboard/team")).toBe("/dashboard/settings/team")
     expect(to("/dashboard/activity")).toBe("/dashboard/settings/activity")
     for (const r of LEGACY_REDIRECTS) expect(r.permanent).toBe(true)
   })
 
   test("destinations are real tab pages (or their sub-pages)", () => {
-    const tabs = Object.values(SELLER_TABS).flat().map((t) => t.href)
+    const tabs = [...Object.values(SELLER_TABS).flat().map((t) => t.href), "/dashboard/plan"]
     for (const r of plain.filter((r) => !r.destination.includes("analytics"))) {
       const base = r.destination.replace("/:path*", "")
       expect(tabs).toContain(base)
