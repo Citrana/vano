@@ -34,6 +34,8 @@ export const FEATURES = {
   categoriesSizesColors: { kind: "flag", area: "products", enforced: false },
   stockLabels: { kind: "flag", area: "products", enforced: false },
   stockManagement: { kind: "flag", area: "products", enforced: true },
+  /** CSV download of the Stock page (Pro). */
+  stockExport: { kind: "flag", area: "products", enforced: true },
   bulkUpload: { kind: "flag", area: "products", enforced: false },
   // Shop look
   shopLink: { kind: "flag", area: "shopLook", enforced: false },

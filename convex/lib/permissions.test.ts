@@ -19,7 +19,7 @@ describe("permissions", () => {
 
   test("seller and admin sets split the list", () => {
     expect(SELLER_PERMISSIONS).toEqual([
-      "ownShop.view", "ownShop.manage", "ownProducts.view", "ownProducts.manage", "ownOffers.manage",
+      "ownShop.view", "ownShop.manage", "ownProducts.view", "ownProducts.manage", "ownStock.view", "ownStock.manage", "ownOffers.manage",
       "ownLook.manage", "ownStats.view", "ownBilling.manage", "ownSales.manage", "ownCustomers.view",
       "ownReports.view", "ownProfit.view", "ownTeam.manage", "ownActivity.view",
     ]);

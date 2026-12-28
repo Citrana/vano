@@ -48,6 +48,8 @@ export const PERMISSION_GROUPS = {
    */
   ownShop: ["view", "manage"],
   ownProducts: ["view", "manage"],
+  /** The Stock page: view what is left; manage = add stock, adjust, running-low level. */
+  ownStock: ["view", "manage"],
   /** Offers (sales), discount codes and the Promo bar. */
   ownOffers: ["manage"],
   /** The shop look editor (draft, publish, event banner). */
@@ -84,6 +86,7 @@ export const ALL_PERMISSIONS: readonly Permission[] = PERMISSION_AREAS.flatMap((
 const SELLER_AREAS: readonly PermissionArea[] = [
   "ownShop",
   "ownProducts",
+  "ownStock",
   "ownOffers",
   "ownLook",
   "ownStats",

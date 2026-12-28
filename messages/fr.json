@@ -157,6 +157,7 @@
     "TIME_ZONE_INVALID": "Choisissez un fuseau horaire dans la liste.",
     "SALES_RECORD_STOCK": "Il ne reste pas assez de pièces pour cette vente.",
     "STOCK_INVALID": "Saisissez un nombre de pièces de 0 à 99 999, ou laissez vide.",
+    "STOCK_REASON_REQUIRED": "Ajoutez une courte raison pour la correction.",
     "STOCK_TRACKED": "Les pièces de ce produit sont comptées : changez plutôt le nombre de pièces.",
     "ANALYTICS_PERIOD_INVALID": "Cette période n'est pas valide.",
     "EMAIL_MISSING": "Votre compte n'a pas d'adresse e-mail, l'e-mail de test ne peut donc pas être envoyé.",
@@ -963,6 +964,11 @@
       "title": "Ses produits",
       "manage": "Gérer ses propres produits",
       "view": "Voir les produits de sa boutique"
+    },
+    "ownStock": {
+      "title": "Son stock",
+      "manage": "Ajouter et corriger le stock de sa boutique",
+      "view": "Voir le stock de sa boutique"
     },
     "ownStats": {
       "title": "Ses statistiques",
@@ -2889,6 +2895,10 @@
       "name": "Gestion du stock",
       "description": "Pièces en stock : Stock faible à 3 ou moins, Épuisé à 0. Enregistrer une vente retire des pièces du stock."
     },
+    "stockExport": {
+      "name": "Export du stock",
+      "description": "Téléchargez la page Stock en fichier CSV."
+    },
     "bulkUpload": {
       "name": "Import en masse",
       "description": "Ajouter des produits depuis un tableur. Pas encore construit."
@@ -3516,7 +3526,9 @@
         "saleEdited": "Vente modifiée",
         "saleReversed": "Vente annulée",
         "deleted": "Supprimé",
-        "saleRefunded": "Vente remboursée"
+        "saleRefunded": "Vente remboursée",
+        "restocked": "Stock ajouté",
+        "corrected": "Stock corrigé"
       },
       "by": "par {name}",
       "olderTitle": "Les ventes plus anciennes sont conservées",
@@ -3981,6 +3993,10 @@
         "unfeatured": "a retiré {target} de la mise en avant",
         "mixFirst": "a gardé {target} en premier dans l’ordre mélangé",
         "unmixFirst": "ne garde plus {target} en premier"
+      },
+      "stock": {
+        "added": "a ajouté {quantity} au stock de {target}",
+        "adjusted": "a corrigé le stock de {target} de {fromPieces} à {toPieces} : {reason}"
       },
       "offer": {
         "created": "a créé l'offre {target}",

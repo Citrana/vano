@@ -157,6 +157,7 @@
     "TIME_ZONE_INVALID": "Pick a time zone from the list.",
     "SALES_RECORD_STOCK": "There aren't enough pieces left for this sale.",
     "STOCK_INVALID": "Enter a number of pieces from 0 to 99,999, or leave it empty.",
+    "STOCK_REASON_REQUIRED": "Add a short reason for the correction.",
     "STOCK_TRACKED": "This product's pieces are counted: change the number of pieces instead.",
     "ANALYTICS_PERIOD_INVALID": "This period isn't valid.",
     "EMAIL_MISSING": "Your account has no email address, so the test email can't be sent.",
@@ -963,6 +964,11 @@
       "title": "Own products",
       "manage": "Manage their own products",
       "view": "View their shop's products"
+    },
+    "ownStock": {
+      "title": "Own stock",
+      "manage": "Add and adjust their shop's stock",
+      "view": "View their shop's stock"
     },
     "ownStats": {
       "title": "Own statistics",
@@ -2889,6 +2895,10 @@
       "name": "Stock management",
       "description": "Pieces in stock: Few left at 3 or fewer, Sold out at 0. Recording a sale takes pieces from stock."
     },
+    "stockExport": {
+      "name": "Stock export",
+      "description": "Download the Stock page as a CSV file."
+    },
     "bulkUpload": {
       "name": "Bulk upload",
       "description": "Add many products from a spreadsheet. Not built yet."
@@ -3516,7 +3526,9 @@
         "saleEdited": "Sale edited",
         "saleReversed": "Sale reversed",
         "deleted": "Deleted",
-        "saleRefunded": "Sale refunded"
+        "saleRefunded": "Sale refunded",
+        "restocked": "Stock added",
+        "corrected": "Stock corrected"
       },
       "by": "by {name}",
       "olderTitle": "Older sales are kept",
@@ -3981,6 +3993,10 @@
         "unfeatured": "stopped featuring {target}",
         "mixFirst": "kept {target} first in the mixed order",
         "unmixFirst": "stopped keeping {target} first"
+      },
+      "stock": {
+        "added": "added {quantity} to the stock of {target}",
+        "adjusted": "corrected the stock of {target} from {fromPieces} to {toPieces}: {reason}"
       },
       "offer": {
         "created": "created the offer {target}",

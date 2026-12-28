@@ -44,6 +44,8 @@ export const TEAM_ROLES: Record<TeamRole, readonly Permission[]> = {
     "ownShop.manage",
     "ownProducts.view",
     "ownProducts.manage",
+    "ownStock.view",
+    "ownStock.manage",
     "ownOffers.manage",
     "ownLook.manage",
     "ownStats.view",
@@ -53,9 +55,9 @@ export const TEAM_ROLES: Record<TeamRole, readonly Permission[]> = {
     "ownProfit.view",
     "ownActivity.view",
   ],
-  seller: ["ownShop.view", "ownProducts.view", "ownSales.manage", "ownCustomers.view"],
-  editor: ["ownShop.view", "ownProducts.view", "ownProducts.manage", "ownOffers.manage", "ownLook.manage"],
-  viewer: ["ownShop.view", "ownStats.view", "ownReports.view"],
+  seller: ["ownShop.view", "ownProducts.view", "ownStock.view", "ownSales.manage", "ownCustomers.view"],
+  editor: ["ownShop.view", "ownProducts.view", "ownProducts.manage", "ownStock.view", "ownStock.manage", "ownOffers.manage", "ownLook.manage"],
+  viewer: ["ownShop.view", "ownStock.view", "ownStats.view", "ownReports.view"],
 };
 
 /** Permissions only the owner ever has (never in a preset). */
@@ -140,6 +142,8 @@ export const ACTIVITY_KINDS = [
   "product.unfeatured",
   "product.mixFirst",
   "product.unmixFirst",
+  "stock.added",
+  "stock.adjusted",
   "offer.created",
   "offer.updated",
   "offer.paused",
@@ -194,6 +198,8 @@ export const activityKindValidator = v.union(
   v.literal("product.unfeatured"),
   v.literal("product.mixFirst"),
   v.literal("product.unmixFirst"),
+  v.literal("stock.added"),
+  v.literal("stock.adjusted"),
   v.literal("offer.created"),
   v.literal("offer.updated"),
   v.literal("offer.paused"),
@@ -245,5 +251,10 @@ export const activityDetailsValidator = v.object({
   fromCurrency: v.optional(v.string()),
   toCurrency: v.optional(v.string()),
   rate: v.optional(v.number()),
+  /** Stock: pieces added, or the count before / after an adjustment, and why. */
+  quantity: v.optional(v.number()),
+  fromPieces: v.optional(v.number()),
+  toPieces: v.optional(v.number()),
+  reason: v.optional(v.string()),
 });
 export type ActivityDetails = Infer<typeof activityDetailsValidator>;
