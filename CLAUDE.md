@@ -129,7 +129,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   locked, no admin role for an unverified login: `ACCOUNT_NOT_VERIFIED`) and call `logAdminAction` in the same mutation. "Never on their
   own shop" (`assertNotOwnShop`) covers shops they own **or** belong to.
 - Seller permissions are fine-grained per area (`ownShop.view/manage`,
-  `ownProducts.view/manage`, `ownOffers`, `ownLook`, `ownSales`,
+  `ownProducts.view/manage`, `ownStock.view/manage`, `ownOffers`, `ownLook`, `ownSales`,
   `ownCustomers`, `ownStats`, `ownReports`, `ownProfit`, `ownBilling`,
   `ownTeam`, `ownActivity`); the global `seller` role holds them all, a team role a
   subset (see "Team accounts").
@@ -139,8 +139,8 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 - Business shops (`teamRoles` plan feature) add people with a **preset
   role**, defined **only** in `convex/lib/team.ts` (`TEAM_ROLES`): Manager
   (everything but plan, billing, team), Seller (record sales, customers,
-  view products), Editor (products, offers, shop look), Viewer (analytics
-  without profit). The owner is never a `shopMembers` row and always holds every
+  view products and stock), Editor (products, stock, offers, shop look),
+  Viewer (analytics without profit, view stock). The owner is never a `shopMembers` row and always holds every
   seller permission; `ownBilling.manage` and `ownTeam.manage` are owner
   only (`OWNER_ONLY`, tested). Never check a role by name: check a
   permission.
@@ -1080,6 +1080,42 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   sale" → `PickProductDialog`). The Sales page keeps its filters in the
   address (`range`, `from`, `to`, `source`, `product`, `q`, `open`).
 
+## Stock
+
+- **The Stock page** (`/dashboard/stock`, menu item right after Products):
+  what's left and what's selling, on every plan. Code: `convex/stock.ts`
+  (`overview`, `history`, `add`, `adjust`, `setLowAt`), pure rules **only** in
+  `convex/lib/stockPage.ts` (`stockStatus`, `leftOf`, `addProblem`,
+  `adjustProblem`, `lowLevel`), UI in `src/features/stock/`. It reuses the
+  pieces count (`products.pieces`, see "Sales tracking"); never a second count.
+- **One writer of the count**: `lib/productStock.ts`. `applyPieces` takes an
+  optional `PiecesEvent` and then writes the move to `productEvents` with
+  `change` and `balance` (new optional fields; kinds `restocked`, `corrected`
+  added; old rows simply lack them and aren't listed). `moveStock` is the
+  Add / Adjust entry. Sales (`record`, `update`, `reverse`, `refund`) and the
+  product form's count change (logged as `corrected`) all go through it, so
+  balances never drift. `products.update` carries over `soldPieces`,
+  `lastSoldAt` and `lowStockAt` (it uses `replace`).
+- **"Left of X"** = left + `products.soldPieces` (net pieces sold, kept by
+  `applyPieces`, backfilled by `migrations:stockTotalsV1`; run it per
+  deployment). `lastSoldAt` is the latest sale's date. Stock never goes below
+  zero (`takePieces`, `adjustProblem`). Stock stays per product (no per-size).
+- **Statuses**: available, running low (`0 < left <= lowStockAt`, default 3),
+  sold out, and `noCount` for an older product with no count (listed, never
+  totalled; Adjust sets its first count). `lowStockAt` only changes this page:
+  the shop's "Few left" badge and the Business `lowStockAlerts` stay at the
+  fixed `FEW_LEFT_MAX` (3).
+- **Roles**: `ownStock.view` (every team role) and `ownStock.manage` (owner,
+  Manager, Editor: add, adjust, running-low level). Seller and Viewer only
+  view. **Stock value** needs `ownProfit.view` (owner and Manager): the server
+  sends `null`, the CSV omits the column. Every add and adjustment is logged
+  (`stock.added`, `stock.adjusted` in Activity, with quantity / from → to /
+  reason).
+- **Plans**: no plan check on the page, statuses, Add stock or Adjust. The
+  history uses the Sales window (`historyCutoff`, `salesHistoryMonths`, Free 2
+  months, older moves kept). The CSV is the Pro flag `stockExport`
+  (`overview.canExport`). Business keeps `lowStockAlerts`.
+
 ## Analytics
 
 - **One page for sellers**, `/dashboard/analytics`, replaces Stats and Reports
@@ -1372,7 +1408,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   Hiding a link or button is never security — the Convex function checks.
 - **Seller menu**: one flat list, `SELLER_NAV` (`src/features/seller-nav/seller-nav.ts`:
   key, icon, link, permission, `match`, plan `feature`, `badge`, `mobile`, `ready`; no
-  group titles) in the order Home, Analytics, Products, Sales, Promotions, Look, then a
+  group titles) in the order Home, Analytics, Products, Stock, Sales, Promotions, Look, then a
   thin divider and Settings (`DIVIDER_BEFORE`); labels in `Seller.nav.<key>`. Sales,
   Promotions and Settings hold **tabs**, declared only in `SELLER_TABS` (Sales: Sales |
   Customers; Promotions: Offers | Discount codes; Settings: Shop | Plan | Team | Activity;
@@ -1436,6 +1472,7 @@ convex/
   shopLooks.ts      # shop look draft / publish (lib/looks/: model, presets, contrast, sections)
                     # lib/templates/: shop template ids, declarations, switching
   productJobs.ts    # ends "Back in stock"
+  stock.ts               # Stock page (lib/stockPage.ts: rules)
   sales.ts saleJobs.ts   # seller sales, start/end jobs (lib/sales/: rules)
   salesRecords.ts        # recorded sales (lib/salesRecords/: rules)
   discountCodes.ts discountCodeJobs.ts   # discount codes (lib/discountCodes/: rules)

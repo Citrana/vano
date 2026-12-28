@@ -7,6 +7,7 @@ import { moveStock } from "./lib/productStock";
 import { historyCutoff } from "./lib/salesRecords/historyWindow";
 import { requireOwnProduct, requireOwnShop, sellerMutation, sellerQuery } from "./lib/seller";
 import { logShopActivity } from "./lib/shopActivity";
+import { shopTimeZone } from "./lib/timeZone";
 import {
   addProblem,
   adjustProblem,
@@ -101,7 +102,7 @@ export const history = sellerQuery({
       if (rows.length === HISTORY_MAX) break;
     }
     const { limits } = await getEntitlements(ctx, shop, now);
-    return { rows, historyMonths: limits.salesHistoryMonths };
+    return { rows, historyMonths: limits.salesHistoryMonths, timeZone: shopTimeZone(shop) };
   },
 });
 

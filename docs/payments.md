@@ -6,11 +6,22 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-26 12:00 CAT (UTC+02:00)**
+**Last updated: 2026-12-28 11:22 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-28 11:22 CAT (UTC+02:00)**: the seller **Stock page** (CLAUDE.md "Stock"). New enforced
+  plan flag `stockExport` (Pro and up, seed `planDefaults.ts`, EN/FR
+  `PlanFeatures.stockExport`, pricing comparison table only): the page's CSV
+  download (`stock.overview` returns `canExport` from `hasFeature`). Nothing
+  else about plans changed: the page, statuses, Add stock and adjustments are
+  on every plan (`stockManagement` stays on every plan), the history follows
+  the existing `salesHistoryMonths` window (Free: 2 months), Business keeps
+  `lowStockAlerts`. A deployed `planConfig` needs no migration: a feature key
+  added in code falls back to the seed. Files: `convex/lib/planFeatures.ts`,
+  `convex/lib/planDefaults.ts`, `convex/stock.ts`, `messages/*.json`.
 
 - **2026-12-26 12:00 CAT (UTC+02:00)**: the seller menu was simplified; the
   Billing page is now the **Plan** tab of Settings. Address change only, no

@@ -340,6 +340,109 @@
     "newPasswordTitle": "Choose a new password",
     "codeConfirmed": "Code confirmed for <strong>{email}</strong>."
   },
+  "Stock": {
+    "title": "Stock",
+    "subtitle": "What's left and what's selling",
+    "emptyTitle": "No products yet",
+    "emptyBody": "Add your first product and its stock will show here.",
+    "emptyFilter": "No products match these filters.",
+    "search": "Search name or code",
+    "never": "Never",
+    "leftOf": "{left} left of {total}",
+    "status": {
+      "available": "Available",
+      "runningLow": "Running low",
+      "soldOut": "Sold out",
+      "noCount": "No count yet"
+    },
+    "columns": {
+      "product": "Product",
+      "status": "Status",
+      "left": "Left",
+      "sold": "Sold (all time)",
+      "lastSold": "Last sold"
+    },
+    "filters": {
+      "status": "Status",
+      "allStatuses": "All statuses",
+      "all": "All",
+      "category": "Category",
+      "allCategories": "All categories"
+    },
+    "summary": {
+      "units": "Units left",
+      "value": "Stock value (selling prices)",
+      "attention": "Running low / sold out",
+      "runningLow": "{count} running low",
+      "soldOut": "{count} sold out"
+    },
+    "detail": {
+      "summary": "Bought in <b>{bought}</b> · Sold (all time) <b>{sold}</b>",
+      "noCount": "This product has no stock count yet. Use Adjust stock to set it."
+    },
+    "history": {
+      "title": "History",
+      "empty": "No stock moves yet.",
+      "viewSale": "View sale",
+      "balance": "{count} left",
+      "window": "Showing the last {count, plural, one {# month} other {# months}}. Older moves are kept.",
+      "kinds": {
+        "sold": "Sold",
+        "saleEdited": "Sale edited",
+        "saleReversed": "Sale undone",
+        "saleRefunded": "Items returned",
+        "restocked": "Restocked",
+        "corrected": "Corrected"
+      }
+    },
+    "lowAt": {
+      "label": "Running low at",
+      "save": "Save",
+      "saved": "Saved",
+      "invalid": "Enter a whole number from 0 to {max}.",
+      "help": "Marked \"Running low\" when this many or fewer are left. Use 0 for none. Only affects this page."
+    },
+    "add": {
+      "title": "Add stock",
+      "body": "Add the pieces you received. They are added to what is left.",
+      "product": "Product",
+      "pick": "Choose a product",
+      "current": "{count} left",
+      "quantity": "Quantity to add",
+      "quantityInvalid": "Enter a whole number from 1 to {max}.",
+      "note": "Note (optional)",
+      "notePlaceholder": "e.g. New delivery",
+      "submit": "Add stock",
+      "saving": "Adding…",
+      "done": "{count, plural, one {# piece} other {# pieces}} added to {name}"
+    },
+    "adjust": {
+      "button": "Adjust stock",
+      "title": "Adjust stock: {name}",
+      "body": "Set the correct count after checking your shelf. Stock never goes below zero.",
+      "count": "Correct count",
+      "countInvalid": "Enter a whole number, 0 or more.",
+      "reason": "Reason",
+      "reasonPlaceholder": "e.g. Two damaged, recount",
+      "reasonRequired": "Add a short reason.",
+      "submit": "Save count",
+      "saving": "Saving…",
+      "done": "{name} now has {count} left"
+    },
+    "export": {
+      "button": "Export CSV",
+      "lockTitle": "CSV export is on {plan}",
+      "lockBody": "Download your stock as a spreadsheet file.",
+      "lockAction": "Get {plan}"
+    },
+    "csv": {
+      "name": "stock",
+      "code": "Code",
+      "category": "Category",
+      "leftOf": "Left of",
+      "value": "Stock value ({currency})"
+    }
+  },
   "Seller": {
     "settings": "Shop settings",
     "viewShop": "View my shop",
@@ -350,6 +453,7 @@
     "nav": {
       "home": "Home",
       "products": "Products",
+      "stock": "Stock",
       "look": "Look",
       "settings": "Settings",
       "sales": "Sales",
