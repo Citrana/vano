@@ -19,6 +19,12 @@ import { cleanVisitorId } from "./lib/discountCodes/rules";
 import { codeByText, liveCodesFor, visibleProduct } from "./lib/discountCodes/store";
 import { codeResultValidator, type CodeResult } from "./lib/discountCodes/validators";
 import { rateLimiter } from "./lib/rateLimits";
+import { bundleBadgeFor } from "./lib/bundles/active";
+import { buildBasket, type BasketResult } from "./lib/bundles/basket";
+import { dealSaving, isUsableDeal } from "./lib/bundles/deals";
+import { eligibleProducts } from "./lib/bundles/rules";
+import { liveBundlesFor } from "./lib/bundles/store";
+import { basketItemValidator } from "./lib/bundles/validators";
 
 /**
  * Unauthenticated reads for the public shop pages. They never return
@@ -49,7 +55,7 @@ async function visibleCategories(ctx: QueryCtx, shop: Doc<"shops">): Promise<Cat
 const isSuspended = (shop: Doc<"shops">) => shop.status === "suspended";
 
 /** `categories`: the ones the visible products use (computed when not given). */
-async function publicShop(ctx: QueryCtx, shop: Doc<"shops">, categories?: Category[]) {
+async function publicShop(ctx: QueryCtx, shop: Doc<"shops">, categories?: Category[], deals?: readonly unknown[]) {
   return {
     _id: shop._id,
     name: shop.name,
@@ -70,6 +76,8 @@ async function publicShop(ctx: QueryCtx, shop: Doc<"shops">, categories?: Catego
     city: shop.city,
     country: shop.country,
     logoUrl: await urlOf(ctx, shop.logoId),
+    /** A live bundle can be taken (the menu link and the home banner show). */
+    hasBundles: (deals ?? (await publicBundleDeals(ctx, shop))).length > 0,
     /** Whether the page mixes the product order on each visit (missing = on). */
     mixProducts: shop.mixProducts !== false,
     /** The published look, or the free look when the plan doesn't include it. Never the draft. */
@@ -135,8 +143,10 @@ export const shopBySlug = query({
     // Hidden by an admin or over the plan limit: never shown.
     const visible = visibleProductIds(products, limits);
     const sales = await liveSalesFor(ctx, shop);
+    const bundles = await liveBundlesFor(ctx, shop);
     const shown = products.filter((p) => visible.has(p._id));
-    const publicInfo = await publicShop(ctx, shop, usedCategoriesOf(shown));
+    const bundleDeals = await publicBundleDeals(ctx, shop);
+    const publicInfo = await publicShop(ctx, shop, usedCategoriesOf(shown), bundleDeals);
     const covers = await Promise.all(shown.map((p) => urlOf(ctx, p.imageIds[0])));
     const applied = shown.map((p) => bestSaleFor(p, sales, shop.currency));
     // CLAUDE.md "Shop templates": a template's spotlight band, only for a product visitors see.
@@ -168,6 +178,8 @@ export const shopBySlug = query({
             sale: publicSale(applied[spotlightIndex]),
           }
         : null,
+      /** Bundles a visitor can take now (the Bundles page and the home banner). */
+      bundleDeals,
       /** Live Offers as tiles (a template's promo tiles): name, biggest discount, a photo, where it leads. */
       offers: offerTiles(
         sales,
@@ -200,6 +212,8 @@ export const shopBySlug = query({
           createdAt: p._creationTime,
           coverUrl: covers[i],
           sale: publicSale(applied[i]),
+          /** The live bundle covering it ("3 for KSh 1,000"), else null. */
+          bundle: bundleBadgeFor(p, bundles),
         })),
       ),
     };
@@ -240,6 +254,7 @@ export const productForPage = query({
         /** Only for the WhatsApp order message. */
         code: product.code ?? null,
         sale: publicSale(bestSaleFor(product, await liveSalesFor(ctx, shop), shop.currency)),
+        bundle: bundleBadgeFor(product, await liveBundlesFor(ctx, shop)),
         /** Show "Have a discount code?" (a live code applies). Never the codes themselves. */
         codeField: codeFieldFor(product, await liveCodesFor(ctx, shop), shop.currency),
         imageUrls: await urlsOf(ctx, product.imageIds.slice(0, limits.photosPerProduct)),
@@ -269,6 +284,7 @@ export const productPrice = query({
       price: product.price,
       soldOut: product.soldOut,
       sale: publicSale(bestSaleFor(product, await liveSalesFor(ctx, shop), shop.currency)),
+      bundle: bundleBadgeFor(product, await liveBundlesFor(ctx, shop)),
       codeField: !product.soldOut && codeFieldFor(product, await liveCodesFor(ctx, shop), shop.currency),
     };
   },
@@ -290,6 +306,7 @@ export const shopPrices = query({
     const { limits } = await getEntitlements(ctx, shop);
     const visible = visibleProductIds(products, limits);
     const sales = await liveSalesFor(ctx, shop);
+    const bundles = await liveBundlesFor(ctx, shop);
     return products
       .filter((p) => visible.has(p._id))
       .map((p) => ({
@@ -297,7 +314,135 @@ export const shopPrices = query({
         price: p.price,
         soldOut: p.soldOut,
         sale: publicSale(bestSaleFor(p, sales, shop.currency)),
+        bundle: bundleBadgeFor(p, bundles),
       }));
+  },
+});
+
+type BundleShopData = {
+  products: Doc<"products">[];
+  visible: Set<Doc<"products">["_id"]>;
+  sales: Doc<"sales">[];
+  counted: boolean;
+};
+
+async function bundleShopData(ctx: QueryCtx, shop: Doc<"shops">): Promise<BundleShopData> {
+  const products = await shopProducts(ctx, shop._id);
+  const { limits } = await getEntitlements(ctx, shop);
+  return {
+    products,
+    visible: visibleProductIds(products, limits),
+    sales: await liveSalesFor(ctx, shop),
+    counted: await hasFeature(ctx, shop, "stockManagement"),
+  };
+}
+
+/**
+ * The products of a bundle's group a visitor can order (visible, in stock),
+ * with what each costs alone (the sale price when one runs).
+ */
+function bundleMembers(shop: Doc<"shops">, bundle: Doc<"bundles">, data: BundleShopData) {
+  const members = eligibleProducts(
+    bundle.group,
+    data.products.filter((p) => data.visible.has(p._id) && !hiddenFromShop(p)),
+  ).filter((p) => !data.counted || p.pieces === undefined || p.pieces > 0);
+  const candidates = members.map((p) => ({
+    _id: p._id as string,
+    name: p.name,
+    unit: bestSaleFor(p, data.sales, shop.currency)?.price ?? p.price,
+    sizes: p.sizes,
+    colors: normalizeLegacyColors(p.colors),
+    pieces: data.counted && p.pieces !== undefined ? p.pieces : null,
+  }));
+  return { members, candidates };
+}
+
+/**
+ * The bundles a visitor can take right now (CLAUDE.md "Bundles"): live, with
+ * at least N products in stock and a saving above zero. Feeds the Bundles
+ * page, the menu link and the home banner. Never an owner id or a code.
+ */
+async function publicBundleDeals(ctx: QueryCtx, shop: Doc<"shops">) {
+  const bundles = await liveBundlesFor(ctx, shop);
+  if (bundles.length === 0) return [];
+  const data = await bundleShopData(ctx, shop);
+  const out = [];
+  for (const bundle of bundles) {
+    const { members, candidates } = bundleMembers(shop, bundle, data);
+    const units = candidates.map((c) => c.unit);
+    if (!isUsableDeal(units, bundle.quantity, bundle.price)) continue;
+    const covers: string[] = [];
+    for (const p of members) {
+      const url = await urlOf(ctx, p.imageIds[0]);
+      if (url) covers.push(url);
+      if (covers.length === 4) break;
+    }
+    out.push({
+      id: bundle._id as string,
+      name: bundle.name,
+      quantity: bundle.quantity,
+      price: bundle.price,
+      saving: dealSaving(units, bundle.quantity, bundle.price),
+      covers,
+    });
+  }
+  return out;
+}
+
+/** The live bundle of a shop link and its members. Null for an unknown, ended or suspended one. */
+async function bundleContext(ctx: QueryCtx, slug: string, bundleId: string) {
+  const shop = await shopFromSlug(ctx, slug);
+  if (!shop || isSuspended(shop)) return null;
+  const id = ctx.db.normalizeId("bundles", bundleId);
+  const bundle = id ? (await liveBundlesFor(ctx, shop)).find((b) => b._id === id) : undefined;
+  if (!bundle) return null;
+  const data = await bundleShopData(ctx, shop);
+  const { members, candidates } = bundleMembers(shop, bundle, data);
+  return { shop, bundle, members, candidates, limits: (await getEntitlements(ctx, shop)).limits };
+}
+
+/** The bundle's products with photos and options, for the "choose N" screen. Null = not available. */
+export const bundleOffer = query({
+  args: { slug: v.string(), bundleId: v.string() },
+  handler: async (ctx, { slug, bundleId }) => {
+    const found = await bundleContext(ctx, slug, bundleId);
+    if (!found) return null;
+    const { bundle, members, candidates, limits } = found;
+    return {
+      id: bundle._id as string,
+      name: bundle.name,
+      quantity: bundle.quantity,
+      price: bundle.price,
+      products: await Promise.all(
+        members.map(async (p, i) => ({
+          _id: p._id,
+          name: p.name,
+          description: p.description ?? null,
+          price: p.price,
+          /** What it costs alone right now (the sale price when one runs). */
+          unit: candidates[i]!.unit,
+          sizes: p.sizes,
+          colors: candidates[i]!.colors,
+          imageUrls: await urlsOf(ctx, p.imageIds.slice(0, limits.photosPerProduct)),
+          code: p.code ?? null,
+        })),
+      ),
+    };
+  },
+});
+
+/**
+ * Prices a visitor's bundle choice on the server (CLAUDE.md "Bundles"):
+ * the browser sends only product ids, sizes and colours, one of each
+ * product and at most N. `ready` = exactly N. A problem is returned, never
+ * thrown (the screen shows a friendly note).
+ */
+export const bundleBasket = query({
+  args: { slug: v.string(), bundleId: v.string(), items: v.array(basketItemValidator) },
+  handler: async (ctx, { slug, bundleId, items }): Promise<BasketResult | { ok: false; problem: "unavailable" }> => {
+    const found = await bundleContext(ctx, slug, bundleId);
+    if (!found) return { ok: false, problem: "unavailable" };
+    return buildBasket(found.candidates, items, found.bundle, { exact: true });
   },
 });
 

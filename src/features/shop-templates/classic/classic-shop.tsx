@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server"
 import Link from "next/link"
 import { shopFiltersToQuery } from "@/features/public/filters/shop-filters"
+import { BundleBanner } from "@/features/public/bundle/bundle-banner"
 import { PromoBar } from "@/features/public/promo-bar"
 import { ShopHeader } from "@/features/public/shop-header"
 import { ShopInfo } from "@/features/public/shop-info"
@@ -28,6 +29,7 @@ export async function ClassicShop({ shop, look, currency, products, filters, acc
   return (
     <ShopLookScope look={look} className="flex flex-1 flex-col">
       <PromoBar bar={announcement} sale={sale} slug={shop.slug} className="sticky top-0 z-30" />
+      <BundleBanner slug={shop.slug} show={shop.hasBundles} mode={mode} />
       <main className={`mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 px-4 pb-10 ${hasBanner ? "md:pt-6" : "pt-6 md:pt-10"}`}>
         <div className="flex flex-col">
           {bannerLinksToSale ? (

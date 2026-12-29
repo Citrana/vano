@@ -19,6 +19,8 @@ export function useRecordLabels(currency: Currency, timeZone: string) {
         ? t("none")
         : offer.kind === "sale"
           ? t("offerSale", { percent: offer.percent })
-          : t("offerCode", { code: offer.code, percent: offer.percent }),
+          : offer.kind === "bundle"
+            ? t("offerBundle", { name: offer.name })
+            : t("offerCode", { code: offer.code, percent: offer.percent }),
   }
 }

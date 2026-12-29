@@ -1,3 +1,4 @@
+import type { BundleDeal } from "@/features/public/bundle/bundles-view"
 import type { Category } from "../../../convex/lib/catalog"
 import type { PromoSaleSummary } from "../../../convex/lib/looks/announcement"
 import type { FilterAccess } from "../../../convex/lib/looks/filters"
@@ -35,6 +36,8 @@ export type TemplateShop = HeaderShop & {
   socials?: Partial<Record<SocialNetwork, string | null | undefined>>
   whatsappNumber?: string
   categories?: readonly Category[]
+  /** A bundle can be taken: the Bundles page, its menu link and the home banner show (CLAUDE.md "Bundles"). */
+  hasBundles?: boolean
 }
 
 /** "live": the public page; "preview": an inert picture (editor, picker); "demo": the marketing demo. */
@@ -79,3 +82,6 @@ export type TemplateInfoProps = {
   /** Missing = "live". */
   mode?: TemplateMode
 }
+
+/** The Bundles page: the info props plus the usable bundles (`public.shopBySlug` → `bundleDeals`). */
+export type TemplateBundlesProps = TemplateInfoProps & { deals: BundleDeal[] }

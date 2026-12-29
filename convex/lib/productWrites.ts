@@ -2,6 +2,7 @@ import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx } from "../_generated/server";
 import { onProductDeleted } from "./platformStats";
 import { forgetProductInSales } from "./sales/store";
+import { forgetProductInBundles } from "./bundles/store";
 import { forgetProductInCodes } from "./discountCodes/store";
 import { recordProductEvent } from "./productStock";
 import { deleteFilesNotIn } from "./seller";
@@ -26,6 +27,7 @@ export async function deleteProduct(ctx: MutationCtx, product: Doc<"products">, 
   }
   await forgetProductInSales(ctx, product);
   await forgetProductInCodes(ctx, product);
+  await forgetProductInBundles(ctx, product);
   await onProductDeleted(ctx, product);
   await ctx.db.delete("products", product._id);
 }

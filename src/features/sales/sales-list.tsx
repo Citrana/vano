@@ -14,6 +14,7 @@ import { EmptyState, LoadingState } from "@/components/states/states"
 import { buttonVariants } from "@/components/ui/button"
 import { PlanLockCard } from "@/features/billing/plan-lock-card"
 import { useNow } from "@/features/shop-looks/editor/schedule-fields"
+import { BundlesSection } from "@/features/bundles/bundles-section"
 import { PromoBarEditor } from "./promo-bar-editor"
 import { SaleRow } from "./sale-row"
 
@@ -114,6 +115,7 @@ export function SalesList() {
           )}
         </>
       )}
+      <BundlesSection />
     </div>
   )
 }

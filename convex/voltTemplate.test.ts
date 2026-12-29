@@ -20,7 +20,7 @@ describe("Volt declaration", () => {
     const volt = TEMPLATES.volt;
     expect(volt.profile).toBe("logo");
     expect(volt.hero).toBe("slider");
-    expect(volt.pages).toEqual(["shop", "about", "contact"]);
+    expect(volt.pages).toEqual(["shop", "about", "contact", "bundles"]);
     expect(volt.sectionIds).toEqual(["promoTiles", "productTabs", "banners"]);
     expect(volt.editable).toContain("spotlight");
   });

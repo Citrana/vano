@@ -1,10 +1,12 @@
 "use client"
 
+import type { ReactNode } from "react"
 import type { Audience, Category, Condition } from "../../../convex/lib/catalog"
 import type { Currency } from "../../../convex/lib/money"
 import type { ProductLayout } from "../../../convex/lib/looks/sections"
 import type { PublicSale } from "../../../convex/lib/sales/active"
 import type { GridColumns } from "./product-layout"
+import { BundleBadge, type BundleBadgeData } from "./bundle/bundle-badge"
 import { ProductRow } from "./product-row"
 import { useShopSkin } from "./shop-skin"
 
@@ -35,6 +37,8 @@ export type GridItem = {
   createdAt?: number
   /** Kept first in the mixed order (`public.shopBySlug`). */
   mixFirst?: boolean
+  /** The live bundle covering it, shown as a chip under the card (CLAUDE.md "Bundles"). */
+  bundle?: BundleBadgeData | null
 }
 
 /**
@@ -65,7 +69,8 @@ export function ProductList({
   const classes = listClasses(layout, columns)
   const cards = products.map((p) => ({
     id: p._id,
-    card: (
+    card: withBundle(
+      p.bundle,
       <Card
         productId={p._id}
         href={`/${slug}/${p._id}`}
@@ -85,7 +90,7 @@ export function ProductList({
         summary={p.summary ?? null}
         highlight={highlight}
         size={classes.size}
-      />
+      />,
     ),
   }))
   if (row) return <Row items={cards} />
@@ -95,5 +100,20 @@ export function ProductList({
         <li key={id}>{card}</li>
       ))}
     </ul>
+  )
+}
+
+/**
+ * A card with its bundle chip underneath ("3 for KSh 1,000"), for every
+ * template (CLAUDE.md "Bundles"): the card keeps its own layout; a product
+ * without a live bundle is drawn as it always was.
+ */
+function withBundle(bundle: BundleBadgeData | null | undefined, card: ReactNode): ReactNode {
+  if (!bundle) return card
+  return (
+    <div className="flex h-full flex-col gap-1.5 [&>:first-child]:flex-1">
+      {card}
+      <BundleBadge bundle={bundle} className="self-start" />
+    </div>
   )
 }

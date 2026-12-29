@@ -202,7 +202,7 @@ describe("template pages", () => {
     const { catalogPath } = await import("./registry");
     expect(catalogPath("metro", "amani")).toBe("/amani/shop");
     expect(catalogPath("classic", "amani")).toBe("/amani");
-    expect(TEMPLATES.classic.pages).toEqual([]);
+    expect(TEMPLATES.classic.pages).toEqual(["bundles"]);
   });
 });
 

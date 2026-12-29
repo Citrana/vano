@@ -4,7 +4,8 @@ import { ArrowRightIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { ContactList, type ContactListStyle } from "../contact-list"
-import type { TemplateInfoProps } from "../types"
+import type { TemplateBundlesProps, TemplateInfoProps } from "../types"
+import { BundlesView } from "@/features/public/bundle/bundles-view"
 import { AuraPageTitle } from "./aura-chrome"
 import { AuraFrame } from "./aura-page"
 import { AuraSpecs } from "./aura-specs"
@@ -65,6 +66,17 @@ export function AuraContact({ shop, look, currency, products, filtersSearch = fa
     <AuraFrame shop={shop} look={look} currency={currency} products={products} mode={mode} search={filtersSearch} current="contact" className="pb-20">
       <AuraPageTitle heading={t("nav.contact")} text={shop.description || t("contactLine", { shop: shop.name })} />
       <ContactList shop={shop} about={look.sections.about} chatLabel={t("chat")} style={CONTACT_STYLE} mode={mode} />
+    </AuraFrame>
+  )
+}
+
+/** The Bundles page inside Aura's frame (CLAUDE.md "Bundles"). */
+export function AuraBundles({ shop, look, currency, products, deals, filtersSearch = false, mode = "live" }: TemplateBundlesProps) {
+  const t = useTranslations("TemplateShop.aura")
+  return (
+    <AuraFrame shop={shop} look={look} currency={currency} products={products} mode={mode} search={filtersSearch} current="bundles" className="pb-16">
+      <AuraPageTitle heading={t("nav.bundles")} text={shop.name} />
+      <BundlesView slug={shop.slug} currency={currency} deals={deals} whatsappNumber={shop.whatsappNumber} />
     </AuraFrame>
   )
 }

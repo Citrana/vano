@@ -6,6 +6,7 @@ import { useMemo } from "react"
 import { cn } from "cn"
 import { catalogPath } from "../../../../convex/lib/templates/registry"
 import { ShopOrderProvider, type ShopOrder } from "@/features/public/order-context"
+import { BundleBanner } from "@/features/public/bundle/bundle-banner"
 import { PromoBar } from "@/features/public/promo-bar"
 import { ShopSections } from "@/features/public/shop-sections"
 import { ShopSkinProvider } from "@/features/public/shop-skin"
@@ -84,6 +85,7 @@ export function MetroShop({
       <ShopOrderProvider order={order}>
         <ShopLookScope look={look} className={cn("@container/shop flex min-h-full flex-1 flex-col bg-white text-primary", METRO_FONTS)}>
           <PromoBar bar={look.announcement} sale={sale} slug={shop.slug} saleHref={`${catalog}?sale=1#products`} preview={preview} />
+          <BundleBanner slug={shop.slug} show={shop.hasBundles} mode={mode} />
           <MetroHeader shop={shop} mode={mode} categories={categories} products={products} currency={currency} current="home" />
           <main className="flex w-full flex-1 flex-col">
             <h1 className="sr-only">{shop.name}</h1>

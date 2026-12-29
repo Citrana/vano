@@ -25,6 +25,7 @@ import {
 import { trialEmailKindValidator } from "./lib/trialEmails";
 import { storedLookValidator } from "./lib/looks/validators";
 import { saleDiscountValidator, saleDisplayValidator, saleTargetValidator } from "./lib/sales/validators";
+import { bundleGroupValidator, bundleSourceValidator } from "./lib/bundles/validators";
 import { codeDiscountValidator, codeTargetValidator } from "./lib/discountCodes/validators";
 import {
   productEventKindValidator,
@@ -364,6 +365,9 @@ export default defineSchema({
     /** max(0, normalUnitPrice × quantity − total). */
     discount: v.number(),
     offer: v.optional(recordOfferValidator),
+    /** Rows of one bundle sale share this id (CLAUDE.md "Bundles"); each row is one item. */
+    bundleId: v.optional(v.string()),
+    bundleName: v.optional(v.string()),
     source: saleSourceValidator,
     /** Personal data: only returned with `ownCustomers.view` (or an audited admin reveal). */
     customerName: v.optional(v.string()),
@@ -879,6 +883,30 @@ export default defineSchema({
     .index("by_shopId", ["shopId"])
     .index("by_shopId_and_live", ["shopId", "live"])
     .index("by_live_and_endsAt", ["live", "endsAt"]),
+
+  /**
+   * "Any N items from a group for one price" (CLAUDE.md "Bundles"). Written
+   * only by `convex/bundles.ts` (and admin moderation). `live` is stored,
+   * like a sale's: queries never read the clock.
+   */
+  bundles: defineTable({
+    shopId: v.id("shops"),
+    name: v.string(),
+    quantity: v.number(),
+    price: v.number(),
+    group: bundleGroupValidator,
+    source: bundleSourceValidator,
+    startsAt: v.number(),
+    endsAt: v.optional(v.number()),
+    paused: v.boolean(),
+    adminPause: v.optional(v.object({ at: v.number(), reason: v.string() })),
+    live: v.boolean(),
+    version: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_shopId", ["shopId"])
+    .index("by_shopId_and_live", ["shopId", "live"])
+    .index("by_live", ["live"]),
 
   /** Views and WhatsApp clicks on a sale's items, per UTC day. No personal data. */
   saleDailyStats: defineTable({

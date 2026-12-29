@@ -44,7 +44,10 @@ export function isPaused(sale: Pick<SaleLike, "paused" | "adminPause">): boolean
 }
 
 /** In its dates and not paused (by the seller or an admin). */
-export function saleLiveAt(sale: Pick<SaleLike, "startsAt" | "endsAt" | "paused" | "adminPause">, now: number): boolean {
+export function saleLiveAt(
+  sale: Pick<SaleLike, "startsAt" | "paused" | "adminPause"> & { endsAt?: number },
+  now: number,
+): boolean {
   return !isPaused(sale) && promoLiveAt(sale, now);
 }
 
