@@ -166,6 +166,7 @@ import type * as lib_platformStats from "../lib/platformStats.js";
 import type * as lib_productCode from "../lib/productCode.js";
 import type * as lib_productStock from "../lib/productStock.js";
 import type * as lib_productWrites from "../lib/productWrites.js";
+import type * as lib_promotionLines from "../lib/promotionLines.js";
 import type * as lib_protectedNames from "../lib/protectedNames.js";
 import type * as lib_rateLimits from "../lib/rateLimits.js";
 import type * as lib_renewalReminders from "../lib/renewalReminders.js";
@@ -419,6 +420,7 @@ declare const fullApi: ApiFromModules<{
   "lib/productCode": typeof lib_productCode;
   "lib/productStock": typeof lib_productStock;
   "lib/productWrites": typeof lib_productWrites;
+  "lib/promotionLines": typeof lib_promotionLines;
   "lib/protectedNames": typeof lib_protectedNames;
   "lib/rateLimits": typeof lib_rateLimits;
   "lib/renewalReminders": typeof lib_renewalReminders;

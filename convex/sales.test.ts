@@ -308,3 +308,35 @@ describe("sales: stats", () => {
     expect(sale).toMatchObject({ views: 2, whatsappClicks: 1, products: 1 });
   });
 });
+
+describe("sales: details panel", () => {
+  test("lists the products the sale lowers, with the discounted price and stock", async () => {
+    const t = newTest();
+    const { me, dress, bag } = await shopWithProducts(t);
+    const saleId = await me.mutation(api.sales.create, saleArgs({ target: { kind: "products", productIds: [dress] } }));
+    const { products } = await me.query(api.sales.details, { saleId });
+    expect(products).toHaveLength(1);
+    expect(products[0]).toMatchObject({ _id: dress, name: "Robe", price: 2500, newPrice: 1750, status: "available" });
+    expect(products[0]).not.toHaveProperty("costPrice");
+    expect(products.map((p) => p._id)).not.toContain(bag);
+  });
+
+  test("a hidden product is left out, as in the list's count", async () => {
+    const t = newTest();
+    const { me, dress } = await shopWithProducts(t);
+    const saleId = await me.mutation(api.sales.create, saleArgs());
+    await t.run((ctx) => ctx.db.patch("products", dress, { hidden: true }));
+    const { products } = await me.query(api.sales.details, { saleId });
+    expect(products.map((p) => p._id)).not.toContain(dress);
+    expect(products).toHaveLength((await me.query(api.sales.listMine, {})).sales[0]!.products);
+  });
+
+  test("another seller's sale is NOT_FOUND; signed-out is refused", async () => {
+    const t = newTest();
+    const a = await shopWithProducts(t);
+    const b = await shopWithProducts(t, "bea@shop.cd", "chez-bea");
+    const saleId = await a.me.mutation(api.sales.create, saleArgs());
+    await expect(b.me.query(api.sales.details, { saleId })).rejects.toThrow(/NOT_FOUND/);
+    await expect(t.query(api.sales.details, { saleId })).rejects.toThrow();
+  });
+});

@@ -532,7 +532,9 @@
       "sales": "Sales",
       "customers": "Customers",
       "offers": "Offers",
+      "bundles": "Bundles",
       "discountCodes": "Discount codes",
+      "promoBar": "Promo bar",
       "shop": "Shop",
       "team": "Team",
       "activity": "Activity"
@@ -5595,6 +5597,36 @@
       }
     }
   },
+  "Promotions": {
+    "search": "Search by name",
+    "statusFilter": "Status",
+    "allStatuses": "All statuses",
+    "emptyFilter": "Nothing matches these filters.",
+    "viewDetails": "View details",
+    "viewDetailsFor": "View details: {name}",
+    "columns": {
+      "name": "Name",
+      "discount": "Discount",
+      "bundle": "Bundle",
+      "products": "Products",
+      "dates": "Dates",
+      "status": "Status"
+    },
+    "details": {
+      "offerTitle": "Offer details",
+      "bundleTitle": "Bundle details",
+      "notFound": "We couldn't find this item. It may have been deleted.",
+      "discount": "Discount",
+      "bundlePrice": "Bundle price",
+      "dates": "Dates",
+      "products": "{count, plural, =0 {Products included} one {Products included (#)} other {Products included (#)}}",
+      "noProducts": "No product is included right now.",
+      "normalPrice": "Normal price",
+      "newPrice": "New price",
+      "currentPrice": "Price now",
+      "stock": "{count, plural, one {# piece left} other {# pieces left}}"
+    }
+  },
   "Bundles": {
     "title": "Bundles",
     "subtitle": "Any number of items from a group for one price.",
@@ -5602,7 +5634,7 @@
     "newTitle": "New bundle",
     "editTitle": "Edit bundle",
     "notFound": "We couldn't find this bundle.",
-    "backToList": "Back to offers",
+    "backToList": "Back to bundles",
     "full": "You have reached the maximum number of bundles.",
     "saved": "Bundle saved.",
     "created": "Bundle created.",

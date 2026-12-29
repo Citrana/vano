@@ -664,7 +664,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `announcementBar`; `shopLooks.announcementLive` is stored by
   `savePromoBar` / `syncSchedules` like `promoLive`. Visitors close it for the visit
   when allowed (session storage, wrapped in try/catch).
-- It is **edited on the Offers page** (`src/features/sales/promo-bar-editor.tsx`:
+- It is **edited on the Promotions → Promo bar tab** (`src/features/sales/promo-bar-editor.tsx`:
   live preview with the shop's look and the real sale, `promo-bar-form.tsx`
   options, one Save / Discard), read with `shopLooks.promoBar` and saved,
   live at once, by `shopLooks.savePromoBar` (into the published look and the
@@ -946,7 +946,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 ## Bundles
 
 - A bundle is **"any N items from a group for one price"** (2–10 items), made in
-  Promotions → Offers (`bundles` table, written only by `convex/bundles.ts`).
+  Promotions → Bundles (`bundles` table, written only by `convex/bundles.ts`).
   The group is chosen products, one category, or a **snapshot** of the "Not
   selling" items stored as chosen products (`source`); dates are optional (no
   end = until paused). `bundleWarning` (never a block) says when the price is
@@ -1505,13 +1505,13 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   line under the label shows the plan and days left, `SideNav` `sublabel`), then a
   thin divider and Settings (`DIVIDER_BEFORE`); labels in `Seller.nav.<key>`. Sales,
   Promotions and Settings hold **tabs**, declared only in `SELLER_TABS` (Sales: Sales |
-  Customers; Promotions: Offers | Discount codes; Settings: Shop | Team | Activity;
+  Customers; Promotions: Offers | Bundles | Discount codes | Promo bar; Settings: Shop | Team | Activity;
   each tab carries its old page's permission and plan `feature`, labels
   `Seller.tabs.<key>`). The item's permission is "any of its tabs", its link opens the
   first tab the viewer may open (`sectionHref`), `pagePermission` checks each tab's own
   page, `SectionTabs` (section layouts) draws the tab bar only on a tab's own address and
   hides tabs the role can't open (a lock marks a plan-locked tab, which still opens its
-  page). Pages live at `/dashboard/sales[/customers]`, `/dashboard/promotions/offers|discount-codes`,
+  page). Pages live at `/dashboard/sales[/customers]`, `/dashboard/promotions/offers|bundles|discount-codes|promo-bar` (bundle editor at `/dashboard/promotions/bundles/new|<id>`, the old `/offers/bundles/*` redirects; Offers and Bundles use the shared `DataTable` (`PromotionsTable`, "View details" button + ⋯ per row) and open a right-side `DetailsDrawer` with `?open=`, products from `sales.details` / `bundles.details`, shared `PromotionMenu` in `src/features/promotions/`),
   `/dashboard/settings/shop|team|activity`; the old addresses redirect
   (`src/lib/legacy-redirects.ts`). "Help" (the support mailto, `HelpLink`) sits at the
   bottom above "Collapse menu" and in the phone "More" sheet. The desktop sidebar, the

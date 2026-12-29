@@ -532,7 +532,9 @@
       "sales": "Ventes",
       "customers": "Clients",
       "offers": "Offres",
+      "bundles": "Lots",
       "discountCodes": "Codes promo",
+      "promoBar": "Bandeau promo",
       "shop": "Boutique",
       "team": "Équipe",
       "activity": "Historique"
@@ -5023,6 +5025,36 @@
       }
     }
   },
+  "Promotions": {
+    "search": "Rechercher par nom",
+    "statusFilter": "Statut",
+    "allStatuses": "Tous les statuts",
+    "emptyFilter": "Rien ne correspond à ces filtres.",
+    "viewDetails": "Voir les détails",
+    "viewDetailsFor": "Voir les détails : {name}",
+    "columns": {
+      "name": "Nom",
+      "discount": "Réduction",
+      "bundle": "Lot",
+      "products": "Produits",
+      "dates": "Dates",
+      "status": "Statut"
+    },
+    "details": {
+      "offerTitle": "Détails de l'offre",
+      "bundleTitle": "Détails du lot",
+      "notFound": "Nous n'avons pas trouvé cet élément. Il a peut-être été supprimé.",
+      "discount": "Réduction",
+      "bundlePrice": "Prix du lot",
+      "dates": "Dates",
+      "products": "{count, plural, =0 {Produits inclus} one {Produits inclus (#)} other {Produits inclus (#)}}",
+      "noProducts": "Aucun produit n'est inclus pour le moment.",
+      "normalPrice": "Prix normal",
+      "newPrice": "Nouveau prix",
+      "currentPrice": "Prix actuel",
+      "stock": "{count, plural, one {# pièce restante} other {# pièces restantes}}"
+    }
+  },
   "Bundles": {
     "title": "Lots",
     "subtitle": "Plusieurs articles d'un groupe pour un seul prix.",
@@ -5030,7 +5062,7 @@
     "newTitle": "Nouveau lot",
     "editTitle": "Modifier le lot",
     "notFound": "Nous n'avons pas trouvé ce lot.",
-    "backToList": "Retour aux offres",
+    "backToList": "Retour aux lots",
     "full": "Vous avez atteint le nombre maximum de lots.",
     "saved": "Lot enregistré.",
     "created": "Lot créé.",
