@@ -35,8 +35,15 @@ export function LeftCell({ row, align = "end" }: { row: StockRow; align?: "start
   )
 }
 
+/** "8 months" / "1 year" / "12 days": the age in the largest whole unit. */
+export function inShopLabel(label: (unit: "day" | "month" | "year", count: number) => string, days: number): string {
+  if (days >= 365) return label("year", Math.floor(days / 365))
+  if (days >= 30) return label("month", Math.floor(days / 30))
+  return label("day", days)
+}
+
 /** The Stock page columns (the shared `DataTable`): product, status, left, sold, last sold. */
-export function useStockColumns(now: number): Column<StockRow>[] {
+export function useStockColumns(now: number, notSelling = false): Column<StockRow>[] {
   const t = useTranslations("Stock")
   const format = useFormatter()
   return [
@@ -80,8 +87,20 @@ export function useStockColumns(now: number): Column<StockRow>[] {
       align: "end",
       className: "whitespace-nowrap",
       muted: true,
-      mobile: "meta",
+      mobile: notSelling ? undefined : "meta",
       cell: (r) => (r.lastSoldAt === null ? t("never") : format.relativeTime(r.lastSoldAt, now)),
     },
+    ...(notSelling
+      ? [
+          {
+            id: "inShop",
+            header: t("columns.inShop"),
+            align: "end" as const,
+            className: "whitespace-nowrap",
+            mobile: "meta" as const,
+            cell: (r: StockRow) => inShopLabel((unit, count) => t("inShopFor", { unit, count }), r.inShopDays),
+          },
+        ]
+      : []),
   ]
 }

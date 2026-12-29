@@ -355,6 +355,7 @@
       "available": "Disponible",
       "runningLow": "Bientôt épuisé",
       "soldOut": "Épuisé",
+      "notSelling": "Invendus",
       "noCount": "Pas encore compté"
     },
     "columns": {
@@ -362,6 +363,7 @@
       "status": "Statut",
       "left": "Reste",
       "sold": "Vendus (au total)",
+      "inShop": "En boutique depuis",
       "lastSold": "Dernière vente"
     },
     "filters": {
@@ -369,9 +371,39 @@
       "allStatuses": "Tous les statuts",
       "all": "Tous",
       "category": "Catégorie",
+      "age": "Temps sans vente",
       "allCategories": "Toutes les catégories"
     },
+    "inShopFor": "{unit, select, year {{count, plural, one {# an} other {# ans}}} month {{count, plural, one {# mois} other {# mois}}} other {{count, plural, one {# jour} other {# jours}}}}",
+    "age": {
+      "all": "Toute durée",
+      "30d": "30+ jours",
+      "60d": "60+ jours",
+      "3m": "3+ mois",
+      "6m": "6+ mois",
+      "1y": "1 an+"
+    },
+    "notSelling": {
+      "emptyTitle": "Rien de bloqué, parfait.",
+      "emptyBody": "Tout ce qui est en stock s'est vendu ces 30 derniers jours.",
+      "putOnSale": "Mettre en promo",
+      "putSelectedOnSale": "Mettre en promo ({count})"
+    },
+    "quickOffer": {
+      "title": "Mettre en promo",
+      "name": "Déstockage",
+      "several": "{count} produits",
+      "duration": "Durée",
+      "days": "{count} jours",
+      "invalid": "Vérifiez la remise : chaque produit doit avoir un prix plus bas.",
+      "steepTitle": "Plus de 80 % de remise",
+      "steepConfirm": "Je confirme que cette remise est correcte.",
+      "submit": "Lancer la promo",
+      "done": "{count, plural, one {# produit est} other {# produits sont}} en promo"
+    },
     "summary": {
+      "notSelling": "Invendus",
+      "tiedUp": "{count, plural, one {# article} other {# articles}}, {amount} immobilisés",
       "units": "Pièces restantes",
       "value": "Valeur du stock (prix de vente)",
       "attention": "Bientôt épuisés / épuisés",
