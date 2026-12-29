@@ -685,6 +685,8 @@ export default defineSchema({
     /** What the buyer chose in the plan dialog (lib/paymentMethods.ts); absent on older payments. */
     country: v.optional(v.string()),
     method: v.optional(methodValidator),
+    /** Started with a test setup (mock, or a Paystack `sk_test` key). Absent on older payments: see `isTestPayment`. */
+    testMode: v.optional(v.boolean()),
     /** The provider said "still processing" (e.g. waiting for the bank). */
     pendingReportedAt: v.optional(v.number()),
     failureCode: v.optional(v.string()),

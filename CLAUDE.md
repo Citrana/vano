@@ -466,6 +466,10 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   is `convex/lib/paymentMethods.ts`, a method picks the provider channel, and the
   provider's name is never shown to buyers. Renewal reminders (7 / 3 / 1 days, email + notification) are
   `renewalReminderJobs.run`.
+- **Payments revenue cards** (`/admin/payments`, `admin.billing.stats`, `billing.viewStats`,
+  super admins): per-currency totals, rules only in `convex/lib/paymentStats.ts`. Mock and
+  Paystack test payments (`payments.testMode`; mock always, old rows without it = live
+  unless mock) are excluded unless "Include test payments" is on.
 - Admins grant / extend plans with `billing.manage`, a reason, never on
   their own shop (`assertNotOwnShop`).
 

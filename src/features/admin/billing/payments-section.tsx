@@ -4,7 +4,7 @@ import { useQuery } from "convex/react"
 import { ReceiptIcon } from "lucide-react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import Link from "next/link"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
 import { api } from "../../../../convex/_generated/api"
 import { formatMoney } from "../../../../convex/lib/money"
 import type { PlanId } from "../../../../convex/lib/plans"
@@ -24,6 +24,9 @@ import { dayRange } from "@/components/data-table/url-state"
 import { useAdminViewer } from "../shell/use-admin-viewer"
 import { adminHref } from "../shell/hrefs"
 import { usePaymentColumns } from "./payment-columns"
+import { PaymentsStats } from "./payments-stats"
+import type { StatsRange } from "./stats-range"
+import type { PaymentMethod } from "../../../../convex/lib/paymentMethods"
 import { PAYMENTS_SPEC } from "./table-spec"
 import { usePlanName } from "@/features/billing/use-plan-catalog"
 
@@ -31,24 +34,40 @@ import { usePlanName } from "@/features/billing/use-plan-catalog"
 export function PaymentsSection() {
   const t = useTranslations("AdminBilling")
   const ts = useTranslations("Billing.paymentStatus")
+  const tm = useTranslations("Billing.change.methods")
   const planName = usePlanName()
+  const { viewer } = useAdminViewer()
+  const canStats = viewer?.permissions.includes("billing.viewStats") ?? false
+  const [range, setRange] = useState<StatsRange>("thisMonth")
+  // Live payments only, unless asked: the cards and the table follow the same switch (super admins).
+  const [includeTest, setIncludeTest] = useState(false)
   const filters = useMemo(
     () =>
       filterDefs(PAYMENTS_SPEC, {
         status: { label: t("status"), allLabel: t("allStatuses"), optionLabel: (s) => ts(s as PaymentStatus) },
         plan: { label: t("plan"), allLabel: t("allPlans"), optionLabel: (p) => planName(p as PlanId) },
+        method: { label: t("method"), allLabel: t("allMethods"), optionLabel: (m) => tm(m as PaymentMethod) },
         from: { label: t("date") },
       }),
-    [t, ts, planName],
+    [t, ts, tm, planName],
   )
   const table = useTableState(PAYMENTS_SPEC)
 
   return (
     <div className="flex flex-col gap-4">
       <PageTitle title={t("paymentsTitle")} />
+      {canStats ? (
+        <PaymentsStats
+          range={range}
+          onRange={setRange}
+          includeTest={includeTest}
+          onIncludeTest={setIncludeTest}
+          method={(table.filters.method || undefined) as PaymentMethod | undefined}
+        />
+      ) : null}
       <TableToolbar table={table} filters={filters} search={{ label: t("search"), placeholder: t("searchPlaceholder") }} />
       <TableBoundary>
-        <PaymentsTable table={table} />
+        <PaymentsTable table={table} hideTest={canStats && !includeTest} />
       </TableBoundary>
       <DetailsDrawer openId={table.open} onClose={table.closeRow} title={t("paymentTitle")}>
         {(id) => <PaymentDetails paymentId={id} />}
@@ -57,7 +76,7 @@ export function PaymentsSection() {
   )
 }
 
-function PaymentsTable({ table }: { table: TableState }) {
+function PaymentsTable({ table, hideTest }: { table: TableState; hideTest: boolean }) {
   const t = useTranslations("AdminBilling")
   const columns = usePaymentColumns({ showShop: true })
   const { filters } = table
@@ -67,6 +86,8 @@ function PaymentsTable({ table }: { table: TableState }) {
       search: table.search || undefined,
       plan: (filters.plan || undefined) as PlanId | undefined,
       status: (filters.status || undefined) as PaymentStatus | undefined,
+      method: (filters.method || undefined) as PaymentMethod | undefined,
+      hideTest: hideTest || undefined,
       ...dayRange({ from: filters.from, to: filters.to }),
       order: table.search ? undefined : table.order,
     },

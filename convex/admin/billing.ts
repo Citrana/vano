@@ -26,6 +26,17 @@ import {
   subscriptionOf,
   writeSubscription,
 } from "../lib/subscriptions";
+import { methodValidator, type PaymentMethod } from "../lib/paymentMethods";
+import { readPlanConfig } from "../lib/planConfig";
+import {
+  RENEWAL_WINDOW_DAYS,
+  STATS_MAX_PAYMENTS,
+  isTestPayment,
+  summarizePayments,
+  type CurrencyStats,
+} from "../lib/paymentStats";
+import { DAY_MS, PLAN_CURRENCY } from "../lib/plans";
+import { pricesOf } from "../lib/subscriptions";
 import { paymentStatusValidator, providerIdValidator, type PaymentStatus } from "../payments/types";
 
 /**
@@ -181,12 +192,15 @@ function pageOfPayments(
     search?: string;
     plan?: PlanId;
     status?: PaymentStatus;
+    method?: PaymentMethod;
+    hideTest?: boolean;
     from?: number;
     to?: number;
     order?: SortOrder;
   },
 ): Promise<PaginationResult<Doc<"payments">>> {
-  const { paginationOpts, plan, status, from = 0, to = END_OF_TIME, order = "desc" } = args;
+  const { paginationOpts, plan, status, method, hideTest, from = 0, to = END_OF_TIME, order = "desc" } = args;
+  const keep = (p: Doc<"payments">) => (!method || p.method === method) && !(hideTest && isTestPayment(p));
   const search = args.search?.trim();
   const payments = ctx.db.query("payments");
   if (search) {
@@ -197,7 +211,7 @@ function pageOfPayments(
       if (status) return s.eq("status", status);
       return s;
     });
-    return filter(base, (p) => p._creationTime >= from && p._creationTime < to).paginate(paginationOpts);
+    return filter(base, (p) => p._creationTime >= from && p._creationTime < to && keep(p)).paginate(paginationOpts);
   }
   // Newest first (`order: "asc"` = oldest first); the date range is on `_creationTime`, appended to every index.
   const query =
@@ -212,7 +226,9 @@ function pageOfPayments(
               q.eq("status", status).gte("_creationTime", from).lt("_creationTime", to),
             )
           : payments.withIndex("by_creation_time", (q) => q.gte("_creationTime", from).lt("_creationTime", to));
-  return query.order(order).paginate(paginationOpts);
+  return method || hideTest
+    ? filter(query.order(order), keep).paginate(paginationOpts)
+    : query.order(order).paginate(paginationOpts);
 }
 
 export const payments = adminQuery({
@@ -222,6 +238,9 @@ export const payments = adminQuery({
     search: v.optional(v.string()),
     plan: v.optional(planIdValidator),
     status: v.optional(paymentStatusValidator),
+    method: v.optional(methodValidator),
+    /** Leave out mock and Paystack test payments (the Payments page's "Include test payments" switch). */
+    hideTest: v.optional(v.boolean()),
     from: v.optional(v.number()),
     to: v.optional(v.number()),
     order: v.optional(sortOrderValidator),
@@ -230,6 +249,74 @@ export const payments = adminQuery({
   handler: async (ctx, args) => {
     const result = await pageOfPayments(ctx, args);
     return { ...result, page: result.page.map(toPaymentRow) };
+  },
+});
+
+const currencyStats = v.object({
+  currency: currencyValidator,
+  received: v.object({ amountMinor: v.number(), count: v.number(), shops: v.number() }),
+  failed: v.object({ count: v.number(), amountMinor: v.number() }),
+  pending: v.object({ count: v.number(), amountMinor: v.number(), stale: v.number() }),
+  byPlan: v.object({ pro: v.number(), business: v.number() }),
+  averageMinor: v.number(),
+  successRate: v.union(v.number(), v.null()),
+  renewals: v.object({ shops: v.number(), amountMinor: v.number() }),
+});
+
+/**
+ * The revenue cards above the Payments table (super admins: `billing.viewStats`).
+ * Totals are computed here, per currency; test payments are left out unless
+ * asked. `now` comes from the browser (queries never read the clock).
+ */
+export const stats = adminQuery({
+  permission: "billing.viewStats",
+  args: {
+    now: v.number(),
+    from: v.optional(v.number()),
+    to: v.optional(v.number()),
+    method: v.optional(methodValidator),
+    includeTest: v.boolean(),
+  },
+  returns: v.object({ currencies: v.array(currencyStats), truncated: v.boolean() }),
+  handler: async (ctx, args): Promise<{ currencies: CurrencyStats[]; truncated: boolean }> => {
+    const { now, from = 0, to = END_OF_TIME, method, includeTest } = args;
+    const docs = await ctx.db
+      .query("payments")
+      .withIndex("by_creation_time", (q) => q.gte("_creationTime", from).lt("_creationTime", to))
+      .order("desc")
+      .take(STATS_MAX_PAYMENTS + 1);
+    const rows = docs
+      .slice(0, STATS_MAX_PAYMENTS)
+      .filter((p) => !method || p.method === method)
+      .map((p) => ({
+        createdAt: p._creationTime,
+        shopId: p.shopId,
+        plan: p.plan,
+        amountMinor: p.amountMinor,
+        currency: p.currency,
+        provider: p.provider,
+        status: p.status,
+        method: p.method,
+        testMode: p.testMode,
+      }));
+
+    // Paid shops whose plan ends within the window: they are expected to renew at today's plan price.
+    const prices = pricesOf(await readPlanConfig(ctx));
+    const ending = await ctx.db
+      .query("subscriptions")
+      .withIndex("by_status_and_periodEnd", (q) =>
+        q.eq("status", "active").gte("periodEnd", now).lt("periodEnd", now + RENEWAL_WINDOW_DAYS * DAY_MS),
+      )
+      .take(1000);
+    const renewals = ending.flatMap((sub) => {
+      const price = prices[sub.plan];
+      return price ? [{ currency: PLAN_CURRENCY, amountMinor: price }] : [];
+    });
+
+    return {
+      currencies: summarizePayments(rows, { now, includeTest, renewals }),
+      truncated: docs.length > STATS_MAX_PAYMENTS,
+    };
   },
 });
 

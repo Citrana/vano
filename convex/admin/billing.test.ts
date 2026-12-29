@@ -214,3 +214,65 @@ describe("admin.billing.grant / extend", () => {
     expect((await as(t, w.viewer).query(api.admin.billing.payments, { paginationOpts: page })).page).toHaveLength(1);
   });
 });
+
+describe("admin.billing stats", () => {
+  const base = (w: Awaited<ReturnType<typeof world>>) => ({
+    userId: w.amani.userId,
+    shopId: w.amani.shopId,
+    shopName: "Chez Amani",
+    plan: "pro" as const,
+    currency: "KES" as const,
+  });
+
+  test("super admin only: a billing.view role is refused", async () => {
+    const t = newTest();
+    const w = await world(t);
+    const args = { now: Date.now(), includeTest: false };
+    await expect(as(t, w.viewer).query(api.admin.billing.stats, args)).rejects.toThrow(/FORBIDDEN/);
+    await expect(as(t, w.amani.userId).query(api.admin.billing.stats, args)).rejects.toThrow(/FORBIDDEN/);
+    expect(await as(t, w.admin).query(api.admin.billing.stats, args)).toEqual({ currencies: [], truncated: false });
+  });
+
+  test("counts live payments by default; test payments, range and method follow the args", async () => {
+    const t = newTest();
+    const w = await world(t);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("payments", { ...base(w), amountMinor: 1000, provider: "paystack", status: "succeeded", method: "mpesa" });
+      await ctx.db.insert("payments", { ...base(w), amountMinor: 2000, provider: "paystack", status: "succeeded", method: "card" });
+      await ctx.db.insert("payments", { ...base(w), amountMinor: 4000, provider: "mock", status: "succeeded" });
+      await ctx.db.insert("payments", { ...base(w), amountMinor: 500, provider: "paystack", status: "failed", testMode: true });
+    });
+    const run = (extra: object = {}) =>
+      as(t, w.admin).query(api.admin.billing.stats, { now: Date.now(), includeTest: false, ...extra });
+    expect((await run()).currencies[0]!.received).toEqual({ amountMinor: 3000, count: 2, shops: 1 });
+    expect((await run({ includeTest: true })).currencies[0]!.received.amountMinor).toBe(7000);
+    expect((await run({ method: "mpesa" })).currencies[0]!.received.amountMinor).toBe(1000);
+    expect((await run({ from: Date.now() + DAY_MS })).currencies).toEqual([]);
+  });
+
+  test("expected renewals: paid shops ending within 7 days", async () => {
+    const t = newTest();
+    const w = await world(t);
+    const now = Date.now();
+    await setSubscription(t, w.zawadi.shopId, { plan: "business", status: "active", periodEnd: now + 3 * DAY_MS });
+    await setSubscription(t, w.amani.shopId, { plan: "pro", status: "active", periodEnd: now + 20 * DAY_MS });
+    const [k] = (await as(t, w.admin).query(api.admin.billing.stats, { now, includeTest: false })).currencies;
+    expect(k!.renewals.shops).toBe(1);
+    expect(k!.renewals.amountMinor).toBeGreaterThan(0);
+  });
+
+  test("payments list: method and hideTest filters", async () => {
+    const t = newTest();
+    const w = await world(t);
+    await t.run(async (ctx) => {
+      await ctx.db.insert("payments", { ...base(w), amountMinor: 1, provider: "paystack", status: "succeeded", method: "mpesa" });
+      await ctx.db.insert("payments", { ...base(w), amountMinor: 2, provider: "mock", status: "succeeded", method: "card" });
+    });
+    const list = async (args: object) =>
+      (await as(t, w.viewer).query(api.admin.billing.payments, { paginationOpts: page, ...args })).page.map((p) => p.amountMinor);
+    expect(await list({})).toHaveLength(2);
+    expect(await list({ method: "card" })).toEqual([2]);
+    expect(await list({ hideTest: true })).toEqual([1]);
+    expect(await list({ hideTest: true, method: "card" })).toEqual([]);
+  });
+});

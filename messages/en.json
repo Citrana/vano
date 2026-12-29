@@ -1101,7 +1101,8 @@
     "billing": {
       "title": "Subscriptions & payments",
       "view": "View subscriptions and payments",
-      "manage": "Grant and extend plans"
+      "manage": "Grant and extend plans",
+      "viewStats": "Payments revenue cards"
     },
     "ownBilling": {
       "title": "Own billing",
@@ -2509,6 +2510,9 @@
       "admin": "Admin",
       "system": "Automatic"
     },
+    "method": "Payment method",
+    "allMethods": "All methods",
+    "stats": {"title": "Revenue", "range": "Period", "thisMonth": "This month", "today": "Today", "last7": "7 days", "allTime": "All time", "includeTest": "Include test payments", "received": "Money received", "receivedHint": "Paid total", "paid": "Paid payments", "paidShops": "{count, plural, one {# shop} other {# shops}}", "failed": "Failed or cancelled", "failedAmount": "{amount} not paid", "pending": "Pending", "pendingStale": "{count} waiting over 1 hour", "pendingAmount": "{amount} waiting", "renewals": "Expected renewals", "renewalsHint": "{count, plural, one {# shop ends} other {# shops end}} within 7 days · {amount}", "pro": "Pro revenue", "business": "Business revenue", "average": "Average payment", "successRate": "Success rate", "emptyTitle": "No payments in this period", "emptyBody": "Try another period, or include test payments.", "truncated": "Showing the latest 5,000 payments of this period only.", "error": "The revenue cards could not load."},
     "date": "Date",
     "amount": "Amount",
     "provider": "Provider",

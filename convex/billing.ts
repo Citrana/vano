@@ -292,6 +292,7 @@ export const startCheckout = sellerMutation({
       plan,
       country,
       method,
+      testMode: provider.id === "mock" || paystackTestMode(),
       amountMinor: quote.amountMinor,
       creditMinor: quote.creditMinor > 0 ? quote.creditMinor : undefined,
       currency: PLAN_CURRENCY,

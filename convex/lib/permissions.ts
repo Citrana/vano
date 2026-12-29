@@ -28,8 +28,8 @@ export const PERMISSION_GROUPS = {
   settings: ["view", "manage"],
   /** Admin "Send email": see campaigns and their history; write and send them (CLAUDE.md "Campaign emails"). */
   emails: ["view", "send"],
-  /** Subscriptions and payments: view them; grant or extend plans. */
-  billing: ["view", "manage"],
+  /** Subscriptions and payments: view them; grant or extend plans; viewStats = the revenue cards on Payments (super admins). */
+  billing: ["view", "manage", "viewStats"],
   /** Plans & features: plan prices, which plan gets which feature, limits, shop exceptions. */
   plans: ["manage"],
   /** Requests to change a shop's name, link or WhatsApp: see them; approve or reject. */
