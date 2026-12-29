@@ -214,7 +214,15 @@
     "SALES_RECORD_NOTE": "La note est trop longue.",
     "SALES_RECORD_REFUND": "Vérifiez la quantité et le montant remboursé.",
     "SALES_RECORD_REFUNDED": "Une vente remboursée ne peut pas être modifiée. Annulez-la plutôt.",
-    "SALES_HISTORY_LOCKED": "Cette vente est plus ancienne que l'historique de votre offre. Elle est conservée ; passez à une offre supérieure pour la voir et la modifier."
+    "SALES_HISTORY_LOCKED": "Cette vente est plus ancienne que l'historique de votre offre. Elle est conservée ; passez à une offre supérieure pour la voir et la modifier.",
+    "BUNDLE_INVALID": "Vérifiez le nom, le nombre d'articles et le prix du lot.",
+    "BUNDLE_NO_PRODUCTS": "Le groupe doit contenir au moins autant de produits que le nombre d'articles du lot.",
+    "BUNDLE_STALE": "Ce lot a été modifié ailleurs pendant que vous le modifiiez. Votre changement n'a pas été enregistré : rechargez-le et réessayez.",
+    "BUNDLE_SCHEDULE_INVALID": "Vérifiez les dates du lot : la fin doit être dans le futur et après le début.",
+    "BUNDLE_BASKET_INVALID": "Ces articles ne peuvent pas former ce lot. Vérifiez les tailles, les couleurs et le stock.",
+    "TOO_MANY_BUNDLES": "Vous avez atteint le nombre maximum de lots. Supprimez-en un pour en ajouter un autre.",
+    "TEMPLATE_UNAVAILABLE": "Ce modèle n’est pas disponible pour le moment. Choisissez-en un autre.",
+    "TEMPLATE_LAST_ENABLED": "Au moins un modèle doit rester disponible pour les vendeurs."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -355,6 +363,7 @@
       "available": "Disponible",
       "runningLow": "Bientôt épuisé",
       "soldOut": "Épuisé",
+      "notSelling": "Invendus",
       "noCount": "Pas encore compté"
     },
     "columns": {
@@ -362,6 +371,7 @@
       "status": "Statut",
       "left": "Reste",
       "sold": "Vendus (au total)",
+      "inShop": "En boutique depuis",
       "lastSold": "Dernière vente"
     },
     "filters": {
@@ -369,9 +379,39 @@
       "allStatuses": "Tous les statuts",
       "all": "Tous",
       "category": "Catégorie",
+      "age": "Temps sans vente",
       "allCategories": "Toutes les catégories"
     },
+    "inShopFor": "{unit, select, year {{count, plural, one {# an} other {# ans}}} month {{count, plural, one {# mois} other {# mois}}} other {{count, plural, one {# jour} other {# jours}}}}",
+    "age": {
+      "all": "Toute durée",
+      "30d": "30+ jours",
+      "60d": "60+ jours",
+      "3m": "3+ mois",
+      "6m": "6+ mois",
+      "1y": "1 an+"
+    },
+    "notSelling": {
+      "emptyTitle": "Rien de bloqué, parfait.",
+      "emptyBody": "Tout ce qui est en stock s'est vendu ces 30 derniers jours.",
+      "putOnSale": "Mettre en promo",
+      "putSelectedOnSale": "Mettre en promo ({count})"
+    },
+    "quickOffer": {
+      "title": "Mettre en promo",
+      "name": "Déstockage",
+      "several": "{count} produits",
+      "duration": "Durée",
+      "days": "{count} jours",
+      "invalid": "Vérifiez la remise : chaque produit doit avoir un prix plus bas.",
+      "steepTitle": "Plus de 80 % de remise",
+      "steepConfirm": "Je confirme que cette remise est correcte.",
+      "submit": "Lancer la promo",
+      "done": "{count, plural, one {# produit est} other {# produits sont}} en promo"
+    },
     "summary": {
+      "notSelling": "Invendus",
+      "tiedUp": "{count, plural, one {# article} other {# articles}}, {amount} immobilisés",
       "units": "Pièces restantes",
       "value": "Valeur du stock (prix de vente)",
       "attention": "Bientôt épuisés / épuisés",
@@ -494,7 +534,9 @@
       "sales": "Ventes",
       "customers": "Clients",
       "offers": "Offres",
+      "bundles": "Lots",
       "discountCodes": "Codes promo",
+      "promoBar": "Bandeau promo",
       "shop": "Boutique",
       "team": "Équipe",
       "activity": "Historique"
@@ -930,7 +972,47 @@
       "men": "Hommes",
       "kids": "Enfants"
     },
-    "orderRecord": "Vendu ? Enregistrez-le : {url}"
+    "orderRecord": "Vendu ? Enregistrez-le : {url}",
+    "bundleBadge": "Offre groupée",
+    "bundleTitle": "{count} au choix pour {price}",
+    "bundleTitleLoading": "Chargement du lot…",
+    "bundleGone": "Ce lot n'est plus disponible.",
+    "bundleRemove": "Retirer",
+    "bundleNoSaving": "Ces articles coûtent autant à l'unité.",
+    "bundleTotal": "Total",
+    "bundleOrder": "Commander sur WhatsApp",
+    "bundleProblems": {
+      "empty": "Choisissez d'abord des articles.",
+      "tooMany": "Il y a trop d'articles.",
+      "unknown": "L'un des articles n'est plus disponible.",
+      "option": "Choisissez une taille et une couleur pour chaque article.",
+      "stock": "Il ne reste pas assez de pièces de l'un des articles.",
+      "unavailable": "Ce lot n'est plus disponible.",
+      "duplicate": "Chaque article ne peut être choisi qu'une fois."
+    },
+    "orderBundle": "Lot : {count} articles = {price}",
+    "orderBundleItem": "- {item}",
+    "orderBundleLoose": "Articles à l'unité :",
+    "orderBundleTotal": "Total : {total}",
+    "orderBundleSave": "Vous économisez : {saving}",
+    "bundlesTitle": "Offres groupées",
+    "bundlesIntro": "Choisissez vos favoris et payez un seul prix pour le lot. Vous pouvez toujours acheter un article seul.",
+    "bundleBannerText": "Offres groupées : économisez plus",
+    "bundleEnded": "Cette offre groupée est terminée",
+    "orderGreetingBundle": "Bonjour ! Je voudrais commander cette offre groupée :",
+    "orderGreetingBundleNamed": "Bonjour ! Je voudrais commander cette offre groupée : {name}",
+    "bundleBannerAction": "Voir les offres groupées",
+    "bundleNoDeals": "Aucune offre groupée pour le moment.",
+    "bundleCardPick": "Choisissez {count} articles pour {price}",
+    "bundleSaveUpTo": "Économisez jusqu'à {saving}",
+    "bundleChoose": "Je choisis mes {count}",
+    "bundleBack": "Toutes les offres",
+    "bundleProgress": "{chosen} sur {count} choisis",
+    "bundleYouSave": "Lot appliqué, vous économisez {saving}",
+    "bundleFull": "Lot complet",
+    "bundleChosen": "Choisi",
+    "bundleSelect": "Sélectionner",
+    "bundleChooseMore": "Choisissez-en {missing, plural, one {1 de plus} other {# de plus}}"
   },
   "NotFound": {
     "title": "Page introuvable",
@@ -965,7 +1047,8 @@
       "plans": "Formules et fonctionnalités",
       "templateRequests": "Demandes de modèle",
       "emails": "Envoyer un e-mail",
-      "categorySuggestions": "Suggestions de catégories"
+      "categorySuggestions": "Suggestions de catégories",
+      "templates": "Modèles"
     },
     "attention": {
       "title": "À traiter",
@@ -1101,7 +1184,8 @@
     "billing": {
       "title": "Abonnements et paiements",
       "view": "Voir les abonnements et paiements",
-      "manage": "Offrir et prolonger des forfaits"
+      "manage": "Offrir et prolonger des forfaits",
+      "viewStats": "Cartes de revenus des paiements"
     },
     "ownBilling": {
       "title": "Facturation de sa boutique",
@@ -1164,6 +1248,11 @@
       "title": "Suggestions de catégories",
       "view": "Voir les suggestions de catégories des vendeurs",
       "manage": "Marquer les suggestions comme ajoutées ou refusées"
+    },
+    "templates": {
+      "title": "Modèles",
+      "view": "Voir quels modèles les vendeurs peuvent choisir",
+      "manage": "Activer ou désactiver des modèles pour les vendeurs"
     }
   },
   "AdminRoles": {
@@ -1480,6 +1569,9 @@
       "sent": "A envoyé une campagne d'e-mails",
       "scheduled": "A programmé une campagne d'e-mails",
       "cancelled": "A arrêté une campagne d'e-mails"
+    },
+    "templates": {
+      "availability": "A modifié la disponibilité d’un modèle"
     }
   },
   "AuditDetails": {
@@ -1522,7 +1614,9 @@
     "code": "Code",
     "records": "Ventes affichées",
     "templateApproval": "Examen des modèles",
-    "ownShop": "Sa propre boutique"
+    "ownShop": "Sa propre boutique",
+    "template": "Modèle",
+    "available": "Disponible pour les vendeurs"
   },
   "AdminActivity": {
     "title": "Historique d'activité",
@@ -2373,7 +2467,12 @@
     "receiptReference": "Référence",
     "receiptEnds": "Forfait valable jusqu'au",
     "receiptWith": "Payé avec",
-    "receiptMethods": { "mpesa": "M-Pesa", "card": "Carte", "any": "M-Pesa ou carte", "mock": "Paiement test" },
+    "receiptMethods": {
+      "mpesa": "M-Pesa",
+      "card": "Carte",
+      "any": "M-Pesa ou carte",
+      "mock": "Paiement test"
+    },
     "testPayment": "Paiement test",
     "testFail": "Faire échouer (test)",
     "bannerTrialEnding": "{count, plural, =0 {Votre essai gratuit se termine aujourd'hui.} one {Votre essai gratuit se termine dans # jour.} other {Votre essai gratuit se termine dans # jours.}} Choisissez un forfait pour garder les fonctionnalités {plan}.",
@@ -2415,7 +2514,10 @@
       "payTitle": "Comment voulez-vous payer ?",
       "chooseCountry": "Pays",
       "chooseMethod": "Moyen de paiement",
-      "methods": { "mpesa": "M-Pesa", "card": "Carte" },
+      "methods": {
+        "mpesa": "M-Pesa",
+        "card": "Carte"
+      },
       "notAvailable": "Pas encore disponible en {country}. Contactez-nous, nous vous aiderons.",
       "starting": "Démarrage…",
       "testPayment": "Paiement test",
@@ -2508,6 +2610,36 @@
       "payment": "Paiement",
       "admin": "Admin",
       "system": "Automatique"
+    },
+    "method": "Moyen de paiement",
+    "allMethods": "Tous les moyens",
+    "stats": {
+      "title": "Revenus",
+      "range": "Période",
+      "thisMonth": "Ce mois-ci",
+      "today": "Aujourd'hui",
+      "last7": "7 jours",
+      "allTime": "Tout",
+      "includeTest": "Inclure les paiements de test",
+      "received": "Argent reçu",
+      "receivedHint": "Total payé",
+      "paid": "Paiements réussis",
+      "paidShops": "{count, plural, one {# boutique} other {# boutiques}}",
+      "failed": "Échoués ou annulés",
+      "failedAmount": "{amount} non payé",
+      "pending": "En attente",
+      "pendingStale": "{count} en attente depuis plus d'1 heure",
+      "pendingAmount": "{amount} en attente",
+      "renewals": "Renouvellements attendus",
+      "renewalsHint": "{count, plural, one {# boutique se termine} other {# boutiques se terminent}} sous 7 jours · {amount}",
+      "pro": "Revenus Pro",
+      "business": "Revenus Business",
+      "average": "Paiement moyen",
+      "successRate": "Taux de réussite",
+      "emptyTitle": "Aucun paiement sur cette période",
+      "emptyBody": "Essayez une autre période, ou incluez les paiements de test.",
+      "truncated": "Seuls les 5 000 derniers paiements de cette période sont affichés.",
+      "error": "Impossible de charger les cartes de revenus."
     },
     "date": "Date",
     "amount": "Montant",
@@ -3635,7 +3767,8 @@
       "refundedLine": "{count, plural, one {# article} other {# articles}}, {amount} remboursés",
       "kept": "Gardé par le client",
       "keptLine": "{count, plural, one {# article} other {# articles}}, {total}",
-      "note": "Note"
+      "note": "Note",
+      "offerBundle": "Lot : {name}"
     },
     "edit": {
       "title": "Modifier la vente",
@@ -4210,6 +4343,13 @@
       "support": {
         "enabled": "a activé l'accès du support {brand}",
         "disabled": "a désactivé l'accès du support {brand}"
+      },
+      "bundle": {
+        "created": "a créé le lot {target}",
+        "updated": "a modifié le lot {target}",
+        "paused": "a mis en pause le lot {target}",
+        "resumed": "a repris le lot {target}",
+        "deleted": "a supprimé le lot {target}"
       }
     },
     "support": "Support {brand}"
@@ -4698,7 +4838,6 @@
       "saved": "Note enregistrée.",
       "removed": "Note supprimée."
     },
-
     "title": "Clients",
     "search": "Rechercher un client",
     "name": "Nom",
@@ -4898,5 +5037,130 @@
         "body": "Voyez le chiffre d'affaires apporté par vos offres et vos codes de réduction."
       }
     }
+  },
+  "Promotions": {
+    "search": "Rechercher par nom",
+    "statusFilter": "Statut",
+    "allStatuses": "Tous les statuts",
+    "emptyFilter": "Rien ne correspond à ces filtres.",
+    "viewDetails": "Voir les détails",
+    "viewDetailsFor": "Voir les détails : {name}",
+    "columns": {
+      "name": "Nom",
+      "discount": "Réduction",
+      "bundle": "Lot",
+      "products": "Produits",
+      "dates": "Dates",
+      "status": "Statut"
+    },
+    "details": {
+      "offerTitle": "Détails de l'offre",
+      "bundleTitle": "Détails du lot",
+      "notFound": "Nous n'avons pas trouvé cet élément. Il a peut-être été supprimé.",
+      "discount": "Réduction",
+      "bundlePrice": "Prix du lot",
+      "dates": "Dates",
+      "products": "{count, plural, =0 {Produits inclus} one {Produits inclus (#)} other {Produits inclus (#)}}",
+      "noProducts": "Aucun produit n'est inclus pour le moment.",
+      "normalPrice": "Prix normal",
+      "newPrice": "Nouveau prix",
+      "currentPrice": "Prix actuel",
+      "stock": "{count, plural, one {# pièce restante} other {# pièces restantes}}"
+    }
+  },
+  "Bundles": {
+    "title": "Lots",
+    "subtitle": "Plusieurs articles d'un groupe pour un seul prix.",
+    "new": "Nouveau lot",
+    "newTitle": "Nouveau lot",
+    "editTitle": "Modifier le lot",
+    "notFound": "Nous n'avons pas trouvé ce lot.",
+    "backToList": "Retour aux lots",
+    "full": "Vous avez atteint le nombre maximum de lots.",
+    "saved": "Lot enregistré.",
+    "created": "Lot créé.",
+    "emptyTitle": "Aucun lot pour l'instant",
+    "emptyBody": "Proposez « 3 au choix pour 1 000 » et vendez plus d'articles par commande. Les clients peuvent toujours acheter un article seul à son prix.",
+    "terms": "{count} au choix pour {price}",
+    "productCount": "{count, plural, one {1 produit} other {# produits}}",
+    "noEnd": "Jusqu'à ce que vous le mettiez en pause",
+    "until": "Jusqu'au {end}",
+    "actions": "Actions pour {name}",
+    "recordSale": "Enregistrer une vente de lot",
+    "pause": "Mettre en pause",
+    "resume": "Reprendre",
+    "pausedToast": "Lot mis en pause.",
+    "resumedToast": "Lot repris.",
+    "adminPaused": "Mis en pause par le support {brand} : {reason}",
+    "notLower": "Le prix n'est pas inférieur à celui des {count} articles les moins chers : personne n'économise.",
+    "notEnough": "Le groupe compte moins de {count} produits vendables.",
+    "deleteTitle": "Supprimer ce lot ?",
+    "deleteBody": "{name} n'apparaîtra plus dans votre boutique. Les ventes enregistrées restent.",
+    "deleted": "Lot supprimé.",
+    "form": {
+      "name": "Nom",
+      "namePlaceholder": "3 au choix pour 1 000",
+      "nameLength": "Utilisez entre {min} et {max} caractères.",
+      "quantity": "Articles dans le lot",
+      "quantityHint": "Combien d'articles le client choisit.",
+      "quantityRange": "Choisissez entre {min} et {max} articles.",
+      "price": "Prix du lot",
+      "priceInvalid": "Saisissez le prix de tout le lot.",
+      "notLowerWarning": "Ce prix n'est pas inférieur à celui des {count} articles les moins chers du groupe : les clients n'économiseraient rien. Vous pouvez quand même le publier.",
+      "whichTitle": "Quels produits",
+      "which": "Groupe",
+      "sources": {
+        "products": "Produits choisis",
+        "category": "Une catégorie",
+        "notSelling": "Articles qui ne se vendent pas"
+      },
+      "category": "Catégorie",
+      "chooseCategoryOption": "Choisissez une catégorie",
+      "chooseCategory": "Choisissez une catégorie.",
+      "chooseProducts": "Produits du lot",
+      "chooseEnough": "Choisissez au moins {count} produits.",
+      "notSellingHint": "Ce sont les produits qui ne se vendent plus depuis un moment. La liste est enregistrée telle qu'elle est maintenant ; vous pouvez en décocher.",
+      "noNotSelling": "Aucun produit n'est bloqué pour l'instant. Choisissez un autre groupe.",
+      "noProducts": "Ajoutez d'abord des produits.",
+      "inGroup": "{count, plural, one {1 produit} other {# produits}} au choix pour les clients.",
+      "whenTitle": "Quand",
+      "scheduleInvalid": "Vérifiez les dates : la fin doit être dans le futur et après le début.",
+      "saveChanges": "Enregistrer",
+      "publish": "Publier le lot"
+    },
+    "record": {
+      "title": "Enregistrer une vente de lot",
+      "intro": "{name} : {count} au choix pour {price}. Choisissez les articles pris par le client.",
+      "addMore": "Ajoutez {missing, plural, one {1 article de plus} other {# articles de plus}} pour obtenir le prix du lot",
+      "applied": "Lot appliqué, le client économise {saving}",
+      "noSaving": "Ces articles coûtent autant à l'unité.",
+      "problems": {
+        "empty": "Choisissez d'abord des articles.",
+        "tooMany": "Il y a trop d'articles.",
+        "unknown": "L'un des articles n'est pas dans ce lot.",
+        "option": "Choisissez une taille et une couleur pour chaque article.",
+        "stock": "Il ne reste pas assez de pièces d'un article.",
+        "duplicate": "Chaque article ne peut être choisi qu'une fois."
+      },
+      "total": "Total",
+      "add": "Ajouter {name}",
+      "remove": "Retirer {name}",
+      "confirm": "Enregistrer la vente",
+      "recorded": "Vente du lot enregistrée."
+    }
+  },
+  "AdminTemplates": {
+    "title": "Modèles",
+    "intro": "Choisissez les modèles que les vendeurs peuvent sélectionner. Un modèle désactivé reste visible sur la page publique des modèles et dans la démo. Les boutiques qui l’utilisent déjà le gardent.",
+    "available": "Disponible pour les vendeurs",
+    "shops": "{count, plural, one {# boutique l’utilise} other {# boutiques l’utilisent}}",
+    "shopsAtLeast": "Au moins {count} boutiques l’utilisent",
+    "pending": "{count, plural, one {# demande en attente} other {# demandes en attente}}",
+    "viewRequests": "Voir les demandes",
+    "lastOne": "Au moins un modèle doit rester disponible.",
+    "on": "{name} est maintenant disponible pour les vendeurs.",
+    "off": "{name} est masqué pour les vendeurs.",
+    "offNote": "Masqué pour les vendeurs. Les boutiques qui l’utilisent déjà le gardent.",
+    "loadError": "Impossible de charger les modèles."
   }
 }

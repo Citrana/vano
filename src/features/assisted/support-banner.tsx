@@ -29,9 +29,11 @@ export function SupportBanner() {
   const editing = viewer?.shop?.role === "support" && viewer.shop.id === current.shopId
 
   async function leave() {
+    // Leave the seller screens first: once support ends the admin has no shop, and the
+    // dashboard gate would otherwise send them to onboarding before this navigation runs.
+    router.replace("/admin/shops")
     try {
       await exit({})
-      router.replace("/admin/shops")
     } catch (error) {
       toast.error(errorMessage(error))
     }

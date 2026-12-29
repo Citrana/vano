@@ -466,6 +466,10 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   is `convex/lib/paymentMethods.ts`, a method picks the provider channel, and the
   provider's name is never shown to buyers. Renewal reminders (7 / 3 / 1 days, email + notification) are
   `renewalReminderJobs.run`.
+- **Payments revenue cards** (`/admin/payments`, `admin.billing.stats`, `billing.viewStats`,
+  super admins): per-currency totals, rules only in `convex/lib/paymentStats.ts`. Mock and
+  Paystack test payments (`payments.testMode`; mock always, old rows without it = live
+  unless mock) are excluded unless "Include test payments" is on.
 - Admins grant / extend plans with `billing.manage`, a reason, never on
   their own shop (`assertNotOwnShop`).
 
@@ -660,7 +664,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `announcementBar`; `shopLooks.announcementLive` is stored by
   `savePromoBar` / `syncSchedules` like `promoLive`. Visitors close it for the visit
   when allowed (session storage, wrapped in try/catch).
-- It is **edited on the Offers page** (`src/features/sales/promo-bar-editor.tsx`:
+- It is **edited on the Promotions → Promo bar tab** (`src/features/sales/promo-bar-editor.tsx`:
   live preview with the shop's look and the real sale, `promo-bar-form.tsx`
   options, one Save / Discard), read with `shopLooks.promoBar` and saved,
   live at once, by `shopLooks.savePromoBar` (into the published look and the
@@ -795,6 +799,16 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   reverts (7 days). `saveDraft` / `publish` keep the live template while a
   switch needs review: never write a published template any other way.
   Onboarding has a "Choose a template" step (`/onboarding/template`).
+- **Availability** (admin `/admin/templates`, `templates.manage`, super admins;
+  `convex/admin/templates.ts`, rules only in `convex/lib/templates/availability.ts`):
+  an admin switches Metro, Aura, Ember, Volt off for sellers
+  (`platformSettings.disabledTemplates`, missing = none; Classic is never
+  switchable, the last enabled one can't be switched off, each change logged
+  `templates.availability`). A disabled template is hidden from the picker
+  (`shopLooks.mine.availableTemplates`; onboarding and Shop look) and refused
+  by `saveDraft` / `publish` / `templateRequests.submit` (`TEMPLATE_UNAVAILABLE`);
+  shops already on it keep it, pending requests can still be approved, support
+  mode can still assign it, and the public gallery / landing / demo still show it.
 - Plans: Classic on every plan; `allTemplates` gates only **choosing a
   different template** (`canUseTemplate`, registry; `shopLooks.publish` and
   `templateRequests.submit` → `PLAN_FEATURE_LOCKED`). A shop **keeps the
@@ -938,6 +952,57 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
 - The sale and code editors share `TargetFields` / `DiscountFields`
   (`src/features/sales/`); admin moderation dialogs share `ModerateDialog`;
   plan locks use `PlanLockCard`.
+
+## Bundles
+
+- A bundle is **"any N items from a group for one price"** (2–10 items), made in
+  Promotions → Bundles (`bundles` table, written only by `convex/bundles.ts`).
+  The group is chosen products, one category, or a **snapshot** of the "Not
+  selling" items stored as chosen products (`source`); dates are optional (no
+  end = until paused). `bundleWarning` (never a block) says when the price is
+  not lower than the N cheapest items. Single products always stay available at
+  their own price.
+- Rules live **only** in `convex/lib/bundles/` (pure): `priceBasket` (the most
+  expensive items are bundled first, a bundle is made only while it is lower
+  than its items on their own, extra items pay normally: 7 at "any 3" = 2
+  bundles + 1), `allocateBundle` (spreads the price over the items in whole
+  minor units), `buildBasket` (validates ids, sizes, colours, pieces and prices
+  the basket), `bundleBadgeFor`, `bundleStatusAt`. The browser sends only
+  product ids, sizes and colours, **never a price**.
+- No stacking: each item's price is `bestSaleFor` (a running sale), then the
+  bundle applies only where it is lower. Discount codes are not applied in a
+  bundle basket. One currency per shop. Only visible, in-stock products
+  (`bundleContext` in `public.ts`).
+- Same lifecycle as sales: `live` is stored (`writeBundleLiveAndSchedule`,
+  `bundleJobs.sync` / `sweep`); Pro and up through `salesPromotions` (create,
+  edit, duplicate, resume; pause and delete on any plan); permission
+  `ownOffers.manage`; activity `bundle.*`; errors `BUNDLE_*`.
+- Shop: a **Bundles page** (`/[slug]/bundles`, `bundles` in `TEMPLATE_PAGE_IDS`
+  and in every template's `pages`, Classic included; menu link only where the
+  template has a menu, filtered by `shop.hasBundles`) and a "Bundle deals: save
+  more" banner under each home's Promo bar (`BundleBanner`). Both exist only
+  while `public.shopBySlug` returns a usable deal (`bundleDeals`, `hasBundles`:
+  live, at least N in-stock members, `dealSaving` > 0, `isUsableDeal`); the page
+  redirects home otherwise. Products carry a short "Bundle deal" badge
+  (`BundleBadge`) linking to `/<slug>/bundles?bundle=<id>`. `BundlesView`
+  (shared by every template, drawn inside its page frame) shows the cards
+  ("Pick any 3 for …", saving, photos, "Choose my 3") or, with `?bundle=`, the
+  **pick exactly N** screen: a preview pop-up per product (photos, size / colour
+  through `SizeChips` / `ColorDots`, Select / Remove), "x of N chosen", other
+  products greyed "Bundle full" at N, WhatsApp enabled only at N. One product =
+  one selection (rules in `bundle-selection.ts`, selection kept in
+  `sessionStorage`). `public.bundleOffer` (products, photos) and
+  `public.bundleBasket` (`buildBasket` with `exact`: at most N, distinct,
+  `ready`) price everything on the server. The WhatsApp message is
+  `buildBundleMessage` ("order this bundle: <name>", link `bundleUrl` =
+  `/<slug>/bundles?bundle=<id>`); a link to a bundle that has ended or was
+  removed redirects to the shop home with `?bundleEnded=1`, where `BundleBanner`
+  shows "This bundle has ended" (never an error). Not in previews or the demo.
+- Recording: `bundleRecords.record` re-prices on the server and writes **one
+  `salesRecords` row per item** sharing a `bundleId` (the bundle price spread
+  over its items, `offer: { kind: "bundle" }`), taking one piece each through
+  `applyPieces`; customers through `resolveSaleCustomer`. Reversing, refunding
+  and totals work per row as for any sale.
 
 ## Sales tracking
 
@@ -1135,6 +1200,20 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   sends `null`, the CSV omits the column. Every add and adjustment is logged
   (`stock.added`, `stock.adjusted` in Activity, with quantity / from → to /
   reason).
+- **Not selling** (a pill after Sold out, every plan): in stock or no count yet, never
+  sold out, and quiet for `NOT_SELLING_MIN_DAYS` (30). Age = days since `lastSoldAt`,
+  else since the product was added (`_creationTime`); rules **only** in `lib/stockPage.ts`
+  (`ageDays`, `isNotSelling`, `NOT_SELLING_BANDS` 30d / 60d / 3m=90 / 6m=180 / 1y=365,
+  cumulative `bandCounts`, `tiedUp`). `stock.overview` takes the browser's `now` (hourly,
+  `useHistoryNow`; queries never read the clock) and counts on the server (`counts.notSelling`,
+  `bands`, row `ageDays` / `inShopDays`). The view adds age chips (`?status=notSelling&age=`),
+  an "In shop for" column and sorts oldest first (`sortNotSelling`). The "tied up" tile
+  (`tiedUp`, selling prices) needs `ownProfit.view` (else `null`).
+- **Put on sale** (row action + bulk, Not selling view only): `QuickOfferDialog` builds the input
+  of the existing `sales.create` (`buildQuickOffer`: percent / amount off, a set price for one
+  product only, 7 / 14 / 30 days, steep confirm); no second sale path. Needs `ownOffers.manage`
+  (owner, Manager, Editor) and the Pro `salesPromotions` plan feature: on Free the button shows
+  the `SalesLockCard` (`overview.canSell`). Others only view.
 - **Plans**: no plan check on the page, statuses, Add stock or Adjust. The
   history uses the Sales window (`historyCutoff`, `salesHistoryMonths`, Free 2
   months, older moves kept). The CSV is the Pro flag `stockExport`
@@ -1436,13 +1515,13 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   line under the label shows the plan and days left, `SideNav` `sublabel`), then a
   thin divider and Settings (`DIVIDER_BEFORE`); labels in `Seller.nav.<key>`. Sales,
   Promotions and Settings hold **tabs**, declared only in `SELLER_TABS` (Sales: Sales |
-  Customers; Promotions: Offers | Discount codes; Settings: Shop | Team | Activity;
+  Customers; Promotions: Offers | Bundles | Discount codes | Promo bar; Settings: Shop | Team | Activity;
   each tab carries its old page's permission and plan `feature`, labels
   `Seller.tabs.<key>`). The item's permission is "any of its tabs", its link opens the
   first tab the viewer may open (`sectionHref`), `pagePermission` checks each tab's own
   page, `SectionTabs` (section layouts) draws the tab bar only on a tab's own address and
   hides tabs the role can't open (a lock marks a plan-locked tab, which still opens its
-  page). Pages live at `/dashboard/sales[/customers]`, `/dashboard/promotions/offers|discount-codes`,
+  page). Pages live at `/dashboard/sales[/customers]`, `/dashboard/promotions/offers|bundles|discount-codes|promo-bar` (bundle editor at `/dashboard/promotions/bundles/new|<id>`, the old `/offers/bundles/*` redirects; Offers and Bundles use the shared `DataTable` (`PromotionsTable`, "View details" button + ⋯ per row) and open a right-side `DetailsDrawer` with `?open=`, products from `sales.details` / `bundles.details`, shared `PromotionMenu` in `src/features/promotions/`),
   `/dashboard/settings/shop|team|activity`; the old addresses redirect
   (`src/lib/legacy-redirects.ts`). "Help" (the support mailto, `HelpLink`) sits at the
   bottom above "Collapse menu" and in the phone "More" sheet. The desktop sidebar, the

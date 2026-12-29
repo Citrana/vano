@@ -5,6 +5,7 @@ import { categoryValidator } from "./lib/catalog";
 import { hasFeature, hiddenFromShop, requireCan, shopProducts } from "./lib/entitlements";
 import { fail } from "./lib/errors";
 import { currencyValidator } from "./lib/money";
+import { promotionLine, promotionLineValidator } from "./lib/promotionLines";
 import { affectedProducts, overlappingSales } from "./lib/sales/active";
 import { discountProblem, isSteep } from "./lib/sales/discount";
 import { SALES_MAX, saleNameProblem, saleScheduleProblem } from "./lib/sales/rules";
@@ -111,6 +112,22 @@ export const listMine = sellerQuery({
       });
     }
     return { entitled: await hasFeature(ctx, shop, "salesPromotions"), currency: shop.currency, sales: rows };
+  },
+});
+
+/** The products a sale lowers, for the details panel (same rule as the list's count). */
+export const details = sellerQuery({
+  permission: PERMISSION,
+  args: { saleId: v.id("sales") },
+  returns: v.object({ products: v.array(promotionLineValidator) }),
+  handler: async (ctx, args) => {
+    const { shop, sale } = await requireOwnSale(ctx, args.saleId);
+    const products = (await shopProducts(ctx, shop._id)).filter((p) => !hiddenFromShop(p));
+    const lines = [];
+    for (const { product, price } of affectedProducts(sale, products, shop.currency)) {
+      lines.push(await promotionLine(ctx, product, price));
+    }
+    return { products: lines };
   },
 });
 

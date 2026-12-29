@@ -11,13 +11,18 @@ import { shopTimeZone } from "./lib/timeZone";
 import {
   addProblem,
   adjustProblem,
+  ageDays,
+  bandCounts,
   cleanShortText,
+  inShopDays,
+  isNotSelling,
   leftOf,
   lowAtProblem,
   lowLevel,
   shortTextProblem,
   stockStatus,
   stockTotals,
+  tiedUp,
   type StockStatus,
 } from "./lib/stockPage";
 
@@ -36,29 +41,50 @@ const HISTORY_MAX = 50;
 
 export const overview = sellerQuery({
   permission: "ownStock.view",
-  args: {},
-  handler: async (ctx) => {
+  // `now`: the browser's hour (queries never read the clock); ages follow it.
+  args: { now: v.number() },
+  handler: async (ctx, { now }) => {
     const shop = await requireOwnShop(ctx);
     const products = await shopProducts(ctx, shop._id);
     const rows = await Promise.all(
-      products.map(async (p) => ({
-        _id: p._id,
-        name: p.name,
-        code: p.code ?? null,
-        category: p.category,
-        price: p.price,
-        coverUrl: await urlOf(ctx, p.imageIds[0]),
-        status: stockStatus(p),
-        /** null = no count yet (an older product). */
-        left: p.pieces ?? null,
-        leftOf: p.pieces === undefined ? null : leftOf(p.pieces, p.soldPieces),
-        sold: p.soldPieces ?? 0,
-        lastSoldAt: p.lastSoldAt ?? null,
-        lowAt: lowLevel(p),
-      })),
+      products.map(async (p) => {
+        const status = stockStatus(p);
+        const age = ageDays(p, p._creationTime, now);
+        return {
+          _id: p._id,
+          name: p.name,
+          code: p.code ?? null,
+          category: p.category,
+          price: p.price,
+          coverUrl: await urlOf(ctx, p.imageIds[0]),
+          status,
+          addedAt: p._creationTime,
+          /** Days since the last sale (or since it was added, if it never sold). */
+          ageDays: age,
+          inShopDays: inShopDays(p._creationTime, now),
+          /** In stock (or no count yet) and quiet for 30+ days. */
+          notSelling: isNotSelling(status, age),
+          /** null = no count yet (an older product). */
+          left: p.pieces ?? null,
+          leftOf: p.pieces === undefined ? null : leftOf(p.pieces, p.soldPieces),
+          sold: p.soldPieces ?? 0,
+          lastSoldAt: p.lastSoldAt ?? null,
+          lowAt: lowLevel(p),
+        };
+      }),
     );
-    const counts: Record<StockStatus | "all", number> = { all: rows.length, available: 0, runningLow: 0, soldOut: 0, noCount: 0 };
+    const counts: Record<StockStatus | "all" | "notSelling", number> = {
+      all: rows.length,
+      available: 0,
+      runningLow: 0,
+      soldOut: 0,
+      noCount: 0,
+      notSelling: 0,
+    };
     for (const row of rows) counts[row.status] += 1;
+    const stuck = rows.filter((r) => r.notSelling);
+    counts.notSelling = stuck.length;
+    const stuckIds = new Set<string>(stuck.map((r) => r._id));
     const totals = stockTotals(products);
     return {
       currency: shop.currency,
@@ -67,6 +93,10 @@ export const overview = sellerQuery({
       units: totals.units,
       // Stock value is profit-level information: owner and Managers only.
       value: hasPermission(ctx.access, "ownProfit.view") ? totals.value : null,
+      bands: bandCounts(stuck.map((r) => r.ageDays)),
+      // What the stuck items tie up, at selling prices: owner and Managers only.
+      tiedUp: hasPermission(ctx.access, "ownProfit.view") ? tiedUp(products.filter((p) => stuckIds.has(p._id))) : null,
+      canSell: await hasFeature(ctx, shop, "salesPromotions"),
       canExport: await hasFeature(ctx, shop, "stockExport"),
     };
   },

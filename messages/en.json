@@ -214,7 +214,15 @@
     "SALES_RECORD_NOTE": "The note is too long.",
     "SALES_RECORD_REFUND": "Check the quantity and the refund amount.",
     "SALES_RECORD_REFUNDED": "A sale with a refund can't be edited. Undo it instead.",
-    "SALES_HISTORY_LOCKED": "This sale is older than your plan's sales history. It's kept; upgrade to see and change it."
+    "SALES_HISTORY_LOCKED": "This sale is older than your plan's sales history. It's kept; upgrade to see and change it.",
+    "BUNDLE_INVALID": "Check the bundle's name, number of items and price.",
+    "BUNDLE_NO_PRODUCTS": "The group needs at least as many products as the bundle's number of items.",
+    "BUNDLE_STALE": "This bundle was changed somewhere else while you were editing. Your change wasn't saved: reload it and try again.",
+    "BUNDLE_SCHEDULE_INVALID": "Check the bundle's dates: the end must be in the future and after the start.",
+    "BUNDLE_BASKET_INVALID": "Those items can't make this bundle. Check the sizes, colours and what is in stock.",
+    "TOO_MANY_BUNDLES": "You have reached the maximum number of bundles. Delete one to add another.",
+    "TEMPLATE_UNAVAILABLE": "This template isn’t available right now. Pick another one.",
+    "TEMPLATE_LAST_ENABLED": "At least one template must stay available to sellers."
   },
   "Validation": {
     "required": "This field is required.",
@@ -355,6 +363,7 @@
       "available": "Available",
       "runningLow": "Running low",
       "soldOut": "Sold out",
+      "notSelling": "Not selling",
       "noCount": "No count yet"
     },
     "columns": {
@@ -362,6 +371,7 @@
       "status": "Status",
       "left": "Left",
       "sold": "Sold (all time)",
+      "inShop": "In shop for",
       "lastSold": "Last sold"
     },
     "filters": {
@@ -369,9 +379,39 @@
       "allStatuses": "All statuses",
       "all": "All",
       "category": "Category",
+      "age": "Time without a sale",
       "allCategories": "All categories"
     },
+    "inShopFor": "{unit, select, year {{count, plural, one {# year} other {# years}}} month {{count, plural, one {# month} other {# months}}} other {{count, plural, one {# day} other {# days}}}}",
+    "age": {
+      "all": "Any time",
+      "30d": "30+ days",
+      "60d": "60+ days",
+      "3m": "3+ months",
+      "6m": "6+ months",
+      "1y": "1 year+"
+    },
+    "notSelling": {
+      "emptyTitle": "Nothing stuck, great.",
+      "emptyBody": "Everything in stock has sold in the last 30 days.",
+      "putOnSale": "Put on sale",
+      "putSelectedOnSale": "Put on sale ({count})"
+    },
+    "quickOffer": {
+      "title": "Put on sale",
+      "name": "Clearance",
+      "several": "{count} products",
+      "duration": "How long",
+      "days": "{count} days",
+      "invalid": "Check the discount: every product must get a lower price.",
+      "steepTitle": "Over 80% off",
+      "steepConfirm": "I confirm this discount is right.",
+      "submit": "Start sale",
+      "done": "{count, plural, one {# product is} other {# products are}} on sale"
+    },
     "summary": {
+      "notSelling": "Not selling",
+      "tiedUp": "{count, plural, one {# item} other {# items}}, {amount} tied up",
       "units": "Units left",
       "value": "Stock value (selling prices)",
       "attention": "Running low / sold out",
@@ -494,7 +534,9 @@
       "sales": "Sales",
       "customers": "Customers",
       "offers": "Offers",
+      "bundles": "Bundles",
       "discountCodes": "Discount codes",
+      "promoBar": "Promo bar",
       "shop": "Shop",
       "team": "Team",
       "activity": "Activity"
@@ -930,7 +972,47 @@
       "men": "Men",
       "kids": "Kids"
     },
-    "orderRecord": "Sold? Record it: {url}"
+    "orderRecord": "Sold? Record it: {url}",
+    "bundleBadge": "Bundle deal",
+    "bundleTitle": "Any {count} for {price}",
+    "bundleTitleLoading": "Loading the bundle…",
+    "bundleGone": "This bundle is no longer available.",
+    "bundleRemove": "Remove",
+    "bundleNoSaving": "These items cost the same on their own.",
+    "bundleTotal": "Total",
+    "bundleOrder": "Order on WhatsApp",
+    "bundleProblems": {
+      "empty": "Pick some items first.",
+      "tooMany": "That is too many items.",
+      "unknown": "One of the items is not available any more.",
+      "option": "Choose a size and colour for each item.",
+      "stock": "There are not enough pieces left of one of the items.",
+      "unavailable": "This bundle is no longer available.",
+      "duplicate": "You can only pick each item once."
+    },
+    "orderBundle": "Bundle: {count} items = {price}",
+    "orderBundleItem": "- {item}",
+    "orderBundleLoose": "Single items:",
+    "orderBundleTotal": "Total: {total}",
+    "orderBundleSave": "You save: {saving}",
+    "bundlesTitle": "Bundle deals",
+    "bundlesIntro": "Pick your favourites and pay one price for the lot. You can always buy any item on its own.",
+    "bundleBannerText": "Bundle deals: save more",
+    "bundleEnded": "This bundle has ended",
+    "orderGreetingBundle": "Hello! I'd like to order this bundle:",
+    "orderGreetingBundleNamed": "Hello! I'd like to order this bundle: {name}",
+    "bundleBannerAction": "See the bundle deals",
+    "bundleNoDeals": "No bundle deals right now.",
+    "bundleCardPick": "Pick any {count} for {price}",
+    "bundleSaveUpTo": "Save up to {saving}",
+    "bundleChoose": "Choose my {count}",
+    "bundleBack": "All bundles",
+    "bundleProgress": "{chosen} of {count} chosen",
+    "bundleYouSave": "Bundle applied, you save {saving}",
+    "bundleFull": "Bundle full",
+    "bundleChosen": "Chosen",
+    "bundleSelect": "Select",
+    "bundleChooseMore": "Choose {missing, plural, one {1 more} other {# more}}"
   },
   "NotFound": {
     "title": "Page not found",
@@ -965,7 +1047,8 @@
       "plans": "Plans & features",
       "templateRequests": "Template requests",
       "emails": "Send email",
-      "categorySuggestions": "Category suggestions"
+      "categorySuggestions": "Category suggestions",
+      "templates": "Templates"
     },
     "attention": {
       "title": "Needs attention",
@@ -1101,7 +1184,8 @@
     "billing": {
       "title": "Subscriptions & payments",
       "view": "View subscriptions and payments",
-      "manage": "Grant and extend plans"
+      "manage": "Grant and extend plans",
+      "viewStats": "Payments revenue cards"
     },
     "ownBilling": {
       "title": "Own billing",
@@ -1164,6 +1248,11 @@
       "title": "Category suggestions",
       "view": "See sellers' category suggestions",
       "manage": "Mark suggestions as added or declined"
+    },
+    "templates": {
+      "title": "Templates",
+      "view": "See which templates sellers can choose",
+      "manage": "Switch templates on or off for sellers"
     }
   },
   "AdminRoles": {
@@ -1480,6 +1569,9 @@
       "sent": "Sent an email campaign",
       "scheduled": "Scheduled an email campaign",
       "cancelled": "Stopped an email campaign"
+    },
+    "templates": {
+      "availability": "Changed a template's availability"
     }
   },
   "AuditDetails": {
@@ -1522,7 +1614,9 @@
     "code": "Code",
     "records": "Sales shown",
     "templateApproval": "Template review",
-    "ownShop": "Own shop"
+    "ownShop": "Own shop",
+    "template": "Template",
+    "available": "Available to sellers"
   },
   "AdminActivity": {
     "title": "Activity history",
@@ -2373,7 +2467,12 @@
     "receiptReference": "Reference",
     "receiptEnds": "Plan runs until",
     "receiptWith": "Paid with",
-    "receiptMethods": { "mpesa": "M-Pesa", "card": "Card", "any": "M-Pesa or card", "mock": "Test payment" },
+    "receiptMethods": {
+      "mpesa": "M-Pesa",
+      "card": "Card",
+      "any": "M-Pesa or card",
+      "mock": "Test payment"
+    },
     "testPayment": "Test payment",
     "testFail": "Fail (test)",
     "bannerTrialEnding": "{count, plural, =0 {Your free trial ends today.} one {Your free trial ends in # day.} other {Your free trial ends in # days.}} Choose a plan to keep your {plan} features.",
@@ -2415,7 +2514,10 @@
       "payTitle": "How do you want to pay?",
       "chooseCountry": "Country",
       "chooseMethod": "Payment method",
-      "methods": { "mpesa": "M-Pesa", "card": "Card" },
+      "methods": {
+        "mpesa": "M-Pesa",
+        "card": "Card"
+      },
       "notAvailable": "Not available yet in {country}. Contact us and we'll help.",
       "starting": "Starting…",
       "testPayment": "Test payment",
@@ -2508,6 +2610,36 @@
       "payment": "Payment",
       "admin": "Admin",
       "system": "Automatic"
+    },
+    "method": "Payment method",
+    "allMethods": "All methods",
+    "stats": {
+      "title": "Revenue",
+      "range": "Period",
+      "thisMonth": "This month",
+      "today": "Today",
+      "last7": "7 days",
+      "allTime": "All time",
+      "includeTest": "Include test payments",
+      "received": "Money received",
+      "receivedHint": "Paid total",
+      "paid": "Paid payments",
+      "paidShops": "{count, plural, one {# shop} other {# shops}}",
+      "failed": "Failed or cancelled",
+      "failedAmount": "{amount} not paid",
+      "pending": "Pending",
+      "pendingStale": "{count} waiting over 1 hour",
+      "pendingAmount": "{amount} waiting",
+      "renewals": "Expected renewals",
+      "renewalsHint": "{count, plural, one {# shop ends} other {# shops end}} within 7 days · {amount}",
+      "pro": "Pro revenue",
+      "business": "Business revenue",
+      "average": "Average payment",
+      "successRate": "Success rate",
+      "emptyTitle": "No payments in this period",
+      "emptyBody": "Try another period, or include test payments.",
+      "truncated": "Showing the latest 5,000 payments of this period only.",
+      "error": "The revenue cards could not load."
     },
     "date": "Date",
     "amount": "Amount",
@@ -3635,7 +3767,8 @@
       "refundedLine": "{count, plural, one {# item} other {# items}}, {amount} refunded",
       "kept": "Kept by the customer",
       "keptLine": "{count, plural, one {# item} other {# items}}, {total}",
-      "note": "Note"
+      "note": "Note",
+      "offerBundle": "Bundle: {name}"
     },
     "edit": {
       "title": "Edit sale",
@@ -4210,6 +4343,13 @@
       "support": {
         "enabled": "turned on {brand} support access",
         "disabled": "turned off {brand} support access"
+      },
+      "bundle": {
+        "created": "created the bundle {target}",
+        "updated": "edited the bundle {target}",
+        "paused": "paused the bundle {target}",
+        "resumed": "resumed the bundle {target}",
+        "deleted": "deleted the bundle {target}"
       }
     },
     "support": "{brand} support"
@@ -4256,7 +4396,8 @@
         "home": "Home",
         "shop": "Shop",
         "about": "About",
-        "contact": "Contact"
+        "contact": "Contact",
+        "bundles": "Bundles"
       },
       "openMenu": "Open the menu",
       "productsTitle": "Products",
@@ -4284,7 +4425,8 @@
         "home": "Home",
         "shop": "Shop",
         "about": "About",
-        "contact": "Contact"
+        "contact": "Contact",
+        "bundles": "Bundles"
       },
       "headerLabel": "Shop menu",
       "openMenu": "Open menu",
@@ -4328,7 +4470,8 @@
         "home": "Home",
         "shop": "Shop",
         "about": "About",
-        "contact": "Contact"
+        "contact": "Contact",
+        "bundles": "Bundles"
       },
       "chat": "Chat on WhatsApp",
       "shareShop": "Share this shop",
@@ -4417,7 +4560,8 @@
         "home": "Home",
         "shop": "Shop",
         "about": "About",
-        "contact": "Contact"
+        "contact": "Contact",
+        "bundles": "Bundles"
       },
       "chat": "Chat on WhatsApp",
       "shareShop": "Share this shop",
@@ -5266,7 +5410,6 @@
       "saved": "Note saved.",
       "removed": "Note removed."
     },
-
     "title": "Customers",
     "search": "Search customers",
     "name": "Name",
@@ -5466,5 +5609,130 @@
         "body": "See the revenue your offers and discount codes brought in."
       }
     }
+  },
+  "Promotions": {
+    "search": "Search by name",
+    "statusFilter": "Status",
+    "allStatuses": "All statuses",
+    "emptyFilter": "Nothing matches these filters.",
+    "viewDetails": "View details",
+    "viewDetailsFor": "View details: {name}",
+    "columns": {
+      "name": "Name",
+      "discount": "Discount",
+      "bundle": "Bundle",
+      "products": "Products",
+      "dates": "Dates",
+      "status": "Status"
+    },
+    "details": {
+      "offerTitle": "Offer details",
+      "bundleTitle": "Bundle details",
+      "notFound": "We couldn't find this item. It may have been deleted.",
+      "discount": "Discount",
+      "bundlePrice": "Bundle price",
+      "dates": "Dates",
+      "products": "{count, plural, =0 {Products included} one {Products included (#)} other {Products included (#)}}",
+      "noProducts": "No product is included right now.",
+      "normalPrice": "Normal price",
+      "newPrice": "New price",
+      "currentPrice": "Price now",
+      "stock": "{count, plural, one {# piece left} other {# pieces left}}"
+    }
+  },
+  "Bundles": {
+    "title": "Bundles",
+    "subtitle": "Any number of items from a group for one price.",
+    "new": "New bundle",
+    "newTitle": "New bundle",
+    "editTitle": "Edit bundle",
+    "notFound": "We couldn't find this bundle.",
+    "backToList": "Back to bundles",
+    "full": "You have reached the maximum number of bundles.",
+    "saved": "Bundle saved.",
+    "created": "Bundle created.",
+    "emptyTitle": "No bundles yet",
+    "emptyBody": "Offer \"any 3 for KSh 1,000\" and sell more items per order. Customers can still buy any single item at its own price.",
+    "terms": "Any {count} for {price}",
+    "productCount": "{count, plural, one {1 product} other {# products}}",
+    "noEnd": "Until you pause it",
+    "until": "Until {end}",
+    "actions": "Actions for {name}",
+    "recordSale": "Record a bundle sale",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pausedToast": "Bundle paused.",
+    "resumedToast": "Bundle resumed.",
+    "adminPaused": "Paused by {brand} support: {reason}",
+    "notLower": "The price is not lower than the {count} cheapest items, so nobody saves.",
+    "notEnough": "The group has fewer than {count} products you can sell.",
+    "deleteTitle": "Delete this bundle?",
+    "deleteBody": "{name} will stop showing in your shop. Recorded sales stay.",
+    "deleted": "Bundle deleted.",
+    "form": {
+      "name": "Name",
+      "namePlaceholder": "Any 3 for 1,000",
+      "nameLength": "Use {min} to {max} characters.",
+      "quantity": "Items in the bundle",
+      "quantityHint": "How many items the customer picks.",
+      "quantityRange": "Choose between {min} and {max} items.",
+      "price": "Bundle price",
+      "priceInvalid": "Enter the price of the whole bundle.",
+      "notLowerWarning": "This price is not lower than the {count} cheapest items in the group, so customers would not save. You can still publish it.",
+      "whichTitle": "Which products",
+      "which": "Group",
+      "sources": {
+        "products": "Chosen products",
+        "category": "A category",
+        "notSelling": "Not selling items"
+      },
+      "category": "Category",
+      "chooseCategoryOption": "Choose a category",
+      "chooseCategory": "Choose a category.",
+      "chooseProducts": "Products in the bundle",
+      "chooseEnough": "Choose at least {count} products.",
+      "notSellingHint": "These are the products that haven't sold for a while. The list is saved as it is now; you can untick any.",
+      "noNotSelling": "No product is stuck right now. Choose another group.",
+      "noProducts": "Add some products first.",
+      "inGroup": "{count, plural, one {1 product} other {# products}} customers can pick from.",
+      "whenTitle": "When",
+      "scheduleInvalid": "Check the dates: the end must be in the future and after the start.",
+      "saveChanges": "Save changes",
+      "publish": "Publish bundle"
+    },
+    "record": {
+      "title": "Record a bundle sale",
+      "intro": "{name}: any {count} for {price}. Pick the items the customer took.",
+      "addMore": "Add {missing, plural, one {1 more} other {# more}} to get the bundle price",
+      "applied": "Bundle applied, the customer saves {saving}",
+      "noSaving": "These items cost the same on their own.",
+      "problems": {
+        "empty": "Pick some items first.",
+        "tooMany": "That is too many items.",
+        "unknown": "One of the items is not in this bundle.",
+        "option": "Choose a size and colour for each item.",
+        "stock": "Not enough pieces left of one item.",
+        "duplicate": "You can only pick each item once."
+      },
+      "total": "Total",
+      "add": "Add {name}",
+      "remove": "Remove {name}",
+      "confirm": "Record sale",
+      "recorded": "Bundle sale recorded."
+    }
+  },
+  "AdminTemplates": {
+    "title": "Templates",
+    "intro": "Choose which templates sellers can pick. A switched-off template still shows on the public Templates page and in the demo. Shops already using it keep it.",
+    "available": "Available to sellers",
+    "shops": "{count, plural, one {# shop uses it} other {# shops use it}}",
+    "shopsAtLeast": "At least {count} shops use it",
+    "pending": "{count, plural, one {# pending request} other {# pending requests}}",
+    "viewRequests": "View requests",
+    "lastOne": "At least one template must stay available.",
+    "on": "{name} is now available to sellers.",
+    "off": "{name} is hidden from sellers.",
+    "offNote": "Hidden from sellers. Shops already using it keep it.",
+    "loadError": "We couldn’t load the templates."
   }
 }

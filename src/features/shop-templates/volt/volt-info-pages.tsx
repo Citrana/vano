@@ -10,7 +10,8 @@ import { countryName } from "@/features/shop/countries"
 import { shopChatLink } from "../chat-link"
 import { mapLink } from "../page-rules"
 import { SOCIAL_ICON } from "../social-icons"
-import type { TemplateInfoProps } from "../types"
+import type { TemplateBundlesProps, TemplateInfoProps } from "../types"
+import { BundlesView } from "@/features/public/bundle/bundles-view"
 import { VOLT_COLUMN, VOLT_HEAD } from "./fonts"
 import { VoltLink } from "./volt-chrome"
 import { VoltPageFrame } from "./volt-page"
@@ -152,6 +153,18 @@ export function VoltContact({ shop, look, currency, products, mode = "live" }: T
             ) : null}
           </ul>
         </div>
+      </div>
+    </VoltPageFrame>
+  )
+}
+
+/** The Bundles page inside the template's page frame (CLAUDE.md "Bundles"). */
+export function VoltBundles({ shop, look, currency, products, deals, mode = "live" }: TemplateBundlesProps) {
+  const t = useTranslations("TemplateShop.volt")
+  return (
+    <VoltPageFrame shop={shop} look={look} currency={currency} products={products} mode={mode} current="bundles" crumb={t("nav.bundles")} title={t("nav.bundles")}>
+      <div className="pb-16">
+        <BundlesView slug={shop.slug} currency={currency} deals={deals} whatsappNumber={shop.whatsappNumber} />
       </div>
     </VoltPageFrame>
   )

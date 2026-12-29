@@ -32,6 +32,7 @@ function publicShopOf(slug: string, shop: SampleShop) {
     currency: shop.currency,
     language: "en" as const,
     categories: shop.categories,
+    hasBundles: false,
     description: shop.description,
     openingHours: shop.openingHours,
     deliveryAreas: shop.deliveryAreas,
@@ -68,11 +69,13 @@ export function sampleShopPage(shop: SampleShop, slug: string, now: number = Dat
     createdAt: now - (p.isNew ? DAY_MS : 60 * DAY_MS),
     coverUrl: p.photos[0],
     sale: saleOf(p, shop, now),
+    bundle: null,
   }))
   const spotlight = products.find((p) => p._id === shop.spotlight)
   return {
     suspended: false,
     shop: publicShopOf(slug, shop),
+    bundleDeals: [],
     filters: filterAccess({ mode: shop.look.sections.filters, entitled: true, productCount: products.length }),
     spotlight: spotlight
       ? {
@@ -110,6 +113,7 @@ export function sampleProductPage(shop: SampleShop, slug: string, productId: str
       audience: product.audience ?? null,
       code: null,
       sale: saleOf(product, shop, now),
+      bundle: null,
       codeField: false,
       imageUrls: product.photos,
     },

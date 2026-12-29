@@ -25,6 +25,7 @@ import {
 import { trialEmailKindValidator } from "./lib/trialEmails";
 import { storedLookValidator } from "./lib/looks/validators";
 import { saleDiscountValidator, saleDisplayValidator, saleTargetValidator } from "./lib/sales/validators";
+import { bundleGroupValidator, bundleSourceValidator } from "./lib/bundles/validators";
 import { codeDiscountValidator, codeTargetValidator } from "./lib/discountCodes/validators";
 import {
   productEventKindValidator,
@@ -364,6 +365,9 @@ export default defineSchema({
     /** max(0, normalUnitPrice × quantity − total). */
     discount: v.number(),
     offer: v.optional(recordOfferValidator),
+    /** Rows of one bundle sale share this id (CLAUDE.md "Bundles"); each row is one item. */
+    bundleId: v.optional(v.string()),
+    bundleName: v.optional(v.string()),
     source: saleSourceValidator,
     /** Personal data: only returned with `ownCustomers.view` (or an audited admin reveal). */
     customerName: v.optional(v.string()),
@@ -579,6 +583,8 @@ export default defineSchema({
     signupEnabled: v.boolean(),
     /** Template switches need an admin's approval (missing = on). */
     templateApproval: v.optional(v.boolean()),
+    /** Templates sellers can no longer choose (missing = none). */
+    disabledTemplates: v.optional(v.array(templateIdValidator)),
     announcement: v.optional(v.object({ en: v.string(), fr: v.string() })),
     /** Resend's daily sending limit for campaign planning (missing = `DEFAULT_DAILY_EMAIL_LIMIT`). */
     emailDailyLimit: v.optional(v.number()),
@@ -685,6 +691,8 @@ export default defineSchema({
     /** What the buyer chose in the plan dialog (lib/paymentMethods.ts); absent on older payments. */
     country: v.optional(v.string()),
     method: v.optional(methodValidator),
+    /** Started with a test setup (mock, or a Paystack `sk_test` key). Absent on older payments: see `isTestPayment`. */
+    testMode: v.optional(v.boolean()),
     /** The provider said "still processing" (e.g. waiting for the bank). */
     pendingReportedAt: v.optional(v.number()),
     failureCode: v.optional(v.string()),
@@ -877,6 +885,30 @@ export default defineSchema({
     .index("by_shopId", ["shopId"])
     .index("by_shopId_and_live", ["shopId", "live"])
     .index("by_live_and_endsAt", ["live", "endsAt"]),
+
+  /**
+   * "Any N items from a group for one price" (CLAUDE.md "Bundles"). Written
+   * only by `convex/bundles.ts` (and admin moderation). `live` is stored,
+   * like a sale's: queries never read the clock.
+   */
+  bundles: defineTable({
+    shopId: v.id("shops"),
+    name: v.string(),
+    quantity: v.number(),
+    price: v.number(),
+    group: bundleGroupValidator,
+    source: bundleSourceValidator,
+    startsAt: v.number(),
+    endsAt: v.optional(v.number()),
+    paused: v.boolean(),
+    adminPause: v.optional(v.object({ at: v.number(), reason: v.string() })),
+    live: v.boolean(),
+    version: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_shopId", ["shopId"])
+    .index("by_shopId_and_live", ["shopId", "live"])
+    .index("by_live", ["live"]),
 
   /** Views and WhatsApp clicks on a sale's items, per UTC day. No personal data. */
   saleDailyStats: defineTable({

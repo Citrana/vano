@@ -47,6 +47,11 @@ export function recordSaleUrl(
   return `${siteUrl()}/dashboard/sales/record?${params.toString()}`
 }
 
+/** A bundle's page on the shop: `/<slug>/bundles?bundle=<id>` (the link in the bundle WhatsApp message). */
+export function bundleUrl(slug: string, bundleId: string): string {
+  return `${siteUrl()}/${slug}/bundles?bundle=${encodeURIComponent(bundleId)}`
+}
+
 export function productUrl(slug: string, productId: string): string {
   return `${siteUrl()}/${slug}/${productId}`
 }

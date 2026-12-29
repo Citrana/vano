@@ -1,3 +1,4 @@
+import type { TemplateId } from "./templates/registry";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
 
 /**
@@ -15,6 +16,8 @@ export type PlatformSettings = {
   announcement: Announcement | null;
   /** Switching a live shop's template needs an admin's approval. */
   templateApproval: boolean;
+  /** Templates sellers can no longer choose (never Classic). */
+  disabledTemplates: TemplateId[];
   /** Resend's daily sending limit; campaigns use what's left of it (CLAUDE.md "Campaign emails"). */
   emailDailyLimit: number;
 };
@@ -27,6 +30,7 @@ export const DEFAULT_SETTINGS: PlatformSettings = {
   signupEnabled: true,
   announcement: null,
   templateApproval: true,
+  disabledTemplates: [],
   emailDailyLimit: DEFAULT_DAILY_EMAIL_LIMIT,
 };
 
@@ -54,6 +58,7 @@ export async function readSettings(ctx: QueryCtx | MutationCtx): Promise<Platfor
     signupEnabled: doc.signupEnabled,
     announcement: doc.announcement ?? null,
     templateApproval: doc.templateApproval ?? true,
+    disabledTemplates: doc.disabledTemplates ?? [],
     emailDailyLimit: doc.emailDailyLimit ?? DEFAULT_DAILY_EMAIL_LIMIT,
   };
 }

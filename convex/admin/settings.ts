@@ -60,7 +60,7 @@ export const update = adminMutation({
 
     const doc = await settingsDoc(ctx);
     // Keep the campaign daily limit (it is edited from the Send email page).
-    const next = { signupEnabled: args.signupEnabled, announcement, templateApproval, emailDailyLimit: doc?.emailDailyLimit };
+    const next = { signupEnabled: args.signupEnabled, announcement, templateApproval, emailDailyLimit: doc?.emailDailyLimit, disabledTemplates: doc?.disabledTemplates };
     if (doc) await ctx.db.replace("platformSettings", doc._id, next);
     else await ctx.db.insert("platformSettings", next);
 

@@ -19,6 +19,7 @@ describe("legacy seller redirects", () => {
   test("every old menu page redirects permanently to its new tab", () => {
     const to = (source: string) => plain.find((r) => r.source === source)?.destination
     expect(to("/dashboard/customers")).toBe("/dashboard/sales/customers")
+    expect(to("/dashboard/promotions/offers/bundles/:path*")).toBe("/dashboard/promotions/bundles/:path*")
     expect(to("/dashboard/offers/:path*")).toBe("/dashboard/promotions/offers/:path*")
     expect(to("/dashboard/discount-codes/:path*")).toBe("/dashboard/promotions/discount-codes/:path*")
     expect(to("/dashboard/billing/:path*")).toBe("/dashboard/plan/:path*")

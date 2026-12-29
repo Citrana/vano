@@ -5,6 +5,7 @@ import { useMemo } from "react"
 import { cn } from "cn"
 import { catalogPath } from "../../../../convex/lib/templates/registry"
 import { ShopOrderProvider, type ShopOrder } from "@/features/public/order-context"
+import { BundleBanner } from "@/features/public/bundle/bundle-banner"
 import { PromoBar } from "@/features/public/promo-bar"
 import { ShopSections } from "@/features/public/shop-sections"
 import { ShopSkinProvider } from "@/features/public/shop-skin"
@@ -47,6 +48,7 @@ export function VoltShop({ shop, look, currency, products, sale, bannerLinksToSa
       <ShopOrderProvider order={order}>
         <ShopLookScope look={look} className={cn("@container/shop flex min-h-full flex-1 flex-col bg-white text-volt-grey", VOLT_FONTS)}>
           <PromoBar bar={look.announcement} sale={sale} slug={shop.slug} saleHref={`${catalog}?sale=1#products`} preview={preview} />
+          <BundleBanner slug={shop.slug} show={shop.hasBundles} mode={mode} />
           <VoltHeader shop={shop} mode={mode} products={products} currency={currency} current="home" />
           <VoltHero items={items} card={card} slug={shop.slug} base={catalog} currency={currency} saleRunning={sale !== null} bannerLinksToSale={bannerLinksToSale} mode={mode} />
           <VoltStrip highlights={look.highlights} />

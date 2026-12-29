@@ -106,7 +106,7 @@ export function TemplatesSection({
   return (
     <div className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">{t("intro")}</p>
-      <TemplatePicker value={current} entitled={mine.templatesEntitled} live={live} disabled={disabled} onSelect={(id) => (id === current ? undefined : setPending(id))} />
+      <TemplatePicker value={current} entitled={mine.templatesEntitled} live={live} disabled={disabled} available={mine.availableTemplates} onSelect={(id) => (id === current ? undefined : setPending(id))} />
       <p className="text-xs text-muted-foreground">{t("keepsSettings")}</p>
       {needsPlan ? <ProNote feature="allTemplates" /> : null}
 

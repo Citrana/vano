@@ -20,6 +20,7 @@ import { orderHref } from "@/lib/whatsapp"
 import { useColorLabel } from "@/lib/use-color-label"
 import type { CodeProblem } from "../../../convex/lib/discountCodes/validators"
 import { DiscountCodeField, type AppliedCode } from "./discount-code-field"
+import { BundleBadge, type BundleBadgeData } from "./bundle/bundle-badge"
 
 /** Size chips and colour dots: square corners on the product page, whatever the button shape. */
 const SQUARE_CHIP = { "--shop-btn-radius": "2px" } as CSSProperties
@@ -34,7 +35,7 @@ function OptionLegend({ label, value }: { label: string; value?: string }) {
 }
 
 /** Sizes as small filled rectangles (selected: the look's chip colours). */
-function SizeChips({
+export function SizeChips({
   label,
   options,
   value,
@@ -73,7 +74,7 @@ function SizeChips({
 }
 
 /** Colours as dots (`colorSwatch`); a name without a known colour stays a text chip. */
-function ColorDots({
+export function ColorDots({
   label,
   options,
   value,
@@ -177,6 +178,8 @@ export function OrderPanel({
     codeField?: boolean
     /** The seller's product code, for the WhatsApp message. */
     code?: string | null
+    /** The live bundle covering it ("3 for KSh 1,000"), when there is one. */
+    bundle?: BundleBadgeData | null
   }
 }) {
   const t = useTranslations("Public")
@@ -253,6 +256,7 @@ export function OrderPanel({
         <SalePrice price={normal} sale={applied ?? sale} currency={currency} size="page" />
         {applied ? null : <SaleTags sale={sale} />}
         {!applied && sale?.countdown ? <SaleCountdown endsAt={sale.endsAt} /> : null}
+        {soldOut ? null : <BundleBadge bundle={live === undefined || live === null ? product.bundle : live.bundle} className="self-start" />}
       </div>
       {afterPrice}
       <SizeChips label={t("sizes")} options={product.sizes} value={size} onChange={setSize} />

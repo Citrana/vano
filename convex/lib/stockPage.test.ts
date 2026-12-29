@@ -38,3 +38,34 @@ describe("stock page rules", () => {
     expect(stockTotals([{ pieces: 2, price: 100 }, { price: 999 }, { pieces: 0, price: 50 }])).toEqual({ units: 2, value: 200 });
   });
 });
+
+import { ageDays, ageMinDays, bandCounts, inShopDays, isNotSelling, tiedUp } from "./stockPage";
+
+describe("not selling rules", () => {
+  const DAY = 86_400_000;
+  test("age: days since the last sale, else since the product was added", () => {
+    expect(ageDays({ lastSoldAt: 10 * DAY }, 0, 40 * DAY)).toBe(30);
+    expect(ageDays({}, 0, 40 * DAY)).toBe(40);
+    expect(ageDays({}, 0, 40 * DAY + DAY - 1)).toBe(40);
+    expect(ageDays({}, 5 * DAY, 0)).toBe(0);
+    expect(inShopDays(0, 240 * DAY)).toBe(240);
+  });
+
+  test("30 days is the first stuck day; never a sold-out product", () => {
+    expect(isNotSelling("available", 29)).toBe(false);
+    expect(isNotSelling("available", 30)).toBe(true);
+    expect(isNotSelling("runningLow", 30)).toBe(true);
+    expect(isNotSelling("noCount", 30)).toBe(true);
+    expect(isNotSelling("soldOut", 500)).toBe(false);
+  });
+
+  test("chips are cumulative minimums", () => {
+    expect(bandCounts([29, 30, 60, 89, 90, 179, 180, 365])).toEqual({ "30d": 7, "60d": 6, "3m": 4, "6m": 2, "1y": 1 });
+    expect(ageMinDays("3m")).toBe(90);
+    expect(ageMinDays("")).toBe(0);
+  });
+
+  test("tied up: pieces x selling price; products without a count are listed, not valued", () => {
+    expect(tiedUp([{ pieces: 2, price: 5000 }, { price: 9000 }])).toEqual({ count: 2, value: 10_000 });
+  });
+});

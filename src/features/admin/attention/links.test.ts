@@ -20,6 +20,7 @@ describe("attentionHref", () => {
     expect(parseTableState(query(attentionHref("failedPayments", NOW)), PAYMENTS_SPEC).filters).toEqual({
       status: "failed",
       plan: "",
+      method: "",
       from: "2026-11-12",
       to: "",
     })

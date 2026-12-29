@@ -29,7 +29,7 @@ const MENU_ROW =
   "block border-b border-b-gray-400 px-4 py-1 text-gray-400 duration-300 hover:border-b-white hover:text-white focus-visible:text-white focus-visible:outline-none"
 
 /** Metro's menu pages, in the original's order. */
-const METRO_PAGES = ["home", "shop", "about", "contact"] as const
+const METRO_PAGES = ["home", "shop", "bundles", "about", "contact"] as const
 export type MetroPage = (typeof METRO_PAGES)[number]
 
 /** At most this many search results (the original lists every match in a 384px scroll box). */
@@ -112,7 +112,7 @@ export function MetroHeader({
   const share = useShare()
   const inert = mode === "preview"
   const chat = shopChatLink(shop.whatsappNumber, mode)
-  const links = METRO_PAGES.map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
+  const links = METRO_PAGES.filter((page) => page !== "bundles" || shop.hasBundles).map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
   const root = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
 

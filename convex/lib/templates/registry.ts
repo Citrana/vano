@@ -54,7 +54,7 @@ export type EditorOption = (typeof EDITOR_OPTIONS)[number];
 /** The groups of home cards a template draws in its "Home cards" panel (`PROMO_BANNER_SLOTS`). */
 export type HomeCardGroup = "tiles" | "mosaic" | "pair";
 
-export const TEMPLATE_PAGE_IDS = ["shop", "about", "contact"] as const;
+export const TEMPLATE_PAGE_IDS = ["shop", "about", "contact", "bundles"] as const;
 export type TemplatePage = (typeof TEMPLATE_PAGE_IDS)[number];
 
 export type TemplateDeclaration = {
@@ -118,7 +118,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
     editable: ["looks", "colors", "buttons", "banner", "profile", "events", "sections"],
     defaultSections: DEFAULT_SECTIONS,
     sectionIds: [],
-    pages: [],
+    pages: ["bundles"],
   },
   metro: {
     id: "metro",
@@ -147,7 +147,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
       about: true,
     },
     sectionIds: ["promoTiles", "spotlight"],
-    pages: ["shop", "about", "contact"],
+    pages: ["shop", "about", "contact", "bundles"],
   },
   aura: {
     id: "aura",
@@ -175,7 +175,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
       about: true,
     },
     sectionIds: [],
-    pages: ["shop", "about", "contact"],
+    pages: ["shop", "about", "contact", "bundles"],
   },
   ember: {
     id: "ember",
@@ -207,7 +207,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
       about: true,
     },
     sectionIds: ["categoryTiles", "banners", "productColumns"],
-    pages: ["shop", "about", "contact"],
+    pages: ["shop", "about", "contact", "bundles"],
     cardSummary: true,
     homeCards: ["tiles", "mosaic"],
   },
@@ -241,7 +241,7 @@ export const TEMPLATES: Record<TemplateId, TemplateDeclaration> = {
       about: true,
     },
     sectionIds: ["promoTiles", "productTabs", "banners"],
-    pages: ["shop", "about", "contact"],
+    pages: ["shop", "about", "contact", "bundles"],
     homeCards: ["pair"],
   },
 };

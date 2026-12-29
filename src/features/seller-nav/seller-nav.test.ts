@@ -62,7 +62,7 @@ describe("seller nav", () => {
   test("tabs keep each old page's role limits", () => {
     expect(tabs("sales", SELLER_PERMISSIONS)).toEqual(["sales", "customers"])
     expect(tabs("sales", role("viewer"))).toEqual([])
-    expect(tabs("promotions", SELLER_PERMISSIONS)).toEqual(["offers", "discountCodes"])
+    expect(tabs("promotions", SELLER_PERMISSIONS)).toEqual(["offers", "bundles", "discountCodes", "promoBar"])
     expect(tabs("settings", SELLER_PERMISSIONS)).toEqual(["shop", "team", "activity"])
     // Team is owner only; Activity is for Managers.
     expect(tabs("settings", role("manager"))).toEqual(["shop", "activity"])
@@ -89,7 +89,10 @@ describe("seller nav", () => {
   test("the tab bar belongs to a tab's own address only", () => {
     expect(sectionOfTab("/dashboard/promotions/offers")).toBe("promotions")
     expect(sectionOfTab("/dashboard/sales/customers/")).toBe("sales")
+    expect(sectionOfTab("/dashboard/promotions/bundles")).toBe("promotions")
+    expect(sectionOfTab("/dashboard/promotions/promo-bar")).toBe("promotions")
     expect(sectionOfTab("/dashboard/promotions/offers/new")).toBeNull()
+    expect(sectionOfTab("/dashboard/promotions/bundles/new")).toBeNull()
     expect(sectionOfTab("/dashboard/sales/record")).toBeNull()
     expect(sectionOfTab("/dashboard/plan/checkout/p1")).toBeNull()
     expect(sectionOfTab("/dashboard/plan")).toBeNull()
@@ -101,6 +104,8 @@ describe("seller nav", () => {
     expect(pagePermission("/dashboard/products/new")).toBe("ownProducts.manage")
     expect(pagePermission("/dashboard/stock")).toBe("ownStock.view")
     expect(pagePermission("/dashboard/promotions/offers/xyz")).toBe("ownOffers.manage")
+    expect(pagePermission("/dashboard/promotions/bundles/xyz")).toBe("ownOffers.manage")
+    expect(pagePermission("/dashboard/promotions/promo-bar")).toBe("ownOffers.manage")
     expect(pagePermission("/dashboard/promotions/discount-codes/new")).toBe("ownOffers.manage")
     expect(pagePermission("/dashboard/plan")).toBe("ownBilling.manage")
     expect(pagePermission("/dashboard/plan/checkout/p1")).toBe("ownBilling.manage")
