@@ -36,7 +36,7 @@ const sale = (productId: Id<"products">, quantity = 1, soldAt = NOW - 3_600_000)
   source: "whatsapp" as const,
   soldAt,
 });
-const overviewRow = async (me: Me, id: Id<"products">) => (await me.query(api.stock.overview, {})).rows.find((r) => r._id === id)!;
+const overviewRow = async (me: Me, id: Id<"products">) => (await me.query(api.stock.overview, { now: NOW })).rows.find((r) => r._id === id)!;
 
 /** A person who joined the owner's shop with `role` (Business, teams on). */
 async function member(t: T, owner: Me, role: TeamRole) {
@@ -143,9 +143,9 @@ describe("stock: overview", () => {
     const c = await product(t, me, 1, "Charlie");
     await me.mutation(api.salesRecords.record, sale(c));
     await me.mutation(api.stock.setLowAt, { productId: a, lowAt: 25 });
-    const o = await me.query(api.stock.overview, {});
+    const o = await me.query(api.stock.overview, { now: NOW });
     expect(Object.fromEntries(o.rows.map((r) => [r.name, r.status]))).toEqual({ Alpha: "runningLow", Bravo: "runningLow", Charlie: "soldOut" });
-    expect(o.counts).toEqual({ all: 3, available: 0, runningLow: 2, soldOut: 1, noCount: 0 });
+    expect(o.counts).toEqual({ all: 3, available: 0, runningLow: 2, soldOut: 1, noCount: 0, notSelling: 0 });
     expect(o.units).toBe(23);
     expect(o.value).toBe(23 * 5000);
     // Default level is 3, and 0 turns it off.
@@ -161,7 +161,7 @@ describe("stock: overview", () => {
     const { me, shopId } = await shop(t);
     const id = await product(t, me, 4);
     await t.run((ctx) => ctx.db.patch("products", id, { pieces: undefined }));
-    const o = await me.query(api.stock.overview, {});
+    const o = await me.query(api.stock.overview, { now: NOW });
     expect(o.rows[0]).toMatchObject({ status: "noCount", left: null, leftOf: null });
     expect(o.units).toBe(0);
     await me.mutation(api.stock.adjust, { productId: id, count: 6, reason: "First count" });
@@ -173,8 +173,8 @@ describe("stock: overview", () => {
     const t = newTest();
     const free = await shop(t, "free", "free@shop.cd", "free-shop");
     const pro = await shop(t, "pro", "pro@shop.cd", "pro-shop");
-    expect((await free.me.query(api.stock.overview, {})).canExport).toBe(false);
-    expect((await pro.me.query(api.stock.overview, {})).canExport).toBe(true);
+    expect((await free.me.query(api.stock.overview, { now: NOW })).canExport).toBe(false);
+    expect((await pro.me.query(api.stock.overview, { now: NOW })).canExport).toBe(true);
   });
 
   test("another shop's product is NOT_FOUND and nothing leaks", async () => {
@@ -182,7 +182,7 @@ describe("stock: overview", () => {
     const mine = await shop(t);
     const other = await shop(t, "business", "other@shop.cd", "autre-shop");
     const id = await product(t, other.me, 5);
-    expect((await mine.me.query(api.stock.overview, {})).rows).toEqual([]);
+    expect((await mine.me.query(api.stock.overview, { now: NOW })).rows).toEqual([]);
     await expect(mine.me.mutation(api.stock.add, { productId: id, quantity: 1 })).rejects.toThrow(/NOT_FOUND/);
     await expect(mine.me.mutation(api.stock.adjust, { productId: id, count: 1, reason: "x" })).rejects.toThrow(/NOT_FOUND/);
     await expect(mine.me.mutation(api.stock.setLowAt, { productId: id, lowAt: 1 })).rejects.toThrow(/NOT_FOUND/);
@@ -191,7 +191,7 @@ describe("stock: overview", () => {
 
   test("signed-out callers are refused", async () => {
     const t = newTest();
-    await expect(t.query(api.stock.overview, {})).rejects.toThrow();
+    await expect(t.query(api.stock.overview, { now: NOW })).rejects.toThrow();
   });
 });
 
@@ -211,11 +211,11 @@ describe("stock: roles", () => {
       await expect(who.mutation(api.stock.add, { productId: id, quantity: 1 })).rejects.toThrow(/FORBIDDEN/);
       await expect(who.mutation(api.stock.adjust, { productId: id, count: 1, reason: "x" })).rejects.toThrow(/FORBIDDEN/);
       await expect(who.mutation(api.stock.setLowAt, { productId: id, lowAt: 2 })).rejects.toThrow(/FORBIDDEN/);
-      expect((await who.query(api.stock.overview, {})).rows).toHaveLength(1);
+      expect((await who.query(api.stock.overview, { now: NOW })).rows).toHaveLength(1);
     }
-    expect((await owner.query(api.stock.overview, {})).value).toBe(5 * 5000);
-    expect((await manager.query(api.stock.overview, {})).value).toBe(5 * 5000);
-    for (const who of [editor, seller, viewer]) expect((await who.query(api.stock.overview, {})).value).toBeNull();
+    expect((await owner.query(api.stock.overview, { now: NOW })).value).toBe(5 * 5000);
+    expect((await manager.query(api.stock.overview, { now: NOW })).value).toBe(5 * 5000);
+    for (const who of [editor, seller, viewer]) expect((await who.query(api.stock.overview, { now: NOW })).value).toBeNull();
   });
 });
 
@@ -257,5 +257,84 @@ describe("migrations:stockTotalsV1", () => {
     expect(await row(t, id)).toMatchObject({ soldPieces: 2, lastSoldAt: NOW - 2 * DAY });
     expect(await t.query(internal.migrations.stockTotalsV1Status, {})).toMatchObject({ status: "done" });
     expect(await t.mutation(internal.migrations.stockTotalsV1, {})).toBe("already_done");
+  });
+});
+
+describe("stock: not selling", () => {
+  // A second past the day: stored creation times carry a fraction of a millisecond.
+  const later = (days: number) => NOW + days * DAY + 1000;
+  const view = (me: Me, days: number) => me.query(api.stock.overview, { now: later(days) });
+
+  test("a never-sold product ages from when it was added; a fresh sale starts it again", async () => {
+    const t = newTest();
+    const { me } = await shop(t);
+    const old = await product(t, me, 10, "Old");
+    const sold = await product(t, me, 10, "Sold");
+    vi.setSystemTime(later(50));
+    await me.mutation(api.salesRecords.record, sale(sold, 1, later(50) - 3_600_000));
+    const o = await view(me, 70);
+    const rows = Object.fromEntries(o.rows.map((r) => [r.name, r]));
+    expect(rows.Old).toMatchObject({ ageDays: 70, inShopDays: 70, notSelling: true });
+    // Sold 20 days ago: still selling, though it was added 70 days ago.
+    expect(rows.Sold).toMatchObject({ ageDays: 20, inShopDays: 70, notSelling: false });
+    expect(o.counts.notSelling).toBe(1);
+    expect(old).toBeDefined();
+  });
+
+  test("sold-out products never count; products with no count do; chips are cumulative bands", async () => {
+    const t = newTest();
+    const { me } = await shop(t);
+    const out = await product(t, me, 1, "Out");
+    await me.mutation(api.salesRecords.record, sale(out, 1, NOW - 3_600_000));
+    const noCount = await product(t, me, 5, "Older");
+    await t.run((ctx) => ctx.db.patch("products", noCount, { pieces: undefined }));
+    await product(t, me, 5, "Plain");
+    const o = await view(me, 400);
+    expect(o.rows.find((r) => r.name === "Out")).toMatchObject({ status: "soldOut", notSelling: false });
+    expect(o.rows.find((r) => r.name === "Older")).toMatchObject({ status: "noCount", notSelling: true });
+    expect(o.counts.notSelling).toBe(2);
+    expect(o.bands).toEqual({ "30d": 2, "60d": 2, "3m": 2, "6m": 2, "1y": 2 });
+    expect((await view(me, 100)).bands).toEqual({ "30d": 2, "60d": 2, "3m": 2, "6m": 0, "1y": 0 });
+    expect((await view(me, 29)).counts.notSelling).toBe(0);
+  });
+
+  test("the tied-up value is for owner and Manager only, on every plan; selling prices of what is left", async () => {
+    const t = newTest();
+    const { me: owner } = await shop(t);
+    await product(t, owner, 4, "Old");
+    const manager = await member(t, owner, "manager");
+    const editor = await member(t, owner, "editor");
+    expect((await view(owner, 60)).tiedUp).toEqual({ count: 1, value: 4 * 5000 });
+    expect((await view(manager, 60)).tiedUp).toEqual({ count: 1, value: 4 * 5000 });
+    expect((await view(editor, 60)).tiedUp).toBeNull();
+    expect((await view(editor, 60)).counts.notSelling).toBe(1);
+    const free = await shop(t, "free", "free@shop.cd", "chez-free");
+    await product(t, free.me, 2, "Old");
+    const o = await view(free.me, 60);
+    expect(o).toMatchObject({ canSell: false, tiedUp: { count: 1, value: 2 * 5000 } });
+    expect((await view(owner, 60)).canSell).toBe(true);
+  });
+
+  test("Put on sale uses the Offers rules: Editor can, Seller can't, Free is locked", async () => {
+    const t = newTest();
+    const { me: owner } = await shop(t);
+    const id = await product(t, owner, 4, "Old");
+    const offer = (productId: Id<"products">) => ({
+      name: "Clearance",
+      discount: { kind: "percent" as const, value: 20 },
+      target: { kind: "products" as const, productIds: [productId] },
+      endsAt: NOW + 14 * DAY,
+      display: { countdown: true, badge: true, label: false },
+      steepConfirmed: false,
+    });
+    const editor = await member(t, owner, "editor");
+    const seller = await member(t, owner, "seller");
+    await editor.mutation(api.sales.create, offer(id));
+    await expect(seller.mutation(api.sales.create, offer(id))).rejects.toThrow(/FORBIDDEN/);
+    const free = await shop(t, "free", "free@shop.cd", "chez-free");
+    const freeId = await product(t, free.me, 4, "Old");
+    await expect(free.me.mutation(api.sales.create, offer(freeId))).rejects.toThrow(/PLAN_FEATURE_LOCKED/);
+    // Someone else's product is not found.
+    await expect(editor.mutation(api.sales.create, offer(freeId))).rejects.toThrow(/NOT_FOUND/);
   });
 });

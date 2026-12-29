@@ -1139,6 +1139,20 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   sends `null`, the CSV omits the column. Every add and adjustment is logged
   (`stock.added`, `stock.adjusted` in Activity, with quantity / from → to /
   reason).
+- **Not selling** (a pill after Sold out, every plan): in stock or no count yet, never
+  sold out, and quiet for `NOT_SELLING_MIN_DAYS` (30). Age = days since `lastSoldAt`,
+  else since the product was added (`_creationTime`); rules **only** in `lib/stockPage.ts`
+  (`ageDays`, `isNotSelling`, `NOT_SELLING_BANDS` 30d / 60d / 3m=90 / 6m=180 / 1y=365,
+  cumulative `bandCounts`, `tiedUp`). `stock.overview` takes the browser's `now` (hourly,
+  `useHistoryNow`; queries never read the clock) and counts on the server (`counts.notSelling`,
+  `bands`, row `ageDays` / `inShopDays`). The view adds age chips (`?status=notSelling&age=`),
+  an "In shop for" column and sorts oldest first (`sortNotSelling`). The "tied up" tile
+  (`tiedUp`, selling prices) needs `ownProfit.view` (else `null`).
+- **Put on sale** (row action + bulk, Not selling view only): `QuickOfferDialog` builds the input
+  of the existing `sales.create` (`buildQuickOffer`: percent / amount off, a set price for one
+  product only, 7 / 14 / 30 days, steep confirm); no second sale path. Needs `ownOffers.manage`
+  (owner, Manager, Editor) and the Pro `salesPromotions` plan feature: on Free the button shows
+  the `SalesLockCard` (`overview.canSell`). Others only view.
 - **Plans**: no plan check on the page, statuses, Add stock or Adjust. The
   history uses the Sales window (`historyCutoff`, `salesHistoryMonths`, Free 2
   months, older moves kept). The CSV is the Pro flag `stockExport`

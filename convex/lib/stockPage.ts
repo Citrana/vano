@@ -75,3 +75,56 @@ export function stockTotals(products: readonly Counted[]): { units: number; valu
   }
   return { units, value };
 }
+
+/**
+ * "Not selling" (CLAUDE.md "Stock"): a product still in stock (or with no
+ * count yet, never a sold-out one) whose last sale, or else its arrival in
+ * the shop, is at least 30 days ago. The age chips are cumulative bands.
+ */
+export const NOT_SELLING_BANDS = [
+  { key: "30d", minDays: 30 },
+  { key: "60d", minDays: 60 },
+  { key: "3m", minDays: 90 },
+  { key: "6m", minDays: 180 },
+  { key: "1y", minDays: 365 },
+] as const;
+export type AgeKey = (typeof NOT_SELLING_BANDS)[number]["key"];
+export const AGE_KEYS = NOT_SELLING_BANDS.map((b) => b.key) as readonly AgeKey[];
+export const NOT_SELLING_MIN_DAYS = NOT_SELLING_BANDS[0].minDays;
+
+const DAY_MS = 86_400_000;
+
+function wholeDays(from: number, now: number): number {
+  return Math.max(0, Math.floor((now - from) / DAY_MS));
+}
+
+/** Days since the last sale; if it never sold, since the product was added. */
+export function ageDays(product: { lastSoldAt?: number }, addedAt: number, now: number): number {
+  return wholeDays(product.lastSoldAt ?? addedAt, now);
+}
+
+/** Days since the product was added ("In shop for"). */
+export function inShopDays(addedAt: number, now: number): number {
+  return wholeDays(addedAt, now);
+}
+
+export function isNotSelling(status: StockStatus, age: number): boolean {
+  return status !== "soldOut" && age >= NOT_SELLING_MIN_DAYS;
+}
+
+/** The smallest age (days) of a chip, or 0 for an unknown / empty key. */
+export function ageMinDays(key: string): number {
+  return NOT_SELLING_BANDS.find((b) => b.key === key)?.minDays ?? 0;
+}
+
+/** Cumulative counts per chip: "60 days +" includes everything in "3 months +". */
+export function bandCounts(ages: readonly number[]): Record<AgeKey, number> {
+  const counts = { "30d": 0, "60d": 0, "3m": 0, "6m": 0, "1y": 0 } as Record<AgeKey, number>;
+  for (const age of ages) for (const b of NOT_SELLING_BANDS) if (age >= b.minDays) counts[b.key] += 1;
+  return counts;
+}
+
+/** Products and the stock value (selling prices) tied up in them; products with no count aren't totalled. */
+export function tiedUp(products: readonly Counted[]): { count: number; value: number } {
+  return { count: products.length, value: stockTotals(products).value };
+}

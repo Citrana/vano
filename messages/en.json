@@ -355,6 +355,7 @@
       "available": "Available",
       "runningLow": "Running low",
       "soldOut": "Sold out",
+      "notSelling": "Not selling",
       "noCount": "No count yet"
     },
     "columns": {
@@ -362,6 +363,7 @@
       "status": "Status",
       "left": "Left",
       "sold": "Sold (all time)",
+      "inShop": "In shop for",
       "lastSold": "Last sold"
     },
     "filters": {
@@ -369,9 +371,39 @@
       "allStatuses": "All statuses",
       "all": "All",
       "category": "Category",
+      "age": "Time without a sale",
       "allCategories": "All categories"
     },
+    "inShopFor": "{unit, select, year {{count, plural, one {# year} other {# years}}} month {{count, plural, one {# month} other {# months}}} other {{count, plural, one {# day} other {# days}}}}",
+    "age": {
+      "all": "Any time",
+      "30d": "30+ days",
+      "60d": "60+ days",
+      "3m": "3+ months",
+      "6m": "6+ months",
+      "1y": "1 year+"
+    },
+    "notSelling": {
+      "emptyTitle": "Nothing stuck, great.",
+      "emptyBody": "Everything in stock has sold in the last 30 days.",
+      "putOnSale": "Put on sale",
+      "putSelectedOnSale": "Put on sale ({count})"
+    },
+    "quickOffer": {
+      "title": "Put on sale",
+      "name": "Clearance",
+      "several": "{count} products",
+      "duration": "How long",
+      "days": "{count} days",
+      "invalid": "Check the discount: every product must get a lower price.",
+      "steepTitle": "Over 80% off",
+      "steepConfirm": "I confirm this discount is right.",
+      "submit": "Start sale",
+      "done": "{count, plural, one {# product is} other {# products are}} on sale"
+    },
     "summary": {
+      "notSelling": "Not selling",
+      "tiedUp": "{count, plural, one {# item} other {# items}}, {amount} tied up",
       "units": "Units left",
       "value": "Stock value (selling prices)",
       "attention": "Running low / sold out",

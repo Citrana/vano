@@ -1,14 +1,14 @@
 "use client"
 
 import { useQuery } from "convex/react"
-import { BoxesIcon, DownloadIcon, LockIcon, PlusIcon } from "lucide-react"
+import { BoxesIcon, DownloadIcon, LockIcon, PlusIcon, TagIcon } from "lucide-react"
 import { useFormatter, useLocale, useTranslations } from "next-intl"
 import { useMemo, useState } from "react"
 import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
 import { CATEGORY_GROUPS } from "../../../convex/lib/catalog"
 import { formatMoney } from "../../../convex/lib/money"
-import { STOCK_STATUSES, type StockStatus } from "../../../convex/lib/stockPage"
+import { AGE_KEYS, STOCK_STATUSES, type StockStatus } from "../../../convex/lib/stockPage"
 import { DataTable, TableBoundary } from "@/components/data-table/data-table"
 import { filterDefs } from "@/components/data-table/filters"
 import { TablePagination } from "@/components/data-table/table-pagination"
@@ -21,11 +21,14 @@ import { StatTile } from "@/components/stats/stat-tile"
 import { Button } from "@/components/ui/button"
 import { downloadText } from "../analytics/csv"
 import { PlanLockCard } from "../billing/plan-lock-card"
+import { SalesLockCard } from "../sales/sales-list"
+import { useHistoryNow } from "../sales-records/use-history-now"
 import { AddStockDialog } from "./add-stock-dialog"
 import { useStockColumns, type StockRow } from "./stock-columns"
 import { StockRowDetail } from "./stock-row-detail"
 import { stockCsv } from "./stock-csv"
-import { matchesStock, STOCK_SPEC } from "./table-spec"
+import { QuickOfferDialog } from "./quick-offer-dialog"
+import { matchesStock, sortNotSelling, STOCK_SPEC } from "./table-spec"
 
 type Overview = NonNullable<ReturnType<typeof useQuery<typeof api.stock.overview>>>
 
@@ -38,7 +41,8 @@ type Overview = NonNullable<ReturnType<typeof useQuery<typeof api.stock.overview
  */
 export function StockPage() {
   const t = useTranslations("Stock")
-  const data = useQuery(api.stock.overview, {})
+  const now = useHistoryNow()
+  const data = useQuery(api.stock.overview, { now })
   const viewer = useQuery(api.users.viewer, {})
   const shop = useQuery(api.shops.myShop, {})
   const table = useTableState(STOCK_SPEC)
@@ -50,6 +54,8 @@ export function StockPage() {
   // A suspended shop is read-only (the banner explains why).
   const canManage = shop.status !== "suspended" && permissions.includes("ownStock.manage")
   const canSeeSales = permissions.includes("ownSales.manage")
+  // Offers: owner, Managers and Editors (the server checks again; the plan decides `data.canSell`).
+  const canOffer = shop.status !== "suspended" && permissions.includes("ownOffers.manage")
   return (
     <div className="flex flex-col gap-5">
       <PageTitle
@@ -75,7 +81,7 @@ export function StockPage() {
       ) : (
         <>
           <Summary data={data} />
-          <StockList data={data} table={table} canManage={canManage} canSeeSales={canSeeSales} />
+          <StockList data={data} table={table} canManage={canManage} canSeeSales={canSeeSales} canOffer={canOffer} />
           <AddStockDialog open={adding} onOpenChange={setAdding} rows={data.rows} />
         </>
       )}
@@ -86,8 +92,10 @@ export function StockPage() {
 function Summary({ data }: { data: Overview }) {
   const t = useTranslations("Stock.summary")
   const locale = useLocale()
+  // "Not selling: X items, KES Y tied up": only for those who see values (owner, Managers).
+  const stuck = data.tiedUp !== null && data.tiedUp.count > 0 ? data.tiedUp : null
   return (
-    <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <dl className={cn("grid grid-cols-2 gap-3", stuck ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3")}>
       <StatTile tone="card" label={t("units")} value={data.units} />
       {data.value !== null ? <StatTile tone="card" label={t("value")} value={formatMoney(data.value, data.currency, locale)} /> : null}
       <StatTile
@@ -102,20 +110,34 @@ function Summary({ data }: { data: Overview }) {
           </span>
         }
       />
+      {stuck ? (
+        <StatTile
+          tone="card"
+          label={t("notSelling")}
+          value={<span className="text-base sm:text-lg">{t("tiedUp", { count: stuck.count, amount: formatMoney(stuck.value, data.currency, locale) })}</span>}
+        />
+      ) : null}
     </dl>
   )
 }
 
-function StockList({ data, table, canManage, canSeeSales }: { data: Overview; table: TableState; canManage: boolean; canSeeSales: boolean }) {
+function StockList({ data, table, canManage, canSeeSales, canOffer }: { data: Overview; table: TableState; canManage: boolean; canSeeSales: boolean; canOffer: boolean }) {
   const t = useTranslations("Stock")
   const tc = useTranslations("Categories")
   // Relative dates ("2 months ago") against one fixed `now` for the life of the page.
   const [now] = useState(() => Date.now())
-  const columns = useStockColumns(now)
+  const status = table.filters.status ?? ""
+  const age = status === "notSelling" ? (table.filters.age ?? "") : ""
+  const view = status === "notSelling"
+  const columns = useStockColumns(now, view)
+  const [offerFor, setOfferFor] = useState<StockRow[] | null>(null)
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
+  const [lockOpen, setLockOpen] = useState(false)
   const filters = useMemo(
     () =>
       filterDefs(STOCK_SPEC, {
-        status: { label: t("filters.status"), allLabel: t("filters.allStatuses"), optionLabel: (s) => t(`status.${s as StockStatus}`) },
+        status: { label: t("filters.status"), allLabel: t("filters.allStatuses"), optionLabel: (s) => (s === "notSelling" ? t("status.notSelling") : t(`status.${s as StockStatus}`)) },
+        age: { label: t("filters.age"), allLabel: t("age.all"), optionLabel: (k) => t(`age.${k as (typeof AGE_KEYS)[number]}`) },
         category: {
           label: t("filters.category"),
           allLabel: t("filters.allCategories"),
@@ -124,15 +146,22 @@ function StockList({ data, table, canManage, canSeeSales }: { data: Overview; ta
       }).filter((f) => f.kind === "select" && f.key === "category"),
     [t, tc],
   )
-  const rows = useMemo(
-    () => data.rows.filter((r) => matchesStock(r, { search: table.search, category: table.filters.category ?? "", status: table.filters.status ?? "" })),
-    [data.rows, table.search, table.filters.category, table.filters.status],
-  )
+  const rows = useMemo(() => {
+    const matching = data.rows.filter((r) => matchesStock(r, { search: table.search, category: table.filters.category ?? "", status, age }))
+    return view ? sortNotSelling(matching) : matching
+  }, [data.rows, table.search, table.filters.category, status, age, view])
   const pages = useLocalPages(rows, table)
-  const status = table.filters.status ?? ""
+
+  function putOnSale(list: StockRow[]) {
+    if (!data.canSell) setLockOpen(true)
+    else setOfferFor(list)
+  }
+  const offerHere = view && canOffer
   return (
     <div className="flex flex-col gap-4">
-      <StatusPills counts={data.counts} value={status} onChange={(s) => table.setFilters({ status: s })} />
+      <StatusPills counts={data.counts} value={status} onChange={(s) => { setSelected(new Set()); table.setFilters({ status: s, age: "" }) }} />
+      {view ? <AgeChips bands={data.bands} value={age} onChange={(k) => { setSelected(new Set()); table.setFilters({ age: k }) }} /> : null}
+      {lockOpen && !data.canSell ? <SalesLockCard hasSales={false} /> : null}
       <TableToolbar table={table} filters={filters} inlineFilters search={{ label: t("search"), placeholder: t("search") }} />
       <TableBoundary>
         <DataTable
@@ -142,24 +171,74 @@ function StockList({ data, table, canManage, canSeeSales }: { data: Overview; ta
           getRowId={(r) => r._id}
           loading={pages.loading}
           skeletonRows={table.size}
-          empty={{ icon: <BoxesIcon />, title: t("emptyFilter") }}
+          empty={view && !table.filtered ? { icon: <BoxesIcon />, title: t("notSelling.emptyTitle"), body: t("notSelling.emptyBody") } : { icon: <BoxesIcon />, title: t("emptyFilter") }}
           onClearFilters={table.filtered ? table.clearFilters : undefined}
           onRowOpen={(r) => table.openRow(r._id)}
           calm
           renderExpanded={(r: StockRow) => <StockRowDetail row={r} canManage={canManage} canSeeSales={canSeeSales} />}
+          rowAction={
+            offerHere
+              ? (r: StockRow) => (
+                  <Button type="button" variant="outline" size="sm" className="min-h-11 md:min-h-8" onClick={() => putOnSale([r])}>
+                    <TagIcon />
+                    {t("notSelling.putOnSale")}
+                  </Button>
+                )
+              : undefined
+          }
+          selection={
+            offerHere
+              ? {
+                  selected,
+                  onChange: (next) => setSelected(new Set(next)),
+                  actions: (ids) => (
+                    <Button type="button" size="sm" onClick={() => putOnSale(data.rows.filter((r) => ids.includes(r._id)))}>
+                      <TagIcon />
+                      {t("notSelling.putSelectedOnSale", { count: ids.length })}
+                    </Button>
+                  ),
+                }
+              : undefined
+          }
           footer={<TablePagination pages={pages} page={table.page} size={table.size} onPage={table.setPage} onSize={table.setSize} sizes={STOCK_SPEC.pageSizes} />}
         />
       </TableBoundary>
+      <QuickOfferDialog open={offerFor !== null} onOpenChange={(o) => !o && setOfferFor(null)} rows={offerFor ?? []} currency={data.currency} onDone={() => setSelected(new Set())} />
     </div>
   )
 }
 
-/** All / Available / Running low / Sold out, each with its count (the "noCount" products are in All only). */
+/** How long a product has been quiet: 30 days + … 1 year +, each with its count (cumulative). */
+function AgeChips({ bands, value, onChange }: { bands: Overview["bands"]; value: string; onChange: (key: string) => void }) {
+  const t = useTranslations("Stock")
+  return (
+    <div role="group" aria-label={t("filters.age")} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+      {AGE_KEYS.map((k) => (
+        <button
+          key={k}
+          type="button"
+          aria-pressed={value === k}
+          onClick={() => onChange(value === k ? "" : k)}
+          className={cn(
+            "focus-ring inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-sm font-medium whitespace-nowrap md:min-h-9",
+            value === k ? "chip-selected" : "bg-card hover:bg-muted",
+          )}
+        >
+          {t(`age.${k}`)}
+          <span className="tabular-nums opacity-70">{bands[k]}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
+
+/** All / Available / Running low / Sold out / Not selling, each with its count (the "noCount" products are in All only). */
 function StatusPills({ counts, value, onChange }: { counts: Overview["counts"]; value: string; onChange: (status: string) => void }) {
   const t = useTranslations("Stock")
   const pills: { key: string; label: string; count: number }[] = [
     { key: "", label: t("filters.all"), count: counts.all },
     ...STOCK_STATUSES.filter((s) => s !== "noCount").map((s) => ({ key: s, label: t(`status.${s}`), count: counts[s] })),
+    { key: "notSelling", label: t("status.notSelling"), count: counts.notSelling },
   ]
   return (
     <div role="group" aria-label={t("filters.status")} className="flex flex-wrap gap-1.5">
@@ -199,7 +278,7 @@ function ExportButton({ data, table, locked, onLocked }: { data: Overview; table
     )
   }
   function download() {
-    const rows = data.rows.filter((r) => matchesStock(r, { search: table.search, category: table.filters.category ?? "", status: table.filters.status ?? "" }))
+    const rows = data.rows.filter((r) => matchesStock(r, { search: table.search, category: table.filters.category ?? "", status: table.filters.status ?? "", age: table.filters.age ?? "" }))
     const csv = stockCsv(
       rows,
       {
