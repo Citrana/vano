@@ -23,7 +23,7 @@ import type { TemplateMode, TemplateShop } from "../types"
 import { EMBER_COLUMN } from "./fonts"
 
 /** Ember's menu pages, in the original's order. */
-const EMBER_PAGES = ["home", "shop", "about", "contact"] as const
+const EMBER_PAGES = ["home", "shop", "about", "contact", "bundles"] as const
 export type EmberPage = (typeof EMBER_PAGES)[number]
 
 const SEARCH_RESULTS_MAX = 20
@@ -101,7 +101,7 @@ export function EmberHeader({
   const share = useShare()
   const inert = mode === "preview"
   const chat = shopChatLink(shop.whatsappNumber, mode)
-  const links = EMBER_PAGES.map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
+  const links = EMBER_PAGES.filter((page) => page !== "bundles" || shop.hasBundles).map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
   const root = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
 

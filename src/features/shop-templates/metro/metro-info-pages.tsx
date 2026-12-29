@@ -4,7 +4,8 @@ import { useTranslations } from "next-intl"
 import Link from "next/link"
 import { cn } from "cn"
 import { ContactList, type ContactListStyle } from "../contact-list"
-import type { TemplateInfoProps } from "../types"
+import type { TemplateBundlesProps, TemplateInfoProps } from "../types"
+import { BundlesView } from "@/features/public/bundle/bundles-view"
 import { METRO_TITLE } from "./fonts"
 import { MetroPageFrame } from "./metro-page"
 
@@ -82,6 +83,18 @@ export function MetroContact({ shop, look, currency, products, mode = "live" }: 
       subtitle={shop.description || t("contactLine", { shop: shop.name })}
     >
       <ContactList shop={shop} about={look.sections.about} chatLabel={t("chat")} style={CONTACT_STYLE} mode={mode} />
+    </MetroPageFrame>
+  )
+}
+
+/** The Bundles page inside Metro's page frame (CLAUDE.md "Bundles"). */
+export function MetroBundles({ shop, look, currency, products, deals, mode = "live" }: TemplateBundlesProps) {
+  const t = useTranslations("TemplateShop.metro")
+  return (
+    <MetroPageFrame shop={shop} look={look} currency={currency} products={products} mode={mode} current="bundles" title={t("nav.bundles")} crumb={t("nav.bundles")}>
+      <div className="pb-16">
+        <BundlesView slug={shop.slug} currency={currency} deals={deals} whatsappNumber={shop.whatsappNumber} />
+      </div>
     </MetroPageFrame>
   )
 }

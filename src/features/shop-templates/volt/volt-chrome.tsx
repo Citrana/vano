@@ -24,7 +24,7 @@ import { VOLT_COLUMN, VOLT_HEAD } from "./fonts"
 import { categoryCounts } from "./volt-rules"
 
 /** Volt's menu pages, in the original's order. */
-const VOLT_PAGES = ["home", "shop", "about", "contact"] as const
+const VOLT_PAGES = ["home", "shop", "about", "contact", "bundles"] as const
 export type VoltPage = (typeof VOLT_PAGES)[number]
 
 const SEARCH_RESULTS_MAX = 20
@@ -103,7 +103,7 @@ export function VoltHeader({
   const chat = shopChatLink(shop.whatsappNumber, mode)
   const catalog = catalogPath("volt", shop.slug)
   const categories = categoryCounts(shop.categories, products)
-  const links = VOLT_PAGES.map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
+  const links = VOLT_PAGES.filter((page) => page !== "bundles" || shop.hasBundles).map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
   const root = useRef<HTMLDivElement>(null)
   const [menuOpen, setMenuOpen] = useState(false)
   const doShare = () => (inert ? undefined : void share({ title: shop.name, url: mode === "demo" ? window.location.href : shopUrl(shop.slug) }))

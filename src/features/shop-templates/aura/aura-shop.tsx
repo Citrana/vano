@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl"
 import { useMemo } from "react"
 import { cn } from "cn"
 import { ShopOrderProvider, type ShopOrder } from "@/features/public/order-context"
+import { BundleBanner } from "@/features/public/bundle/bundle-banner"
 import { PromoBar } from "@/features/public/promo-bar"
 import { ShopSections } from "@/features/public/shop-sections"
 import { ShopSkinProvider } from "@/features/public/shop-skin"
@@ -59,6 +60,7 @@ export function AuraShop({
       <ShopOrderProvider order={order}>
         <ShopLookScope look={look} className={AURA_ROOT}>
           <PromoBar bar={look.announcement} sale={sale} slug={shop.slug} saleHref={`/${shop.slug}/shop?sale=1`} preview={preview} />
+          <BundleBanner slug={shop.slug} show={shop.hasBundles} mode={mode} />
           <AuraHeader shop={shop} mode={mode} search={access.panel} current="home" />
           <main className="flex w-full flex-1 flex-col">
             <h1 className="sr-only">{shop.name}</h1>

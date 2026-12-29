@@ -22,7 +22,7 @@ import type { TemplateMode, TemplateShop } from "../types"
 export const AURA_COLUMN = "mx-auto w-full max-w-7xl"
 export const AURA_GUTTER = "px-4 @min-[40rem]/shop:px-6"
 
-const PAGES = ["home", "shop", "about", "contact"] as const
+const PAGES = ["home", "shop", "about", "contact", "bundles"] as const
 export type AuraPage = (typeof PAGES)[number]
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -118,7 +118,7 @@ export function AuraHeader({
   const [open, setOpen] = useState(false)
   const inert = mode === "preview"
   const chat = shopChatLink(shop.whatsappNumber, mode)
-  const links = PAGES.map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
+  const links = PAGES.filter((page) => page !== "bundles" || shop.hasBundles).map((page) => ({ page, href: page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`, label: t(`nav.${page}`) }))
   const shareShop = () => (inert ? undefined : void share({ title: shop.name, url: mode === "demo" ? window.location.href : shopUrl(shop.slug) }))
 
   const whatsapp = (className: string) =>
@@ -274,7 +274,7 @@ export function AuraFooter({ shop, mode, categories, about }: { shop: TemplateSh
             <nav aria-label={t("footerWebsite")}>
               <h3 className={HEADING}>{t("footerWebsite")}</h3>
               <ul className="space-y-1">
-                {PAGES.map((page) => (
+                {PAGES.filter((page) => page !== "bundles" || shop.hasBundles).map((page) => (
                   <li key={page}>
                     <AuraLink href={page === "home" ? `/${shop.slug}` : `/${shop.slug}/${page}`} mode={mode} className={LINK}>
                       {t(`nav.${page}`)}
