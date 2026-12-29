@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import type { ResolvedEventBanner } from "../../../../convex/lib/looks/resolve"
 import { Button } from "@/components/ui/button"
 import { EventBanner } from "./event-banner"
+import { deliver } from "@/lib/deliver-image"
 import { useUpgradePlanName } from "@/features/billing/use-plan-catalog"
 
 /**
@@ -21,26 +22,6 @@ const SIZES = {
 } as const
 type Size = keyof typeof SIZES
 const SCALE = 3
-
-async function deliver(blob: Blob, name: string) {
-  const file = new File([blob], name, { type: "image/png" })
-  // Phones: straight to the share sheet (WhatsApp, Instagram…). Computers: a download.
-  const touch = window.matchMedia("(pointer: coarse)").matches
-  if (touch && navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file] })
-      return
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return
-    }
-  }
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement("a")
-  link.href = url
-  link.download = name
-  link.click()
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000)
-}
 
 /**
  * "Share it on WhatsApp or Instagram": the banner as a PNG, drawn by the

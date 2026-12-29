@@ -55,6 +55,7 @@ export function ChangeRequestDialog({
 }) {
   const t = useTranslations("ChangeRequests")
   const tf = useTranslations("ShopForm")
+  const tq = useTranslations("ShopQr")
   const tv = useTranslations("Validation")
   const tc = useTranslations("Common")
   const te = useTranslations("Errors")
@@ -193,6 +194,9 @@ export function ChangeRequestDialog({
                     })}
                   />
                   <SlugStatus slug={newValue} />
+                  <p role="note" className="rounded-md bg-secondary p-2.5 text-xs text-muted-foreground">
+                    {tq("changeLinkWarning")}
+                  </p>
                 </div>
               )}
             </Field>

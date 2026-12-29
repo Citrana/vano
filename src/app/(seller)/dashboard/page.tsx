@@ -89,7 +89,7 @@ export default function DashboardPage() {
           and products on the left, share card and stats on the right. */}
       <div className="grid gap-6 lg:grid-cols-[1fr_340px] lg:grid-rows-[auto_1fr] lg:items-start">
         <div className="lg:col-start-2 lg:row-start-1">
-          <ShareShopCard name={shop.name} slug={shop.slug} onShared={onShared} />
+          <ShareShopCard name={shop.name} slug={shop.slug} onShared={onShared} canQr={managesShop} />
         </div>
 
         <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-span-2 lg:row-start-1">
