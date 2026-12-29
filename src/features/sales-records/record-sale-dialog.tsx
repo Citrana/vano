@@ -220,7 +220,9 @@ function RecordSaleForm({
       ? null
       : quote.offer.kind === "sale"
         ? t("dialog.offerSale", { percent: quote.offer.percent })
-        : t("dialog.offerCode", { code: quote.offer.code, percent: quote.offer.percent })
+        : quote.offer.kind === "code"
+          ? t("dialog.offerCode", { code: quote.offer.code, percent: quote.offer.percent })
+          : null
 
   return (
     <form onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-4" noValidate>
