@@ -4,23 +4,21 @@ import { useQuery } from "convex/react"
 import { PlusIcon, TagIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
 import Link from "next/link"
-import { usePathname, useRouter, useSearchParams } from "next/navigation"
-import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
-import { SALE_STATUSES, saleStatusAt, type SaleStatus } from "../../../convex/lib/sales/active"
+import { saleStatusAt } from "../../../convex/lib/sales/active"
 import { SALES_MAX } from "../../../convex/lib/sales/rules"
+import { DetailsDrawer } from "@/components/data-table/details-drawer"
 import { PageTitle } from "@/components/shell/page-title"
 import { EmptyState, LoadingState } from "@/components/states/states"
 import { buttonVariants } from "@/components/ui/button"
 import { PlanLockCard } from "@/features/billing/plan-lock-card"
+import { OfferDetails } from "@/features/promotions/promotion-details"
+import { PromotionMenu } from "@/features/promotions/promotion-menu"
+import { PromotionRow } from "@/features/promotions/promotion-row"
+import { StatusFilterPills, useStatusFilter } from "@/features/promotions/status-filter"
+import { useOpenPanel } from "@/features/promotions/use-open-panel"
 import { useNow } from "@/features/shop-looks/editor/schedule-fields"
-import { BundlesSection } from "@/features/bundles/bundles-section"
-import { PromoBarEditor } from "./promo-bar-editor"
-import { SaleRow } from "./sale-row"
-
-type Filter = "all" | SaleStatus
-const FILTERS: readonly Filter[] = ["all", ...SALE_STATUSES]
-const isFilter = (v: string | null): v is Filter => v !== null && (FILTERS as readonly string[]).includes(v)
+import { useSaleLabels } from "./use-sale-labels"
 
 /** "Available on Pro" + upgrade, for a shop whose plan has no sales. */
 export function SalesLockCard({ hasSales }: { hasSales: boolean }) {
@@ -36,21 +34,19 @@ export function SalesLockCard({ hasSales }: { hasSales: boolean }) {
 }
 
 /**
- * The seller's Sales page (CLAUDE.md "Sales"): the Promo bar editor on
- * top, then small status filter chips (in the address, `?status=`) and
- * the compact list, an empty state and, without the plan feature, the
- * "Available on Pro" card (saved sales stay listed; they can be paused or
- * deleted).
+ * The Offers tab (CLAUDE.md "Sales"): status filter chips (in the address,
+ * `?status=`), the compact list, an empty state and, without the plan
+ * feature, the "Available on Pro" card (saved sales stay listed; they can
+ * be paused or deleted). A row opens the side panel (`?open=`).
  */
 export function SalesList() {
   const t = useTranslations("Sales")
+  const tp = useTranslations("Promotions")
   const data = useQuery(api.sales.listMine, {})
-  const params = useSearchParams()
-  const router = useRouter()
-  const pathname = usePathname()
   const now = useNow()
-  const raw = params.get("status")
-  const filter: Filter = isFilter(raw) ? raw : "all"
+  const filter = useStatusFilter()
+  const panel = useOpenPanel()
+  const labels = useSaleLabels(data?.currency ?? "USD")
 
   if (data === undefined) return <LoadingState />
   const locked = !data.entitled
@@ -69,53 +65,52 @@ export function SalesList() {
   return (
     <div className="flex flex-col gap-5">
       <PageTitle title={t("title")} action={data.sales.length > 0 ? newButton : null} />
-      <PromoBarEditor />
       {locked ? <SalesLockCard hasSales={data.sales.length > 0} /> : null}
       {data.sales.length === 0 ? (
-        locked ? null : (
-          <EmptyState icon={<TagIcon />} title={t("emptyTitle")} body={t("emptyBody")} action={newButton} />
-        )
+        locked ? null : <EmptyState icon={<TagIcon />} title={t("emptyTitle")} body={t("emptyBody")} action={newButton} />
       ) : (
         <>
-          <div role="toolbar" aria-label={t("filterLabel")} className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4">
-            {FILTERS.map((key) => (
-              <button
-                key={key}
-                type="button"
-                aria-pressed={filter === key}
-                onClick={() => {
-                  const next = new URLSearchParams(params)
-                  if (key === "all") next.delete("status")
-                  else next.set("status", key)
-                  const qs = next.toString()
-                  router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false })
-                }}
-                // A small chip inside a 44px tap target.
-                className="group flex min-h-11 shrink-0 items-center rounded-full focus-ring"
-              >
-                <span
-                  className={cn(
-                    "flex h-8 items-center rounded-full border px-3 text-xs font-medium whitespace-nowrap transition-colors",
-                    filter === key ? "chip-selected" : "bg-card group-hover:bg-muted",
-                  )}
-                >
-                  {key === "all" ? t("filters.all") : t(`status.${key}`)}
-                </span>
-              </button>
-            ))}
-          </div>
+          <StatusFilterPills filter={filter} label={t("filterLabel")} />
           {shown.length === 0 ? (
             <p className="py-10 text-center text-sm text-muted-foreground">{t("emptyFilter")}</p>
           ) : (
             <ul className="flex flex-col divide-y rounded-xl border bg-card">
-              {shown.map((sale) => (
-                <SaleRow key={sale._id} sale={sale} currency={data.currency} now={now} locked={locked} />
-              ))}
+              {shown.map((sale) => {
+                const status = saleStatusAt(sale, now)
+                const paused = sale.paused || sale.adminPause !== null
+                return (
+                  <PromotionRow
+                    key={sale._id}
+                    name={sale.name}
+                    status={status}
+                    summary={`${labels.discount(sale.discount)} · ${t("productCount", { count: sale.products })}`}
+                    dates={labels.dates(sale.startsAt, sale.endsAt)}
+                    openLabel={tp("open", { name: sale.name })}
+                    onOpen={() => panel.openRow(sale._id)}
+                    menu={<PromotionMenu item={{ kind: "offer", id: sale._id, name: sale.name, status, paused, locked }} />}
+                    notes={
+                      <>
+                        {sale.adminPause ? (
+                          <p role="note" className="pe-3 pb-1 text-xs text-destructive">
+                            {t("adminPaused", { reason: sale.adminPause.reason })}
+                          </p>
+                        ) : null}
+                        {sale.overlaps > 0 && status !== "ended" ? (
+                          <p className="pe-3 pb-1 text-xs text-muted-foreground">{t("overlapRow", { count: sale.overlaps })}</p>
+                        ) : null}
+                        {sale.products === 0 ? <p className="pe-3 pb-1 text-xs text-tag-warning-foreground">{t("noProductsRow")}</p> : null}
+                      </>
+                    }
+                  />
+                )
+              })}
             </ul>
           )}
         </>
       )}
-      <BundlesSection />
+      <DetailsDrawer openId={panel.open} onClose={panel.closeRow} title={tp("details.offerTitle")}>
+        {(id) => <OfferDetails id={id} onClose={panel.closeRow} />}
+      </DetailsDrawer>
     </div>
   )
 }

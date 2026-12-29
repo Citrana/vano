@@ -18,7 +18,7 @@ import { SalesLockCard } from "@/features/sales/sales-list"
 import { useHistoryNow } from "@/features/sales-records/use-history-now"
 import { BundleEditor, type BundleSubmit } from "./bundle-editor"
 
-const LIST = "/dashboard/promotions/offers"
+const LIST = "/dashboard/promotions/bundles"
 
 /** The "New bundle" / "Edit bundle" pages. Editing sends the version it opened with (`BUNDLE_STALE`). */
 function EditorPage({ bundleId }: { bundleId?: string }) {

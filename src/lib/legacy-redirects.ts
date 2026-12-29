@@ -17,6 +17,7 @@ export const LEGACY_REDIRECTS = [
   { source: "/dashboard/reports", destination: "/dashboard/analytics", permanent: true },
   { source: "/dashboard/stats", destination: "/dashboard/analytics", permanent: true },
   { source: "/dashboard/customers", destination: "/dashboard/sales/customers", permanent: true },
+  { source: "/dashboard/promotions/offers/bundles/:path*", destination: "/dashboard/promotions/bundles/:path*", permanent: true },
   { source: "/dashboard/offers/:path*", destination: "/dashboard/promotions/offers/:path*", permanent: true },
   { source: "/dashboard/discount-codes/:path*", destination: "/dashboard/promotions/discount-codes/:path*", permanent: true },
   { source: "/dashboard/billing/:path*", destination: "/dashboard/plan/:path*", permanent: true },

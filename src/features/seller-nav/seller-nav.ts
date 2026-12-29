@@ -36,7 +36,7 @@ export type SellerNavBadge = never
 
 export type SellerNavKey = "home" | "analytics" | "products" | "stock" | "sales" | "promotions" | "look" | "plan" | "settings" | "support"
 
-export type SellerTabKey = "sales" | "customers" | "offers" | "discountCodes" | "shop" | "team" | "activity"
+export type SellerTabKey = "sales" | "customers" | "offers" | "bundles" | "discountCodes" | "promoBar" | "shop" | "team" | "activity"
 
 export type SellerNavItem = NavItem<SellerNavKey, never, SellerNavBadge>
 
@@ -60,7 +60,9 @@ export const SELLER_TABS: Record<SellerSection, readonly SellerTab[]> = {
   ],
   promotions: [
     { key: "offers", href: "/dashboard/promotions/offers", permission: "ownOffers.manage", feature: "salesPromotions" },
+    { key: "bundles", href: "/dashboard/promotions/bundles", permission: "ownOffers.manage", feature: "salesPromotions" },
     { key: "discountCodes", href: "/dashboard/promotions/discount-codes", permission: "ownOffers.manage", feature: "discountCodes" },
+    { key: "promoBar", href: "/dashboard/promotions/promo-bar", permission: "ownOffers.manage" },
   ],
   settings: [
     { key: "shop", href: "/dashboard/settings/shop", permission: "ownShop.manage" },
