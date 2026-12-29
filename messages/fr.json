@@ -1101,7 +1101,8 @@
     "billing": {
       "title": "Abonnements et paiements",
       "view": "Voir les abonnements et paiements",
-      "manage": "Offrir et prolonger des forfaits"
+      "manage": "Offrir et prolonger des forfaits",
+      "viewStats": "Cartes de revenus des paiements"
     },
     "ownBilling": {
       "title": "Facturation de sa boutique",
@@ -2509,6 +2510,9 @@
       "admin": "Admin",
       "system": "Automatique"
     },
+    "method": "Moyen de paiement",
+    "allMethods": "Tous les moyens",
+    "stats": {"title": "Revenus", "range": "Période", "thisMonth": "Ce mois-ci", "today": "Aujourd'hui", "last7": "7 jours", "allTime": "Tout", "includeTest": "Inclure les paiements de test", "received": "Argent reçu", "receivedHint": "Total payé", "paid": "Paiements réussis", "paidShops": "{count, plural, one {# boutique} other {# boutiques}}", "failed": "Échoués ou annulés", "failedAmount": "{amount} non payé", "pending": "En attente", "pendingStale": "{count} en attente depuis plus d'1 heure", "pendingAmount": "{amount} en attente", "renewals": "Renouvellements attendus", "renewalsHint": "{count, plural, one {# boutique se termine} other {# boutiques se terminent}} sous 7 jours · {amount}", "pro": "Revenus Pro", "business": "Revenus Business", "average": "Paiement moyen", "successRate": "Taux de réussite", "emptyTitle": "Aucun paiement sur cette période", "emptyBody": "Essayez une autre période, ou incluez les paiements de test.", "truncated": "Seuls les 5 000 derniers paiements de cette période sont affichés.", "error": "Impossible de charger les cartes de revenus."},
     "date": "Date",
     "amount": "Montant",
     "provider": "Prestataire",
