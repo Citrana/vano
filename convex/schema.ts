@@ -1,5 +1,6 @@
 import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
+import { qrFrameValidator } from "./lib/shopQr";
 import { v } from "convex/values";
 import { socialsValidator } from "./lib/shopInfo";
 import { templateIdValidator } from "./lib/templates/registry";
@@ -219,6 +220,17 @@ export default defineSchema({
    * by `convex/shopLooks.ts` and `admin/shopLooks.ts`. No row or no
    * `published` = the free look.
    */
+  /** The shop's saved QR code design (CLAUDE.md "Shop QR code"); one row per shop. */
+  shopQr: defineTable({
+    shopId: v.id("shops"),
+    fg: v.string(),
+    bg: v.string(),
+    frame: qrFrameValidator,
+    showName: v.boolean(),
+    logo: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_shopId", ["shopId"]),
+
   shopLooks: defineTable({
     shopId: v.id("shops"),
     /** Unpublished edits; only the owner sees them. */
@@ -843,6 +855,8 @@ export default defineSchema({
     shopViews: v.number(),
     productViews: v.number(),
     whatsappClicks: v.number(),
+    /** Shop views that came from a scanned QR code (`?src=qr`); also counted in `shopViews`. */
+    qrViews: v.optional(v.number()),
   }).index("by_shopId_and_day", ["shopId", "day"]),
 
   /** Per product per UTC day. No personal data. */

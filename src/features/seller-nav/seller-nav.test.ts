@@ -100,6 +100,7 @@ describe("seller nav", () => {
   })
 
   test("pagePermission: each page keeps its own permission", () => {
+    expect(pagePermission("/dashboard/settings/shop/qr")).toBe("ownShop.manage")
     expect(pagePermission("/dashboard")).toBe("ownShop.view")
     expect(pagePermission("/dashboard/products")).toBe("ownProducts.view")
     expect(pagePermission("/dashboard/products/new")).toBe("ownProducts.manage")

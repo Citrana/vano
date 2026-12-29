@@ -1,5 +1,7 @@
+import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { getShopBasics, getSlugRedirect } from "@/features/public/data"
+import { QR_SOURCE_HEADER, qrRedirectSuffix } from "@/lib/qr-source"
 
 /**
  * An old shop link redirects to the shop's current link (after an approved
@@ -11,7 +13,7 @@ export default async function ShopHomeLayout({ children, params }: LayoutProps<"
   const { slug } = await params
   if (!(await getShopBasics(slug))) {
     const moved = await getSlugRedirect(slug)
-    if (moved) redirect(`/${moved.slug}`)
+    if (moved) redirect(`/${moved.slug}${qrRedirectSuffix((await headers()).get(QR_SOURCE_HEADER))}`)
   }
   return children
 }

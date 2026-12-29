@@ -1,3 +1,5 @@
+import { QR_SOURCE } from "../../convex/lib/shopQr"
+
 /** Absolute site origin for share links and OG metadata. */
 export function siteUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_SITE_URL
@@ -8,6 +10,11 @@ export function siteUrl(): string {
 
 export function shopUrl(slug: string): string {
   return `${siteUrl()}/${slug}`
+}
+
+/** The link a QR code carries: the shop link plus the source tag counted as "Visits from QR". */
+export function qrUrl(slug: string): string {
+  return `${shopUrl(slug)}?src=${QR_SOURCE}`
 }
 
 /**

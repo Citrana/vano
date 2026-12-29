@@ -7,6 +7,7 @@ import { addDays, isDay, utcDay } from "./lib/days";
 import { LIMITS } from "./lib/catalog";
 import { onShopDayStatsWritten } from "./lib/platformStats";
 import { addDayStats, zeroTotals } from "./lib/statsTotals";
+import { QR_SOURCE } from "./lib/shopQr";
 import { shopCodes } from "./lib/discountCodes/store";
 import { requireOwnShop, sellerQuery } from "./lib/seller";
 import { bumpSaleStats, saleForProduct } from "./lib/sales/store";
@@ -21,13 +22,23 @@ import { bumpSaleStats, saleForProduct } from "./lib/sales/store";
 type ShopCounter = "shopViews" | "productViews" | "whatsappClicks";
 type ProductCounter = "views" | "whatsappClicks";
 
-async function bumpShop(ctx: MutationCtx, shopId: Id<"shops">, day: string, field: ShopCounter) {
+async function bumpShop(
+  ctx: MutationCtx,
+  shopId: Id<"shops">,
+  day: string,
+  field: ShopCounter,
+  /** A view from a scanned QR code also counts in `qrViews`. */
+  qr = false,
+) {
   const row = await ctx.db
     .query("shopDailyStats")
     .withIndex("by_shopId_and_day", (q) => q.eq("shopId", shopId).eq("day", day))
     .unique();
   if (row) {
-    await ctx.db.patch("shopDailyStats", row._id, { [field]: row[field] + 1 });
+    await ctx.db.patch("shopDailyStats", row._id, {
+      [field]: row[field] + 1,
+      ...(qr ? { qrViews: (row.qrViews ?? 0) + 1 } : {}),
+    });
     await onShopDayStatsWritten(ctx, row, (await ctx.db.get("shopDailyStats", row._id))!);
   } else {
     const id = await ctx.db.insert("shopDailyStats", {
@@ -36,6 +47,7 @@ async function bumpShop(ctx: MutationCtx, shopId: Id<"shops">, day: string, fiel
       shopViews: 0,
       productViews: 0,
       whatsappClicks: 0,
+      ...(qr ? { qrViews: 1 } : {}),
       [field]: 1,
     });
     await onShopDayStatsWritten(ctx, null, (await ctx.db.get("shopDailyStats", id))!);
@@ -68,13 +80,13 @@ async function bumpProduct(
 }
 
 export const recordShopView = mutation({
-  args: { shopId: v.string() },
+  args: { shopId: v.string(), source: v.optional(v.literal(QR_SOURCE)) },
   returns: v.boolean(),
   handler: async (ctx, args) => {
     const shopId = ctx.db.normalizeId("shops", args.shopId);
     const shop = shopId ? await ctx.db.get("shops", shopId) : null;
     if (!shopId || !shop || shop.status === "suspended" || hiddenUntilAccepted(shop)) return false;
-    await bumpShop(ctx, shopId, utcDay(Date.now()), "shopViews");
+    await bumpShop(ctx, shopId, utcDay(Date.now()), "shopViews", args.source === QR_SOURCE);
     return true;
   },
 });
@@ -120,6 +132,7 @@ const totals = v.object({
   shopViews: v.number(),
   productViews: v.number(),
   whatsappClicks: v.number(),
+  qrViews: v.number(),
 });
 
 /**

@@ -49,10 +49,30 @@ describe("stats.record*", () => {
     await t.mutation(api.stats.recordShopView, { shopId });
 
     const summary = unlocked(await me.query(api.stats.summary, { today: "2026-11-17" }));
-    expect(summary.today).toEqual({ shopViews: 2, productViews: 1, whatsappClicks: 1 });
-    expect(summary.last7).toEqual({ shopViews: 3, productViews: 2, whatsappClicks: 1 });
-    expect(summary.last30).toEqual({ shopViews: 4, productViews: 2, whatsappClicks: 1 });
+    expect(summary.today).toEqual({ shopViews: 2, productViews: 1, whatsappClicks: 1, qrViews: 0 });
+    expect(summary.last7).toEqual({ shopViews: 3, productViews: 2, whatsappClicks: 1, qrViews: 0 });
+    expect(summary.last30).toEqual({ shopViews: 4, productViews: 2, whatsappClicks: 1, qrViews: 0 });
     expect(summary.products).toEqual([{ productId, views: 2, whatsappClicks: 1 }]);
+  });
+
+  test("a QR visit counts as a shop view and as a QR visit; other views don't", async () => {
+    const { t, me, shopId } = await shopWithProduct();
+    await t.mutation(api.stats.recordShopView, { shopId });
+    await t.mutation(api.stats.recordShopView, { shopId, source: "qr" });
+    await t.mutation(api.stats.recordShopView, { shopId, source: "qr" });
+    const rows = await t.run((ctx) => ctx.db.query("shopDailyStats").collect());
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ shopViews: 3, qrViews: 2 });
+    const today = new Date().toISOString().slice(0, 10);
+    expect(unlocked(await me.query(api.stats.summary, { today })).today).toMatchObject({ shopViews: 3, qrViews: 2 });
+  });
+
+  test("a QR visit to an unknown or suspended shop counts nothing", async () => {
+    const { t, shopId } = await shopWithProduct();
+    expect(await t.mutation(api.stats.recordShopView, { shopId: "garbage", source: "qr" })).toBe(false);
+    await t.run((ctx) => ctx.db.patch("shops", shopId, { status: "suspended" }));
+    expect(await t.mutation(api.stats.recordShopView, { shopId, source: "qr" })).toBe(false);
+    expect(await t.run((ctx) => ctx.db.query("shopDailyStats").collect())).toEqual([]);
   });
 
   test("summary is scoped to the caller's shop and needs a shop", async () => {

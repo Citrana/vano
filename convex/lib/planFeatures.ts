@@ -50,7 +50,7 @@ export const FEATURES = {
   // Sales
   whatsappOrders: { kind: "flag", area: "sales", enforced: false },
   salesPromotions: { kind: "flag", area: "sales", enforced: true },
-  qrShareImages: { kind: "flag", area: "sales", enforced: false },
+  qrShareImages: { kind: "flag", area: "sales", enforced: true },
   discountCodes: { kind: "flag", area: "sales", enforced: true },
   orderTracking: { kind: "flag", area: "sales", enforced: true },
   /** Months of recorded sales the seller can see (null = all); older ones are kept. */

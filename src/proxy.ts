@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server"
+import { isQrVisit, QR_SOURCE_HEADER } from "./lib/qr-source"
 import { buildCsp, convexOrigins } from "./lib/security-headers"
 
 /**
@@ -19,6 +20,9 @@ export function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set("x-nonce", nonce)
   requestHeaders.set("Content-Security-Policy", csp)
+  // Lets an old-link redirect keep ?src=qr (layouts can't read the query).
+  if (isQrVisit(request.nextUrl.search)) requestHeaders.set(QR_SOURCE_HEADER, "1")
+  else requestHeaders.delete(QR_SOURCE_HEADER)
 
   const response = NextResponse.next({ request: { headers: requestHeaders } })
   response.headers.set("Content-Security-Policy", csp)

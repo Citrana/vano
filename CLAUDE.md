@@ -357,6 +357,37 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   look's About switch). Photos, size chips and sections use 0–2px
   corners; buttons follow the look's shape.
 
+## Shop QR code
+
+- A QR code for the shop link, made in the browser with `qrcode` (no external
+  service). Page `/dashboard/settings/shop/qr` (Settings → Shop card and a
+  "QR code" button on the Home share card), **owner and Managers only**
+  (`ownShop.manage`; `pagePermission` covers it through the Shop tab prefix).
+  Code: `convex/shopQr.ts` (`mine`, `save`; table `shopQr`, one row per shop,
+  logged `shop.qrSaved`), pure rules **only** in `convex/lib/shopQr.ts`
+  (`qrProblem`, `fixQrColors`, `cleanQr`, `freeQr`, `qrErrorLevel`,
+  `QR_FRAME_TEXT`), UI in `src/features/shop-qr/` (`qr-art.ts` is the one
+  drawing: the preview, SVG and every PNG come from the same SVG string).
+- **Contrast**: saving and downloading are blocked while `qrProblem` is set
+  (ratio under `QR_MIN_CONTRAST` 4, or a code lighter than its background);
+  the page says "This may not scan" with a one-tap fix. The server refuses it
+  too (`QR_LOW_CONTRAST`). A logo uses error correction `H`, else `M`.
+- **Plans**: the basic code (default colours, shop name, PNG) is on every
+  plan; colours, frame, logo, SVG, A4 / A5 poster and sticker need the
+  `qrShareImages` feature (`PlanLockCard` on Free). Free shows `freeQr(saved)`;
+  the saved design is kept.
+- **Source tag**: the code carries `?src=qr` (`qrUrl`, `QR_SOURCE`).
+  `ViewTracker` sends it with `recordShopView`; `shopDailyStats.qrViews`
+  (also counted in `shopViews`) feeds "Visits from QR" in Analytics (Pro
+  `shopStats`). `proxy.ts` forwards it as the `x-qr-source` request header so
+  an old-link redirect (`[slug]`, product layouts) keeps `?src=qr`.
+- **Link changes**: old links redirect for `SLUG_REDIRECT_DAYS` (90) only. The
+  slug change dialog and the QR page warn that printed codes stop working after
+  that; while an old link still redirects the QR page shows its end date
+  (`mine.oldLinkEndsAt`, compared with the browser clock).
+- Poster / sticker sizes are 300 dpi (`SHEET_SIZE`): A4 2480×3508, A5
+  1748×2480, sticker 591×591. Frame words follow the **shop's** language.
+
 ## Brand
 
 - The product is **Shopvano** (`shopvano.com`; the logo is the lowercase
@@ -1503,7 +1534,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   forms with several fields show `<RequiredFieldsHint />`.
 - Components are small and grouped by feature in `src/features/<feature>/`
   (`auth`, `shop`, `product`, `public`, `stats`, `i18n`, `marketing/*`,
-  `shop-looks`, `shop-templates`, `email-preferences`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `assisted`, `admin/*`).
+  `shop-looks`, `shop-templates`, `email-preferences`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `shop-qr`, `notifications`, `seller-nav`, `team`, `activity`, `assisted`, `admin/*`).
   Generic primitives live in `src/components/ui/`.
 - Admin pages live under `src/app/admin/` and wrap their content in
   `<RequirePermission permission="…">`. Sidebar sections are defined only
