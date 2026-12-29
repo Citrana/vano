@@ -12,6 +12,7 @@ crons.interval("expire plan exceptions", { hours: 1 }, internal.planExceptionJob
 
 // Sales past their end stop showing (safety net for the scheduled job).
 crons.interval("end finished sales", { hours: 1 }, internal.saleJobs.sweep, {});
+crons.interval("end finished bundles", { hours: 1 }, internal.bundleJobs.sweep, {});
 
 // Discount codes past their end stop working (safety net for the scheduled job).
 crons.interval("end finished discount codes", { hours: 1 }, internal.discountCodeJobs.sweep, {});

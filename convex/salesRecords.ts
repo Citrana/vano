@@ -208,12 +208,38 @@ function checkEdit(input: CleanEdit, now: number): void {
 }
 
 /** The shop's zone, saving the browser's on the first sale of a shop without one. */
-async function zoneFor(ctx: SellerMutationCtx, shop: Doc<"shops">, browserZone: string | undefined): Promise<string> {
+export async function zoneFor(ctx: SellerMutationCtx, shop: Doc<"shops">, browserZone: string | undefined): Promise<string> {
   if (shop.timeZone === undefined && browserZone !== undefined && timeZoneProblem(browserZone) === null) {
     await ctx.db.patch("shops", shop._id, { timeZone: browserZone });
     return browserZone;
   }
   return shopTimeZone(shop);
+}
+
+
+/**
+ * The customer of a sale being recorded: a picked one, else the typed
+ * name / phone (found again or created); null when none was given. Shared
+ * by `record` and the bundle sale (`bundleRecords.ts`).
+ */
+export async function resolveSaleCustomer(
+  ctx: SellerMutationCtx,
+  shop: Doc<"shops">,
+  args: { customerId?: Id<"customers">; customerName?: string; customerPhone?: string },
+  now: number,
+): Promise<Id<"customers"> | null> {
+  let customerId: Id<"customers"> | null = null;
+  if (args.customerId !== undefined) {
+    if (!canSeeCustomers(ctx)) fail("FORBIDDEN");
+    customerId = (await requireShopCustomer(ctx, shop._id, args.customerId))._id;
+  } else {
+    if (customerNameProblem(args.customerName) !== null) fail("SALES_RECORD_CUSTOMER");
+    const customerPhone = cleanCustomerPhone(args.customerPhone, shop.country);
+    if (customerPhone === null) fail("SALES_RECORD_CUSTOMER");
+    customerId = await findOrCreateCustomer(ctx, shop._id, { name: args.customerName, phone: customerPhone }, now);
+  }
+  if (customerId !== null) await ctx.db.patch("customers", customerId, { updatedAt: now });
+  return customerId;
 }
 
 /**
@@ -235,18 +261,7 @@ export const record = sellerMutation({
     const size = cleanOption(args.size, product.sizes);
     const color = cleanOption(args.color, normalizeLegacyColors(product.colors));
     if (!size.ok || !color.ok) fail("SALES_RECORD_OPTION");
-    // A picked customer, else the typed name / phone (found again or created).
-    let customerId: Id<"customers"> | null = null;
-    if (args.customerId !== undefined) {
-      if (!canSeeCustomers(ctx)) fail("FORBIDDEN");
-      customerId = (await requireShopCustomer(ctx, shop._id, args.customerId))._id;
-    } else {
-      if (customerNameProblem(args.customerName) !== null) fail("SALES_RECORD_CUSTOMER");
-      const customerPhone = cleanCustomerPhone(args.customerPhone, shop.country);
-      if (customerPhone === null) fail("SALES_RECORD_CUSTOMER");
-      customerId = await findOrCreateCustomer(ctx, shop._id, { name: args.customerName, phone: customerPhone }, now);
-    }
-    if (customerId !== null) await ctx.db.patch("customers", customerId, { updatedAt: now });
+    const customerId = await resolveSaleCustomer(ctx, shop, args, now);
     if (args.timeZone !== undefined && timeZoneProblem(args.timeZone) !== null) fail("TIME_ZONE_INVALID");
 
     const tracked = await piecesTracked(ctx, shop, product);

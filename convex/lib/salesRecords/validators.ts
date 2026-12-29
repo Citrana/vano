@@ -22,6 +22,7 @@ export type RecordStatus = Infer<typeof recordStatusValidator>;
 export const recordOfferValidator = v.union(
   v.object({ kind: v.literal("sale"), percent: v.number() }),
   v.object({ kind: v.literal("code"), code: v.string(), percent: v.number() }),
+  v.object({ kind: v.literal("bundle"), name: v.string() }),
 );
 export type RecordOffer = Infer<typeof recordOfferValidator>;
 

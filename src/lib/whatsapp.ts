@@ -89,3 +89,61 @@ export function orderHref(
   const message = buildOrderMessage(t, order.demo ? { ...order, recordUrl: undefined } : order)
   return order.demo || !order.whatsappNumber ? waShareLink(`${order.demoNote}\n\n${message}`) : waChatLink(order.whatsappNumber, message)
 }
+
+type BundleT = (
+  key: "orderGreeting" | "orderBundle" | "orderBundleItem" | "orderBundleLoose" | "orderBundleTotal" | "orderBundleSave" | "orderLink",
+  values?: Record<string, string>,
+) => string
+
+export type BundleOrderLine = {
+  name: string
+  size: string | null
+  color: string | null
+  /** The price alone, formatted (used for items outside a bundle). */
+  unit: string
+  /** 0-based bundle the item belongs to, null = pays its own price. */
+  bundle: number | null
+}
+
+/**
+ * The prefilled bundle order (CLAUDE.md "Bundles"): each full bundle with
+ * its items and "Bundle: 3 items = KSh 1,000", the items that pay their own
+ * price, the total (and what the customer saves). Every amount comes from
+ * the server's `public.bundleBasket`, formatted by the caller.
+ */
+export function buildBundleMessage(
+  t: BundleT,
+  order: {
+    lines: readonly BundleOrderLine[]
+    bundles: number
+    count: number
+    bundlePrice: string
+    total: string
+    saving: string | null
+    url: string
+  },
+): string {
+  const label = (l: BundleOrderLine) => [l.name, [l.size, l.color].filter(Boolean).join(", ")].filter(Boolean).join(" ")
+  const out: (string | null)[] = [t("orderGreeting")]
+  for (let n = 0; n < order.bundles; n++) {
+    out.push(t("orderBundle", { count: String(order.count), price: order.bundlePrice }))
+    for (const l of order.lines) if (l.bundle === n) out.push(t("orderBundleItem", { item: label(l) }))
+  }
+  const loose = order.lines.filter((l) => l.bundle === null)
+  if (loose.length > 0) {
+    if (order.bundles > 0) out.push(t("orderBundleLoose"))
+    for (const l of loose) out.push(t("orderBundleItem", { item: `${label(l)} — ${l.unit}` }))
+  }
+  out.push(t("orderBundleTotal", { total: order.total }))
+  if (order.saving) out.push(t("orderBundleSave", { saving: order.saving }))
+  out.push(t("orderLink", { url: order.url }))
+  return out.filter((line): line is string => line !== null).join("\n")
+}
+
+/** The "Order on WhatsApp" link for a bundle basket (a share link in the demo or without a number). */
+export function bundleOrderHref(
+  message: string,
+  order: { whatsappNumber?: string; demo?: boolean; demoNote: string },
+): string {
+  return order.demo || !order.whatsappNumber ? waShareLink(`${order.demoNote}\n\n${message}`) : waChatLink(order.whatsappNumber, message)
+}
