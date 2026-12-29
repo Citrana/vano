@@ -266,3 +266,32 @@ describe("bundles: recording a bundle sale", () => {
     ).rejects.toThrow(/NOT_FOUND/);
   });
 });
+
+describe("bundles: details panel", () => {
+  test("lists the products the bundle can take, with the running sale price", async () => {
+    const t = newTest();
+    const { me, ids } = await shop(t);
+    const id = await me.mutation(api.bundles.create, bundleArgs(ids));
+    await me.mutation(api.sales.create, {
+      name: "Promo",
+      discount: { kind: "percent", value: 50 },
+      target: { kind: "products", productIds: [ids[0]!] },
+      endsAt: NOW + 2 * DAY,
+      display: { countdown: true, badge: true, label: true },
+      steepConfirmed: false,
+    });
+    const { products } = await me.query(api.bundles.details, { bundleId: id });
+    expect(products).toHaveLength(4);
+    expect(products.find((p) => p._id === ids[0])).toMatchObject({ price: 400, newPrice: 200, pieces: 5, status: "available" });
+    expect(products.find((p) => p._id === ids[1])).toMatchObject({ price: 500, newPrice: null });
+  });
+
+  test("another seller's bundle is NOT_FOUND; signed-out is refused", async () => {
+    const t = newTest();
+    const a = await shop(t);
+    const b = await shop(t, "bea@shop.cd", "chez-bea");
+    const id = await a.me.mutation(api.bundles.create, bundleArgs(a.ids));
+    await expect(b.me.query(api.bundles.details, { bundleId: id })).rejects.toThrow(/NOT_FOUND/);
+    await expect(t.query(api.bundles.details, { bundleId: id })).rejects.toThrow();
+  });
+});

@@ -5,6 +5,7 @@ import { shopCategoriesInUse } from "./lib/shopCategories";
 import { hasFeature, hiddenFromShop, requireCan, shopProducts } from "./lib/entitlements";
 import { fail } from "./lib/errors";
 import { currencyValidator } from "./lib/money";
+import { promotionLine, promotionLineValidator } from "./lib/promotionLines";
 import {
   bundleNameProblem,
   bundlePriceProblem,
@@ -98,6 +99,23 @@ export const listMine = sellerQuery({
       return { ...toBundle(b), products: members.length, warning: bundleWarning(prices, b.quantity, b.price) };
     });
     return { entitled: await hasFeature(ctx, shop, "salesPromotions"), currency: shop.currency, bundles: rows };
+  },
+});
+
+/** The products a bundle can take, for the details panel (price = the best running sale, else normal). */
+export const details = sellerQuery({
+  permission: PERMISSION,
+  args: { bundleId: v.id("bundles") },
+  returns: v.object({ products: v.array(promotionLineValidator) }),
+  handler: async (ctx, args) => {
+    const { shop, bundle } = await requireOwnBundle(ctx, args.bundleId);
+    const products = (await shopProducts(ctx, shop._id)).filter((p) => !hiddenFromShop(p));
+    const sales = await liveSalesFor(ctx, shop);
+    const lines = [];
+    for (const product of eligibleProducts(bundle.group, products)) {
+      lines.push(await promotionLine(ctx, product, bestSaleFor(product, sales, shop.currency)?.price ?? null));
+    }
+    return { products: lines };
   },
 });
 
