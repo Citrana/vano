@@ -11,7 +11,7 @@ import { api } from "../../../../convex/_generated/api"
 import { formatMoney, type Currency } from "../../../../convex/lib/money"
 import { buttonVariants } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
-import { shopUrl } from "@/lib/site"
+import { bundleUrl } from "@/lib/site"
 import { useColorLabel } from "@/lib/use-color-label"
 import { useIsDesktop } from "@/lib/use-is-desktop"
 import { buildBundleMessage, bundleOrderHref } from "@/lib/whatsapp"
@@ -140,7 +140,8 @@ function BundlePicker({ slug, currency, deal, whatsappNumber }: { slug: string; 
       bundlePrice: money(offer.price),
       total: money(basket.total),
       saving: basket.saving > 0 ? money(basket.saving) : null,
-      url: shopUrl(slug),
+      url: bundleUrl(slug, deal.id),
+      name: deal.name,
     })
     href = bundleOrderHref(message, { whatsappNumber, demo: false, demoNote: t("demoOrderNote") })
   }

@@ -91,7 +91,7 @@ export function orderHref(
 }
 
 type BundleT = (
-  key: "orderGreeting" | "orderBundle" | "orderBundleItem" | "orderBundleLoose" | "orderBundleTotal" | "orderBundleSave" | "orderLink",
+  key: "orderGreetingBundle" | "orderGreetingBundleNamed" | "orderBundle" | "orderBundleItem" | "orderBundleLoose" | "orderBundleTotal" | "orderBundleSave" | "orderLink",
   values?: Record<string, string>,
 ) => string
 
@@ -121,10 +121,13 @@ export function buildBundleMessage(
     total: string
     saving: string | null
     url: string
+    /** The bundle's name (blank = none). */
+    name?: string
   },
 ): string {
   const label = (l: BundleOrderLine) => [l.name, [l.size, l.color].filter(Boolean).join(", ")].filter(Boolean).join(" ")
-  const out: (string | null)[] = [t("orderGreeting")]
+  const name = order.name?.trim()
+  const out: (string | null)[] = [name ? t("orderGreetingBundleNamed", { name }) : t("orderGreetingBundle")]
   for (let n = 0; n < order.bundles; n++) {
     out.push(t("orderBundle", { count: String(order.count), price: order.bundlePrice }))
     for (const l of order.lines) if (l.bundle === n) out.push(t("orderBundleItem", { item: label(l) }))
