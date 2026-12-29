@@ -6,11 +6,17 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-29 17:00 CAT (UTC+02:00)**
+**Last updated: 2026-12-29 18:20 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-29 18:20 CAT (UTC+02:00)**: **`qrShareImages` is now enforced** (Pro and up, seed
+  unchanged): colours, frames, logo, SVG and poster / sticker downloads of the shop QR code
+  (`convex/shopQr.ts`, `hasFeature` / `requireCan`); the basic code (default colours, shop name,
+  PNG) is on every plan. A downgrade shows the basic code and keeps the saved design. No payment,
+  price or period rule changed.
 
 - **2026-12-29 17:00 CAT (UTC+02:00)**: **Plan & billing split into two tabs**, *Plan*
   (`/dashboard/plan`: current plan, plans, pay / extend / upgrade) and *Payment history*
