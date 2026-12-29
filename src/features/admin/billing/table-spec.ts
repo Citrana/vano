@@ -1,4 +1,5 @@
 import { PLAN_IDS, SUBSCRIPTION_STATUSES } from "../../../../convex/lib/plans"
+import { PAYMENT_METHODS } from "../../../../convex/lib/paymentMethods"
 import { PAYMENT_STATUSES } from "../../../../convex/payments/types"
 import type { TableSpec } from "../../../components/data-table/url-state"
 
@@ -7,6 +8,7 @@ export const PAYMENTS_SPEC = {
   filters: [
     { kind: "select", key: "status", options: PAYMENT_STATUSES },
     { kind: "select", key: "plan", options: PLAN_IDS },
+    { kind: "select", key: "method", options: PAYMENT_METHODS },
     { kind: "dateRange", fromKey: "from", toKey: "to" },
   ],
   order: "desc",
