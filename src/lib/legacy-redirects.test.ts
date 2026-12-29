@@ -30,7 +30,7 @@ describe("legacy seller redirects", () => {
   })
 
   test("destinations are real tab pages (or their sub-pages)", () => {
-    const tabs = [...Object.values(SELLER_TABS).flat().map((t) => t.href), "/dashboard/plan"]
+    const tabs = [...Object.values(SELLER_TABS).flat().map((t) => t.href), "/dashboard/plan", "/dashboard/plan/history"]
     for (const r of plain.filter((r) => !r.destination.includes("analytics"))) {
       const base = r.destination.replace("/:path*", "")
       expect(tabs).toContain(base)

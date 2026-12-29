@@ -6,11 +6,26 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-29 09:00 CAT (UTC+02:00)**
+**Last updated: 2026-12-29 17:00 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-29 17:00 CAT (UTC+02:00)**: **Plan & billing split into two tabs**, *Plan*
+  (`/dashboard/plan`: current plan, plans, pay / extend / upgrade) and *Payment history*
+  (`/dashboard/plan/history`), declared in `SELLER_TABS.plan`; the menu item stays highlighted
+  on both and on checkout. No payment, receipt, webhook or plan rule changed; checkout and
+  Paystack return URLs are unchanged. The history now uses the shared `DataTable` (status
+  pills All / Paid / Pending / Failed-Cancelled in the address, numbered pages, stacked phone
+  rows, a row opens in place with the receipt lines, Receipt button on paid rows, "Test payment"
+  label). **Display only**: a `created` / `pending` payment started more than 1 hour ago reads
+  "Expired" in the history and no longer counts as Pending, and the "payment in progress"
+  banner shows only on the Plan tab while that payment is under 1 hour old. The stored row is
+  untouched, so a payment Paystack verifies later is still applied by `applyEvent` as before
+  (and then shows Paid). Rules only in `convex/lib/paymentHistory.ts` (`PENDING_WINDOW_MS`,
+  `isInProgress`, `displayStatus`, `matchesFilter`); `billing.payments` takes `filter` and the
+  browser `now`, `billing.mine` returns `openPaymentStartedAt`.
 
 - **2026-12-29 09:00 CAT (UTC+02:00)**: **revenue cards on `/admin/payments`** (read-only; no
   payment, plan or limit rule changed). New permission `billing.viewStats` (super admins
@@ -475,7 +490,7 @@ which every product list depends on. Raising it needs paginated lists.
 | `convex/migrations.ts` | `billingV1`: a trial for shops created before billing |
 | `src/features/billing/` | Seller UI: plan card, plan options and dialogs, payment history, checkout, banner, locked stats card |
 | `src/features/admin/billing/` | Admin UI: list columns and URL specs (on the shared `DataTable`), payment drawer, shop plan panel, grant/extend dialog |
-| `src/app/(seller)/dashboard/plan/` | `/dashboard/plan` and `/dashboard/plan/checkout/[paymentId]` (the old `/dashboard/settings/plan/...` redirects here) |
+| `src/app/(seller)/dashboard/plan/` | `/dashboard/plan`, `/dashboard/plan/history` (tab) and `/dashboard/plan/checkout/[paymentId]` (the old `/dashboard/settings/plan/...` redirects here) |
 | `src/app/admin/{subscriptions,payments,plans}/` | Admin pages |
 | `src/features/admin/plans/` | "Plans & features" page (plan cards, features grid on `DataTable`, feature drawer, impact dialog) and the shop exceptions card |
 

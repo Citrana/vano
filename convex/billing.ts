@@ -9,6 +9,7 @@ import { getEntitlements, hiddenFromShop, shopProducts, visibleProductIds } from
 import { fail } from "./lib/errors";
 import { shopDowngradeImpact } from "./lib/shopDowngrade";
 import { currencyValidator } from "./lib/money";
+import { historyFilterValidator, matchesFilter } from "./lib/paymentHistory";
 import { methodAllowed, methodValidator } from "./lib/paymentMethods";
 import { readPlanConfig } from "./lib/planConfig";
 import { limitsValidator, toLimitsResult } from "./lib/planValidators";
@@ -135,6 +136,8 @@ export const mine = sellerQuery({
     usage: v.object({ products: v.number(), overLimit: v.number(), pinned: v.number() }),
     payments: v.object({ available: v.boolean(), testMode: v.boolean(), paystackTest: v.boolean() }),
     openPaymentId: v.union(v.id("payments"), v.null()),
+    /** When the open payment started, so the page shows the banner only while it is under an hour old. */
+    openPaymentStartedAt: v.union(v.number(), v.null()),
     /** A lower plan the seller chose, still waiting for the current plan's end ("Keep my plan"). */
     pendingChange: v.union(
       v.null(),
@@ -165,6 +168,7 @@ export const mine = sellerQuery({
       },
       payments: { available: activeProvider() !== null, testMode: mockEnabled(), paystackTest: paystackTestMode() },
       openPaymentId: open[0]?._id ?? null,
+      openPaymentStartedAt: open[0]?._creationTime ?? null,
       pendingChange: change ? { _id: change._id, toPlan: change.toPlan, effectiveAt: change.effectiveAt } : null,
     };
   },
@@ -201,19 +205,25 @@ export const shopLimits = sellerQuery({
   },
 });
 
-/** The caller's payment history, newest first. */
+/**
+ * The caller's payment history, newest first. `filter` follows the status
+ * shown (a pending payment older than an hour reads "expired": display only,
+ * `lib/paymentHistory.ts`); `now` is the browser's time (queries never read the clock).
+ */
 export const payments = sellerQuery({
   permission: PERMISSION,
-  args: { paginationOpts: paginationOptsValidator },
+  args: { paginationOpts: paginationOptsValidator, filter: historyFilterValidator, now: v.number() },
   returns: paginationResultValidator(paymentRow),
-  handler: async (ctx, { paginationOpts }) => {
+  handler: async (ctx, { paginationOpts, filter, now }) => {
     const shop = await requireOwnShop(ctx);
     const result = await ctx.db
       .query("payments")
       .withIndex("by_shopId", (q) => q.eq("shopId", shop._id))
       .order("desc")
       .paginate(paginationOpts);
-    return { ...result, page: result.page.map(toRow) };
+    // Filtered after the page is read: pages can be short, the client keeps loading until it has enough.
+    const page = result.page.map(toRow).filter((row) => matchesFilter(row, filter, now));
+    return { ...result, page };
   },
 });
 
