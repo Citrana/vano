@@ -6,11 +6,24 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-28 20:15 CAT (UTC+02:00)**
+**Last updated: 2026-12-29 09:00 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-29 09:00 CAT (UTC+02:00)**: **revenue cards on `/admin/payments`** (read-only; no
+  payment, plan or limit rule changed). New permission `billing.viewStats` (super admins
+  only by default). `admin.billing.stats` computes, per currency (never mixed): money
+  received, paid payments (+ shops), failed / cancelled (count + amount), pending (flagged
+  when older than 1 hour), expected renewals (active paid shops ending within 7 days × the
+  plan's monthly price), Pro / Business revenue, average payment, success rate (succeeded
+  of finished payments). Period: this month (default), today, 7 days, all time (UTC days).
+  Rules only in `convex/lib/paymentStats.ts`. **Test payments are left out by default**
+  ("Include test payments" switch, also hides them in the table): mock is always test; new
+  payments store `payments.testMode` (mock, or Paystack with an `sk_test` key, set in
+  `startCheckout`); older Paystack payments have no flag and count as live. The table gains
+  a payment-method filter (M-Pesa / Card). The stats read at most 5,000 payments of the period.
 
 - **2026-12-28 20:15 CAT (UTC+02:00)**: the Plan page left Settings and is now its own
   seller menu item, **Plan & billing** (just above Settings, card icon, plan + days left under
