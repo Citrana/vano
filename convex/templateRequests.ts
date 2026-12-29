@@ -8,6 +8,8 @@ import { lookRow } from "./lib/looks/store";
 import { notify } from "./lib/notify";
 import { requireOwnShop, sellerMutation } from "./lib/seller";
 import { logShopActivity } from "./lib/shopActivity";
+import { canChooseTemplate } from "./lib/templates/availability";
+import { readSettings } from "./lib/settings";
 import { FREE_TEMPLATE, TEMPLATE_NAMES, templateIdValidator } from "./lib/templates/registry";
 import { needsTemplateReview } from "./lib/templates/requests";
 import { liveTemplate, pendingTemplateRequest, revertTemplate, templateReview } from "./lib/templates/requestStore";
@@ -30,6 +32,7 @@ export const submit = sellerMutation({
     const shop = await requireOwnShop(ctx);
     const live = liveTemplate(await lookRow(ctx, shop._id));
     if (template === live) fail("TEMPLATE_REQUEST_SAME");
+    if (!canChooseTemplate((await readSettings(ctx)).disabledTemplates, live, template)) fail("TEMPLATE_UNAVAILABLE");
     // Instant switches go through the editor's publish.
     if (!needsTemplateReview(await templateReview(ctx, shop), live, template)) fail("TEMPLATE_REVIEW_NOT_NEEDED");
     if (template !== FREE_TEMPLATE) await requireCan(ctx, shop, { kind: "feature", feature: "allTemplates" });

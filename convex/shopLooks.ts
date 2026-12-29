@@ -18,7 +18,9 @@ import { liveSaleSummary, liveSalesFor } from "./lib/sales/store";
 import { storedLookValidator, type StoredLook } from "./lib/looks/validators";
 import { claimImages, deleteFilesNotIn, requireOwnProduct, requireOwnShop, sellerMutation, sellerQuery } from "./lib/seller";
 import { logShopActivity } from "./lib/shopActivity";
-import { needsTemplatePlan, TEMPLATE_NAMES, templateDeclaration, templateOf } from "./lib/templates/registry";
+import { canChooseTemplate, chooseableTemplates } from "./lib/templates/availability";
+import { readSettings } from "./lib/settings";
+import { needsTemplatePlan, TEMPLATE_NAMES, templateDeclaration, templateOf, type TemplateId } from "./lib/templates/registry";
 import { needsTemplateReview, withLiveTemplate, type TemplateReview } from "./lib/templates/requests";
 import { afterDirectSwitch, liveTemplate, templateReview } from "./lib/templates/requestStore";
 
@@ -55,6 +57,12 @@ import { afterDirectSwitch, liveTemplate, templateReview } from "./lib/templates
 function pinned(look: StoredLook, row: Doc<"shopLooks"> | null, review: TemplateReview): StoredLook {
   const live = liveTemplate(row);
   return needsTemplateReview(review, live, templateOf(look)) ? withLiveTemplate(look, live) : look;
+}
+
+/** Whether the caller may pick `template` for the shop: available to sellers, the live one, or Shopvano support. */
+async function mayChooseTemplate(ctx: QueryCtx & { shopAccess: { role: string } | null }, row: Doc<"shopLooks"> | null, template: TemplateId): Promise<boolean> {
+  if (ctx.shopAccess?.role === "support") return true;
+  return canChooseTemplate((await readSettings(ctx)).disabledTemplates, liveTemplate(row), template);
 }
 
 /** What the editor shows about switching templates. Queries read no clock: `revertUntil` is cleared by a job. */
@@ -145,6 +153,8 @@ export const mine = sellerQuery({
       /** Switching templates: whether it's reviewed, the request and the revert. */
       templateSwitch: await templateSwitch(ctx, shop, row, review),
       /** The plan includes templates, or the shop already has one live (kept after a downgrade, still editable). */
+      /** The templates this shop can choose now (the admin can switch some off). */
+      availableTemplates: chooseableTemplates((await readSettings(ctx)).disabledTemplates, liveTemplate(row)),
       templatesUsable: templatesEntitled || (published !== null && needsTemplatePlan(published)),
       /** `shopFilters`: the full customer filters (Free: category chips and sort). */
       filtersEntitled,
@@ -176,6 +186,9 @@ export const saveDraft = sellerMutation({
     const row = await lookRow(ctx, shop._id);
     // The Promo bar is saved from the Sales page: keep the published one.
     const look = pinned(withPublishedBar(cleaned, row?.published), row, await templateReview(ctx, shop));
+    // A template switched off for sellers can't be newly picked (support may); the live and the saved one stay.
+    const picked = templateOf(look);
+    if (picked !== templateOf(row?.draft ?? {}) && !(await mayChooseTemplate(ctx, row, picked))) fail("TEMPLATE_UNAVAILABLE");
 
     const used = lookImageIds(look);
     await claimImages(ctx, shop, used);
@@ -203,6 +216,7 @@ export const publish = sellerMutation({
     // and a template switch that needs a review is never published here.
     const draft = pinned(withPublishedBar(row.draft, row.published), row, await templateReview(ctx, shop));
     const switched = templateOf(draft) !== liveTemplate(row);
+    if (switched && !(await mayChooseTemplate(ctx, row, templateOf(draft)))) fail("TEMPLATE_UNAVAILABLE");
     const now = Date.now();
     // Checks the normal banner and, if any, the event banner's text.
     if (hasBlockingProblem(lookProblems(resolveLook(draft)))) fail("LOOK_CONTRAST");

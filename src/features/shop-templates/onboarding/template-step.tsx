@@ -94,7 +94,7 @@ export function TemplateStep({ next }: { next: string }) {
       </div>
       <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_300px] md:items-start">
         <div className="flex flex-col gap-4">
-          <TemplatePicker value={choice} entitled={mine.templatesEntitled} disabled={busy} onSelect={setPicked} />
+          <TemplatePicker value={choice} entitled={mine.templatesEntitled} live={mine.templateSwitch.live} available={mine.availableTemplates} disabled={busy} onSelect={setPicked} />
           {!entitled ? <p className="text-sm text-muted-foreground">{t("lockedNote")}</p> : null}
           {needsCards ? <p className="text-sm text-muted-foreground">{t("cardsNote")}</p> : null}
           <p className="text-xs text-muted-foreground">{t("later")}</p>

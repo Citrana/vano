@@ -3,6 +3,7 @@ import {
   FilePenLineIcon,
   HistoryIcon,
   LayoutDashboardIcon,
+  LayoutGridIcon,
   LayoutTemplateIcon,
   TagsIcon,
   MailIcon,
@@ -31,6 +32,7 @@ export type AdminNavKey =
   | "shops"
   | "changeRequests"
   | "templateRequests"
+  | "templates"
   | "categorySuggestions"
   | "products"
   | "subscriptions"
@@ -55,6 +57,7 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
   { key: "shops", href: "/admin/shops", icon: StoreIcon, permission: "shops.view", ready: true },
   { key: "changeRequests", href: "/admin/change-requests", icon: FilePenLineIcon, permission: "changeRequests.view", ready: true, badge: "pendingChangeRequests" },
   { key: "templateRequests", href: "/admin/template-requests", icon: LayoutTemplateIcon, permission: "templateRequests.view", ready: true, badge: "pendingTemplateRequests" },
+  { key: "templates", href: "/admin/templates", icon: LayoutGridIcon, permission: "templates.manage", ready: true },
   { key: "categorySuggestions", href: "/admin/category-suggestions", icon: TagsIcon, permission: "categorySuggestions.view", ready: true },
   { key: "products", href: "/admin/products", icon: PackageIcon, permission: "products.view", ready: true },
   { key: "subscriptions", href: "/admin/subscriptions", icon: CreditCardIcon, permission: "billing.view", ready: true },

@@ -446,3 +446,7 @@ thumbnails). **Removed**: cart, checkout, quantity, wishlist, compare, accounts,
 and language menus, newsletter, ratings, reviews, comment form, contact form, map frame,
 "Top Selling" (replaced by On sale), popularity and rating sorts, tags, the
 additional-products list, shipping / returns / payment claims, loading spinner.
+
+## Availability to sellers
+
+Admins (`/admin/templates`, super admins) can switch a template off for sellers. It then disappears from the seller picker (onboarding, Shop look) and is refused on the server (`TEMPLATE_UNAVAILABLE`), but it stays on the public Templates page, the landing page and the demo, shops already using it keep it, pending requests can still be decided, and support mode can still assign it. Classic is always available; the last enabled template can't be switched off. Rules: `convex/lib/templates/availability.ts`.

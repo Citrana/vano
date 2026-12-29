@@ -220,7 +220,9 @@
     "BUNDLE_STALE": "Ce lot a été modifié ailleurs pendant que vous le modifiiez. Votre changement n'a pas été enregistré : rechargez-le et réessayez.",
     "BUNDLE_SCHEDULE_INVALID": "Vérifiez les dates du lot : la fin doit être dans le futur et après le début.",
     "BUNDLE_BASKET_INVALID": "Ces articles ne peuvent pas former ce lot. Vérifiez les tailles, les couleurs et le stock.",
-    "TOO_MANY_BUNDLES": "Vous avez atteint le nombre maximum de lots. Supprimez-en un pour en ajouter un autre."
+    "TOO_MANY_BUNDLES": "Vous avez atteint le nombre maximum de lots. Supprimez-en un pour en ajouter un autre.",
+    "TEMPLATE_UNAVAILABLE": "Ce modèle n’est pas disponible pour le moment. Choisissez-en un autre.",
+    "TEMPLATE_LAST_ENABLED": "Au moins un modèle doit rester disponible pour les vendeurs."
   },
   "Validation": {
     "required": "Ce champ est obligatoire.",
@@ -1045,7 +1047,8 @@
       "plans": "Formules et fonctionnalités",
       "templateRequests": "Demandes de modèle",
       "emails": "Envoyer un e-mail",
-      "categorySuggestions": "Suggestions de catégories"
+      "categorySuggestions": "Suggestions de catégories",
+      "templates": "Modèles"
     },
     "attention": {
       "title": "À traiter",
@@ -1245,6 +1248,11 @@
       "title": "Suggestions de catégories",
       "view": "Voir les suggestions de catégories des vendeurs",
       "manage": "Marquer les suggestions comme ajoutées ou refusées"
+    },
+    "templates": {
+      "title": "Modèles",
+      "view": "Voir quels modèles les vendeurs peuvent choisir",
+      "manage": "Activer ou désactiver des modèles pour les vendeurs"
     }
   },
   "AdminRoles": {
@@ -1561,6 +1569,9 @@
       "sent": "A envoyé une campagne d'e-mails",
       "scheduled": "A programmé une campagne d'e-mails",
       "cancelled": "A arrêté une campagne d'e-mails"
+    },
+    "templates": {
+      "availability": "A modifié la disponibilité d’un modèle"
     }
   },
   "AuditDetails": {
@@ -1603,7 +1614,9 @@
     "code": "Code",
     "records": "Ventes affichées",
     "templateApproval": "Examen des modèles",
-    "ownShop": "Sa propre boutique"
+    "ownShop": "Sa propre boutique",
+    "template": "Modèle",
+    "available": "Disponible pour les vendeurs"
   },
   "AdminActivity": {
     "title": "Historique d'activité",
@@ -5135,5 +5148,19 @@
       "confirm": "Enregistrer la vente",
       "recorded": "Vente du lot enregistrée."
     }
+  },
+  "AdminTemplates": {
+    "title": "Modèles",
+    "intro": "Choisissez les modèles que les vendeurs peuvent sélectionner. Un modèle désactivé reste visible sur la page publique des modèles et dans la démo. Les boutiques qui l’utilisent déjà le gardent.",
+    "available": "Disponible pour les vendeurs",
+    "shops": "{count, plural, one {# boutique l’utilise} other {# boutiques l’utilisent}}",
+    "shopsAtLeast": "Au moins {count} boutiques l’utilisent",
+    "pending": "{count, plural, one {# demande en attente} other {# demandes en attente}}",
+    "viewRequests": "Voir les demandes",
+    "lastOne": "Au moins un modèle doit rester disponible.",
+    "on": "{name} est maintenant disponible pour les vendeurs.",
+    "off": "{name} est masqué pour les vendeurs.",
+    "offNote": "Masqué pour les vendeurs. Les boutiques qui l’utilisent déjà le gardent.",
+    "loadError": "Impossible de charger les modèles."
   }
 }
