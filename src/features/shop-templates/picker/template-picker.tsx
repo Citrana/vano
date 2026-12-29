@@ -24,6 +24,7 @@ export function TemplatePicker({
   entitled,
   live = FREE_TEMPLATE,
   disabled = false,
+  available,
   onSelect,
 }: {
   value: TemplateId
@@ -32,6 +33,8 @@ export function TemplatePicker({
   /** The shop's live template: kept on any plan, so never locked. */
   live?: TemplateId
   disabled?: boolean
+  /** The templates the shop can choose (the admin can switch some off); missing = all. */
+  available?: readonly TemplateId[]
   onSelect: (id: TemplateId) => void
 }) {
   const t = useTranslations("ShopTemplates")
@@ -41,7 +44,7 @@ export function TemplatePicker({
   return (
     <div className="flex flex-col gap-2">
     <ul aria-label={t("pickerLabel")} className="grid grid-cols-2 gap-3">
-      {samples.map(({ id, model }) => {
+      {samples.filter(({ id }) => id === value || id === live || !available || available.includes(id)).map(({ id, model }) => {
         const selected = id === value
         const locked = !canUseTemplate(entitled, live, id)
         const name = `${ids}-${id}`
