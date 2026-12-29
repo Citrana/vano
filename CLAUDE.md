@@ -984,7 +984,10 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   `sessionStorage`). `public.bundleOffer` (products, photos) and
   `public.bundleBasket` (`buildBasket` with `exact`: at most N, distinct,
   `ready`) price everything on the server. The WhatsApp message is
-  `buildBundleMessage`. Not in previews or the demo.
+  `buildBundleMessage` ("order this bundle: <name>", link `bundleUrl` =
+  `/<slug>/bundles?bundle=<id>`); a link to a bundle that has ended or was
+  removed redirects to the shop home with `?bundleEnded=1`, where `BundleBanner`
+  shows "This bundle has ended" (never an error). Not in previews or the demo.
 - Recording: `bundleRecords.record` re-prices on the server and writes **one
   `salesRecords` row per item** sharing a `bundleId` (the bundle price spread
   over its items, `offer: { kind: "bundle" }`), taking one piece each through
