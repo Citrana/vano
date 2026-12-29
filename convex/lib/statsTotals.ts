@@ -6,16 +6,17 @@ import { TRIAL_MONTHS_MAX } from "./planFeatures";
  * Shop view / WhatsApp click totals from the daily rows (CLAUDE.md "Stats").
  * Shared by the dashboard (`stats.summary`) and the trial reminder emails.
  */
-export type ShopTotals = { shopViews: number; productViews: number; whatsappClicks: number };
+export type ShopTotals = { shopViews: number; productViews: number; whatsappClicks: number; qrViews: number };
 
 export function zeroTotals(): ShopTotals {
-  return { shopViews: 0, productViews: 0, whatsappClicks: 0 };
+  return { shopViews: 0, productViews: 0, whatsappClicks: 0, qrViews: 0 };
 }
 
-export function addDayStats(into: ShopTotals, row: Pick<Doc<"shopDailyStats">, keyof ShopTotals>): void {
+export function addDayStats(into: ShopTotals, row: Pick<Doc<"shopDailyStats">, "shopViews" | "productViews" | "whatsappClicks"> & { qrViews?: number }): void {
   into.shopViews += row.shopViews;
   into.productViews += row.productViews;
   into.whatsappClicks += row.whatsappClicks;
+  into.qrViews += row.qrViews ?? 0;
 }
 
 /** Enough days for the longest trial. */

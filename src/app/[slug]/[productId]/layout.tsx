@@ -1,5 +1,7 @@
+import { headers } from "next/headers"
 import { notFound, redirect } from "next/navigation"
 import { getProductPage, getShopBasics, getSlugRedirect } from "@/features/public/data"
+import { QR_SOURCE_HEADER, qrRedirectSuffix } from "@/lib/qr-source"
 
 /**
  * Real 404 for an unknown / foreign product id (see ../layout.tsx). An old
@@ -10,7 +12,7 @@ export default async function ProductLayout({ children, params }: LayoutProps<"/
   const { slug, productId } = await params
   if (!(await getShopBasics(slug))) {
     const moved = await getSlugRedirect(slug)
-    if (moved) redirect(`/${moved.slug}/${encodeURIComponent(productId)}`)
+    if (moved) redirect(`/${moved.slug}/${encodeURIComponent(productId)}${qrRedirectSuffix((await headers()).get(QR_SOURCE_HEADER))}`)
   }
   if (!(await getProductPage(slug, productId))) notFound()
   return children
