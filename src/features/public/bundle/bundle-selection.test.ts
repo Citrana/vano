@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { canOrder, isFull, isLocked, optionsReady, remove, restore, select, stillToChoose } from "./bundle-selection"
+import { bundleLinkState, canOrder, isFull, isLocked, optionsReady, remove, restore, select, stillToChoose } from "./bundle-selection"
 
 describe("bundle selection", () => {
   it("selects up to N, one of each product", () => {
@@ -33,3 +33,14 @@ describe("bundle selection", () => {
     expect(restore(saved, new Set(["a", "b", "c"]), 2)).toEqual([{ productId: "a" }, { productId: "b" }])
   })
 })
+
+describe("bundleLinkState", () => {
+  const deals = [{ id: "a" }, { id: "b" }];
+  it("tells a usable bundle, a gone one and no bundle", () => {
+    expect(bundleLinkState(deals, "a")).toBe("ok");
+    expect(bundleLinkState(deals, "zzz")).toBe("ended");
+    expect(bundleLinkState([], "a")).toBe("ended");
+    expect(bundleLinkState(deals, null)).toBe("none");
+    expect(bundleLinkState(deals, "")).toBe("none");
+  });
+});

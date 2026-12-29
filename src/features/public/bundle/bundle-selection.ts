@@ -44,3 +44,9 @@ export function restore(saved: readonly Pick[], available: ReadonlySet<string>, 
   }
   return out;
 }
+
+/** A bundle link's state: no bundle asked for, a usable one, or one that has ended / was removed. */
+export function bundleLinkState(deals: readonly { id: string }[], id: string | null | undefined): "none" | "ok" | "ended" {
+  if (!id) return "none";
+  return deals.some((d) => d.id === id) ? "ok" : "ended";
+}

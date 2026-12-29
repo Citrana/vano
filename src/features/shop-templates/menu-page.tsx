@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation"
 import { TEMPLATES, type TemplatePage } from "../../../convex/lib/templates/registry"
 import { getShopBasics, getShopPage, getSlugRedirect } from "@/features/public/data"
 import { parseShopFilters } from "@/features/public/filters/shop-filters"
+import { bundleLinkState } from "@/features/public/bundle/bundle-selection"
 import { MixProvider } from "@/features/public/use-mixed-products"
 import { ShopLocaleProvider } from "@/features/public/shop-locale-provider"
 import { ShopUnavailable } from "@/features/public/shop-unavailable"
@@ -57,7 +58,12 @@ export async function MenuPage({ slug, page, params = {} }: { slug: string; page
   const views = TEMPLATE_PAGES[model.look.template]
   const { Listing, About, Contact, Bundles } = views
   // The Bundles page needs a bundle someone can take; otherwise the shop's home.
-  if (page === "bundles" && data.bundleDeals.length === 0) redirect(`/${slug}`)
+  if (page === "bundles") {
+    const asked = params.bundle
+    // A link to a bundle that has ended or was removed opens the shop with a note, never an error.
+    if (bundleLinkState(data.bundleDeals, typeof asked === "string" ? asked : null) === "ended") redirect(`/${slug}?bundleEnded=1`)
+    if (data.bundleDeals.length === 0) redirect(`/${slug}`)
+  }
   const info = { shop: model.shop, look: model.look, currency: model.currency, products: model.products, filtersSearch: model.access.panel }
 
   return (
