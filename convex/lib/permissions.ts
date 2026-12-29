@@ -39,6 +39,8 @@ export const PERMISSION_GROUPS = {
    * decideOwn: also decide those of a shop you own or belong to.
    */
   templateRequests: ["view", "decide", "decideOwn"],
+  /** Which templates sellers can choose (super admins). */
+  templates: ["view", "manage"],
   /** Sellers' "Suggest a category" requests: see them; mark them handled (CLAUDE.md "Categories"). */
   categorySuggestions: ["view", "manage"],
   /**

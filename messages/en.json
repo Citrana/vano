@@ -220,7 +220,9 @@
     "BUNDLE_STALE": "This bundle was changed somewhere else while you were editing. Your change wasn't saved: reload it and try again.",
     "BUNDLE_SCHEDULE_INVALID": "Check the bundle's dates: the end must be in the future and after the start.",
     "BUNDLE_BASKET_INVALID": "Those items can't make this bundle. Check the sizes, colours and what is in stock.",
-    "TOO_MANY_BUNDLES": "You have reached the maximum number of bundles. Delete one to add another."
+    "TOO_MANY_BUNDLES": "You have reached the maximum number of bundles. Delete one to add another.",
+    "TEMPLATE_UNAVAILABLE": "This template isn’t available right now. Pick another one.",
+    "TEMPLATE_LAST_ENABLED": "At least one template must stay available to sellers."
   },
   "Validation": {
     "required": "This field is required.",
@@ -1045,7 +1047,8 @@
       "plans": "Plans & features",
       "templateRequests": "Template requests",
       "emails": "Send email",
-      "categorySuggestions": "Category suggestions"
+      "categorySuggestions": "Category suggestions",
+      "templates": "Templates"
     },
     "attention": {
       "title": "Needs attention",
@@ -1245,6 +1248,11 @@
       "title": "Category suggestions",
       "view": "See sellers' category suggestions",
       "manage": "Mark suggestions as added or declined"
+    },
+    "templates": {
+      "title": "Templates",
+      "view": "See which templates sellers can choose",
+      "manage": "Switch templates on or off for sellers"
     }
   },
   "AdminRoles": {
@@ -1561,6 +1569,9 @@
       "sent": "Sent an email campaign",
       "scheduled": "Scheduled an email campaign",
       "cancelled": "Stopped an email campaign"
+    },
+    "templates": {
+      "availability": "Changed a template's availability"
     }
   },
   "AuditDetails": {
@@ -1603,7 +1614,9 @@
     "code": "Code",
     "records": "Sales shown",
     "templateApproval": "Template review",
-    "ownShop": "Own shop"
+    "ownShop": "Own shop",
+    "template": "Template",
+    "available": "Available to sellers"
   },
   "AdminActivity": {
     "title": "Activity history",
@@ -5707,5 +5720,19 @@
       "confirm": "Record sale",
       "recorded": "Bundle sale recorded."
     }
+  },
+  "AdminTemplates": {
+    "title": "Templates",
+    "intro": "Choose which templates sellers can pick. A switched-off template still shows on the public Templates page and in the demo. Shops already using it keep it.",
+    "available": "Available to sellers",
+    "shops": "{count, plural, one {# shop uses it} other {# shops use it}}",
+    "shopsAtLeast": "At least {count} shops use it",
+    "pending": "{count, plural, one {# pending request} other {# pending requests}}",
+    "viewRequests": "View requests",
+    "lastOne": "At least one template must stay available.",
+    "on": "{name} is now available to sellers.",
+    "off": "{name} is hidden from sellers.",
+    "offNote": "Hidden from sellers. Shops already using it keep it.",
+    "loadError": "We couldn’t load the templates."
   }
 }

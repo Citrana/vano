@@ -583,6 +583,8 @@ export default defineSchema({
     signupEnabled: v.boolean(),
     /** Template switches need an admin's approval (missing = on). */
     templateApproval: v.optional(v.boolean()),
+    /** Templates sellers can no longer choose (missing = none). */
+    disabledTemplates: v.optional(v.array(templateIdValidator)),
     announcement: v.optional(v.object({ en: v.string(), fr: v.string() })),
     /** Resend's daily sending limit for campaign planning (missing = `DEFAULT_DAILY_EMAIL_LIMIT`). */
     emailDailyLimit: v.optional(v.number()),
