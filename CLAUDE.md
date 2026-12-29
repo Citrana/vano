@@ -799,6 +799,16 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   reverts (7 days). `saveDraft` / `publish` keep the live template while a
   switch needs review: never write a published template any other way.
   Onboarding has a "Choose a template" step (`/onboarding/template`).
+- **Availability** (admin `/admin/templates`, `templates.manage`, super admins;
+  `convex/admin/templates.ts`, rules only in `convex/lib/templates/availability.ts`):
+  an admin switches Metro, Aura, Ember, Volt off for sellers
+  (`platformSettings.disabledTemplates`, missing = none; Classic is never
+  switchable, the last enabled one can't be switched off, each change logged
+  `templates.availability`). A disabled template is hidden from the picker
+  (`shopLooks.mine.availableTemplates`; onboarding and Shop look) and refused
+  by `saveDraft` / `publish` / `templateRequests.submit` (`TEMPLATE_UNAVAILABLE`);
+  shops already on it keep it, pending requests can still be approved, support
+  mode can still assign it, and the public gallery / landing / demo still show it.
 - Plans: Classic on every plan; `allTemplates` gates only **choosing a
   different template** (`canUseTemplate`, registry; `shopLooks.publish` and
   `templateRequests.submit` → `PLAN_FEATURE_LOCKED`). A shop **keeps the
