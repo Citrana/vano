@@ -22,7 +22,7 @@ import type { TemplateMode, TemplateShop } from "../types"
 export const AURA_COLUMN = "mx-auto w-full max-w-7xl"
 export const AURA_GUTTER = "px-4 @min-[40rem]/shop:px-6"
 
-const PAGES = ["home", "shop", "about", "contact", "bundles"] as const
+const PAGES = ["home", "shop", "bundles", "about", "contact"] as const
 export type AuraPage = (typeof PAGES)[number]
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
