@@ -943,6 +943,54 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   (`src/features/sales/`); admin moderation dialogs share `ModerateDialog`;
   plan locks use `PlanLockCard`.
 
+## Bundles
+
+- A bundle is **"any N items from a group for one price"** (2–10 items), made in
+  Promotions → Offers (`bundles` table, written only by `convex/bundles.ts`).
+  The group is chosen products, one category, or a **snapshot** of the "Not
+  selling" items stored as chosen products (`source`); dates are optional (no
+  end = until paused). `bundleWarning` (never a block) says when the price is
+  not lower than the N cheapest items. Single products always stay available at
+  their own price.
+- Rules live **only** in `convex/lib/bundles/` (pure): `priceBasket` (the most
+  expensive items are bundled first, a bundle is made only while it is lower
+  than its items on their own, extra items pay normally: 7 at "any 3" = 2
+  bundles + 1), `allocateBundle` (spreads the price over the items in whole
+  minor units), `buildBasket` (validates ids, sizes, colours, pieces and prices
+  the basket), `bundleBadgeFor`, `bundleStatusAt`. The browser sends only
+  product ids, sizes and colours, **never a price**.
+- No stacking: each item's price is `bestSaleFor` (a running sale), then the
+  bundle applies only where it is lower. Discount codes are not applied in a
+  bundle basket. One currency per shop. Only visible, in-stock products
+  (`bundleContext` in `public.ts`).
+- Same lifecycle as sales: `live` is stored (`writeBundleLiveAndSchedule`,
+  `bundleJobs.sync` / `sweep`); Pro and up through `salesPromotions` (create,
+  edit, duplicate, resume; pause and delete on any plan); permission
+  `ownOffers.manage`; activity `bundle.*`; errors `BUNDLE_*`.
+- Shop: a **Bundles page** (`/[slug]/bundles`, `bundles` in `TEMPLATE_PAGE_IDS`
+  and in every template's `pages`, Classic included; menu link only where the
+  template has a menu, filtered by `shop.hasBundles`) and a "Bundle deals: save
+  more" banner under each home's Promo bar (`BundleBanner`). Both exist only
+  while `public.shopBySlug` returns a usable deal (`bundleDeals`, `hasBundles`:
+  live, at least N in-stock members, `dealSaving` > 0, `isUsableDeal`); the page
+  redirects home otherwise. Products carry a short "Bundle deal" badge
+  (`BundleBadge`) linking to `/<slug>/bundles?bundle=<id>`. `BundlesView`
+  (shared by every template, drawn inside its page frame) shows the cards
+  ("Pick any 3 for …", saving, photos, "Choose my 3") or, with `?bundle=`, the
+  **pick exactly N** screen: a preview pop-up per product (photos, size / colour
+  through `SizeChips` / `ColorDots`, Select / Remove), "x of N chosen", other
+  products greyed "Bundle full" at N, WhatsApp enabled only at N. One product =
+  one selection (rules in `bundle-selection.ts`, selection kept in
+  `sessionStorage`). `public.bundleOffer` (products, photos) and
+  `public.bundleBasket` (`buildBasket` with `exact`: at most N, distinct,
+  `ready`) price everything on the server. The WhatsApp message is
+  `buildBundleMessage`. Not in previews or the demo.
+- Recording: `bundleRecords.record` re-prices on the server and writes **one
+  `salesRecords` row per item** sharing a `bundleId` (the bundle price spread
+  over its items, `offer: { kind: "bundle" }`), taking one piece each through
+  `applyPieces`; customers through `resolveSaleCustomer`. Reversing, refunding
+  and totals work per row as for any sale.
+
 ## Sales tracking
 
 - **Naming**: "sales" in code means promotions (`sales` table,
