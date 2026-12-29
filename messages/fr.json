@@ -539,7 +539,9 @@
       "promoBar": "Bandeau promo",
       "shop": "Boutique",
       "team": "Équipe",
-      "activity": "Historique"
+      "activity": "Historique",
+      "planOverview": "Forfait",
+      "paymentHistory": "Historique des paiements"
     },
     "tabsLabel": "Onglets de la section"
   },
@@ -2448,6 +2450,13 @@
     "historyEmptyTitle": "Aucun paiement",
     "historyEmptyBody": "Les paiements de votre forfait s'afficheront ici.",
     "loadMore": "Voir plus",
+    "history": {
+      "columns": { "date": "Date", "plan": "Forfait", "amount": "Montant", "status": "Statut", "receipt": "Reçu" },
+      "pillsLabel": "Filtrer par statut",
+      "pills": { "all": "Tous", "paid": "Payés", "pending": "En attente", "failed": "Échoués / Annulés" },
+      "filteredEmptyTitle": "Aucun paiement pour ce filtre",
+      "filteredEmptyBody": "Essayez un autre statut pour voir vos autres paiements."
+    },
     "paymentStatus": {
       "created": "Démarrage",
       "pending": "En attente",

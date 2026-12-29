@@ -1511,10 +1511,10 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   Hiding a link or button is never security — the Convex function checks.
 - **Seller menu**: one flat list, `SELLER_NAV` (`src/features/seller-nav/seller-nav.ts`:
   key, icon, link, permission, `match`, plan `feature`, `badge`, `mobile`, `ready`; no
-  group titles) in the order Home, Analytics, Products, Stock, Sales, Promotions, Look, Plan & billing (`/dashboard/plan`, owner only; a muted
+  group titles) in the order Home, Analytics, Products, Stock, Sales, Promotions, Look, Plan & billing (`/dashboard/plan`, owner only, tabs Plan | Payment history at `/dashboard/plan/history`; a muted
   line under the label shows the plan and days left, `SideNav` `sublabel`), then a
   thin divider and Settings (`DIVIDER_BEFORE`); labels in `Seller.nav.<key>`. Sales,
-  Promotions and Settings hold **tabs**, declared only in `SELLER_TABS` (Sales: Sales |
+  Promotions, Plan & billing and Settings hold **tabs**, declared only in `SELLER_TABS` (Sales: Sales |
   Customers; Promotions: Offers | Bundles | Discount codes | Promo bar; Settings: Shop | Team | Activity;
   each tab carries its old page's permission and plan `feature`, labels
   `Seller.tabs.<key>`). The item's permission is "any of its tabs", its link opens the

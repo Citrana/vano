@@ -539,7 +539,9 @@
       "promoBar": "Promo bar",
       "shop": "Shop",
       "team": "Team",
-      "activity": "Activity"
+      "activity": "Activity",
+      "planOverview": "Plan",
+      "paymentHistory": "Payment history"
     },
     "tabsLabel": "Section tabs"
   },
@@ -2448,6 +2450,13 @@
     "historyEmptyTitle": "No payments yet",
     "historyEmptyBody": "Your plan payments will show here.",
     "loadMore": "Load more",
+    "history": {
+      "columns": { "date": "Date", "plan": "Plan", "amount": "Amount", "status": "Status", "receipt": "Receipt" },
+      "pillsLabel": "Filter by status",
+      "pills": { "all": "All", "paid": "Paid", "pending": "Pending", "failed": "Failed / Cancelled" },
+      "filteredEmptyTitle": "No payments match this filter",
+      "filteredEmptyBody": "Try another status to see your other payments."
+    },
     "paymentStatus": {
       "created": "Starting",
       "pending": "Pending",

@@ -287,7 +287,7 @@ describe("mock results", () => {
     await expect(them.mutation(api.billing.cancelCheckout, { paymentId })).rejects.toThrow(/NOT_FOUND/);
     expect(await them.query(api.billing.payment, { paymentId })).toBeNull();
     expect(await them.query(api.billing.payment, { paymentId: "nope" })).toBeNull();
-    expect((await them.query(api.billing.payments, { paginationOpts: { numItems: 10, cursor: null } })).page).toEqual([]);
+    expect((await them.query(api.billing.payments, { paginationOpts: { numItems: 10, cursor: null }, filter: "all", now: Date.now() })).page).toEqual([]);
   });
 
   test("an unknown provider reference is ignored", async () => {
@@ -308,8 +308,31 @@ describe("billing.mine and history", () => {
     const mine = await me.query(api.billing.mine, {});
     expect(mine).toMatchObject({ plan: "pro", effectivePlan: "pro", status: "active", openPaymentId: null });
     expect({ ...mine.limits, features: [...mine.limits.features].sort() }).toEqual({ products: 50, photosPerProduct: 6, teamMembers: 0, salesHistoryMonths: null, features: ["allLooks", "allTemplates", "featuredSections", "announcementBar", "shopFilters", "salesPromotions", "shopStats", "salesInsights", "stockManagement", "stockExport"].sort() });
-    const history = await me.query(api.billing.payments, { paginationOpts: { numItems: 10, cursor: null } });
+    const history = await me.query(api.billing.payments, { paginationOpts: { numItems: 10, cursor: null }, filter: "all", now: Date.now() });
     expect(history.page.map((p) => [p._id, p.status])).toEqual([[paymentId, "succeeded"]]);
+  });
+});
+
+describe("payment history filters", () => {
+  test("a pending payment older than an hour reads expired, is not Pending, and is still applied when confirmed", async () => {
+    const t = newTest();
+    const { me, paymentId, shopId } = await checkout(t);
+    const list = (filter: "all" | "paid" | "pending" | "failed", now: number) =>
+      me.query(api.billing.payments, { paginationOpts: { numItems: 10, cursor: null }, filter, now });
+    const started = (await paymentOf(t, paymentId))!._creationTime;
+    const soon = started + 59 * 60_000;
+    const late = started + 61 * 60_000;
+    expect((await list("pending", soon)).page.map((p) => p._id)).toEqual([paymentId]);
+    expect((await list("pending", late)).page).toEqual([]);
+    expect((await list("failed", late)).page.map((p) => p._id)).toEqual([paymentId]);
+    expect((await list("paid", late)).page).toEqual([]);
+    expect((await me.query(api.billing.mine, {})).openPaymentStartedAt).toBe(started);
+    // Display only: the stored row is untouched and a later confirmation still extends the plan.
+    expect((await paymentOf(t, paymentId))?.status).not.toBe("expired");
+    await me.mutation(api.billing.mockSimulate, { paymentId, outcome: "succeeded" });
+    expect((await paymentOf(t, paymentId))?.status).toBe("succeeded");
+    expect((await subOf(t, shopId))?.plan).toBe("pro");
+    expect((await list("paid", late)).page.map((p) => p._id)).toEqual([paymentId]);
   });
 });
 

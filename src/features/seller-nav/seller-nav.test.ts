@@ -95,7 +95,8 @@ describe("seller nav", () => {
     expect(sectionOfTab("/dashboard/promotions/bundles/new")).toBeNull()
     expect(sectionOfTab("/dashboard/sales/record")).toBeNull()
     expect(sectionOfTab("/dashboard/plan/checkout/p1")).toBeNull()
-    expect(sectionOfTab("/dashboard/plan")).toBeNull()
+    expect(sectionOfTab("/dashboard/plan")).toBe("plan")
+    expect(sectionOfTab("/dashboard/plan/history/")).toBe("plan")
   })
 
   test("pagePermission: each page keeps its own permission", () => {
@@ -108,6 +109,7 @@ describe("seller nav", () => {
     expect(pagePermission("/dashboard/promotions/promo-bar")).toBe("ownOffers.manage")
     expect(pagePermission("/dashboard/promotions/discount-codes/new")).toBe("ownOffers.manage")
     expect(pagePermission("/dashboard/plan")).toBe("ownBilling.manage")
+    expect(pagePermission("/dashboard/plan/history")).toBe("ownBilling.manage")
     expect(pagePermission("/dashboard/plan/checkout/p1")).toBe("ownBilling.manage")
     expect(pagePermission("/dashboard/settings/team")).toBe("ownTeam.manage")
     expect(pagePermission("/dashboard/settings/activity")).toBe("ownActivity.view")
@@ -120,7 +122,8 @@ describe("seller nav", () => {
   })
 
   test("Plan & billing is owner only and sits just before Settings", () => {
-    expect(find("plan").permission).toBe("ownBilling.manage")
+    expect(find("plan").permission).toEqual(["ownBilling.manage", "ownBilling.manage"])
+    expect(SELLER_TABS.plan.map((tab) => tab.href)).toEqual(["/dashboard/plan", "/dashboard/plan/history"])
     expect(menu(SELLER_PERMISSIONS)).toContain("plan")
     for (const r of ["manager", "seller", "editor", "viewer"] as const) expect(menu(role(r))).not.toContain("plan")
     const keys = SELLER_NAV.map((i) => i.key)
@@ -149,6 +152,7 @@ describe("seller nav", () => {
     expect(active("/dashboard/sales/customers")).toEqual(["sales"])
     expect(active("/dashboard/plan/checkout/p1")).toEqual(["plan"])
     expect(active("/dashboard/plan")).toEqual(["plan"])
+    expect(active("/dashboard/plan/history")).toEqual(["plan"])
     expect(active("/dashboard/settings/shop")).toEqual(["settings"])
     expect(active("/dashboard/settings/team")).toEqual(["settings"])
     expect(active("/dashboard/look")).toEqual(["look"])
