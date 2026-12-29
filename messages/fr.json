@@ -5026,7 +5026,20 @@
     }
   },
   "Promotions": {
-    "open": "Ouvrir les détails de {name}",
+    "search": "Rechercher par nom",
+    "statusFilter": "Statut",
+    "allStatuses": "Tous les statuts",
+    "emptyFilter": "Rien ne correspond à ces filtres.",
+    "viewDetails": "Voir les détails",
+    "viewDetailsFor": "Voir les détails : {name}",
+    "columns": {
+      "name": "Nom",
+      "discount": "Réduction",
+      "bundle": "Lot",
+      "products": "Produits",
+      "dates": "Dates",
+      "status": "Statut"
+    },
     "details": {
       "offerTitle": "Détails de l'offre",
       "bundleTitle": "Détails du lot",
@@ -5050,8 +5063,6 @@
     "editTitle": "Modifier le lot",
     "notFound": "Nous n'avons pas trouvé ce lot.",
     "backToList": "Retour aux lots",
-    "emptyFilter": "Aucun lot avec ce statut.",
-    "filterLabel": "Filtrer les lots par statut",
     "full": "Vous avez atteint le nombre maximum de lots.",
     "saved": "Lot enregistré.",
     "created": "Lot créé.",

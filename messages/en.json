@@ -5598,7 +5598,20 @@
     }
   },
   "Promotions": {
-    "open": "Open details for {name}",
+    "search": "Search by name",
+    "statusFilter": "Status",
+    "allStatuses": "All statuses",
+    "emptyFilter": "Nothing matches these filters.",
+    "viewDetails": "View details",
+    "viewDetailsFor": "View details: {name}",
+    "columns": {
+      "name": "Name",
+      "discount": "Discount",
+      "bundle": "Bundle",
+      "products": "Products",
+      "dates": "Dates",
+      "status": "Status"
+    },
     "details": {
       "offerTitle": "Offer details",
       "bundleTitle": "Bundle details",
@@ -5622,8 +5635,6 @@
     "editTitle": "Edit bundle",
     "notFound": "We couldn't find this bundle.",
     "backToList": "Back to bundles",
-    "emptyFilter": "No bundles with this status.",
-    "filterLabel": "Filter bundles by status",
     "full": "You have reached the maximum number of bundles.",
     "saved": "Bundle saved.",
     "created": "Bundle created.",

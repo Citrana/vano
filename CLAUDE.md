@@ -1511,7 +1511,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   first tab the viewer may open (`sectionHref`), `pagePermission` checks each tab's own
   page, `SectionTabs` (section layouts) draws the tab bar only on a tab's own address and
   hides tabs the role can't open (a lock marks a plan-locked tab, which still opens its
-  page). Pages live at `/dashboard/sales[/customers]`, `/dashboard/promotions/offers|bundles|discount-codes|promo-bar` (bundle editor at `/dashboard/promotions/bundles/new|<id>`, the old `/offers/bundles/*` redirects; Offers and Bundles rows open a right-side `DetailsDrawer` with `?open=`, products from `sales.details` / `bundles.details`, shared `PromotionRow` / `PromotionMenu` in `src/features/promotions/`),
+  page). Pages live at `/dashboard/sales[/customers]`, `/dashboard/promotions/offers|bundles|discount-codes|promo-bar` (bundle editor at `/dashboard/promotions/bundles/new|<id>`, the old `/offers/bundles/*` redirects; Offers and Bundles use the shared `DataTable` (`PromotionsTable`, "View details" button + ⋯ per row) and open a right-side `DetailsDrawer` with `?open=`, products from `sales.details` / `bundles.details`, shared `PromotionMenu` in `src/features/promotions/`),
   `/dashboard/settings/shop|team|activity`; the old addresses redirect
   (`src/lib/legacy-redirects.ts`). "Help" (the support mailto, `HelpLink`) sits at the
   bottom above "Collapse menu" and in the phone "More" sheet. The desktop sidebar, the
