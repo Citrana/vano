@@ -121,6 +121,8 @@
     "VERIFICATION_UNAVAILABLE": "Number verification isn't available yet. Contact us to change your number.",
     "LOOK_INVALID": "Some of these look settings aren't valid. Check the colors and banner text.",
     "LOOK_CONTRAST": "Some text would be too hard to read with these colors. Use a suggested fix, then publish.",
+    "QR_COLOR_INVALID": "These QR colors aren't valid. Pick two colors.",
+    "QR_LOW_CONTRAST": "This QR code may not scan. Use a dark code on a light background.",
     "LOOK_NO_DRAFT": "There are no changes to publish.",
     "PROMO_SCHEDULE_INVALID": "Check the event banner dates: the end must be after the start, within 92 days, and the start within a year.",
     "DECORATION_SCHEDULE_INVALID": "Check the profile decoration dates: the end must be after the start, within 92 days, and the start within a year.",
@@ -722,10 +724,50 @@
       "none": "—"
     }
   },
+  "ShopQr": {
+    "title": "Shop QR code",
+    "subtitle": "Print it, stick it, show it. Customers scan and land on your shop.",
+    "back": "Back to settings",
+    "card": {
+      "title": "Shop QR code",
+      "body": "Make a QR code for your shop link, ready to print or share.",
+      "open": "Open QR code"
+    },
+    "design": "Design",
+    "designHint": "Dark on light always scans best.",
+    "qrColor": "QR color",
+    "bgColor": "Background color",
+    "frame": "Frame",
+    "frames": { "none": "No frame", "scan": "Scan to shop", "whatsapp": "Order on WhatsApp" },
+    "showName": "Show the shop name",
+    "showLogo": "Show my logo in the middle",
+    "noLogo": "Add a logo in Shop settings to use it here.",
+    "logoHint": "A logo covers a part of the code, so we make it more error-proof.",
+    "mayNotScan": "This may not scan. Use a dark code on a light background.",
+    "fixColors": "Fix colors",
+    "save": "Save design",
+    "saved": "QR design saved",
+    "previewAlt": "QR code of {shop}",
+    "noPreview": "Fix the colors to see your QR code.",
+    "downloads": "Downloads",
+    "downloadsHint": "Made on your device. Nothing is uploaded.",
+    "blocked": "Downloads are off until the colors scan.",
+    "downloadFailed": "Couldn't make the file. Try again.",
+    "png": "PNG image",
+    "svg": "SVG file",
+    "sheets": { "a4": "Poster A4", "a5": "Poster A5", "sticker": "Sticker" },
+    "locked": "Locked",
+    "lockTitle": "Style your QR code with {plan}",
+    "lockBody": "Colors, frames, your logo, SVG and print posters are on a higher plan. The basic code with your shop name and PNG download stay free.",
+    "lockAction": "See {plan}",
+    "oldLink": "You changed your shop link. Codes printed with the old link keep working until {date}. Download and print a new code before then.",
+    "changeLinkWarning": "If you change your shop link, printed codes keep working for 90 days. Print a new code before then."
+  },
   "Share": {
     "title": "Your shop link",
     "body": "Share it on WhatsApp, Facebook, Instagram or TikTok.",
     "copy": "Copy link",
+    "qr": "QR code",
     "copied": "Link copied",
     "whatsapp": "Share on WhatsApp",
     "open": "Open",
@@ -3229,7 +3271,7 @@
     },
     "qrShareImages": {
       "name": "QR code and share images",
-      "description": "Shop QR code and share images. Not checked by the app yet."
+      "description": "Shop QR code (colors, frames, logo, SVG, posters) and share images."
     },
     "discountCodes": {
       "name": "Discount codes",
@@ -4321,6 +4363,7 @@
         "settingsUpdated": "updated the shop settings",
         "mixOn": "turned on the mixed product order",
         "mixOff": "turned off the mixed product order",
+        "qrSaved": "updated the shop QR code",
         "changeRequested": "asked to change {field}",
         "claimed": "took over the shop",
         "offerAccepted": "accepted the shop {brand} set up",
@@ -5552,6 +5595,7 @@
       "views": "Shop views",
       "productViews": "Product views",
       "taps": "WhatsApp taps",
+      "qrViews": "Visits from QR",
       "note": "Counted by UTC day, so a day can differ a little from your sales days. Taps are not revenue."
     },
     "returns": {
