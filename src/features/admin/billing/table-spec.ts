@@ -9,6 +9,7 @@ export const PAYMENTS_SPEC = {
     { kind: "select", key: "status", options: PAYMENT_STATUSES },
     { kind: "select", key: "plan", options: PLAN_IDS },
     { kind: "select", key: "method", options: PAYMENT_METHODS },
+    { kind: "select", key: "period", options: ["1", "3", "6", "12"] },
     { kind: "dateRange", fromKey: "from", toKey: "to" },
   ],
   order: "desc",

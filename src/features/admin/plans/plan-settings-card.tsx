@@ -21,7 +21,7 @@ import { useErrorMessage } from "@/lib/use-error-message"
 import { planFormValues, planSchema, toPlanSettings, type PlanFormValues } from "./schemas"
 
 /**
- * One plan: names (EN / FR), monthly and yearly price, the trial length
+ * One plan: names (EN / FR), monthly price, the trial length
  * (trial plan only) and whether it's listed on the pricing page. Saves
  * with the config version it was opened on, so a save made by another
  * admin in between is reported instead of overwritten.
@@ -101,9 +101,6 @@ export function PlanSettingsCard({
             error={errors.monthly?.message}
           >
             {(p) => <MoneyInput {...p} currency={PLAN_CURRENCY} disabled={plan === "free"} {...form.register("monthly")} />}
-          </Field>
-          <Field id={id("yearly")} label={t("yearly")} help={t("yearlyHelp")} error={errors.yearly?.message}>
-            {(p) => <MoneyInput {...p} currency={PLAN_CURRENCY} disabled={plan === "free"} {...form.register("yearly")} />}
           </Field>
           {plan === TRIAL_PLAN ? (
             <Field id={id("trial")} label={t("trialMonths")} help={t("trialHelp", { business: planName("business") })} error={errors.trialMonths?.message}>

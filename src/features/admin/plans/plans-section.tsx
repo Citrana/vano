@@ -21,6 +21,7 @@ import { useTableState } from "@/components/data-table/use-table-state"
 import { ConfirmImpactDialog } from "./confirm-impact-dialog"
 import { FeatureDetails } from "./feature-details"
 import { FeaturesTable } from "./features-table"
+import { PeriodsCard } from "./periods-card"
 import { PlanSettingsCard } from "./plan-settings-card"
 import { PLAN_FEATURES_SPEC } from "./table-spec"
 import { useAdminPlanConfig, useFeatureChange } from "./use-plan-config"
@@ -98,6 +99,12 @@ export function PlansSection() {
           ))}
         </div>
       </section>
+
+      <PeriodsCard
+        periods={config.periods}
+        monthly={{ pro: config.plans.pro.monthlyMinor, business: config.plans.business.monthlyMinor }}
+        version={config.version}
+      />
 
       <section aria-labelledby="features-title" className="flex flex-col gap-3">
         <div className="flex flex-col gap-1">

@@ -21,6 +21,7 @@ describe("attentionHref", () => {
       status: "failed",
       plan: "",
       method: "",
+      period: "",
       from: "2026-11-12",
       to: "",
     })
