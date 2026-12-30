@@ -40,8 +40,8 @@ export async function PlanCard({ plan, locale }: { plan: Plan; locale: string })
             {plan.priceMinor > 0 ? <span className="text-base text-muted-foreground">{t("perMonth")}</span> : null}
           </p>
         )}
-        {plan.yearlyFreeMonths !== null ? (
-          <p className="mt-1 text-sm text-muted-foreground">{t("yearlyNote", { months: plan.yearlyFreeMonths })}</p>
+        {plan.periodSavingPercent !== null ? (
+          <p className="mt-1 text-sm text-muted-foreground">{t("periodNote", { percent: plan.periodSavingPercent })}</p>
         ) : null}
       </div>
       <ul className="flex flex-1 flex-col gap-2.5">

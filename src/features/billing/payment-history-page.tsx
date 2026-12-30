@@ -74,7 +74,13 @@ function HistoryTable({ filter, table, testMode }: { filter: HistoryFilter; tabl
       className: "whitespace-nowrap tabular-nums",
       cell: (p) => format.dateTime(new Date(p.createdAt), { dateStyle: "medium", timeStyle: "short" }),
     },
-    { id: "plan", header: t("history.columns.plan"), mobile: "title", cell: (p) => planName(p.plan) },
+    { id: "plan", header: t("history.columns.plan"), mobile: "title", cell: (p) => (
+        <>
+          {planName(p.plan)}
+          <span className="text-muted-foreground"> · {t("history.period", { count: p.periodMonths })}</span>
+        </>
+      ),
+    },
     {
       id: "amount",
       header: t("history.columns.amount"),

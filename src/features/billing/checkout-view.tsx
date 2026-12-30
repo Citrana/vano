@@ -74,7 +74,7 @@ function Summary({ payment }: { payment: Payment }) {
   return (
     <Card>
       <div className="flex items-baseline justify-between gap-3">
-        <p className="font-medium">{t("summary", { plan: planName(payment.plan) })}</p>
+        <p className="font-medium">{t("summary", { plan: planName(payment.plan), days: payment.periodDays })}</p>
         <p className="font-heading text-xl font-extrabold tabular-nums">
           <span className="sr-only">{t("amount")}: </span>
           {formatMoney(payment.amountMinor, payment.currency, locale)}

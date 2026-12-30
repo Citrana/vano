@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation"
 import { useMemo, useState } from "react"
 import { toast } from "sonner"
 import { api } from "../../../convex/_generated/api"
+import type { BillingPeriod } from "../../../convex/lib/billingPeriods"
 import { methodsFor, type PaymentMethod } from "../../../convex/lib/paymentMethods"
 import { SupportLink } from "@/components/support/support-link"
 import { NativeSelect } from "@/components/ui/native-select"
@@ -29,7 +30,15 @@ function MethodLogo({ method }: { method: PaymentMethod }) {
  * starts the checkout (`billing.startCheckout`); the amount and plan come
  * from the server, and the provider's name is never shown.
  */
-export function PaymentMethodPicker({ plan, available }: { plan: "pro" | "business"; available: boolean }) {
+export function PaymentMethodPicker({
+  plan,
+  period = 1,
+  available,
+}: {
+  plan: "pro" | "business"
+  period?: BillingPeriod
+  available: boolean
+}) {
   const t = useTranslations("Billing.change")
   const locale = useLocale()
   const router = useRouter()
@@ -46,7 +55,7 @@ export function PaymentMethodPicker({ plan, available }: { plan: "pro" | "busine
   async function pay(method: PaymentMethod) {
     setStarting(method)
     try {
-      const paymentId = await startCheckout({ plan, country, method })
+      const paymentId = await startCheckout({ plan, period, country, method })
       router.push(`/dashboard/plan/checkout/${paymentId}`)
     } catch (error) {
       toast.error(errorMessage(error))

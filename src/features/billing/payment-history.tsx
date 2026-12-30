@@ -25,6 +25,10 @@ export function usePaymentDetails(payment: PaymentRow): [string, string][] {
   const paidAt = new Date(payment.completedAt ?? payment.createdAt)
   return [
     [t("receiptPlan"), planName(payment.plan)],
+    [t("receiptPeriod"), t("receiptPeriodValue", { months: payment.periodMonths, days: payment.periodDays })],
+    ...(payment.discountPercent > 0
+      ? [[t("receiptDiscount", { percent: payment.discountPercent }), `−${formatMoney(payment.listMinor - payment.amountMinor - payment.creditMinor, payment.currency, locale)}`] as [string, string]]
+      : []),
     ...(payment.creditMinor > 0 ? [[t("receiptCredit"), `−${formatMoney(payment.creditMinor, payment.currency, locale)}`] as [string, string]] : []),
     [t("receiptAmount"), formatMoney(payment.amountMinor, payment.currency, locale)],
     [t("receiptDate"), format.dateTime(paidAt, { dateStyle: "long", timeStyle: "short" })],
