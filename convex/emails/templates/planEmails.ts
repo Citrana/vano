@@ -25,6 +25,8 @@ export type PlanReceiptValues = {
   /** What the plan now unlocks (plan config card lines); upgrades only. */
   unlocks: string[];
   trial: "kept" | "ended" | null;
+  /** The billing period bought; absent = 1 month. `saved` is the discount in money, formatted. */
+  period?: { months: number; days: number; discountPercent: number; saved: string | null };
   /** The payer's phone (e.g. M-Pesa), when a provider stores one: always masked here. */
   paidFrom?: string | null;
   /** The billing page. */
@@ -45,6 +47,10 @@ export function planReceiptEmail(language: Language, v: PlanReceiptValues): Emai
     paragraphs: [fill(upgrade ? t.introUpgrade : t.introRenewal, names), ...(trialLine ? [trialLine] : [])],
     details: [
       { label: r.plan, value: v.planName },
+      ...(v.period
+        ? [{ label: r.period, value: fill(v.period.months === 1 ? t.periodOne : t.periodOther, { count: v.period.months, days: v.period.days }) }]
+        : []),
+      ...(v.period?.saved ? [{ label: fill(r.discount, { percent: v.period.discountPercent }), value: `−${v.period.saved}` }] : []),
       ...(v.credit ? [{ label: fill(r.credit, { plan: v.credit.planName }), value: `−${v.credit.amount}` }] : []),
       { label: r.amount, value: v.amount },
       { label: r.date, value: v.paidOn },

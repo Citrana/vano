@@ -38,6 +38,13 @@ export type SubscriptionState = {
   paidStart?: number | null;
   paidEnd?: number | null;
   /**
+   * What the paid window (`paidStart`..`paidEnd`) is worth in money, minor
+   * units: what the seller paid plus any credit carried in. The upgrade
+   * credit is this, pro rata. Absent on rows from before multi-month plans
+   * (see `paidValueOf`).
+   */
+  paidMinor?: number | null;
+  /**
    * Set only on the Free state a trial moved to (`expireIfDue`), to the
    * moment it did; any later plan change drops it. Used by the "You're
    * now on Free" email (convex/lib/trialEmails.ts).
@@ -125,37 +132,61 @@ export function stateAt(state: SubscriptionState, now: number): SubscriptionStat
 
 const PERIOD_MS = PERIOD_DAYS * DAY_MS;
 
-/**
- * Whole paid days left on an active plan, never more than one period:
- * only the paid window counts (trial and admin days never do), from now
- * or from where the paid days start, to where they (or the period) end.
- */
+/** Whole paid days left on an active plan, bounded by the paid window (trial and admin days never count). */
 export function paidDaysLeft(state: SubscriptionState, now: number): number {
   if (state.status !== "active" || state.periodEnd === null) return 0;
   if (state.paidStart == null || state.paidEnd == null) return 0;
   const end = Math.min(state.paidEnd, state.periodEnd);
   const start = Math.max(now, state.paidStart);
-  return Math.min(PERIOD_DAYS, Math.max(0, Math.floor((end - start) / DAY_MS)));
+  return Math.max(0, Math.floor((end - start) / DAY_MS));
+}
+
+const wholeUnits = (minor: number) => Math.round(minor / 100) * 100;
+
+/** Days in the paid window (0 when there is none). */
+function windowDays(state: SubscriptionState): number {
+  if (state.paidStart == null || state.paidEnd == null) return 0;
+  return Math.max(0, Math.round((state.paidEnd - state.paidStart) / DAY_MS));
 }
 
 /**
- * The money credit when an active paid plan moves up (Pro → Business):
- * round(old monthly price × paid days left / 30), in whole units of the
- * currency (10 Pro days at 299 → 100). Capped so at least one unit is
- * still paid. 0 for anything else.
+ * What the paid window is worth: the stored `paidMinor`, or for rows from
+ * before multi-month plans the plan's monthly price pro rata (a window was
+ * at most one month).
+ */
+export function paidValueOf(state: SubscriptionState, prices: PlanPrices): number {
+  if (state.paidMinor != null) return state.paidMinor;
+  const price = prices[state.plan];
+  return price === null ? 0 : wholeUnits((price * Math.min(PERIOD_DAYS, windowDays(state))) / PERIOD_DAYS);
+}
+
+/**
+ * The money credit when an active paid plan moves up (Pro → Business): the
+ * paid window's value (what the seller really paid, discounts included)
+ * pro rata for the paid days left, in whole currency units. Rows from
+ * before multi-month plans keep the old rule (monthly price × days / 30, at
+ * most 30 days). Capped so at least one unit is still paid. 0 otherwise.
  */
 export function upgradeCreditMinor(
   state: SubscriptionState,
   plan: PaidPlanId,
   now: number,
   prices: PlanPrices,
+  newTotalMinor: number | null = null,
 ): number {
   if (state.status !== "active" || planRank(plan) <= planRank(state.plan)) return 0;
   const oldPrice = prices[state.plan];
-  const newPrice = prices[plan];
+  const newPrice = newTotalMinor ?? prices[plan];
   if (oldPrice === null || oldPrice <= 0 || newPrice === null || newPrice <= 0) return 0;
-  const days = paidDaysLeft(state, now);
-  const credit = Math.round(((oldPrice / 100) * days) / PERIOD_DAYS) * 100;
+  let days = paidDaysLeft(state, now);
+  let credit: number;
+  if (state.paidMinor != null) {
+    const total = windowDays(state);
+    credit = total > 0 ? wholeUnits((state.paidMinor * Math.min(days, total)) / total) : 0;
+  } else {
+    days = Math.min(PERIOD_DAYS, days);
+    credit = Math.round(((oldPrice / 100) * days) / PERIOD_DAYS) * 100;
+  }
   return Math.max(0, Math.min(credit, newPrice - 100));
 }
 
@@ -180,12 +211,20 @@ export type PurchaseQuote = {
   next: SubscriptionState;
 };
 
+/** What is bought: how many days, for how much (a billing period, see `billingPeriods.ts`). */
+export type PurchaseTerms = { days: number; totalMinor: number };
+
+/** One month at the plan's monthly price: the default terms. */
+export function monthTerms(plan: PaidPlanId, prices: PlanPrices): PurchaseTerms {
+  return { days: PERIOD_DAYS, totalMinor: prices[plan] ?? 0 };
+}
+
 /**
- * The price and the new period for buying one period of `plan`:
- * - same plan (renew, also during the Pro trial or the grace days): 30
- *   days after the current end, full price. During the trial the paid days
- *   start when it ends;
- * - a higher plan, or from Free / expired: starts today for 30 days; the
+ * The price and the new period for buying `terms` (one billing period) of `plan`:
+ * - same plan (renew, also during the Pro trial or the grace days): the
+ *   period's days after the current end, full price. During the trial the
+ *   paid days start when it ends;
+ * - a higher plan, or from Free / expired: starts today; the
  *   trial ends (its days are lost); an active paid lower plan gives a money
  *   credit for its paid days left (`upgradeCreditMinor`);
  * - a lower plan while one runs (downgrade): nothing is charged and
@@ -196,9 +235,11 @@ export function quotePurchase(
   plan: PaidPlanId,
   now: number,
   prices: PlanPrices,
+  terms: PurchaseTerms = monthTerms(plan, prices),
 ): PurchaseQuote {
   const state = stateAt(current, now);
-  const price = prices[plan] ?? 0;
+  const price = terms.totalMinor;
+  const span = terms.days * DAY_MS;
   const kind = planChangeKind(state, plan, now);
   if (kind === "downgrade" || kind === "current") {
     return { kind: "downgrade", amountMinor: 0, creditMinor: 0, next: state };
@@ -214,18 +255,28 @@ export function quotePurchase(
         plan,
         status: "active",
         periodStart: state.status === "trialing" ? now : state.periodStart,
-        periodEnd: end + PERIOD_MS,
+        periodEnd: end + span,
         paidStart: contiguous ? state.paidStart : end,
-        paidEnd: end + PERIOD_MS,
+        paidEnd: end + span,
+        paidMinor: (contiguous ? paidValueOf(state, prices) : 0) + price,
       },
     };
   }
-  const creditMinor = upgradeCreditMinor(state, plan, now, prices);
+  const creditMinor = upgradeCreditMinor(state, plan, now, prices, price);
   return {
     kind: "upgrade",
     amountMinor: price - creditMinor,
     creditMinor,
-    next: { plan, status: "active", periodStart: now, periodEnd: now + PERIOD_MS, paidStart: now, paidEnd: now + PERIOD_MS },
+    next: {
+      plan,
+      status: "active",
+      periodStart: now,
+      periodEnd: now + span,
+      paidStart: now,
+      paidEnd: now + span,
+      // The window is worth the full price: what is paid now plus the credit carried in.
+      paidMinor: price,
+    },
   };
 }
 
@@ -233,19 +284,20 @@ export function quotePurchase(
  * The state after a successful payment for `plan` (`quotePurchase`). A
  * payment never buys nothing: if the shop moved to a higher plan while it
  * was pending (a downgrade by the time it lands), the current plan gets
- * the 30 days instead.
+ * the paid days instead.
  */
 export function applyPurchase(
   current: SubscriptionState,
   plan: PaidPlanId,
   now: number,
   prices: PlanPrices,
+  terms: PurchaseTerms = monthTerms(plan, prices),
 ): SubscriptionState {
-  const quote = quotePurchase(current, plan, now, prices);
+  const quote = quotePurchase(current, plan, now, prices, terms);
   if (quote.kind !== "downgrade") return quote.next;
   const state = quote.next;
   const end = Math.max(now, state.periodEnd ?? now);
-  return { ...state, periodEnd: end + PERIOD_MS };
+  return { ...state, periodEnd: end + terms.days * DAY_MS };
 }
 
 /** An admin grant: `plan` from now for `days` (not paid days). */
@@ -292,6 +344,7 @@ export function stateOf(doc: Doc<"subscriptions">): SubscriptionState {
     periodEnd,
     paidStart: legacyPaid ? periodEnd - PERIOD_MS : (doc.paidStart ?? null),
     paidEnd: legacyPaid ? periodEnd : (doc.paidEnd ?? null),
+    paidMinor: doc.paidMinor ?? null,
     trialEndedAt: doc.trialEndedAt ?? null,
   };
 }
@@ -341,6 +394,7 @@ export async function writeSubscription(
     periodEnd: next.periodEnd ?? undefined,
     paidStart: next.paidStart ?? undefined,
     paidEnd: next.paidEnd ?? undefined,
+    paidMinor: next.paidMinor ?? undefined,
     trialEndedAt: next.trialEndedAt ?? undefined,
     source: log.source,
     updatedAt: Date.now(),

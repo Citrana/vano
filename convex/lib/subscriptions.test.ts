@@ -116,11 +116,11 @@ describe("trial, grace and expiry", () => {
 });
 
 describe("paidDaysLeft", () => {
-  test("counts whole paid days only, never more than 30", () => {
+  test("counts whole paid days only, bounded by the paid window", () => {
     expect(paidDaysLeft(paid("pro", 10), NOW)).toBe(10);
     expect(paidDaysLeft({ ...paid("pro", 10), periodEnd: NOW + days(10.6), paidEnd: NOW + days(10.6) }, NOW)).toBe(10);
-    // Renewed twice: 60 paid days left, capped at one period.
-    expect(paidDaysLeft({ ...paid("pro", 60, 60) }, NOW)).toBe(30);
+    // Renewed twice (or a longer period bought): all 60 paid days count.
+    expect(paidDaysLeft({ ...paid("pro", 60, 60) }, NOW)).toBe(60);
   });
   test("trial, admin and grace days are not paid days", () => {
     expect(paidDaysLeft(trialState(NOW, 2), NOW)).toBe(0);
@@ -192,6 +192,7 @@ describe("quotePurchase / applyPurchase", () => {
       periodEnd: NOW + days(50),
       paidStart: NOW + days(20),
       paidEnd: NOW + days(50),
+      paidMinor: 29900,
     });
   });
   test("trial → Business: the trial ends, full 1,000, today + 30 days", () => {
@@ -205,6 +206,7 @@ describe("quotePurchase / applyPurchase", () => {
       periodEnd: NOW + days(30),
       paidStart: NOW,
       paidEnd: NOW + days(30),
+      paidMinor: 100000,
     });
   });
   test("paid Pro → Business: 10 paid days left = pay 900, today + 30 days", () => {
@@ -289,5 +291,51 @@ describe("shops.create starts the trial", () => {
       ctx.db.query("subscriptions").withIndex("by_shopId", (q) => q.eq("shopId", shopId)).unique(),
     );
     expect(sub?.shopName).toBe("Maison Amani");
+  });
+});
+
+describe("multi-month purchases", () => {
+  const YEAR = { days: 365, totalMinor: 287000 }; // Pro, 12 months at 20 % off (2,870)
+
+  test("renew adds the period's days after the current end and stores its worth", () => {
+    const quote = quotePurchase(paid("pro", 10), "pro", NOW, PRICES, YEAR);
+    expect(quote).toMatchObject({ kind: "renew", amountMinor: 287000, creditMinor: 0 });
+    expect(quote.next.periodEnd).toBe(NOW + days(10 + 365));
+    // Contiguous: the old window (legacy: 30 days of Pro, 299) + the year.
+    expect(quote.next.paidMinor).toBe(29900 + 287000);
+  });
+  test("upgrade from Free starts today for the period's days", () => {
+    const quote = quotePurchase(FREE, "business", NOW, PRICES, { days: 90, totalMinor: 285000 });
+    expect(quote).toMatchObject({ kind: "upgrade", amountMinor: 285000, creditMinor: 0 });
+    expect(quote.next).toMatchObject({ periodEnd: NOW + days(90), paidEnd: NOW + days(90), paidMinor: 285000 });
+  });
+  test("the credit after a discounted year is what was paid, pro rata, not the monthly price", () => {
+    const year = quotePurchase(FREE, "pro", NOW, PRICES, YEAR).next;
+    // 100 days in: 265 paid days left of 365.
+    const later = NOW + days(100);
+    const credit = upgradeCreditMinor(year, "business", later, PRICES, 540000);
+    expect(credit).toBe(Math.round((287000 * 265) / 365 / 100) * 100); // 2,084
+    // Never more than the monthly price would have given for those days.
+    expect(credit).toBeLessThan(29900 * 12);
+    // Capped so one unit is still paid.
+    expect(upgradeCreditMinor(year, "business", later, PRICES, 150000)).toBe(150000 - 100);
+  });
+  test("upgrade amount is the new period's price minus the credit", () => {
+    const year = quotePurchase(FREE, "pro", NOW, PRICES, YEAR).next;
+    const later = NOW + days(100);
+    const quote = quotePurchase(year, "business", later, PRICES, { days: 180, totalMinor: 540000 });
+    expect(quote.kind).toBe("upgrade");
+    expect(quote.amountMinor + quote.creditMinor).toBe(540000);
+    expect(quote.creditMinor).toBeGreaterThan(29900);
+    expect(quote.next.periodEnd).toBe(later + days(180));
+    expect(quote.next.paidMinor).toBe(540000);
+  });
+  test("legacy rows keep the old credit rule", () => {
+    expect(upgradeCreditMinor(paid("pro", 10), "business", NOW, PRICES)).toBe(10000);
+    expect(upgradeCreditMinor(paid("pro", 60, 60), "business", NOW, PRICES)).toBe(29900);
+  });
+  test("a payment that lands as a downgrade extends the current plan by its days", () => {
+    const state = paid("business", 10);
+    expect(applyPurchase(state, "pro", NOW, PRICES, YEAR).periodEnd).toBe(NOW + days(10 + 365));
   });
 });

@@ -43,6 +43,21 @@ describe("planReceiptEmail", () => {
     expect(html).not.toMatch(/<style|var\(--/);
   });
 
+  test("shows the billing period, the discount and the longer end date (EN and FR)", () => {
+    const period = { months: 12, days: 365, discountPercent: 20, saved: "Ksh 718" };
+    const en = planReceiptEmail("en", { ...RECEIPT, period, newEnd: "November 27, 2027" }).text;
+    expect(en).toContain("Billing period: 12 months (365 days)");
+    expect(en).toContain("Discount (20%): −Ksh 718");
+    expect(en).toContain("New end date: November 27, 2027");
+    const fr = planReceiptEmail("fr", { ...RECEIPT, period }).text;
+    expect(fr).toContain("Durée: 12 mois (365 jours)");
+    expect(fr).toContain("Remise (20 %): −Ksh 718");
+    // One month, no discount: just the period line.
+    const one = planReceiptEmail("en", { ...RECEIPT, period: { months: 1, days: 30, discountPercent: 0, saved: null } }).text;
+    expect(one).toContain("Billing period: 1 month (30 days)");
+    expect(one).not.toContain("Discount (");
+  });
+
   test("renewal: same layout, no unlocks; trial lines", () => {
     const renewal = planReceiptEmail("en", { ...RECEIPT, kind: "renewal", planName: "Pro", credit: null, trial: "kept" });
     expect(renewal.subject).toBe("Receipt: Pro renewed until December 27, 2026");

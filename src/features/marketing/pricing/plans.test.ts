@@ -57,10 +57,10 @@ describe("plan cards from the catalogue (seed = the pricing page as it was)", ()
       "Service guarantees",
     ])
   })
-  test("prices, CTAs, highlight and the yearly note", () => {
-    expect(cards().map((p) => [p.id, p.priceMinor, p.cta, p.highlight, p.yearlyFreeMonths])).toEqual([
+  test("prices, CTAs, highlight and the period saving note (none until a period is on)", () => {
+    expect(cards().map((p) => [p.id, p.priceMinor, p.cta, p.highlight, p.periodSavingPercent])).toEqual([
       ["free", 0, "free", false, null],
-      ["pro", 29900, "trial", true, 2],
+      ["pro", 29900, "trial", true, null],
       ["business", 100000, "buy", false, null],
       ["enterprise", null, "talk", false, null],
     ])

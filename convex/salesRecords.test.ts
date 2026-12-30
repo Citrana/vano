@@ -318,7 +318,7 @@ describe("recorded sales: pieces in stock", () => {
       const stock = config.features.stockManagement;
       await writePlanConfig(
         ctx,
-        { plans: config.plans, features: { ...config.features, stockManagement: { ...stock, values: { free: false, pro: false, business: false, enterprise: false } } } },
+        { plans: config.plans, features: { ...config.features, stockManagement: { ...stock, values: { free: false, pro: false, business: false, enterprise: false } } }, periods: config.periods },
         config.version,
         null,
       );

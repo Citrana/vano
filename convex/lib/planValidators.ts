@@ -1,4 +1,5 @@
 import { v, type Infer } from "convex/values";
+import { periodSettingValidator } from "./billingPeriods";
 import type { PlanLimits } from "./planFeatures";
 
 /** Validators of the plan configuration (`planConfig` table, admin args). */
@@ -52,6 +53,8 @@ export const planConfigFields = {
   plans: plansValidator,
   /** Keyed by feature key; unknown keys are ignored, missing ones seeded. */
   features: v.record(v.string(), featureSettingsValidator),
+  /** Billing periods and discounts; missing on configs saved before them (defaults apply). */
+  billingPeriods: v.optional(v.array(periodSettingValidator)),
 };
 
 /** Why a shop exception stopped. */
@@ -89,10 +92,10 @@ export const catalogValidator = v.object({
       id: planIdLiteral,
       name: localized,
       monthlyMinor: v.union(v.number(), v.null()),
-      yearlyMinor: v.union(v.number(), v.null()),
       visible: v.boolean(),
     }),
   ),
+  periods: v.array(periodSettingValidator),
   features: v.array(
     v.object({
       key: v.string(),

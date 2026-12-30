@@ -130,7 +130,8 @@ describe("validation (shared by the admin form and the server)", () => {
     expect(planSettingsProblem("pro", { ...pro, monthlyMinor: 12.5 })).toBe("monthlyPrice");
     expect(planSettingsProblem("free", { ...SEED.plans.free, monthlyMinor: 100 })).toBe("monthlyPrice");
     expect(planSettingsProblem("enterprise", { ...SEED.plans.enterprise, monthlyMinor: 500000 })).toBeNull();
-    expect(planSettingsProblem("pro", { ...pro, yearlyMinor: pro.monthlyMinor! * 12 + 1 })).toBe("yearlyPrice");
+    // The yearly price is replaced by the billing periods table: any stored value is ignored.
+    expect(planSettingsProblem("pro", { ...pro, yearlyMinor: pro.monthlyMinor! * 12 + 1 })).toBeNull();
     expect(planSettingsProblem("pro", { ...pro, trialMonths: 0 })).toBe("trialMonths");
     expect(planSettingsProblem("business", { ...SEED.plans.business, trialMonths: 1 })).toBe("trialMonths");
     const hidden = Object.fromEntries(Object.entries(SEED.plans).map(([id, p]) => [id, { ...p, visible: false }]));

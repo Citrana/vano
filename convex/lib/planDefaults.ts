@@ -8,6 +8,7 @@ import {
   type PlanSettings,
 } from "./planFeatures";
 import { BRAND_NAME } from "./brand";
+import { DEFAULT_PERIODS } from "./billingPeriods";
 
 /**
  * The SEED of the plan configuration (CLAUDE.md "Billing"). The live
@@ -18,7 +19,7 @@ import { BRAND_NAME } from "./brand";
 
 const PLANS: Record<PlanId, PlanSettings> = {
   free: { name: { en: "Free", fr: "Gratuit" }, monthlyMinor: 0, yearlyMinor: null, trialMonths: 0, visible: true },
-  pro: { name: { en: "Pro", fr: "Pro" }, monthlyMinor: 29900, yearlyMinor: 299000, trialMonths: 2, visible: true },
+  pro: { name: { en: "Pro", fr: "Pro" }, monthlyMinor: 29900, yearlyMinor: null, trialMonths: 2, visible: true },
   business: {
     name: { en: "Business", fr: "Business" },
     monthlyMinor: 100000,
@@ -233,4 +234,5 @@ export const DEFAULT_PLAN_CONFIG: PlanConfigData = {
       return [key, { values: { free, pro, business, enterprise }, pricing: FEATURES[key].pricing }];
     }),
   ) as PlanConfigData["features"],
+  periods: DEFAULT_PERIODS,
 };

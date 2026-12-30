@@ -23,7 +23,6 @@ export const planFormSchema = z.object({
   nameEn: z.string(),
   nameFr: z.string(),
   monthly: z.string(),
-  yearly: z.string(),
   trialMonths: z.string(),
   visible: z.boolean(),
 })
@@ -34,7 +33,6 @@ export function planFormValues(s: PlanSettings): PlanFormValues {
     nameEn: s.name.en,
     nameFr: s.name.fr,
     monthly: s.monthlyMinor === null ? "" : minorToInput(s.monthlyMinor),
-    yearly: s.yearlyMinor === null ? "" : minorToInput(s.yearlyMinor),
     trialMonths: String(s.trialMonths),
     visible: s.visible,
   }
@@ -47,7 +45,7 @@ export function toPlanSettings(v: PlanFormValues): PlanSettings {
   return {
     name: { en: v.nameEn.trim(), fr: v.nameFr.trim() },
     monthlyMinor: money(v.monthly),
-    yearlyMinor: money(v.yearly),
+    yearlyMinor: null, // replaced by the billing periods table
     trialMonths: /^\d+$/.test(v.trialMonths.trim()) ? Number(v.trialMonths) : Number.NaN,
     visible: v.visible,
   }
@@ -56,7 +54,6 @@ export function toPlanSettings(v: PlanFormValues): PlanSettings {
 const PLAN_FIELD: Record<Exclude<PlanProblem, "noVisiblePlan">, keyof PlanFormValues> = {
   name: "nameEn",
   monthlyPrice: "monthly",
-  yearlyPrice: "yearly",
   trialMonths: "trialMonths",
 }
 

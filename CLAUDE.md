@@ -459,6 +459,14 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   renews automatically; a trial or plan keeps its features `GRACE_DAYS`
   (3) after its end, then the hourly cron `billingJobs.expireDue` moves it
   to Free.
+- **Billing periods** (1 / 3 / 6 / 12 months, 30 days a month, 12 = 365): rules
+  **only** in `convex/lib/billingPeriods.ts` (`periodTerms`, `periodsProblem`);
+  the discount (whole 0–90 %) and on / off per period are `planConfig.billingPeriods`,
+  edited in Plans & features (`admin.plans.updatePeriods`); 1 month is always on. The
+  browser sends only the months: `startCheckout` prices it, stores `periodMonths` /
+  `periodDays` / `discountPercent` / `listMinor` on the payment, and `applyEvent` applies
+  those stored terms (`lib/paymentTerms.ts`) after `chargeMatches` also checks the period.
+  The Pro → Business credit is `subscriptions.paidMinor` pro rata (what was really paid).
 - Prices and new periods come **only** from `quotePurchase`
   (`subscriptions.ts`), used by the plan dialog, `startCheckout` and
   `applyEvent`: same plan = +30 days after the end (trial → Pro: after the

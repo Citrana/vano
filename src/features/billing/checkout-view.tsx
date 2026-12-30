@@ -10,19 +10,18 @@ import {
   SmartphoneIcon,
   XCircleIcon,
 } from "lucide-react"
-import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useFormatter, useTranslations } from "next-intl"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { toast } from "sonner"
 import { api } from "../../../convex/_generated/api"
-import { formatMoney } from "../../../convex/lib/money"
 import { isPaidPlan } from "../../../convex/lib/plans"
 import { EmptyState, LoadingState } from "@/components/states/states"
 import { Button, buttonVariants } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { Card } from "@/components/ui/card"
 import { useErrorMessage } from "@/lib/use-error-message"
+import { CheckoutStatusLine, CheckoutSummary } from "./checkout-summary"
 import { TestControls } from "./payment-history"
 import { usePlanName } from "@/features/billing/use-plan-catalog"
 
@@ -43,6 +42,12 @@ export function CheckoutView({ paymentId }: { paymentId: string }) {
   // Paystack sends the buyer back with ?reference=…&trxref=…
   const returned = params.has("reference") || params.has("trxref")
   usePaystackFlow(payment ?? null, returned)
+  const router = useRouter()
+  const succeeded = payment?.status === "succeeded"
+  // Back from the provider and paid: show the new payment in the history.
+  useEffect(() => {
+    if (returned && succeeded) router.replace("/dashboard/plan/history")
+  }, [returned, succeeded, router])
 
   if (payment === undefined) return <LoadingState />
   if (payment === null) {
@@ -61,37 +66,10 @@ export function CheckoutView({ paymentId }: { paymentId: string }) {
   }
   return (
     <div className="flex flex-col gap-4">
-      <Summary payment={payment} />
+      <CheckoutStatusLine payment={payment} />
+      <CheckoutSummary payment={payment} />
       <Step payment={payment} returned={returned} />
     </div>
-  )
-}
-
-function Summary({ payment }: { payment: Payment }) {
-  const t = useTranslations("Checkout")
-  const planName = usePlanName()
-  const locale = useLocale()
-  return (
-    <Card>
-      <div className="flex items-baseline justify-between gap-3">
-        <p className="font-medium">{t("summary", { plan: planName(payment.plan) })}</p>
-        <p className="font-heading text-xl font-extrabold tabular-nums">
-          <span className="sr-only">{t("amount")}: </span>
-          {formatMoney(payment.amountMinor, payment.currency, locale)}
-        </p>
-      </div>
-      {payment.paystackTest ? (
-        <p role="note" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-          <Badge variant="secondary">{t("testPayment")}</Badge>
-          {t("testPaymentHint")}
-        </p>
-      ) : null}
-      {payment.creditMinor > 0 ? (
-        <p className="text-sm text-muted-foreground">
-          {t("credit", { amount: formatMoney(payment.creditMinor, payment.currency, locale) })}
-        </p>
-      ) : null}
-    </Card>
   )
 }
 
@@ -117,8 +95,8 @@ function Step({ payment, returned }: { payment: Payment; returned: boolean }) {
                 })
           }
           action={
-            <Link href="/dashboard/plan" className={buttonVariants({ className: "w-full sm:w-auto" })}>
-              {t("backToBilling")}
+            <Link href="/dashboard/plan/history" className={buttonVariants({ className: "w-full sm:w-auto" })}>
+              {t("viewHistory")}
             </Link>
           }
         />
@@ -210,11 +188,19 @@ function PendingStep({ payment, returned }: { payment: Payment; returned: boolea
       <Result
         icon={<ReceiptIcon className="text-muted-foreground" />}
         title={t("redirectTitle")}
-        body={null}
+        body={payment.method === "mpesa" ? t("nextStepsMpesa") : t("nextSteps")}
         action={
-          <a href={next.url} className={buttonVariants({ className: "w-full sm:w-auto" })}>
-            {t("redirectAction")}
-          </a>
+          <div className="flex w-full flex-col items-center gap-2">
+            <a href={next.url} className={buttonVariants({ className: "w-full sm:w-auto" })}>
+              {t("redirectAction")}
+            </a>
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+              <RestartButton payment={payment} />
+              <Link href="/dashboard/plan" className={backLink}>
+                {t("changePlan")}
+              </Link>
+            </div>
+          </div>
         }
       />
     )
@@ -310,6 +296,34 @@ function MockCheckout({ payment }: { payment: Payment }) {
         <CancelButton payment={payment} disabled={busy} />
       </div>
     </Card>
+  )
+}
+
+/** "Start over": closes this payment and opens a fresh one with the same choices (priced again on the server). */
+function RestartButton({ payment }: { payment: Payment }) {
+  const t = useTranslations("Checkout")
+  const restart = useMutation(api.billing.restartCheckout)
+  const router = useRouter()
+  const errorMessage = useErrorMessage()
+  const [busy, setBusy] = useState(false)
+  return (
+    <Button
+      variant="outline"
+      className="w-full sm:w-auto"
+      disabled={busy}
+      onClick={async () => {
+        setBusy(true)
+        try {
+          const id = await restart({ paymentId: payment._id })
+          router.replace(`/dashboard/plan/checkout/${id}`)
+        } catch (error) {
+          toast.error(errorMessage(error))
+          setBusy(false)
+        }
+      }}
+    >
+      {t("startOver")}
+    </Button>
   )
 }
 

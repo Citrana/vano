@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import { cn } from "cn"
 import { api } from "../../../convex/_generated/api"
 import { hasImpact, type DowngradeImpact } from "../../../convex/lib/downgradeImpact"
+import { enabledPeriod, periodTerms, type BillingPeriod } from "../../../convex/lib/billingPeriods"
 import type { PlanCatalog } from "../../../convex/lib/planCatalog"
 import { GRACE_DAYS, PERIOD_DAYS, isPaidPlan, type PlanId } from "../../../convex/lib/plans"
 import {
@@ -23,6 +24,7 @@ import {
 import { LoadingState } from "@/components/states/states"
 import { Badge } from "@/components/ui/badge"
 import { PaymentMethodPicker } from "./payment-method-picker"
+import { PeriodPicker } from "./period-picker"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/components/ui/dialog"
 import { addedFeatures, formatPlanPrice } from "@/features/marketing/pricing/plans"
@@ -41,6 +43,7 @@ export function billingState(billing: MyBilling): SubscriptionState {
     periodEnd: billing.periodEnd,
     paidStart: billing.paidStart,
     paidEnd: billing.paidEnd,
+    paidMinor: billing.paidMinor,
   }
 }
 
@@ -112,9 +115,13 @@ function PurchaseBody({
   const locale = useLocale()
   const date = useLongDate()
 
+  const [months, setMonths] = useState<BillingPeriod>(1)
   const prices = catalogPrices(catalog)
-  const quote = quotePurchase(state, target, now, prices)
   const price = prices[target] ?? 0
+  // The same rule the server applies at checkout (`periodTerms`); a period that's off falls back to 1 month.
+  const setting = enabledPeriod(catalog.periods, months) ?? { months: 1 as const, discountPercent: 0, enabled: true }
+  const terms = periodTerms(price, setting)
+  const quote = quotePurchase(state, target, now, prices, terms)
   const amount = formatPlanPrice(quote.amountMinor, locale)
   const end = quote.next.periodEnd ?? now
   const from = effectivePlan(state)
@@ -125,8 +132,8 @@ function PurchaseBody({
 
   return (
     <>
-      <DialogTitle>{isRenew ? t("renewTitle", { plan: name, days: PERIOD_DAYS }) : t("upgradeTitle", { plan: name })}</DialogTitle>
-      <DialogDescription>{isRenew ? t("renewBody", { plan: name, days: PERIOD_DAYS }) : t(`benefit.${target}`)}</DialogDescription>
+      <DialogTitle>{isRenew ? t("renewTitle", { plan: name, days: terms.days }) : t("upgradeTitle", { plan: name })}</DialogTitle>
+      <DialogDescription>{isRenew ? t("renewBody", { plan: name, days: terms.days }) : t(`benefit.${target}`)}</DialogDescription>
 
       {unlocks.length > 0 ? (
         <section aria-labelledby="unlocks-title" className="flex flex-col gap-2">
@@ -151,9 +158,16 @@ function PurchaseBody({
         </p>
       ) : null}
 
+      {catalog.periods.length > 1 ? (
+        <PeriodPicker periods={catalog.periods} monthlyMinor={price} value={setting.months} onChange={setMonths} />
+      ) : null}
+
       <Summary
         rows={[
-          { label: t("price"), value: t("pricePer", { price: formatPlanPrice(price, locale), days: PERIOD_DAYS }) },
+          { label: t("price"), value: t("pricePer", { price: formatPlanPrice(terms.listMinor, locale), days: terms.days }) },
+          ...(terms.savedMinor > 0
+            ? [{ label: t("periodDiscount", { percent: terms.discountPercent }), value: `−${formatPlanPrice(terms.savedMinor, locale)}` }]
+            : []),
           ...(quote.creditMinor > 0
             ? [
                 {
@@ -165,9 +179,9 @@ function PurchaseBody({
           isRenew && trialing && state.periodEnd !== null
             ? { label: t("starts"), value: date(state.periodEnd) }
             : isRenew
-              ? { label: t("added"), value: t("days", { count: PERIOD_DAYS }) }
+              ? { label: t("added"), value: t("days", { count: terms.days }) }
               : { label: t("starts"), value: t("today") },
-          ...(isRenew ? [] : [{ label: t("length"), value: t("days", { count: PERIOD_DAYS }) }]),
+          ...(isRenew ? [] : [{ label: t("length"), value: t("days", { count: terms.days }) }]),
           { label: t("newEnd"), value: date(end), strong: true },
           { label: t("total"), value: amount, strong: true },
         ]}
@@ -180,7 +194,7 @@ function PurchaseBody({
         </p>
       ) : null}
 
-      <PaymentMethodPicker plan={target} available={billing.payments.available} />
+      <PaymentMethodPicker plan={target} period={setting.months} available={billing.payments.available} />
 
       <DialogFooter className="sticky -bottom-5 -mx-5 -mb-5 border-t bg-popover px-5 pt-3 pb-5">
         <Button variant="ghost" onClick={onClose}>

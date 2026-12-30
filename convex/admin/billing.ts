@@ -27,6 +27,7 @@ import {
   writeSubscription,
 } from "../lib/subscriptions";
 import { methodValidator, type PaymentMethod } from "../lib/paymentMethods";
+import { periodValidator } from "../lib/billingPeriods";
 import { readPlanConfig } from "../lib/planConfig";
 import {
   RENEWAL_WINDOW_DAYS,
@@ -78,6 +79,8 @@ const paymentRow = v.object({
   shopName: v.string(),
   plan: planIdValidator,
   amountMinor: v.number(),
+  periodMonths: v.number(),
+  discountPercent: v.number(),
   currency: currencyValidator,
   status: paymentStatusValidator,
   provider: providerIdValidator,
@@ -92,6 +95,8 @@ const toPaymentRow = (p: Doc<"payments">) => ({
   shopName: p.shopName,
   plan: p.plan,
   amountMinor: p.amountMinor,
+  periodMonths: p.periodMonths ?? 1,
+  discountPercent: p.discountPercent ?? 0,
   currency: p.currency,
   status: p.status,
   provider: p.provider,
@@ -193,14 +198,15 @@ function pageOfPayments(
     plan?: PlanId;
     status?: PaymentStatus;
     method?: PaymentMethod;
+    period?: number;
     hideTest?: boolean;
     from?: number;
     to?: number;
     order?: SortOrder;
   },
 ): Promise<PaginationResult<Doc<"payments">>> {
-  const { paginationOpts, plan, status, method, hideTest, from = 0, to = END_OF_TIME, order = "desc" } = args;
-  const keep = (p: Doc<"payments">) => (!method || p.method === method) && !(hideTest && isTestPayment(p));
+  const { paginationOpts, plan, status, method, period, hideTest, from = 0, to = END_OF_TIME, order = "desc" } = args;
+  const keep = (p: Doc<"payments">) => (!method || p.method === method) && (!period || (p.periodMonths ?? 1) === period) && !(hideTest && isTestPayment(p));
   const search = args.search?.trim();
   const payments = ctx.db.query("payments");
   if (search) {
@@ -226,7 +232,7 @@ function pageOfPayments(
               q.eq("status", status).gte("_creationTime", from).lt("_creationTime", to),
             )
           : payments.withIndex("by_creation_time", (q) => q.gte("_creationTime", from).lt("_creationTime", to));
-  return method || hideTest
+  return method || period || hideTest
     ? filter(query.order(order), keep).paginate(paginationOpts)
     : query.order(order).paginate(paginationOpts);
 }
@@ -239,6 +245,8 @@ export const payments = adminQuery({
     plan: v.optional(planIdValidator),
     status: v.optional(paymentStatusValidator),
     method: v.optional(methodValidator),
+    /** Only payments for this many months (1, 3, 6 or 12; older payments count as 1). */
+    period: v.optional(periodValidator),
     /** Leave out mock and Paystack test payments (the Payments page's "Include test payments" switch). */
     hideTest: v.optional(v.boolean()),
     from: v.optional(v.number()),

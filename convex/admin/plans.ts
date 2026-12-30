@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import type { QueryCtx } from "../_generated/server";
 import { adminMutation, adminQuery, type AdminMutationCtx } from "../lib/access";
 import { logAdminAction, type AuditDetails } from "../lib/audit";
+import { periodSettingValidator, periodsProblem, type PeriodSetting } from "../lib/billingPeriods";
 import { fail } from "../lib/errors";
 import { readPlanConfig, writePlanConfig } from "../lib/planConfig";
 import { DEFAULT_PLAN_CONFIG } from "../lib/planDefaults";
@@ -52,10 +53,17 @@ export const get = adminQuery({
     updatedAt: v.union(v.number(), v.null()),
     plans: plansValidator,
     features: v.record(v.string(), featureSettingsValidator),
+    periods: v.array(periodSettingValidator),
   }),
   handler: async (ctx) => {
     const config = await readPlanConfig(ctx);
-    return { version: config.version, updatedAt: config.updatedAt, plans: config.plans, features: config.features };
+    return {
+      version: config.version,
+      updatedAt: config.updatedAt,
+      plans: config.plans,
+      features: config.features,
+      periods: config.periods,
+    };
   },
 });
 
@@ -143,7 +151,6 @@ function flatPlan(s: PlanSettings): Flat {
   return {
     ...flatLocalized("name", s.name),
     monthlyMinor: s.monthlyMinor,
-    yearlyMinor: s.yearlyMinor,
     trialMonths: s.trialMonths,
     visible: s.visible,
   };
@@ -170,7 +177,7 @@ function changedFields(before: Flat, after: Flat): { field: string; from: Flat[s
 
 async function logChanges(
   ctx: AdminMutationCtx,
-  action: "plans.planUpdated" | "plans.pricingUpdated",
+  action: "plans.planUpdated" | "plans.pricingUpdated" | "plans.periodUpdated",
   target: { id: string; label: string },
   base: AuditDetails,
   changes: ReturnType<typeof changedFields>,
@@ -209,6 +216,30 @@ export const updatePlan = adminMutation({
       ctx.user._id,
     );
     await logChanges(ctx, "plans.planUpdated", { id: plan, label: clean.name.en }, { plan }, changes);
+    return version;
+  },
+});
+
+/** The billing period table: discount (0–90 %) and on / off per period. 1 month stays on at 0 %. */
+export const updatePeriods = adminMutation({
+  permission: PERMISSION,
+  args: { expectedVersion: v.number(), periods: v.array(periodSettingValidator) },
+  returns: v.number(),
+  handler: async (ctx, { expectedVersion, periods }) => {
+    if (periodsProblem(periods) !== null) fail("PLAN_CONFIG_INVALID");
+    const current = await readPlanConfig(ctx);
+    if (current.version !== expectedVersion) fail("PLAN_CONFIG_STALE");
+    const flat = (list: readonly PeriodSetting[]): Flat =>
+      Object.fromEntries(
+        [...list].sort((a, b) => a.months - b.months).flatMap((p) => [
+          [`${p.months}m.discountPercent`, p.discountPercent],
+          [`${p.months}m.enabled`, p.enabled],
+        ]),
+      );
+    const changes = changedFields(flat(current.periods), flat(periods));
+    if (changes.length === 0) return current.version;
+    const version = await writePlanConfig(ctx, { ...current, periods }, expectedVersion, ctx.user._id);
+    await logChanges(ctx, "plans.periodUpdated", { id: "periods", label: "Billing periods" }, {}, changes);
     return version;
   },
 });

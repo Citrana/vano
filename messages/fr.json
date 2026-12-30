@@ -99,6 +99,7 @@
     "ANNOUNCEMENT_INVALID": "Écrivez l'annonce en anglais et en français (280 caractères maximum chacune), ou laissez les deux vides.",
     "UNKNOWN": "Un problème est survenu. Réessayez.",
     "PLAN_INVALID": "Ce forfait ne peut pas être choisi ici.",
+    "PERIOD_UNAVAILABLE": "Cette durée n'est pas disponible. Choisissez-en une autre.",
     "PLAN_LIMIT_PRODUCTS": "Vous avez atteint la limite de produits de votre forfait. Passez à un forfait supérieur pour en ajouter.",
     "PLAN_LIMIT_PHOTOS": "Votre forfait permet moins de photos par produit. Retirez-en ou changez de forfait.",
     "PLAN_FEATURE_LOCKED": "Cette fonctionnalité n'est pas incluse dans votre forfait.",
@@ -1568,6 +1569,7 @@
       "planUpdated": "A modifié une formule",
       "featureUpdated": "A modifié une fonctionnalité de formule",
       "pricingUpdated": "A modifié le texte de la page Tarifs",
+      "periodUpdated": "A modifié la remise d'une durée de paiement",
       "reset": "A rétabli les formules et fonctionnalités"
     },
     "planException": {
@@ -2343,7 +2345,7 @@
     "trialPill": "{months, plural, one {Votre premier mois inclut} other {Vos # premiers mois incluent}} toutes les fonctions {plan}, gratuitement",
     "ctaFree": "Commencer gratuitement",
     "ctaTrial": "Essai gratuit",
-    "yearlyNote": "Payez à l'année et obtenez {months, plural, one {# mois} other {# mois}} offerts.",
+    "periodNote": "Économisez jusqu'à {percent} % en payant plusieurs mois d'avance.",
     "currencyNote": "Prix en KSh. D'autres devises arrivent bientôt.",
     "mpesaNote": "Payez par M-Pesa ou par carte",
     "compareTitle": "Comparer toutes les fonctions",
@@ -2457,6 +2459,13 @@
     }
   },
   "Billing": {
+    "period": {
+      "title": "Pour combien de temps voulez-vous payer ?",
+      "months": "{count, plural, one {# mois} other {# mois}}",
+      "perMonth": "{price} par mois",
+      "save": "Vous économisez {amount}",
+      "bestValue": "Meilleure offre"
+    },
     "title": "Forfait et paiements",
     "currentPlan": "Forfait actuel",
     "status": {
@@ -2493,6 +2502,7 @@
     "historyEmptyBody": "Les paiements de votre forfait s'afficheront ici.",
     "loadMore": "Voir plus",
     "history": {
+      "period": "{count, plural, one {# mois} other {# mois}}",
       "columns": { "date": "Date", "plan": "Forfait", "amount": "Montant", "status": "Statut", "receipt": "Reçu" },
       "pillsLabel": "Filtrer par statut",
       "pills": { "all": "Tous", "paid": "Payés", "pending": "En attente", "failed": "Échoués / Annulés" },
@@ -2511,6 +2521,9 @@
     "receipt": "Reçu",
     "receiptTitle": "Reçu de paiement",
     "receiptHint": "Gardez-le comme preuve de paiement.",
+    "receiptPeriod": "Durée",
+    "receiptPeriodValue": "{months, plural, one {# mois} other {# mois}} ({days} jours)",
+    "receiptDiscount": "Remise ({percent} %)",
     "receiptPlan": "Forfait",
     "receiptAmount": "Montant payé",
     "receiptCredit": "Crédit pour les jours non utilisés",
@@ -2541,6 +2554,7 @@
     "bannerGrace": "{plan, select, trial {Votre essai gratuit est terminé.} other {Votre forfait {name} est terminé.}} {count, plural, =0 {Payez aujourd'hui pour garder les fonctionnalités {name}.} one {Payez dans # jour pour garder les fonctionnalités {name}.} other {Payez dans les # jours pour garder les fonctionnalités {name}.}} Ensuite, votre boutique passe au forfait {free}.",
     "graceUntil": "Terminé le {end}. Vos fonctionnalités restent jusqu'au {date}, puis votre boutique passe au forfait {free}.",
     "change": {
+      "periodDiscount": "Remise ({percent} %)",
       "upgradeTitle": "Passer à {plan}",
       "renewTitle": "Prolonger {plan} de {days} jours",
       "renewBody": "Gardez tout ce qu'inclut {plan} pendant {days} jours de plus.",
@@ -2609,7 +2623,6 @@
     "title": "Paiement",
     "testMode": "Mode test",
     "testModeBody": "Aucun argent réel n'est utilisé. Choisissez ce que répond le prestataire de paiement.",
-    "summary": "{plan} · 30 jours",
     "amount": "Montant",
     "preparing": "Préparation du paiement…",
     "simulateSuccess": "Simuler une réussite",
@@ -2637,13 +2650,43 @@
     "unavailableTitle": "Les paiements de test sont désactivés",
     "unavailableBody": "Le paiement de test est désactivé sur ce serveur.",
     "backToBilling": "Retour à mon forfait",
+    "viewHistory": "Voir l'historique des paiements",
     "credit": "Crédit pour vos jours payés restants : −{amount}",
     "testPayment": "Paiement test",
     "testPaymentHint": "Aucun argent réel n'est débité : c'est le mode test.",
     "redirecting": "Redirection vers la page de paiement…",
-    "checking": "Vérification de votre paiement…"
+    "checking": "Vérification de votre paiement…",
+    "months": "{count, plural, one {# mois} other {# mois}}",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "listPrice": "Prix",
+    "discount": "Remise ({percent} %)",
+    "creditLabel": "Crédit pour les jours payés restants",
+    "youPay": "Vous payez",
+    "perMonth": "Soit par mois",
+    "youSave": "Vous économisez",
+    "added": "Ajouté",
+    "endsOn": "Votre forfait court jusqu'au",
+    "currentEnd": "Votre forfait se termine le",
+    "method": "Paiement par",
+    "methods": {
+      "mpesa": "M-Pesa",
+      "card": "Carte"
+    },
+    "reference": "Référence",
+    "copy": "Copier la référence",
+    "copied": "Copié",
+    "statusInProgress": "Paiement non terminé",
+    "startedAgo": "Commencé {time}",
+    "attemptNote": "Tentative {count} : une tentative précédente n'a pas abouti. Vous n'avez pas été débité.",
+    "nextSteps": "Ouvrez la page de paiement, payez, puis revenez. Cette page se met à jour toute seule.",
+    "nextStepsMpesa": "Ouvrez la page de paiement, entrez votre numéro M-Pesa et validez la demande sur votre téléphone, puis revenez. Cette page se met à jour toute seule.",
+    "startOver": "Recommencer",
+    "changePlan": "Changer de forfait ou de durée"
   },
   "AdminBilling": {
+    "period": "Durée",
+    "allPeriods": "Toutes les durées",
+    "months": "{count, plural, one {# mois} other {# mois}}",
     "subscriptionsTitle": "Abonnements",
     "paymentsTitle": "Paiements",
     "search": "Rechercher par nom de boutique",
@@ -3362,6 +3405,16 @@
     "support": "Assistance"
   },
   "AdminPlans": {
+    "periods": {
+      "title": "Durées de paiement",
+      "help": "Les vendeurs peuvent payer 1, 3, 6 ou 12 mois d'avance. Fixez une remise de 0 à {max} % par durée pour Pro et Business et activez ou non chaque durée. 1 mois reste toujours actif.",
+      "months": "{count, plural, one {# mois} other {# mois}}",
+      "on": "Active",
+      "discount": "Remise",
+      "invalid": "Entrez un nombre entier de 0 à {max}.",
+      "preview": "{total} au total · {monthly} par mois · économie de {saved}",
+      "saved": "Durées de paiement enregistrées."
+    },
     "title": "Formules et fonctionnalités",
     "intro": "Les formules, les prix et quelle formule a quelle fonctionnalité. L'app, la page Tarifs et le comparatif lisent ces réglages. Les changements s'appliquent tout de suite ; aucune donnée n'est jamais supprimée.",
     "updated": "Dernier changement : {date}.",
@@ -3373,8 +3426,6 @@
     "nameEn": "Nom (anglais)",
     "nameFr": "Nom (français)",
     "monthly": "Prix mensuel",
-    "yearly": "Prix annuel",
-    "yearlyHelp": "Laissez vide s'il n'y a pas de prix annuel. La page Tarifs affiche les mois offerts.",
     "monthlyFreeHelp": "Gratuit coûte toujours 0.",
     "monthlyCustomHelp": "Laissez vide pour un prix sur mesure (« Parlons-en »).",
     "trialMonths": "Essai gratuit (mois)",
@@ -3426,7 +3477,6 @@
     "errors": {
       "name": "Utilisez 1 à {max} caractères, dans les deux langues.",
       "monthlyPrice": "Entrez un prix mensuel valide. Les formules payantes ont un prix supérieur à 0.",
-      "yearlyPrice": "Entrez un prix annuel supérieur à 0 et au plus 12 prix mensuels, ou laissez vide.",
       "trialMonths": "Entrez un nombre entier de mois de {min} à {maxMonths}.",
       "noVisiblePlan": "Au moins une formule doit être sur la page Tarifs.",
       "label": "Utilisez 1 à {max} caractères.",
@@ -4053,8 +4103,12 @@
       "introRenewal": "Merci ! Nous avons bien reçu votre paiement et {plan} a été prolongé.",
       "trialKept": "Vos jours d'essai gratuit sont conservés : vos jours payés commencent à la fin de l'essai.",
       "trialEnded": "Votre essai gratuit s'est terminé aujourd'hui, car {plan} commence maintenant.",
+      "periodOne": "{count} mois ({days} jours)",
+      "periodOther": "{count} mois ({days} jours)",
       "rows": {
         "plan": "Forfait",
+        "period": "Durée",
+        "discount": "Remise ({percent} %)",
         "amount": "Montant payé",
         "credit": "Crédit pour les jours {plan} non utilisés",
         "date": "Date du paiement",

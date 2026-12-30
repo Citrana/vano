@@ -1,3 +1,4 @@
+import type { PeriodSetting } from "./billingPeriods";
 import type { Currency } from "./money";
 import {
   FEATURE_KEYS,
@@ -25,7 +26,6 @@ export type CatalogPlan = {
   id: PlanId;
   name: Localized;
   monthlyMinor: number | null;
-  yearlyMinor: number | null;
   visible: boolean;
 };
 
@@ -46,6 +46,8 @@ export type PlanCatalog = {
   plans: CatalogPlan[];
   /** Every feature, by pricing order. */
   features: CatalogFeature[];
+  /** Billing periods that are on (1 month first), with their discounts. */
+  periods: PeriodSetting[];
 };
 
 export function catalogOf(config: PlanConfigData): PlanCatalog {
@@ -63,9 +65,10 @@ export function catalogOf(config: PlanConfigData): PlanCatalog {
     trialMonths: config.plans[TRIAL_PLAN].trialMonths,
     plans: PLAN_IDS.map((id) => {
       const p = config.plans[id];
-      return { id, name: p.name, monthlyMinor: p.monthlyMinor, yearlyMinor: p.yearlyMinor, visible: p.visible };
+      return { id, name: p.name, monthlyMinor: p.monthlyMinor, visible: p.visible };
     }),
     features,
+    periods: config.periods.filter((p) => p.enabled),
   };
 }
 
