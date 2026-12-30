@@ -6,11 +6,34 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-29 18:20 CAT (UTC+02:00)**
+**Last updated: 2026-12-29 22:20 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-29 22:20 CAT (UTC+02:00)**: **multi-month plans** (1 / 3 / 6 / 12 months). Rules only in
+  `convex/lib/billingPeriods.ts` (30 days a month, 12 months = 365; `periodTerms`: total rounded to
+  whole currency units, never above the list price). The super admin sets a percent discount
+  (whole, 0–90) and on / off per period in **Plans & features → Billing periods**
+  (`planConfig.billingPeriods`, `admin.plans.updatePeriods`, audit `plans.periodUpdated`, live price
+  preview); 1 month is always on at 0 %; 3 / 6 / 12 start **off**, so nothing changes until set. It
+  **replaces `yearlyMinor`** (field kept, ignored; the pricing page now says "Save up to N%").
+  `billing.startCheckout` takes `period` (default 1), the server prices it from the config and
+  refuses an off period (`PERIOD_UNAVAILABLE`); `payments` stores `periodMonths`, `periodDays`,
+  `discountPercent`, `listMinor` (absent on older rows = 1 month, 0 %). `quotePurchase` /
+  `applyPurchase` take `PurchaseTerms { days, totalMinor }`; `applyEvent` applies the **stored**
+  terms (`lib/paymentTerms.ts`), so a later admin change never alters a priced purchase. Paystack
+  metadata carries `period` and `chargeMatches` compares it (with amount, currency, payment, shop,
+  plan): a mismatch is `charge_mismatch`, never applied. **Pro → Business credit**: new
+  `subscriptions.paidMinor` (what the paid window is worth: paid + credit carried in); credit =
+  `paidMinor × paidDaysLeft / window days` in whole units, so a discounted year is credited at what
+  was paid, not at the monthly price; rows without `paidMinor` keep the old rule (monthly price ×
+  days / 30, ≤ 30 days). `paidDaysLeft` is bounded by the paid window, not 30. Renewal reminders
+  (7 / 3 / 1 days) key on `periodEnd`, so they work for any length. Receipt email, payment history,
+  receipt dialog, checkout page, audit details and `/admin/payments` (Period column and filter) show
+  the period and discount. Seller dialog: `PeriodPicker` (total, monthly equivalent, "You save",
+  "Best value"). No refund logic added.
 
 - **2026-12-29 18:20 CAT (UTC+02:00)**: **`qrShareImages` is now enforced** (Pro and up, seed
   unchanged): colours, frames, logo, SVG and poster / sticker downloads of the shop QR code
@@ -531,6 +554,7 @@ counted from its creation date.
 | `shopId`, `shopName` (snapshot), `userId` (payer) | Who paid |
 | `plan`, `amountMinor`, `currency` | From the plan config's monthly price minus `creditMinor` (`quotePurchase`) / `PLAN_CURRENCY`, never from the client |
 | `creditMinor` | Credit for paid days left on a lower plan (Pro → Business), when there was one |
+| `periodMonths`, `periodDays`, `discountPercent`, `listMinor` | The billing period bought, computed by the server (`periodTerms`): months (1 / 3 / 6 / 12), days (30 per month, 12 = 365), the percent discount at purchase time and the price before it. Absent = 1 month, 0 % |
 | `provider`, `providerRef` | Which provider, and its id for this payment |
 | `next` | What the buyer does next (`mockCheckout`, `awaitPhoneConfirmation`, `redirect`) |
 | `status` | `created` → `pending` → one final state: `succeeded`, `failed`, `cancelled`, `expired` |
@@ -583,9 +607,13 @@ its plan's product limit.
    | Free / expired → Pro or Business | full price | today → today + 30 |
    | Paid Pro → Business | 1,000 − round(299 × paidDaysLeft / 30) | today → today + 30 |
    | Same plan (also in grace) | full price | old end + 30 days |
+
+   With a longer billing period, "30 days" is the period's days (90 / 180 / 365) and "full price" is the
+   period total (`periodTerms`); the credit uses `subscriptions.paidMinor` pro rata:
+   `round(paidMinor × paidDaysLeft / paid window days)` in whole units.
    | Business → Pro, any → Free | nothing | no change; the plan runs to its end |
 
-   `paidDaysLeft` counts whole paid days only, at most 30. The credit is
+   `paidDaysLeft` counts whole paid days only, inside the paid window (rows from before multi-month plans keep the 30-day cap). The credit is
    capped so at least 1 KSh is paid.
 3. **Expiry**: after `periodEnd` the shop keeps its plan for
    `GRACE_DAYS` (3) days (time to pay; `plan.inGrace` notification). The
