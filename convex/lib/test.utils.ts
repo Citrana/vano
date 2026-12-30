@@ -236,7 +236,7 @@ export async function stockManagementOff(t: T): Promise<void> {
     const off = { free: false, pro: false, business: false, enterprise: false };
     await writePlanConfig(
       ctx,
-      { plans: config.plans, features: { ...config.features, stockManagement: { ...stock, values: off } } },
+      { plans: config.plans, features: { ...config.features, stockManagement: { ...stock, values: off } }, periods: config.periods },
       config.version,
       null,
     );

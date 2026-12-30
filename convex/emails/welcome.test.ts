@@ -102,7 +102,7 @@ describe("shops.create sends the welcome email", () => {
       const config = await readPlanConfig(ctx);
       await writePlanConfig(
         ctx,
-        { plans: { ...config.plans, pro: { ...config.plans.pro, trialMonths: 3 } }, features: config.features },
+        { plans: { ...config.plans, pro: { ...config.plans.pro, trialMonths: 3 } }, features: config.features, periods: config.periods },
         config.version,
         null,
       );

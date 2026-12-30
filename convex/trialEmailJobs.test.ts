@@ -86,7 +86,7 @@ describe("trialEmailJobs.send", () => {
       const config = await readPlanConfig(ctx);
       await writePlanConfig(
         ctx,
-        { plans: { ...config.plans, pro: { ...config.plans.pro, monthlyMinor: 39900 } }, features: config.features },
+        { plans: { ...config.plans, pro: { ...config.plans.pro, monthlyMinor: 39900 } }, features: config.features, periods: config.periods },
         config.version,
         null,
       );

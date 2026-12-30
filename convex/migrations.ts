@@ -546,8 +546,8 @@ export const brandRenameV1 = internalMutation({
     const run = await findRun(ctx, BRAND_RENAME_V1);
     if (run?.status === "done") return "already_done" as const;
     const config = await readPlanConfig(ctx);
-    const next = renameOldBrand({ plans: config.plans, features: config.features });
-    const changed = JSON.stringify(next) !== JSON.stringify({ plans: config.plans, features: config.features });
+    const next = renameOldBrand({ plans: config.plans, features: config.features, periods: config.periods });
+    const changed = JSON.stringify(next) !== JSON.stringify({ plans: config.plans, features: config.features, periods: config.periods });
     // Only an existing document is rewritten; without one the seed already has the new name.
     const stored = await ctx.db.query("planConfig").first();
     if (changed && stored) await writePlanConfig(ctx, next, config.version, null);
