@@ -15,6 +15,7 @@ import { notify } from "../lib/notify";
 import { DAY_MS, isPaidPlan } from "../lib/plans";
 import { readPlanConfig } from "../lib/planConfig";
 import { applyPurchase, pricesOf, subscriptionOf, writeSubscription } from "../lib/subscriptions";
+import { purchaseTermsOf } from "../lib/paymentTerms";
 import { activeProvider, providerById } from "./registry";
 import {
   isOpenPayment,
@@ -71,6 +72,8 @@ export async function logPayment(
       amount: amountLabel(payment),
       provider: payment.provider,
       reference: payment.providerRef ?? null,
+      period: payment.periodMonths ?? 1,
+      discount: payment.discountPercent ?? 0,
     },
   });
 }
@@ -132,7 +135,8 @@ function chargeMatches(payment: Doc<"payments">, event: ProviderEvent): boolean 
     charged.currency === payment.currency &&
     charged.paymentId === payment._id &&
     charged.shopId === payment.shopId &&
-    charged.plan === payment.plan
+    charged.plan === payment.plan &&
+    (charged.period ?? "1") === String(payment.periodMonths ?? 1)
   );
 }
 
@@ -202,7 +206,7 @@ export async function applyEvent(
   }
   const config = await readPlanConfig(ctx);
   const current = await subscriptionOf(ctx, shop, config);
-  const next = applyPurchase(current, payment.plan, now, pricesOf(config));
+  const next = applyPurchase(current, payment.plan, now, pricesOf(config), purchaseTermsOf(payment));
   await writeSubscription(ctx, shop, next, {
     source: "payment",
     action: "subscription.activated",
@@ -242,6 +246,7 @@ export const paymentForStart = internalQuery({
       amountMinor: v.number(),
       currency: v.string(),
       plan: v.string(),
+      periodMonths: v.number(),
       shopId: v.id("shops"),
       email: v.union(v.string(), v.null()),
       method: v.union(methodValidator, v.null()),
@@ -257,6 +262,7 @@ export const paymentForStart = internalQuery({
       amountMinor: p.amountMinor,
       currency: p.currency,
       plan: p.plan,
+      periodMonths: p.periodMonths ?? 1,
       shopId: p.shopId,
       email: payer?.email ?? null,
       method: p.method ?? null,
@@ -281,11 +287,12 @@ export const startWithProvider = internalAction({
         paymentId,
         amountMinor: payment.amountMinor,
         currency: "KES",
-        description: `${BRAND_NAME} ${payment.plan}`,
+        description: `${BRAND_NAME} ${payment.plan} ${payment.periodMonths}m`,
         email: payment.email ?? undefined,
         channels: channelsOf(payment.method ?? undefined),
         shopId: payment.shopId,
         plan: payment.plan,
+        period: payment.periodMonths,
       });
       await ctx.runMutation(internal.payments.core.markPending, {
         paymentId,

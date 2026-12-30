@@ -1,3 +1,4 @@
+import { maxDiscountPercent } from "../../../../convex/lib/billingPeriods"
 import {
   addedFeatures,
   cardLineFor as lineFor,
@@ -27,8 +28,8 @@ export type Plan = {
   name: string
   /** Minor units per month; null = custom price ("Talk to us"). */
   priceMinor: number | null
-  /** Months saved by paying yearly, when a yearly price is set. */
-  yearlyFreeMonths: number | null
+  /** The biggest discount of the billing periods that are on (paying for more months at once), for paid plans. */
+  periodSavingPercent: number | null
   highlight: boolean
   /** free = "Start free", trial = "Start free trial" (Pro), buy = "Get Business" (pay now), talk = WhatsApp. */
   cta: PlanCta
@@ -43,12 +44,6 @@ export type CompareGroup = { key: PlanArea; rows: CompareRow[] }
 /** Plans shown on the pricing page and in the seller's plan options. */
 export function visiblePlans(catalog: PlanCatalog) {
   return catalog.plans.filter((p) => p.visible)
-}
-
-function yearlyFreeMonths(monthly: number | null, yearly: number | null): number | null {
-  if (monthly === null || monthly <= 0 || yearly === null) return null
-  const months = Math.round((monthly * 12 - yearly) / monthly)
-  return months > 0 ? months : null
 }
 
 /**
@@ -87,7 +82,7 @@ export function buildPlanCards(
       id: plan.id,
       name: localizedIn(plan.name, locale),
       priceMinor: plan.monthlyMinor,
-      yearlyFreeMonths: yearlyFreeMonths(plan.monthlyMinor, plan.yearlyMinor),
+      periodSavingPercent: plan.monthlyMinor !== null && plan.monthlyMinor > 0 ? maxDiscountPercent(catalog.periods) : null,
       highlight: plan.id === catalog.trialPlan,
       cta: planCta(catalog, plan),
       features: lines,

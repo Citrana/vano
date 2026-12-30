@@ -81,7 +81,6 @@ describe("admin.plans writes", () => {
       { plan: "pro" as const, settings: { ...plans.pro, monthlyMinor: -100 } },
       { plan: "business" as const, settings: { ...plans.business, monthlyMinor: 0 } },
       { plan: "free" as const, settings: { ...plans.free, monthlyMinor: 500 } },
-      { plan: "pro" as const, settings: { ...plans.pro, yearlyMinor: 99_999_999 } },
       { plan: "pro" as const, settings: { ...plans.pro, trialMonths: 40 } },
     ];
     for (const b of bad) {
@@ -180,5 +179,57 @@ describe("admin.plans.impact", () => {
     expect((await planner.query(api.admin.plans.impact, { change: { kind: "value", feature: "products", plan: "free", value: 50 } })).lowered).toEqual([]);
     // Reset from the seed takes nothing away.
     expect((await planner.query(api.admin.plans.impact, { change: { kind: "reset" } })).lowered).toEqual([]);
+  });
+});
+
+describe("billing periods (admin)", () => {
+  const periods = (over: Record<number, { discountPercent?: number; enabled?: boolean }> = {}) =>
+    [1, 3, 6, 12].map((months) => ({ months: months as 1 | 3 | 6 | 12, discountPercent: 0, enabled: months === 1, ...over[months] }));
+
+  test("saved with the version, validated 0–90 %, logged per field, old config falls back to defaults", async () => {
+    const t = newTest();
+    const { planner } = await world(t);
+    expect((await planner.query(api.admin.plans.get, {})).periods).toEqual(periods());
+    const version = await planner.mutation(api.admin.plans.updatePeriods, {
+      expectedVersion: 0,
+      periods: periods({ 3: { discountPercent: 5, enabled: true }, 12: { discountPercent: 20, enabled: true } }),
+    });
+    expect(version).toBe(1);
+    expect((await planner.query(api.admin.plans.get, {})).periods[3]).toEqual({ months: 12, discountPercent: 20, enabled: true });
+    const logs = (await audit(t)).filter((l) => l.action === "plans.periodUpdated");
+    expect(logs.map((l) => l.details)).toEqual([
+      { field: "3m.discountPercent", from: 0, to: 5 },
+      { field: "3m.enabled", from: false, to: true },
+      { field: "12m.discountPercent", from: 0, to: 20 },
+      { field: "12m.enabled", from: false, to: true },
+    ]);
+    // Same values: nothing written.
+    await expect(planner.mutation(api.admin.plans.updatePeriods, { expectedVersion: 1, periods: periods({ 3: { discountPercent: 5, enabled: true }, 12: { discountPercent: 20, enabled: true } }) })).resolves.toBe(1);
+  });
+
+  test("refuses 91 %, a discount or switch-off on 1 month, and a stale version", async () => {
+    const t = newTest();
+    const { planner } = await world(t);
+    for (const bad of [
+      periods({ 12: { discountPercent: 91 } }),
+      periods({ 3: { discountPercent: -1 } }),
+      periods({ 6: { discountPercent: 1.5 } }),
+      periods({ 1: { discountPercent: 5 } }),
+      periods({ 1: { enabled: false } }),
+      periods().slice(1),
+    ]) {
+      await expect(planner.mutation(api.admin.plans.updatePeriods, { expectedVersion: 0, periods: bad })).rejects.toThrow(/PLAN_CONFIG_INVALID/);
+    }
+    await planner.mutation(api.admin.plans.updatePeriods, { expectedVersion: 0, periods: periods({ 3: { discountPercent: 5, enabled: true } }) });
+    await expect(planner.mutation(api.admin.plans.updatePeriods, { expectedVersion: 0, periods: periods() })).rejects.toThrow(/PLAN_CONFIG_STALE/);
+  });
+
+  test("needs plans.manage; the public catalogue lists only the periods that are on", async () => {
+    const t = newTest();
+    const { planner, billing: outsider } = await world(t);
+    await expect(outsider.mutation(api.admin.plans.updatePeriods, { expectedVersion: 0, periods: periods() })).rejects.toThrow();
+    await planner.mutation(api.admin.plans.updatePeriods, { expectedVersion: 0, periods: periods({ 3: { discountPercent: 5, enabled: true }, 6: { discountPercent: 9 } }) });
+    const catalog = await t.query(api.plans.catalog, {});
+    expect(catalog.periods.map((p) => p.months)).toEqual([1, 3]);
   });
 });

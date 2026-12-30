@@ -32,7 +32,7 @@ export async function trialReminderEmail(
   const common = {
     planName: config.plans[TRIAL_PLAN].name[language],
     freeName: config.plans.free.name[language],
-    url: `${siteUrl}/dashboard/settings/plan`,
+    url: `${siteUrl}/dashboard/plan`,
   };
   if (kind === "ended") return trialEndedEmail(language, common);
 

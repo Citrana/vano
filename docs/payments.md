@@ -6,11 +6,69 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-29 09:00 CAT (UTC+02:00)**
+**Last updated: 2026-12-30 10:00 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
+
+- **2026-12-30 10:00 CAT (UTC+02:00)**: **checkout page and open-payment rule**. `startCheckout` now reuses
+  an open payment only while it is `created` (a double click); one already sent to the provider is
+  cancelled and a fresh payment (fresh Paystack page) opens, because a used Paystack link bounces the
+  buyer straight back. The shared helper `beginCheckout` prices everything; new `billing.restartCheckout`
+  ("Start over": closes the open payment, reopens the same plan / period / method, priced again on the
+  server). `billing.payment` also returns `currentPeriodEnd` and `attempts` (earlier cancelled / failed /
+  expired payments for the same plan and period in the 24 h before this one). The checkout page shows the
+  plan, period, discount, credit, method, dates, reference and a status line, with Start over and Change
+  plan or period. (`convex/billing.ts`, `checkout-view.tsx`, `checkout-summary.tsx`)
+- **2026-12-30 08:30 CAT (UTC+02:00)**: **Paystack return fix**. `callback_url` pointed at the old
+  `/dashboard/settings/plan/checkout/<id>` (404), so the checkout page never ran `confirmReturn`
+  and a paid payment stayed Pending locally. It is now `/dashboard/plan/checkout/<id>`; plan
+  emails, reminders and notifications use `/dashboard/plan` too. A paid return sends the seller to
+  Payment history (`checkout-view.tsx`). (`payments/paystack.ts`, `checkout-view.tsx`)
+- **2026-12-29 22:20 CAT (UTC+02:00)**: **multi-month plans** (1 / 3 / 6 / 12 months). Rules only in
+  `convex/lib/billingPeriods.ts` (30 days a month, 12 months = 365; `periodTerms`: total rounded to
+  whole currency units, never above the list price). The super admin sets a percent discount
+  (whole, 0–90) and on / off per period in **Plans & features → Billing periods**
+  (`planConfig.billingPeriods`, `admin.plans.updatePeriods`, audit `plans.periodUpdated`, live price
+  preview); 1 month is always on at 0 %; 3 / 6 / 12 start **off**, so nothing changes until set. It
+  **replaces `yearlyMinor`** (field kept, ignored; the pricing page now says "Save up to N%").
+  `billing.startCheckout` takes `period` (default 1), the server prices it from the config and
+  refuses an off period (`PERIOD_UNAVAILABLE`); `payments` stores `periodMonths`, `periodDays`,
+  `discountPercent`, `listMinor` (absent on older rows = 1 month, 0 %). `quotePurchase` /
+  `applyPurchase` take `PurchaseTerms { days, totalMinor }`; `applyEvent` applies the **stored**
+  terms (`lib/paymentTerms.ts`), so a later admin change never alters a priced purchase. Paystack
+  metadata carries `period` and `chargeMatches` compares it (with amount, currency, payment, shop,
+  plan): a mismatch is `charge_mismatch`, never applied. **Pro → Business credit**: new
+  `subscriptions.paidMinor` (what the paid window is worth: paid + credit carried in); credit =
+  `paidMinor × paidDaysLeft / window days` in whole units, so a discounted year is credited at what
+  was paid, not at the monthly price; rows without `paidMinor` keep the old rule (monthly price ×
+  days / 30, ≤ 30 days). `paidDaysLeft` is bounded by the paid window, not 30. Renewal reminders
+  (7 / 3 / 1 days) key on `periodEnd`, so they work for any length. Receipt email, payment history,
+  receipt dialog, checkout page, audit details and `/admin/payments` (Period column and filter) show
+  the period and discount. Seller dialog: `PeriodPicker` (total, monthly equivalent, "You save",
+  "Best value"). No refund logic added.
+
+- **2026-12-29 18:20 CAT (UTC+02:00)**: **`qrShareImages` is now enforced** (Pro and up, seed
+  unchanged): colours, frames, logo, SVG and poster / sticker downloads of the shop QR code
+  (`convex/shopQr.ts`, `hasFeature` / `requireCan`); the basic code (default colours, shop name,
+  PNG) is on every plan. A downgrade shows the basic code and keeps the saved design. No payment,
+  price or period rule changed.
+
+- **2026-12-29 17:00 CAT (UTC+02:00)**: **Plan & billing split into two tabs**, *Plan*
+  (`/dashboard/plan`: current plan, plans, pay / extend / upgrade) and *Payment history*
+  (`/dashboard/plan/history`), declared in `SELLER_TABS.plan`; the menu item stays highlighted
+  on both and on checkout. No payment, receipt, webhook or plan rule changed; checkout and
+  Paystack return URLs are unchanged. The history now uses the shared `DataTable` (status
+  pills All / Paid / Pending / Failed-Cancelled in the address, numbered pages, stacked phone
+  rows, a row opens in place with the receipt lines, Receipt button on paid rows, "Test payment"
+  label). **Display only**: a `created` / `pending` payment started more than 1 hour ago reads
+  "Expired" in the history and no longer counts as Pending, and the "payment in progress"
+  banner shows only on the Plan tab while that payment is under 1 hour old. The stored row is
+  untouched, so a payment Paystack verifies later is still applied by `applyEvent` as before
+  (and then shows Paid). Rules only in `convex/lib/paymentHistory.ts` (`PENDING_WINDOW_MS`,
+  `isInProgress`, `displayStatus`, `matchesFilter`); `billing.payments` takes `filter` and the
+  browser `now`, `billing.mine` returns `openPaymentStartedAt`.
 
 - **2026-12-29 09:00 CAT (UTC+02:00)**: **revenue cards on `/admin/payments`** (read-only; no
   payment, plan or limit rule changed). New permission `billing.viewStats` (super admins
@@ -475,7 +533,7 @@ which every product list depends on. Raising it needs paginated lists.
 | `convex/migrations.ts` | `billingV1`: a trial for shops created before billing |
 | `src/features/billing/` | Seller UI: plan card, plan options and dialogs, payment history, checkout, banner, locked stats card |
 | `src/features/admin/billing/` | Admin UI: list columns and URL specs (on the shared `DataTable`), payment drawer, shop plan panel, grant/extend dialog |
-| `src/app/(seller)/dashboard/plan/` | `/dashboard/plan` and `/dashboard/plan/checkout/[paymentId]` (the old `/dashboard/settings/plan/...` redirects here) |
+| `src/app/(seller)/dashboard/plan/` | `/dashboard/plan`, `/dashboard/plan/history` (tab) and `/dashboard/plan/checkout/[paymentId]` (the old `/dashboard/settings/plan/...` redirects here) |
 | `src/app/admin/{subscriptions,payments,plans}/` | Admin pages |
 | `src/features/admin/plans/` | "Plans & features" page (plan cards, features grid on `DataTable`, feature drawer, impact dialog) and the shop exceptions card |
 
@@ -510,6 +568,7 @@ counted from its creation date.
 | `shopId`, `shopName` (snapshot), `userId` (payer) | Who paid |
 | `plan`, `amountMinor`, `currency` | From the plan config's monthly price minus `creditMinor` (`quotePurchase`) / `PLAN_CURRENCY`, never from the client |
 | `creditMinor` | Credit for paid days left on a lower plan (Pro → Business), when there was one |
+| `periodMonths`, `periodDays`, `discountPercent`, `listMinor` | The billing period bought, computed by the server (`periodTerms`): months (1 / 3 / 6 / 12), days (30 per month, 12 = 365), the percent discount at purchase time and the price before it. Absent = 1 month, 0 % |
 | `provider`, `providerRef` | Which provider, and its id for this payment |
 | `next` | What the buyer does next (`mockCheckout`, `awaitPhoneConfirmation`, `redirect`) |
 | `status` | `created` → `pending` → one final state: `succeeded`, `failed`, `cancelled`, `expired` |
@@ -562,9 +621,13 @@ its plan's product limit.
    | Free / expired → Pro or Business | full price | today → today + 30 |
    | Paid Pro → Business | 1,000 − round(299 × paidDaysLeft / 30) | today → today + 30 |
    | Same plan (also in grace) | full price | old end + 30 days |
+
+   With a longer billing period, "30 days" is the period's days (90 / 180 / 365) and "full price" is the
+   period total (`periodTerms`); the credit uses `subscriptions.paidMinor` pro rata:
+   `round(paidMinor × paidDaysLeft / paid window days)` in whole units.
    | Business → Pro, any → Free | nothing | no change; the plan runs to its end |
 
-   `paidDaysLeft` counts whole paid days only, at most 30. The credit is
+   `paidDaysLeft` counts whole paid days only, inside the paid window (rows from before multi-month plans keep the 30-day cap). The credit is
    capped so at least 1 KSh is paid.
 3. **Expiry**: after `periodEnd` the shop keeps its plan for
    `GRACE_DAYS` (3) days (time to pay; `plan.inGrace` notification). The

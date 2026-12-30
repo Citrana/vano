@@ -1,5 +1,6 @@
 import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
+import { qrFrameValidator } from "./lib/shopQr";
 import { v } from "convex/values";
 import { socialsValidator } from "./lib/shopInfo";
 import { templateIdValidator } from "./lib/templates/registry";
@@ -40,6 +41,7 @@ import {
   providerIdValidator,
 } from "./payments/types";
 import { methodValidator } from "./lib/paymentMethods";
+import { periodValidator } from "./lib/billingPeriods";
 import { exceptionEndValidator, featureValueValidator, planConfigFields } from "./lib/planValidators";
 import {
   planChangeStatusValidator,
@@ -219,6 +221,17 @@ export default defineSchema({
    * by `convex/shopLooks.ts` and `admin/shopLooks.ts`. No row or no
    * `published` = the free look.
    */
+  /** The shop's saved QR code design (CLAUDE.md "Shop QR code"); one row per shop. */
+  shopQr: defineTable({
+    shopId: v.id("shops"),
+    fg: v.string(),
+    bg: v.string(),
+    frame: qrFrameValidator,
+    showName: v.boolean(),
+    logo: v.boolean(),
+    updatedAt: v.number(),
+  }).index("by_shopId", ["shopId"]),
+
   shopLooks: defineTable({
     shopId: v.id("shops"),
     /** Unpublished edits; only the owner sees them. */
@@ -653,6 +666,8 @@ export default defineSchema({
     /** The paid days inside the period (the upgrade credit counts only these). */
     paidStart: v.optional(v.number()),
     paidEnd: v.optional(v.number()),
+    /** What the paid window is worth (paid + credit carried in), minor units: the upgrade credit is this pro rata. Absent on older rows. */
+    paidMinor: v.optional(v.number()),
     /** Set when a trial moved to Free (`expireIfDue`); cleared by any later plan change. */
     trialEndedAt: v.optional(v.number()),
     source: subscriptionSourceValidator,
@@ -682,6 +697,12 @@ export default defineSchema({
     amountMinor: v.number(),
     /** Credit for paid days left on a lower plan (Pro → Business). */
     creditMinor: v.optional(v.number()),
+    /** The billing period bought (lib/billingPeriods.ts), computed by the server in `startCheckout`; absent = 1 month, no discount. */
+    periodMonths: v.optional(periodValidator),
+    periodDays: v.optional(v.number()),
+    /** The percent discount of the period at purchase time, and the price before it (`months × monthly`). */
+    discountPercent: v.optional(v.number()),
+    listMinor: v.optional(v.number()),
     currency: currencyValidator,
     provider: providerIdValidator,
     providerRef: v.optional(v.string()),
@@ -843,6 +864,8 @@ export default defineSchema({
     shopViews: v.number(),
     productViews: v.number(),
     whatsappClicks: v.number(),
+    /** Shop views that came from a scanned QR code (`?src=qr`); also counted in `shopViews`. */
+    qrViews: v.optional(v.number()),
   }).index("by_shopId_and_day", ["shopId", "day"]),
 
   /** Per product per UTC day. No personal data. */

@@ -27,6 +27,8 @@ export type StartInput = {
   channels?: string[];
   shopId?: Id<"shops">;
   plan?: string;
+  /** Billing period in months (lib/billingPeriods.ts), sent as metadata so the verified charge can be compared. */
+  period?: number;
 };
 
 export type StartResult = {

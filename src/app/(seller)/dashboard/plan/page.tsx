@@ -3,14 +3,12 @@
 import { useQuery } from "convex/react"
 import { LockIcon } from "lucide-react"
 import { useTranslations } from "next-intl"
-import Link from "next/link"
 import { use } from "react"
 import { api } from "../../../../../convex/_generated/api"
 import { PageTitle } from "@/components/shell/page-title"
 import { EmptyState, LoadingState } from "@/components/states/states"
-import { buttonVariants } from "@/components/ui/button"
 import { CurrentPlanCard } from "@/features/billing/current-plan-card"
-import { PaymentHistory } from "@/features/billing/payment-history"
+import { OpenPaymentBanner } from "@/features/billing/open-payment-banner"
 import { PendingChangeCard } from "@/features/billing/pending-change-card"
 import { PlanOptions } from "@/features/billing/plan-options"
 import { startPlanParam } from "@/features/billing/start-plan"
@@ -39,21 +37,10 @@ export default function BillingPage({
   return (
     <div className="flex flex-col gap-6">
       <PageTitle title={t("title")} />
-      {billing.openPaymentId ? (
-        <div role="status" className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-secondary p-3 text-sm">
-          <span>{t("openPayment")}</span>
-          <Link
-            href={`/dashboard/plan/checkout/${billing.openPaymentId}`}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            {t("openPaymentLink")}
-          </Link>
-        </div>
-      ) : null}
+      <OpenPaymentBanner paymentId={billing.openPaymentId} startedAt={billing.openPaymentStartedAt} now={now} />
       <PendingChangeCard billing={billing} highlighted={keep !== null && keep === billing.pendingChange?._id} />
       <CurrentPlanCard billing={billing} now={now} />
       <PlanOptions billing={billing} shopName={shop.name} now={now} initialPlan={upgrade ?? null} />
-      <PaymentHistory testMode={billing.payments.testMode} paystackTest={billing.payments.paystackTest} />
     </div>
   )
 }

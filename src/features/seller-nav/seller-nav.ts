@@ -36,7 +36,7 @@ export type SellerNavBadge = never
 
 export type SellerNavKey = "home" | "analytics" | "products" | "stock" | "sales" | "promotions" | "look" | "plan" | "settings" | "support"
 
-export type SellerTabKey = "sales" | "customers" | "offers" | "bundles" | "discountCodes" | "promoBar" | "shop" | "team" | "activity"
+export type SellerTabKey = "sales" | "customers" | "offers" | "bundles" | "discountCodes" | "promoBar" | "shop" | "team" | "activity" | "planOverview" | "paymentHistory"
 
 export type SellerNavItem = NavItem<SellerNavKey, never, SellerNavBadge>
 
@@ -48,7 +48,7 @@ export type SellerTab = {
   feature?: FeatureFlag
 }
 
-export type SellerSection = "sales" | "promotions" | "settings"
+export type SellerSection = "sales" | "promotions" | "settings" | "plan"
 
 export const SELLER_HOME = "/dashboard"
 
@@ -63,6 +63,10 @@ export const SELLER_TABS: Record<SellerSection, readonly SellerTab[]> = {
     { key: "bundles", href: "/dashboard/promotions/bundles", permission: "ownOffers.manage", feature: "salesPromotions" },
     { key: "discountCodes", href: "/dashboard/promotions/discount-codes", permission: "ownOffers.manage", feature: "discountCodes" },
     { key: "promoBar", href: "/dashboard/promotions/promo-bar", permission: "ownOffers.manage" },
+  ],
+  plan: [
+    { key: "planOverview", href: "/dashboard/plan", permission: "ownBilling.manage" },
+    { key: "paymentHistory", href: "/dashboard/plan/history", permission: "ownBilling.manage" },
   ],
   settings: [
     { key: "shop", href: "/dashboard/settings/shop", permission: "ownShop.manage" },
@@ -102,15 +106,15 @@ export const SELLER_NAV: readonly SellerNavItem[] = [
   { key: "sales", href: "/dashboard/sales", icon: ReceiptTextIcon, permission: tabPermissions("sales"), match: ["/dashboard/sales"], action: { href: "/dashboard/sales/record", icon: PlusIcon }, mobile: "tab", ready: true },
   { key: "promotions", href: "/dashboard/promotions/offers", icon: TagIcon, permission: tabPermissions("promotions"), match: ["/dashboard/promotions"], mobile: "tab", ready: true },
   { key: "look", href: "/dashboard/look", icon: PaletteIcon, permission: "ownLook.manage", ready: true },
-  // Plan, payments and billing (was a Settings tab); the item shows the plan and days left under its label.
-  { key: "plan", href: "/dashboard/plan", icon: CreditCardIcon, permission: "ownBilling.manage", ready: true },
+  // Plan, payments and billing (tabs Plan | Payment history); the item shows the plan and days left under its label.
+  { key: "plan", href: "/dashboard/plan", icon: CreditCardIcon, permission: tabPermissions("plan"), match: ["/dashboard/plan"], ready: true },
   { key: "settings", href: "/dashboard/settings/shop", icon: SettingsIcon, permission: tabPermissions("settings"), match: ["/dashboard/settings"], ready: true },
   // A mailto, not a page ("Help" at the bottom of the menu): `useSellerNav` adds the translated subject. Open to every role.
   { key: "support", href: `mailto:${contactEmail}`, icon: LifeBuoyIcon, external: true, ready: true },
 ]
 
 /** The menu item a tabbed section hangs under. */
-export const SECTION_ITEM: Record<SellerSection, SellerNavKey> = { sales: "sales", promotions: "promotions", settings: "settings" }
+export const SECTION_ITEM: Record<SellerSection, SellerNavKey> = { sales: "sales", promotions: "promotions", settings: "settings", plan: "plan" }
 
 /** The list items start a new block with a thin divider before them. */
 export const DIVIDER_BEFORE: SellerNavKey = "settings"

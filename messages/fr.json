@@ -99,6 +99,7 @@
     "ANNOUNCEMENT_INVALID": "Écrivez l'annonce en anglais et en français (280 caractères maximum chacune), ou laissez les deux vides.",
     "UNKNOWN": "Un problème est survenu. Réessayez.",
     "PLAN_INVALID": "Ce forfait ne peut pas être choisi ici.",
+    "PERIOD_UNAVAILABLE": "Cette durée n'est pas disponible. Choisissez-en une autre.",
     "PLAN_LIMIT_PRODUCTS": "Vous avez atteint la limite de produits de votre forfait. Passez à un forfait supérieur pour en ajouter.",
     "PLAN_LIMIT_PHOTOS": "Votre forfait permet moins de photos par produit. Retirez-en ou changez de forfait.",
     "PLAN_FEATURE_LOCKED": "Cette fonctionnalité n'est pas incluse dans votre forfait.",
@@ -121,6 +122,8 @@
     "VERIFICATION_UNAVAILABLE": "La vérification du numéro n'est pas encore disponible. Contactez-nous pour changer votre numéro.",
     "LOOK_INVALID": "Certains réglages du style ne sont pas valides. Vérifiez les couleurs et le texte de la bannière.",
     "LOOK_CONTRAST": "Certains textes seraient trop difficiles à lire avec ces couleurs. Appliquez une correction proposée, puis publiez.",
+    "QR_COLOR_INVALID": "Ces couleurs de QR code ne sont pas valides. Choisissez deux couleurs.",
+    "QR_LOW_CONTRAST": "Ce QR code risque de ne pas se scanner. Utilisez un code foncé sur un fond clair.",
     "LOOK_NO_DRAFT": "Il n'y a aucune modification à publier.",
     "PROMO_SCHEDULE_INVALID": "Vérifiez les dates de la bannière d'événement : la fin doit suivre le début, dans les 92 jours, et le début doit être dans moins d'un an.",
     "DECORATION_SCHEDULE_INVALID": "Vérifiez les dates de la décoration de la photo : la fin doit suivre le début, dans les 92 jours, et le début doit être dans moins d'un an.",
@@ -539,7 +542,9 @@
       "promoBar": "Bandeau promo",
       "shop": "Boutique",
       "team": "Équipe",
-      "activity": "Historique"
+      "activity": "Historique",
+      "planOverview": "Forfait",
+      "paymentHistory": "Historique des paiements"
     },
     "tabsLabel": "Onglets de la section"
   },
@@ -720,10 +725,50 @@
       "none": "—"
     }
   },
+  "ShopQr": {
+    "title": "QR code de la boutique",
+    "subtitle": "Imprimez-le, collez-le, montrez-le. Vos clients scannent et arrivent sur votre boutique.",
+    "back": "Retour aux paramètres",
+    "card": {
+      "title": "QR code de la boutique",
+      "body": "Créez un QR code pour le lien de votre boutique, prêt à imprimer ou à partager.",
+      "open": "Ouvrir le QR code"
+    },
+    "design": "Style",
+    "designHint": "Foncé sur clair se scanne toujours le mieux.",
+    "qrColor": "Couleur du QR code",
+    "bgColor": "Couleur du fond",
+    "frame": "Cadre",
+    "frames": { "none": "Sans cadre", "scan": "Scannez pour acheter", "whatsapp": "Commandez sur WhatsApp" },
+    "showName": "Afficher le nom de la boutique",
+    "showLogo": "Afficher mon logo au centre",
+    "noLogo": "Ajoutez un logo dans les paramètres de la boutique pour l'utiliser ici.",
+    "logoHint": "Un logo cache une partie du code, nous le rendons donc plus résistant aux erreurs.",
+    "mayNotScan": "Ce QR code risque de ne pas se scanner. Utilisez un code foncé sur un fond clair.",
+    "fixColors": "Corriger les couleurs",
+    "save": "Enregistrer le style",
+    "saved": "Style du QR code enregistré",
+    "previewAlt": "QR code de {shop}",
+    "noPreview": "Corrigez les couleurs pour voir votre QR code.",
+    "downloads": "Téléchargements",
+    "downloadsHint": "Créés sur votre appareil. Rien n'est envoyé.",
+    "blocked": "Les téléchargements sont désactivés tant que les couleurs ne se scannent pas.",
+    "downloadFailed": "Impossible de créer le fichier. Réessayez.",
+    "png": "Image PNG",
+    "svg": "Fichier SVG",
+    "sheets": { "a4": "Affiche A4", "a5": "Affiche A5", "sticker": "Autocollant" },
+    "locked": "Verrouillé",
+    "lockTitle": "Personnalisez votre QR code avec {plan}",
+    "lockBody": "Les couleurs, cadres, votre logo, le SVG et les affiches à imprimer sont dans une offre supérieure. Le code de base avec le nom de votre boutique et le PNG restent gratuits.",
+    "lockAction": "Voir {plan}",
+    "oldLink": "Vous avez changé le lien de votre boutique. Les codes imprimés avec l'ancien lien fonctionnent jusqu'au {date}. Téléchargez et imprimez un nouveau code avant cette date.",
+    "changeLinkWarning": "Si vous changez le lien de votre boutique, les codes imprimés fonctionnent encore 90 jours. Imprimez un nouveau code avant cette date."
+  },
   "Share": {
     "title": "Le lien de votre boutique",
     "body": "Partagez-le sur WhatsApp, Facebook, Instagram ou TikTok.",
     "copy": "Copier le lien",
+    "qr": "QR code",
     "copied": "Lien copié",
     "whatsapp": "Partager sur WhatsApp",
     "open": "Ouvrir",
@@ -1524,6 +1569,7 @@
       "planUpdated": "A modifié une formule",
       "featureUpdated": "A modifié une fonctionnalité de formule",
       "pricingUpdated": "A modifié le texte de la page Tarifs",
+      "periodUpdated": "A modifié la remise d'une durée de paiement",
       "reset": "A rétabli les formules et fonctionnalités"
     },
     "planException": {
@@ -2299,7 +2345,7 @@
     "trialPill": "{months, plural, one {Votre premier mois inclut} other {Vos # premiers mois incluent}} toutes les fonctions {plan}, gratuitement",
     "ctaFree": "Commencer gratuitement",
     "ctaTrial": "Essai gratuit",
-    "yearlyNote": "Payez à l'année et obtenez {months, plural, one {# mois} other {# mois}} offerts.",
+    "periodNote": "Économisez jusqu'à {percent} % en payant plusieurs mois d'avance.",
     "currencyNote": "Prix en KSh. D'autres devises arrivent bientôt.",
     "mpesaNote": "Payez par M-Pesa ou par carte",
     "compareTitle": "Comparer toutes les fonctions",
@@ -2413,6 +2459,13 @@
     }
   },
   "Billing": {
+    "period": {
+      "title": "Pour combien de temps voulez-vous payer ?",
+      "months": "{count, plural, one {# mois} other {# mois}}",
+      "perMonth": "{price} par mois",
+      "save": "Vous économisez {amount}",
+      "bestValue": "Meilleure offre"
+    },
     "title": "Forfait et paiements",
     "currentPlan": "Forfait actuel",
     "status": {
@@ -2448,6 +2501,14 @@
     "historyEmptyTitle": "Aucun paiement",
     "historyEmptyBody": "Les paiements de votre forfait s'afficheront ici.",
     "loadMore": "Voir plus",
+    "history": {
+      "period": "{count, plural, one {# mois} other {# mois}}",
+      "columns": { "date": "Date", "plan": "Forfait", "amount": "Montant", "status": "Statut", "receipt": "Reçu" },
+      "pillsLabel": "Filtrer par statut",
+      "pills": { "all": "Tous", "paid": "Payés", "pending": "En attente", "failed": "Échoués / Annulés" },
+      "filteredEmptyTitle": "Aucun paiement pour ce filtre",
+      "filteredEmptyBody": "Essayez un autre statut pour voir vos autres paiements."
+    },
     "paymentStatus": {
       "created": "Démarrage",
       "pending": "En attente",
@@ -2460,6 +2521,9 @@
     "receipt": "Reçu",
     "receiptTitle": "Reçu de paiement",
     "receiptHint": "Gardez-le comme preuve de paiement.",
+    "receiptPeriod": "Durée",
+    "receiptPeriodValue": "{months, plural, one {# mois} other {# mois}} ({days} jours)",
+    "receiptDiscount": "Remise ({percent} %)",
     "receiptPlan": "Forfait",
     "receiptAmount": "Montant payé",
     "receiptCredit": "Crédit pour les jours non utilisés",
@@ -2490,6 +2554,7 @@
     "bannerGrace": "{plan, select, trial {Votre essai gratuit est terminé.} other {Votre forfait {name} est terminé.}} {count, plural, =0 {Payez aujourd'hui pour garder les fonctionnalités {name}.} one {Payez dans # jour pour garder les fonctionnalités {name}.} other {Payez dans les # jours pour garder les fonctionnalités {name}.}} Ensuite, votre boutique passe au forfait {free}.",
     "graceUntil": "Terminé le {end}. Vos fonctionnalités restent jusqu'au {date}, puis votre boutique passe au forfait {free}.",
     "change": {
+      "periodDiscount": "Remise ({percent} %)",
       "upgradeTitle": "Passer à {plan}",
       "renewTitle": "Prolonger {plan} de {days} jours",
       "renewBody": "Gardez tout ce qu'inclut {plan} pendant {days} jours de plus.",
@@ -2558,7 +2623,6 @@
     "title": "Paiement",
     "testMode": "Mode test",
     "testModeBody": "Aucun argent réel n'est utilisé. Choisissez ce que répond le prestataire de paiement.",
-    "summary": "{plan} · 30 jours",
     "amount": "Montant",
     "preparing": "Préparation du paiement…",
     "simulateSuccess": "Simuler une réussite",
@@ -2586,13 +2650,43 @@
     "unavailableTitle": "Les paiements de test sont désactivés",
     "unavailableBody": "Le paiement de test est désactivé sur ce serveur.",
     "backToBilling": "Retour à mon forfait",
+    "viewHistory": "Voir l'historique des paiements",
     "credit": "Crédit pour vos jours payés restants : −{amount}",
     "testPayment": "Paiement test",
     "testPaymentHint": "Aucun argent réel n'est débité : c'est le mode test.",
     "redirecting": "Redirection vers la page de paiement…",
-    "checking": "Vérification de votre paiement…"
+    "checking": "Vérification de votre paiement…",
+    "months": "{count, plural, one {# mois} other {# mois}}",
+    "days": "{count, plural, one {# jour} other {# jours}}",
+    "listPrice": "Prix",
+    "discount": "Remise ({percent} %)",
+    "creditLabel": "Crédit pour les jours payés restants",
+    "youPay": "Vous payez",
+    "perMonth": "Soit par mois",
+    "youSave": "Vous économisez",
+    "added": "Ajouté",
+    "endsOn": "Votre forfait court jusqu'au",
+    "currentEnd": "Votre forfait se termine le",
+    "method": "Paiement par",
+    "methods": {
+      "mpesa": "M-Pesa",
+      "card": "Carte"
+    },
+    "reference": "Référence",
+    "copy": "Copier la référence",
+    "copied": "Copié",
+    "statusInProgress": "Paiement non terminé",
+    "startedAgo": "Commencé {time}",
+    "attemptNote": "Tentative {count} : une tentative précédente n'a pas abouti. Vous n'avez pas été débité.",
+    "nextSteps": "Ouvrez la page de paiement, payez, puis revenez. Cette page se met à jour toute seule.",
+    "nextStepsMpesa": "Ouvrez la page de paiement, entrez votre numéro M-Pesa et validez la demande sur votre téléphone, puis revenez. Cette page se met à jour toute seule.",
+    "startOver": "Recommencer",
+    "changePlan": "Changer de forfait ou de durée"
   },
   "AdminBilling": {
+    "period": "Durée",
+    "allPeriods": "Toutes les durées",
+    "months": "{count, plural, one {# mois} other {# mois}}",
     "subscriptionsTitle": "Abonnements",
     "paymentsTitle": "Paiements",
     "search": "Rechercher par nom de boutique",
@@ -3220,7 +3314,7 @@
     },
     "qrShareImages": {
       "name": "QR code et images à partager",
-      "description": "QR code de la boutique et images à partager. Pas encore vérifié par l'app."
+      "description": "QR code de la boutique (couleurs, cadres, logo, SVG, affiches) et images à partager."
     },
     "discountCodes": {
       "name": "Codes de réduction",
@@ -3311,6 +3405,16 @@
     "support": "Assistance"
   },
   "AdminPlans": {
+    "periods": {
+      "title": "Durées de paiement",
+      "help": "Les vendeurs peuvent payer 1, 3, 6 ou 12 mois d'avance. Fixez une remise de 0 à {max} % par durée pour Pro et Business et activez ou non chaque durée. 1 mois reste toujours actif.",
+      "months": "{count, plural, one {# mois} other {# mois}}",
+      "on": "Active",
+      "discount": "Remise",
+      "invalid": "Entrez un nombre entier de 0 à {max}.",
+      "preview": "{total} au total · {monthly} par mois · économie de {saved}",
+      "saved": "Durées de paiement enregistrées."
+    },
     "title": "Formules et fonctionnalités",
     "intro": "Les formules, les prix et quelle formule a quelle fonctionnalité. L'app, la page Tarifs et le comparatif lisent ces réglages. Les changements s'appliquent tout de suite ; aucune donnée n'est jamais supprimée.",
     "updated": "Dernier changement : {date}.",
@@ -3322,8 +3426,6 @@
     "nameEn": "Nom (anglais)",
     "nameFr": "Nom (français)",
     "monthly": "Prix mensuel",
-    "yearly": "Prix annuel",
-    "yearlyHelp": "Laissez vide s'il n'y a pas de prix annuel. La page Tarifs affiche les mois offerts.",
     "monthlyFreeHelp": "Gratuit coûte toujours 0.",
     "monthlyCustomHelp": "Laissez vide pour un prix sur mesure (« Parlons-en »).",
     "trialMonths": "Essai gratuit (mois)",
@@ -3375,7 +3477,6 @@
     "errors": {
       "name": "Utilisez 1 à {max} caractères, dans les deux langues.",
       "monthlyPrice": "Entrez un prix mensuel valide. Les formules payantes ont un prix supérieur à 0.",
-      "yearlyPrice": "Entrez un prix annuel supérieur à 0 et au plus 12 prix mensuels, ou laissez vide.",
       "trialMonths": "Entrez un nombre entier de mois de {min} à {maxMonths}.",
       "noVisiblePlan": "Au moins une formule doit être sur la page Tarifs.",
       "label": "Utilisez 1 à {max} caractères.",
@@ -4002,8 +4103,12 @@
       "introRenewal": "Merci ! Nous avons bien reçu votre paiement et {plan} a été prolongé.",
       "trialKept": "Vos jours d'essai gratuit sont conservés : vos jours payés commencent à la fin de l'essai.",
       "trialEnded": "Votre essai gratuit s'est terminé aujourd'hui, car {plan} commence maintenant.",
+      "periodOne": "{count} mois ({days} jours)",
+      "periodOther": "{count} mois ({days} jours)",
       "rows": {
         "plan": "Forfait",
+        "period": "Durée",
+        "discount": "Remise ({percent} %)",
         "amount": "Montant payé",
         "credit": "Crédit pour les jours {plan} non utilisés",
         "date": "Date du paiement",
@@ -4312,6 +4417,7 @@
         "settingsUpdated": "a modifié les réglages de la boutique",
         "mixOn": "a activé l’ordre mélangé des produits",
         "mixOff": "a désactivé l’ordre mélangé des produits",
+        "qrSaved": "a mis à jour le QR code de la boutique",
         "changeRequested": "a demandé à changer {field}",
         "claimed": "a repris la boutique",
         "offerAccepted": "a accepté la boutique préparée par {brand}",
@@ -4971,6 +5077,7 @@
       "views": "Vues de la boutique",
       "productViews": "Vues de produits",
       "taps": "Clics WhatsApp",
+      "qrViews": "Visites par QR code",
       "note": "Comptés par jour UTC : un jour peut différer un peu de vos jours de vente. Les clics ne sont pas du chiffre d'affaires."
     },
     "returns": {

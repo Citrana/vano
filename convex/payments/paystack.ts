@@ -109,6 +109,7 @@ export async function verifyTransaction(reference: string): Promise<ProviderEven
       paymentId: text(metadata.paymentId),
       shopId: text(metadata.shopId),
       plan: text(metadata.plan),
+      period: text(metadata.period),
     },
   };
 }
@@ -145,7 +146,7 @@ export async function readWebhook(raw: string, signature: string | null): Promis
 export const paystackProvider: PaymentProvider = {
   id: "paystack",
 
-  async start({ paymentId, amountMinor, currency, email, shopId, plan, channels }) {
+  async start({ paymentId, amountMinor, currency, email, shopId, plan, period, channels }) {
     const secret = paystackKey();
     const site = process.env.SITE_URL?.replace(/\/+$/, "");
     if (!secret || !site || !email) throw new Error("Paystack is not configured");
@@ -159,8 +160,8 @@ export const paystackProvider: PaymentProvider = {
         currency,
         reference,
         channels: channels ?? ["card", "mobile_money"],
-        callback_url: `${site}/dashboard/settings/plan/checkout/${paymentId}`,
-        metadata: { paymentId, shopId, plan },
+        callback_url: `${site}/dashboard/plan/checkout/${paymentId}`,
+        metadata: { paymentId, shopId, plan, period: String(period ?? 1) },
       }),
     });
     const body = (await response.json().catch(() => null)) as { status?: boolean; data?: { authorization_url?: unknown } } | null;

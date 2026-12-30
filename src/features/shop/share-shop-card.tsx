@@ -1,6 +1,7 @@
 "use client"
 
-import { CheckIcon, CopyIcon, ExternalLinkIcon, MessageCircleIcon } from "lucide-react"
+import { CheckIcon, CopyIcon, ExternalLinkIcon, MessageCircleIcon, QrCodeIcon } from "lucide-react"
+import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { useEffect, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
@@ -15,7 +16,7 @@ export const SHARE_CARD_ID = "share-link"
  * link (`shopvano.com/shop`); copies and shares the full one. `onShared` runs
  * after a WhatsApp share or a copy (the dashboard checklist uses it).
  */
-export function ShareShopCard({ name, slug, onShared }: { name: string; slug: string; onShared?: () => void }) {
+export function ShareShopCard({ name, slug, onShared, canQr = false }: { name: string; slug: string; onShared?: () => void; canQr?: boolean }) {
   const t = useTranslations("Share")
   const url = shopUrl(slug)
   const shown = displayShopUrl(slug)
@@ -70,6 +71,12 @@ export function ShareShopCard({ name, slug, onShared }: { name: string; slug: st
           <ExternalLinkIcon />
           {t("open")}
         </a>
+        {canQr ? (
+          <Link href="/dashboard/settings/shop/qr" className={buttonVariants({ variant: "outline", className: "col-span-2 sm:col-span-1" })}>
+            <QrCodeIcon />
+            {t("qr")}
+          </Link>
+        ) : null}
       </div>
     </Card>
   )

@@ -59,6 +59,8 @@ export const providerEventValidator = v.object({
       paymentId: v.optional(v.string()),
       shopId: v.optional(v.string()),
       plan: v.optional(v.string()),
+      /** Billing period in months, from our own metadata; absent = 1. */
+      period: v.optional(v.string()),
     }),
   ),
 });

@@ -1,5 +1,6 @@
 import type { Doc, Id } from "../_generated/dataModel";
 import type { MutationCtx, QueryCtx } from "../_generated/server";
+import { periodsOf } from "./billingPeriods";
 import { fail } from "./errors";
 import { DEFAULT_PLAN_CONFIG } from "./planDefaults";
 import {
@@ -24,11 +25,12 @@ import { PLAN_IDS, type PlanId } from "./plans";
  * nothing changes for existing shops and no manual step is needed.
  */
 
-type StoredConfig = Pick<Doc<"planConfig">, "plans" | "features">;
+type StoredConfig = Pick<Doc<"planConfig">, "plans" | "features" | "billingPeriods">;
 
 /** Stored values over the seed; a value of the wrong kind falls back too. */
 export function mergeConfig(stored: StoredConfig | null): PlanConfigData {
   if (!stored) return DEFAULT_PLAN_CONFIG;
+  const periods = periodsOf(stored.billingPeriods);
   const features = {} as PlanConfigData["features"];
   for (const key of FEATURE_KEYS) {
     const fallback = DEFAULT_PLAN_CONFIG.features[key];
@@ -43,7 +45,7 @@ export function mergeConfig(stored: StoredConfig | null): PlanConfigData {
     }
     features[key] = { values, pricing: saved.pricing };
   }
-  return { plans: stored.plans, features };
+  return { plans: stored.plans, features, periods };
 }
 
 export type PlanConfigView = PlanConfigData & { version: number; updatedAt: number | null };
@@ -78,6 +80,7 @@ export async function writePlanConfig(
     updatedBy: actorId ?? undefined,
     plans: next.plans,
     features: next.features,
+    billingPeriods: next.periods,
   };
   if (doc) await ctx.db.replace("planConfig", doc._id, fields);
   else await ctx.db.insert("planConfig", fields);
@@ -92,6 +95,7 @@ export async function seedPlanConfig(ctx: MutationCtx): Promise<boolean> {
     updatedAt: Date.now(),
     plans: DEFAULT_PLAN_CONFIG.plans,
     features: DEFAULT_PLAN_CONFIG.features,
+    billingPeriods: DEFAULT_PLAN_CONFIG.periods,
   });
   return true;
 }

@@ -34,11 +34,11 @@ describe("the seed = the plans as they were in code", () => {
       photosPerProduct: 6,
       teamMembers: 0,
       salesHistoryMonths: null,
-      features: ["allLooks", "allTemplates", "featuredSections", "announcementBar", "shopFilters", "salesPromotions", "shopStats", "salesInsights", "stockManagement", "stockExport"].sort(),
+      features: ["allLooks", "allTemplates", "featuredSections", "announcementBar", "shopFilters", "salesPromotions", "shopStats", "salesInsights", "stockManagement", "stockExport", "qrShareImages"].sort(),
     });
     const business = resolvePlanLimits(SEED, "business");
     expect(business).toMatchObject({ products: null, photosPerProduct: 6, teamMembers: 5 });
-    expect([...business.features].sort()).toEqual(["allLooks", "allTemplates", "announcementBar", "discountCodes", "featuredSections", "orderTracking", "salesPromotions", "salesReports", "shopFilters", "salesAttribution", "salesInsights", "salesRefunds", "lowStockAlerts", "offerResults", "shopStats", "stockManagement", "stockExport", "teamRoles"].sort());
+    expect([...business.features].sort()).toEqual(["allLooks", "allTemplates", "announcementBar", "discountCodes", "featuredSections", "orderTracking", "salesPromotions", "salesReports", "shopFilters", "salesAttribution", "salesInsights", "salesRefunds", "lowStockAlerts", "offerResults", "shopStats", "stockManagement", "stockExport", "qrShareImages", "teamRoles"].sort());
     const enterprise = resolvePlanLimits(SEED, "enterprise");
     expect(enterprise).toMatchObject({ products: null, teamMembers: 20 });
     expect(enterprise.features).toContain("multiShop");
@@ -130,7 +130,8 @@ describe("validation (shared by the admin form and the server)", () => {
     expect(planSettingsProblem("pro", { ...pro, monthlyMinor: 12.5 })).toBe("monthlyPrice");
     expect(planSettingsProblem("free", { ...SEED.plans.free, monthlyMinor: 100 })).toBe("monthlyPrice");
     expect(planSettingsProblem("enterprise", { ...SEED.plans.enterprise, monthlyMinor: 500000 })).toBeNull();
-    expect(planSettingsProblem("pro", { ...pro, yearlyMinor: pro.monthlyMinor! * 12 + 1 })).toBe("yearlyPrice");
+    // The yearly price is replaced by the billing periods table: any stored value is ignored.
+    expect(planSettingsProblem("pro", { ...pro, yearlyMinor: pro.monthlyMinor! * 12 + 1 })).toBeNull();
     expect(planSettingsProblem("pro", { ...pro, trialMonths: 0 })).toBe("trialMonths");
     expect(planSettingsProblem("business", { ...SEED.plans.business, trialMonths: 1 })).toBe("trialMonths");
     const hidden = Object.fromEntries(Object.entries(SEED.plans).map(([id, p]) => [id, { ...p, visible: false }]));

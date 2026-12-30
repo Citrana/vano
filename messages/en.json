@@ -99,6 +99,7 @@
     "ANNOUNCEMENT_INVALID": "Write the announcement in both English and French (at most 280 characters each), or leave both empty.",
     "UNKNOWN": "Something went wrong. Try again.",
     "PLAN_INVALID": "This plan can't be chosen here.",
+    "PERIOD_UNAVAILABLE": "That billing period isn't available. Pick another one.",
     "PLAN_LIMIT_PRODUCTS": "You reached your plan's product limit. Upgrade to add more.",
     "PLAN_LIMIT_PHOTOS": "Your plan allows fewer photos per product. Remove some or upgrade.",
     "PLAN_FEATURE_LOCKED": "This feature isn't included in your plan.",
@@ -121,6 +122,8 @@
     "VERIFICATION_UNAVAILABLE": "Number verification isn't available yet. Contact us to change your number.",
     "LOOK_INVALID": "Some of these look settings aren't valid. Check the colors and banner text.",
     "LOOK_CONTRAST": "Some text would be too hard to read with these colors. Use a suggested fix, then publish.",
+    "QR_COLOR_INVALID": "These QR colors aren't valid. Pick two colors.",
+    "QR_LOW_CONTRAST": "This QR code may not scan. Use a dark code on a light background.",
     "LOOK_NO_DRAFT": "There are no changes to publish.",
     "PROMO_SCHEDULE_INVALID": "Check the event banner dates: the end must be after the start, within 92 days, and the start within a year.",
     "DECORATION_SCHEDULE_INVALID": "Check the profile decoration dates: the end must be after the start, within 92 days, and the start within a year.",
@@ -539,7 +542,9 @@
       "promoBar": "Promo bar",
       "shop": "Shop",
       "team": "Team",
-      "activity": "Activity"
+      "activity": "Activity",
+      "planOverview": "Plan",
+      "paymentHistory": "Payment history"
     },
     "tabsLabel": "Section tabs"
   },
@@ -720,10 +725,50 @@
       "none": "—"
     }
   },
+  "ShopQr": {
+    "title": "Shop QR code",
+    "subtitle": "Print it, stick it, show it. Customers scan and land on your shop.",
+    "back": "Back to settings",
+    "card": {
+      "title": "Shop QR code",
+      "body": "Make a QR code for your shop link, ready to print or share.",
+      "open": "Open QR code"
+    },
+    "design": "Design",
+    "designHint": "Dark on light always scans best.",
+    "qrColor": "QR color",
+    "bgColor": "Background color",
+    "frame": "Frame",
+    "frames": { "none": "No frame", "scan": "Scan to shop", "whatsapp": "Order on WhatsApp" },
+    "showName": "Show the shop name",
+    "showLogo": "Show my logo in the middle",
+    "noLogo": "Add a logo in Shop settings to use it here.",
+    "logoHint": "A logo covers a part of the code, so we make it more error-proof.",
+    "mayNotScan": "This may not scan. Use a dark code on a light background.",
+    "fixColors": "Fix colors",
+    "save": "Save design",
+    "saved": "QR design saved",
+    "previewAlt": "QR code of {shop}",
+    "noPreview": "Fix the colors to see your QR code.",
+    "downloads": "Downloads",
+    "downloadsHint": "Made on your device. Nothing is uploaded.",
+    "blocked": "Downloads are off until the colors scan.",
+    "downloadFailed": "Couldn't make the file. Try again.",
+    "png": "PNG image",
+    "svg": "SVG file",
+    "sheets": { "a4": "Poster A4", "a5": "Poster A5", "sticker": "Sticker" },
+    "locked": "Locked",
+    "lockTitle": "Style your QR code with {plan}",
+    "lockBody": "Colors, frames, your logo, SVG and print posters are on a higher plan. The basic code with your shop name and PNG download stay free.",
+    "lockAction": "See {plan}",
+    "oldLink": "You changed your shop link. Codes printed with the old link keep working until {date}. Download and print a new code before then.",
+    "changeLinkWarning": "If you change your shop link, printed codes keep working for 90 days. Print a new code before then."
+  },
   "Share": {
     "title": "Your shop link",
     "body": "Share it on WhatsApp, Facebook, Instagram or TikTok.",
     "copy": "Copy link",
+    "qr": "QR code",
     "copied": "Link copied",
     "whatsapp": "Share on WhatsApp",
     "open": "Open",
@@ -1524,6 +1569,7 @@
       "planUpdated": "Changed a plan",
       "featureUpdated": "Changed a plan feature",
       "pricingUpdated": "Changed pricing page text",
+      "periodUpdated": "Changed a billing period discount",
       "reset": "Reset plans and features"
     },
     "planException": {
@@ -2299,7 +2345,7 @@
     "trialPill": "Your first {months, plural, one {month includes} other {# months include}} all {plan} features, free",
     "ctaFree": "Start free",
     "ctaTrial": "Start free trial",
-    "yearlyNote": "Pay yearly and get {months, plural, one {# month} other {# months}} free.",
+    "periodNote": "Save up to {percent}% when you pay for several months at once.",
     "currencyNote": "Prices in KSh. Other currencies coming soon.",
     "mpesaNote": "Pay with M-Pesa or card",
     "compareTitle": "Compare all features",
@@ -2413,6 +2459,13 @@
     }
   },
   "Billing": {
+    "period": {
+      "title": "How long do you want to pay for?",
+      "months": "{count, plural, one {# month} other {# months}}",
+      "perMonth": "{price} a month",
+      "save": "You save {amount}",
+      "bestValue": "Best value"
+    },
     "title": "Plan & billing",
     "currentPlan": "Current plan",
     "status": {
@@ -2448,6 +2501,14 @@
     "historyEmptyTitle": "No payments yet",
     "historyEmptyBody": "Your plan payments will show here.",
     "loadMore": "Load more",
+    "history": {
+      "period": "{count, plural, one {# month} other {# months}}",
+      "columns": { "date": "Date", "plan": "Plan", "amount": "Amount", "status": "Status", "receipt": "Receipt" },
+      "pillsLabel": "Filter by status",
+      "pills": { "all": "All", "paid": "Paid", "pending": "Pending", "failed": "Failed / Cancelled" },
+      "filteredEmptyTitle": "No payments match this filter",
+      "filteredEmptyBody": "Try another status to see your other payments."
+    },
     "paymentStatus": {
       "created": "Starting",
       "pending": "Pending",
@@ -2460,6 +2521,9 @@
     "receipt": "Receipt",
     "receiptTitle": "Payment receipt",
     "receiptHint": "Keep this as your proof of payment.",
+    "receiptPeriod": "Period",
+    "receiptPeriodValue": "{months, plural, one {# month} other {# months}} ({days} days)",
+    "receiptDiscount": "Discount ({percent}%)",
     "receiptPlan": "Plan",
     "receiptAmount": "Amount paid",
     "receiptCredit": "Credit for unused days",
@@ -2490,6 +2554,7 @@
     "bannerGrace": "{plan, select, trial {Your free trial has ended.} other {Your {name} plan has ended.}} {count, plural, =0 {Pay today to keep your {name} features.} one {Pay within # day to keep your {name} features.} other {Pay within # days to keep your {name} features.}} Then your shop moves to {free}.",
     "graceUntil": "Ended on {end}. Your features stay until {date}, then your shop moves to {free}.",
     "change": {
+      "periodDiscount": "Discount ({percent}%)",
       "upgradeTitle": "Upgrade to {plan}",
       "renewTitle": "Extend {plan} for {days} days",
       "renewBody": "Keep everything in {plan} for {days} more days.",
@@ -2558,7 +2623,6 @@
     "title": "Checkout",
     "testMode": "Test mode",
     "testModeBody": "No real money moves. Choose what the payment provider answers.",
-    "summary": "{plan} · 30 days",
     "amount": "Amount",
     "preparing": "Preparing your payment…",
     "simulateSuccess": "Simulate success",
@@ -2586,13 +2650,43 @@
     "unavailableTitle": "Test payments are off",
     "unavailableBody": "The test checkout is turned off on this server.",
     "backToBilling": "Back to my plan",
+    "viewHistory": "View payment history",
     "credit": "Credit for your paid days left: −{amount}",
     "testPayment": "Test payment",
     "testPaymentHint": "No real money moves: this is test mode.",
     "redirecting": "Taking you to the payment page…",
-    "checking": "Checking your payment…"
+    "checking": "Checking your payment…",
+    "months": "{count, plural, one {# month} other {# months}}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "listPrice": "Price",
+    "discount": "Discount ({percent}%)",
+    "creditLabel": "Credit for paid days left",
+    "youPay": "You pay",
+    "perMonth": "That is a month",
+    "youSave": "You save",
+    "added": "Added",
+    "endsOn": "Your plan runs until",
+    "currentEnd": "Your plan now ends",
+    "method": "Paying with",
+    "methods": {
+      "mpesa": "M-Pesa",
+      "card": "Card"
+    },
+    "reference": "Reference",
+    "copy": "Copy the reference",
+    "copied": "Copied",
+    "statusInProgress": "Payment not finished",
+    "startedAgo": "Started {time}",
+    "attemptNote": "Attempt {count}: an earlier attempt didn't go through. You haven't been charged.",
+    "nextSteps": "Open the payment page, pay there, then come back. This page updates by itself.",
+    "nextStepsMpesa": "Open the payment page, enter your M-Pesa number and approve the prompt on your phone, then come back. This page updates by itself.",
+    "startOver": "Start over",
+    "changePlan": "Change plan or period"
   },
   "AdminBilling": {
+    "period": "Period",
+    "allPeriods": "All periods",
+    "months": "{count, plural, one {# month} other {# months}}",
     "subscriptionsTitle": "Subscriptions",
     "paymentsTitle": "Payments",
     "search": "Search by shop name",
@@ -3220,7 +3314,7 @@
     },
     "qrShareImages": {
       "name": "QR code and share images",
-      "description": "Shop QR code and share images. Not checked by the app yet."
+      "description": "Shop QR code (colors, frames, logo, SVG, posters) and share images."
     },
     "discountCodes": {
       "name": "Discount codes",
@@ -3311,6 +3405,16 @@
     "support": "Support"
   },
   "AdminPlans": {
+    "periods": {
+      "title": "Billing periods",
+      "help": "Sellers can pay for 1, 3, 6 or 12 months at once. Set a discount from 0 to {max}% per period for Pro and Business and switch periods on or off. 1 month is always on.",
+      "months": "{count, plural, one {# month} other {# months}}",
+      "on": "On",
+      "discount": "Discount",
+      "invalid": "Enter a whole number from 0 to {max}.",
+      "preview": "{total} in total · {monthly} a month · saves {saved}",
+      "saved": "Billing periods saved."
+    },
     "title": "Plans & features",
     "intro": "Plans, prices and which plan gets which feature. The app, the pricing page and the plan comparison read from here. Changes apply at once; nobody's data is ever deleted.",
     "updated": "Last change: {date}.",
@@ -3322,8 +3426,6 @@
     "nameEn": "Name (English)",
     "nameFr": "Name (French)",
     "monthly": "Monthly price",
-    "yearly": "Yearly price",
-    "yearlyHelp": "Leave empty for no yearly price. The pricing page shows the months saved.",
     "monthlyFreeHelp": "Free always costs 0.",
     "monthlyCustomHelp": "Leave empty for a custom price (\"Talk to us\").",
     "trialMonths": "Free trial (months)",
@@ -3375,7 +3477,6 @@
     "errors": {
       "name": "Use 1 to {max} characters, in both languages.",
       "monthlyPrice": "Enter a valid monthly price. Paid plans need a price above 0.",
-      "yearlyPrice": "Enter a yearly price above 0 and at most 12 monthly prices, or leave it empty.",
       "trialMonths": "Enter a whole number of months from {min} to {maxMonths}.",
       "noVisiblePlan": "At least one plan must be on the pricing page.",
       "label": "Use 1 to {max} characters.",
@@ -4002,8 +4103,12 @@
       "introRenewal": "Thank you! We received your payment and {plan} has been extended.",
       "trialKept": "Your free trial days were kept: your paid days start when the trial ends.",
       "trialEnded": "Your free trial ended today because {plan} starts now.",
+      "periodOne": "{count} month ({days} days)",
+      "periodOther": "{count} months ({days} days)",
       "rows": {
         "plan": "Plan",
+        "period": "Billing period",
+        "discount": "Discount ({percent}%)",
         "amount": "Amount paid",
         "credit": "Credit for unused {plan} days",
         "date": "Payment date",
@@ -4312,6 +4417,7 @@
         "settingsUpdated": "updated the shop settings",
         "mixOn": "turned on the mixed product order",
         "mixOff": "turned off the mixed product order",
+        "qrSaved": "updated the shop QR code",
         "changeRequested": "asked to change {field}",
         "claimed": "took over the shop",
         "offerAccepted": "accepted the shop {brand} set up",
@@ -5543,6 +5649,7 @@
       "views": "Shop views",
       "productViews": "Product views",
       "taps": "WhatsApp taps",
+      "qrViews": "Visits from QR",
       "note": "Counted by UTC day, so a day can differ a little from your sales days. Taps are not revenue."
     },
     "returns": {

@@ -1,3 +1,4 @@
+import { periodsProblem, type PeriodSetting } from "./billingPeriods";
 import { LIMITS } from "./catalog";
 import { PLAN_IDS, TRIAL_PLAN, planRank, type PlanId } from "./plans";
 
@@ -50,7 +51,7 @@ export const FEATURES = {
   // Sales
   whatsappOrders: { kind: "flag", area: "sales", enforced: false },
   salesPromotions: { kind: "flag", area: "sales", enforced: true },
-  qrShareImages: { kind: "flag", area: "sales", enforced: false },
+  qrShareImages: { kind: "flag", area: "sales", enforced: true },
   discountCodes: { kind: "flag", area: "sales", enforced: true },
   orderTracking: { kind: "flag", area: "sales", enforced: true },
   /** Months of recorded sales the seller can see (null = all); older ones are kept. */
@@ -112,7 +113,7 @@ export type PlanSettings = {
   name: Localized;
   /** Minor units per month; null = custom price ("Talk to us"). */
   monthlyMinor: number | null;
-  /** Minor units per year; null = no yearly price. */
+  /** Not used any more: the billing periods table replaced the yearly price. Kept so stored configs stay valid. */
   yearlyMinor: number | null;
   /** Calendar months of free trial for new shops (only the trial plan). */
   trialMonths: number;
@@ -143,6 +144,8 @@ export type FeatureSettings = { values: Record<PlanId, FeatureValue>; pricing: F
 export type PlanConfigData = {
   plans: Record<PlanId, PlanSettings>;
   features: Record<FeatureKey, FeatureSettings>;
+  /** Billing periods and their discounts (convex/lib/billingPeriods.ts). */
+  periods: PeriodSetting[];
 };
 
 // ---------------------------------------------------------------------------
@@ -316,7 +319,6 @@ export const FEATURE_ORDER_MAX = 999;
 export type PlanProblem =
   | "name"
   | "monthlyPrice"
-  | "yearlyPrice"
   | "trialMonths"
   | "noVisiblePlan";
 
@@ -337,10 +339,6 @@ export function planSettingsProblem(plan: PlanId, s: PlanSettings): PlanProblem 
     if (s.monthlyMinor === null || !priceOk(s.monthlyMinor) || s.monthlyMinor === 0) return "monthlyPrice";
   } else if (s.monthlyMinor !== null && (!priceOk(s.monthlyMinor) || s.monthlyMinor === 0)) {
     return "monthlyPrice";
-  }
-  if (s.yearlyMinor !== null) {
-    if (s.monthlyMinor === null || s.monthlyMinor === 0) return "yearlyPrice";
-    if (!priceOk(s.yearlyMinor) || s.yearlyMinor === 0 || s.yearlyMinor > s.monthlyMinor * 12) return "yearlyPrice";
   }
   if (plan === TRIAL_PLAN) {
     if (!Number.isInteger(s.trialMonths) || s.trialMonths < TRIAL_MONTHS_MIN || s.trialMonths > TRIAL_MONTHS_MAX) {
@@ -383,6 +381,8 @@ export function pricingProblem(key: FeatureKey, p: FeaturePricing): "label" | "o
 export function planConfigProblem(config: PlanConfigData): string | null {
   const plans = plansProblem(config.plans);
   if (plans !== null) return plans;
+  const periods = periodsProblem(config.periods);
+  if (periods !== null) return periods;
   for (const key of FEATURE_KEYS) {
     const f = config.features[key];
     for (const id of PLAN_IDS) if (featureValueProblem(key, f.values[id]) !== null) return `value:${key}`;

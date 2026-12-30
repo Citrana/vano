@@ -65,7 +65,7 @@ describe("trialEmailJobs.send", () => {
     expect(email.text).not.toContain("taps on Order on WhatsApp");
     expect(email.text).toContain("What you keep on Free");
     expect(email.text).toContain("- Up to 10 products");
-    expect(email.text).toContain("Choose a plan: http://localhost:3000/dashboard/settings/plan");
+    expect(email.text).toContain("Choose a plan: http://localhost:3000/dashboard/plan");
     expect(await records(t)).toMatchObject([{ shopId, kind: "days7", trialEnd: NOW + 7 * DAY_MS, day: "2026-11-26" }]);
   });
 
@@ -86,7 +86,7 @@ describe("trialEmailJobs.send", () => {
       const config = await readPlanConfig(ctx);
       await writePlanConfig(
         ctx,
-        { plans: { ...config.plans, pro: { ...config.plans.pro, monthlyMinor: 39900 } }, features: config.features },
+        { plans: { ...config.plans, pro: { ...config.plans.pro, monthlyMinor: 39900 } }, features: config.features, periods: config.periods },
         config.version,
         null,
       );
@@ -101,7 +101,7 @@ describe("trialEmailJobs.send", () => {
     expect(email.text).toContain("- Shop stats");
     expect(email.text).toContain("3 products over the Free limit of 10 are hidden from your shop");
     // Intl puts a no-break space between the currency and the number.
-    expect(email.text.replace(/\u00a0/g, " ")).toContain("Keep Pro (Ksh 399/month): http://localhost:3000/dashboard/settings/plan");
+    expect(email.text.replace(/\u00a0/g, " ")).toContain("Keep Pro (Ksh 399/month): http://localhost:3000/dashboard/plan");
   });
 
   test("ended: French shop, data safe, upgrade button", async () => {
@@ -114,7 +114,7 @@ describe("trialEmailJobs.send", () => {
     const [email] = await queued(t);
     expect(email.subject).toBe("Vous êtes maintenant sur Gratuit");
     expect(email.text).toContain("rien n'est supprimé");
-    expect(email.text).toContain("Changer de forfait: http://localhost:3000/dashboard/settings/plan");
+    expect(email.text).toContain("Changer de forfait: http://localhost:3000/dashboard/plan");
     expect(email.html).toContain('lang="fr"');
   });
 

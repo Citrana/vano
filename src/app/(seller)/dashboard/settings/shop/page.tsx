@@ -10,6 +10,7 @@ import { ChangeRequestHistory } from "@/features/change-requests/change-request-
 import { ProtectedField } from "@/features/change-requests/protected-field"
 import { SupportAccessCard } from "@/features/assisted/support-access-card"
 import { EmailPreferencesCard } from "@/features/email-preferences/email-preferences-card"
+import { QrSettingsCard } from "@/features/shop-qr/qr-settings-card"
 import { CurrencyCard } from "@/features/shop/currency-card"
 import { ShopForm } from "@/features/shop/shop-form"
 
@@ -83,6 +84,7 @@ export default function SettingsPage() {
         }}
       />
       <CurrencyCard currency={shop.currency} disabled={suspended} />
+      <QrSettingsCard />
       <SupportAccessCard disabled={suspended} />
       <EmailPreferencesCard />
       <ChangeRequestHistory />

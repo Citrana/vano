@@ -7,6 +7,7 @@ import { useMemo } from "react"
 import { api } from "../../../convex/_generated/api"
 import { formatMoney, type Currency } from "../../../convex/lib/money"
 import { formatWhatsapp } from "../../../convex/lib/phone"
+import { FilterPills } from "@/components/data-table/filter-pills"
 import { DataTable, TableBoundary } from "@/components/data-table/data-table"
 import { TablePagination } from "@/components/data-table/table-pagination"
 import { TableToolbar } from "@/components/data-table/table-toolbar"
@@ -107,20 +108,14 @@ function CustomersTable({ data, table }: { data: Data; table: TableState }) {
   return (
     <>
     {insights ? (
-      <div role="group" aria-label={t("pills.label")} className="flex flex-wrap gap-2">
-        {SEGMENTS.map((s) => (
-          <button
-            key={s}
-            type="button"
-            aria-pressed={(segment ?? "all") === s}
-            onClick={() => table.setFilters({ segment: s === "all" ? "" : s })}
-            className={cn("focus-ring inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm md:min-h-9", (segment ?? "all") === s ? "chip-selected" : "bg-card")}
-          >
-            {t(`pills.${s}`)}
-            <span className="tabular-nums opacity-70">{index.counts[s]}</span>
-          </button>
-        ))}
-      </div>
+      <FilterPills
+        label={t("pills.label")}
+        values={SEGMENTS}
+        selected={segment ?? "all"}
+        onSelect={(s) => table.setFilters({ segment: s === "all" ? "" : s })}
+        labelOf={(s) => t(`pills.${s}`)}
+        count={(s) => index.counts[s]}
+      />
     ) : null}
     <DataTable
       label={t("title")}

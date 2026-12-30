@@ -14,17 +14,18 @@ type Money = (minor: number) => string
 export function TrafficCard({ traffic, hasPrevious }: { traffic: Open<AnalyticsData["traffic"]>; hasPrevious: boolean }) {
   const t = useTranslations("Analytics.traffic")
   const { current, previous } = traffic
-  const empty = current.shopViews + current.productViews + current.whatsappClicks === 0
+  const empty = current.shopViews + current.productViews + current.whatsappClicks + current.qrViews === 0
   const tiles = [
     { key: "shopViews", label: t("views") },
     { key: "productViews", label: t("productViews") },
     { key: "whatsappClicks", label: t("taps") },
+    { key: "qrViews", label: t("qrViews") },
   ] as const
   return (
     <>
       <Card className="gap-3">
         <CardTitle>{t("title")}</CardTitle>
-        <dl className="grid grid-cols-3 gap-2">
+        <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {tiles.map(({ key, label }) => (
             <StatTile
               key={key}

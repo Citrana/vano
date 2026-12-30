@@ -357,6 +357,37 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   look's About switch). Photos, size chips and sections use 0–2px
   corners; buttons follow the look's shape.
 
+## Shop QR code
+
+- A QR code for the shop link, made in the browser with `qrcode` (no external
+  service). Page `/dashboard/settings/shop/qr` (Settings → Shop card and a
+  "QR code" button on the Home share card), **owner and Managers only**
+  (`ownShop.manage`; `pagePermission` covers it through the Shop tab prefix).
+  Code: `convex/shopQr.ts` (`mine`, `save`; table `shopQr`, one row per shop,
+  logged `shop.qrSaved`), pure rules **only** in `convex/lib/shopQr.ts`
+  (`qrProblem`, `fixQrColors`, `cleanQr`, `freeQr`, `qrErrorLevel`,
+  `QR_FRAME_TEXT`), UI in `src/features/shop-qr/` (`qr-art.ts` is the one
+  drawing: the preview, SVG and every PNG come from the same SVG string).
+- **Contrast**: saving and downloading are blocked while `qrProblem` is set
+  (ratio under `QR_MIN_CONTRAST` 4, or a code lighter than its background);
+  the page says "This may not scan" with a one-tap fix. The server refuses it
+  too (`QR_LOW_CONTRAST`). A logo uses error correction `H`, else `M`.
+- **Plans**: the basic code (default colours, shop name, PNG) is on every
+  plan; colours, frame, logo, SVG, A4 / A5 poster and sticker need the
+  `qrShareImages` feature (`PlanLockCard` on Free). Free shows `freeQr(saved)`;
+  the saved design is kept.
+- **Source tag**: the code carries `?src=qr` (`qrUrl`, `QR_SOURCE`).
+  `ViewTracker` sends it with `recordShopView`; `shopDailyStats.qrViews`
+  (also counted in `shopViews`) feeds "Visits from QR" in Analytics (Pro
+  `shopStats`). `proxy.ts` forwards it as the `x-qr-source` request header so
+  an old-link redirect (`[slug]`, product layouts) keeps `?src=qr`.
+- **Link changes**: old links redirect for `SLUG_REDIRECT_DAYS` (90) only. The
+  slug change dialog and the QR page warn that printed codes stop working after
+  that; while an old link still redirects the QR page shows its end date
+  (`mine.oldLinkEndsAt`, compared with the browser clock).
+- Poster / sticker sizes are 300 dpi (`SHEET_SIZE`): A4 2480×3508, A5
+  1748×2480, sticker 591×591. Frame words follow the **shop's** language.
+
 ## Brand
 
 - The product is **Shopvano** (`shopvano.com`; the logo is the lowercase
@@ -428,6 +459,14 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   renews automatically; a trial or plan keeps its features `GRACE_DAYS`
   (3) after its end, then the hourly cron `billingJobs.expireDue` moves it
   to Free.
+- **Billing periods** (1 / 3 / 6 / 12 months, 30 days a month, 12 = 365): rules
+  **only** in `convex/lib/billingPeriods.ts` (`periodTerms`, `periodsProblem`);
+  the discount (whole 0–90 %) and on / off per period are `planConfig.billingPeriods`,
+  edited in Plans & features (`admin.plans.updatePeriods`); 1 month is always on. The
+  browser sends only the months: `startCheckout` prices it, stores `periodMonths` /
+  `periodDays` / `discountPercent` / `listMinor` on the payment, and `applyEvent` applies
+  those stored terms (`lib/paymentTerms.ts`) after `chargeMatches` also checks the period.
+  The Pro → Business credit is `subscriptions.paidMinor` pro rata (what was really paid).
 - Prices and new periods come **only** from `quotePurchase`
   (`subscriptions.ts`), used by the plan dialog, `startCheckout` and
   `applyEvent`: same plan = +30 days after the end (trial → Pro: after the
@@ -1503,7 +1542,7 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   forms with several fields show `<RequiredFieldsHint />`.
 - Components are small and grouped by feature in `src/features/<feature>/`
   (`auth`, `shop`, `product`, `public`, `stats`, `i18n`, `marketing/*`,
-  `shop-looks`, `shop-templates`, `email-preferences`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `notifications`, `seller-nav`, `team`, `activity`, `assisted`, `admin/*`).
+  `shop-looks`, `shop-templates`, `email-preferences`, `sales`, `sales-records`, `discount-codes`, `billing`, `change-requests`, `shop-qr`, `notifications`, `seller-nav`, `team`, `activity`, `assisted`, `admin/*`).
   Generic primitives live in `src/components/ui/`.
 - Admin pages live under `src/app/admin/` and wrap their content in
   `<RequirePermission permission="…">`. Sidebar sections are defined only
@@ -1511,10 +1550,10 @@ later — do not relax them for convenience. The MVP has **no AI and no 3D**.
   Hiding a link or button is never security — the Convex function checks.
 - **Seller menu**: one flat list, `SELLER_NAV` (`src/features/seller-nav/seller-nav.ts`:
   key, icon, link, permission, `match`, plan `feature`, `badge`, `mobile`, `ready`; no
-  group titles) in the order Home, Analytics, Products, Stock, Sales, Promotions, Look, Plan & billing (`/dashboard/plan`, owner only; a muted
+  group titles) in the order Home, Analytics, Products, Stock, Sales, Promotions, Look, Plan & billing (`/dashboard/plan`, owner only, tabs Plan | Payment history at `/dashboard/plan/history`; a muted
   line under the label shows the plan and days left, `SideNav` `sublabel`), then a
   thin divider and Settings (`DIVIDER_BEFORE`); labels in `Seller.nav.<key>`. Sales,
-  Promotions and Settings hold **tabs**, declared only in `SELLER_TABS` (Sales: Sales |
+  Promotions, Plan & billing and Settings hold **tabs**, declared only in `SELLER_TABS` (Sales: Sales |
   Customers; Promotions: Offers | Bundles | Discount codes | Promo bar; Settings: Shop | Team | Activity;
   each tab carries its old page's permission and plan `feature`, labels
   `Seller.tabs.<key>`). The item's permission is "any of its tabs", its link opens the

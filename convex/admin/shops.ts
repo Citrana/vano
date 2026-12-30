@@ -336,6 +336,12 @@ export const purgeShop = internalMutation({
       return null;
     }
 
+    const qr = await ctx.db
+      .query("shopQr")
+      .withIndex("by_shopId", (q) => q.eq("shopId", shopId))
+      .unique();
+    if (qr) await ctx.db.delete("shopQr", qr._id);
+
     const bundles = await ctx.db
       .query("bundles")
       .withIndex("by_shopId", (q) => q.eq("shopId", shopId))

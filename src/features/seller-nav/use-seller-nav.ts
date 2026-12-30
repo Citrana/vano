@@ -22,7 +22,7 @@ export function useSellerNavCounts(): NavCounts<SellerNavBadge> {
   return {}
 }
 
-const SECTION_ITEM_KEYS: Record<string, true> = { sales: true, promotions: true, settings: true }
+const SECTION_ITEM_KEYS: Record<string, true> = { sales: true, promotions: true, settings: true, plan: true }
 
 /**
  * Everything the seller menus draw: the items the viewer may open, which

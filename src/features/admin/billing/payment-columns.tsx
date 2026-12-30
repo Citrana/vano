@@ -34,6 +34,13 @@ export function usePaymentColumns({ showShop }: { showShop: boolean }): Column<A
     },
     { id: "plan", header: t("plan"), cell: plan, mobile: "subtitle" },
     {
+      id: "period",
+      header: t("period"),
+      cell: (r) => (r.discountPercent > 0 ? `${t("months", { count: r.periodMonths })} (−${r.discountPercent}%)` : t("months", { count: r.periodMonths })),
+      className: "whitespace-nowrap",
+      hideBelow: "lg",
+    },
+    {
       id: "amount",
       header: t("amount"),
       align: "end",
