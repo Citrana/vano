@@ -82,7 +82,7 @@ export const run = internalMutation({
           date: new Intl.DateTimeFormat(language, { dateStyle: "long", timeZone: shopTimeZone(shop) }).format(state.periodEnd),
           price: formatPlanPrice(price, language),
           graceDays: GRACE_DAYS,
-          url: `${siteUrl}/dashboard/settings/plan`,
+          url: `${siteUrl}/dashboard/plan`,
         }),
       });
       await ctx.db.insert("renewalReminders", { shopId: shop._id, periodEnd: state.periodEnd, days, day, sentAt: now });

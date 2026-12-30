@@ -6,12 +6,17 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-29 22:20 CAT (UTC+02:00)**
+**Last updated: 2026-12-30 08:30 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
 
+- **2026-12-30 08:30 CAT (UTC+02:00)**: **Paystack return fix**. `callback_url` pointed at the old
+  `/dashboard/settings/plan/checkout/<id>` (404), so the checkout page never ran `confirmReturn`
+  and a paid payment stayed Pending locally. It is now `/dashboard/plan/checkout/<id>`; plan
+  emails, reminders and notifications use `/dashboard/plan` too. A paid return sends the seller to
+  Payment history (`checkout-view.tsx`). (`payments/paystack.ts`, `checkout-view.tsx`)
 - **2026-12-29 22:20 CAT (UTC+02:00)**: **multi-month plans** (1 / 3 / 6 / 12 months). Rules only in
   `convex/lib/billingPeriods.ts` (30 days a month, 12 months = 365; `periodTerms`: total rounded to
   whole currency units, never above the list price). The super admin sets a percent discount

@@ -76,7 +76,7 @@ describe("starting a Paystack checkout", () => {
       currency: "KES",
       reference: paystackRef(paymentId),
       channels: ["card", "mobile_money"],
-      callback_url: `https://shopvano.test/dashboard/settings/plan/checkout/${paymentId}`,
+      callback_url: `https://shopvano.test/dashboard/plan/checkout/${paymentId}`,
     });
     expect(await paymentOf(t, paymentId)).toMatchObject({
       provider: "paystack",

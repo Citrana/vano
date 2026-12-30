@@ -2651,6 +2651,7 @@
     "unavailableTitle": "Les paiements de test sont désactivés",
     "unavailableBody": "Le paiement de test est désactivé sur ce serveur.",
     "backToBilling": "Retour à mon forfait",
+    "viewHistory": "Voir l'historique des paiements",
     "credit": "Crédit pour vos jours payés restants : −{amount}",
     "testPayment": "Paiement test",
     "testPaymentHint": "Aucun argent réel n'est débité : c'est le mode test.",

@@ -160,7 +160,7 @@ export const paystackProvider: PaymentProvider = {
         currency,
         reference,
         channels: channels ?? ["card", "mobile_money"],
-        callback_url: `${site}/dashboard/settings/plan/checkout/${paymentId}`,
+        callback_url: `${site}/dashboard/plan/checkout/${paymentId}`,
         metadata: { paymentId, shopId, plan, period: String(period ?? 1) },
       }),
     });

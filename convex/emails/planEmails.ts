@@ -85,7 +85,7 @@ export async function sendPaymentReceipt(
           discountPercent: payment.discountPercent ?? 0,
           saved: saved > 0 ? formatPlanPrice(saved, language) : null,
         },
-        url: `${site}/dashboard/settings/plan`,
+        url: `${site}/dashboard/plan`,
       }),
     });
     await ctx.db.patch("payments", payment._id, { receiptEmailAt: now });
@@ -124,7 +124,7 @@ export async function sendDowngradeEmail(
           ? { paid: true, price: price !== null && price > 0 ? formatPlanPrice(price, language) : null, days: PERIOD_DAYS }
           : { paid: false },
         impact,
-        keepUrl: `${site}/dashboard/settings/plan?keep=${change._id}`,
+        keepUrl: `${site}/dashboard/plan?keep=${change._id}`,
       }),
     });
     await ctx.db.patch("planChanges", change._id, { emailSentAt: now });

@@ -2651,6 +2651,7 @@
     "unavailableTitle": "Test payments are off",
     "unavailableBody": "The test checkout is turned off on this server.",
     "backToBilling": "Back to my plan",
+    "viewHistory": "View payment history",
     "credit": "Credit for your paid days left: −{amount}",
     "testPayment": "Test payment",
     "testPaymentHint": "No real money moves: this is test mode.",

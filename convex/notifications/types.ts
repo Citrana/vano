@@ -334,7 +334,7 @@ export function notificationHref(data: NotificationData): string {
     case "plan.endingSoon":
     case "plan.inGrace":
     case "plan.trialProOnly":
-      return "/dashboard/settings/plan";
+      return "/dashboard/plan";
     case "look.reset":
       return "/dashboard/look";
     case "sale.started":

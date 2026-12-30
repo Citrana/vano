@@ -43,6 +43,12 @@ export function CheckoutView({ paymentId }: { paymentId: string }) {
   // Paystack sends the buyer back with ?reference=…&trxref=…
   const returned = params.has("reference") || params.has("trxref")
   usePaystackFlow(payment ?? null, returned)
+  const router = useRouter()
+  const succeeded = payment?.status === "succeeded"
+  // Back from the provider and paid: show the new payment in the history.
+  useEffect(() => {
+    if (returned && succeeded) router.replace("/dashboard/plan/history")
+  }, [returned, succeeded, router])
 
   if (payment === undefined) return <LoadingState />
   if (payment === null) {
@@ -117,8 +123,8 @@ function Step({ payment, returned }: { payment: Payment; returned: boolean }) {
                 })
           }
           action={
-            <Link href="/dashboard/plan" className={buttonVariants({ className: "w-full sm:w-auto" })}>
-              {t("backToBilling")}
+            <Link href="/dashboard/plan/history" className={buttonVariants({ className: "w-full sm:w-auto" })}>
+              {t("viewHistory")}
             </Link>
           }
         />
