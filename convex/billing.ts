@@ -255,6 +255,10 @@ export const payment = sellerQuery({
       next: v.union(nextActionValidator, v.null()),
       testMode: v.boolean(),
       paystackTest: v.boolean(),
+      /** The shop's plan end today (null on Free / no end). */
+      currentPeriodEnd: v.union(v.number(), v.null()),
+      /** Earlier attempts for the same plan and period that didn't go through (up to 5). */
+      attempts: v.number(),
     }),
   ),
   handler: async (ctx, { paymentId }) => {
@@ -262,11 +266,26 @@ export const payment = sellerQuery({
     const id = ctx.db.normalizeId("payments", paymentId);
     const p = id ? await ctx.db.get("payments", id) : null;
     if (!p || p.shopId !== shop._id) return null;
+    // Counted from this payment's own start time (queries never read the clock).
+    const earlier = await ctx.db
+      .query("payments")
+      .withIndex("by_shopId", (q) => q.eq("shopId", shop._id).lt("_creationTime", p._creationTime))
+      .order("desc")
+      .take(10);
+    const attempts = earlier.filter(
+      (o) =>
+        p._creationTime - o._creationTime <= 24 * 60 * 60 * 1000 &&
+        o.plan === p.plan &&
+        (o.periodMonths ?? 1) === (p.periodMonths ?? 1) &&
+        (o.status === "cancelled" || o.status === "failed" || o.status === "expired"),
+    ).length;
     return {
       ...toRow(p),
       next: p.next ?? null,
       testMode: mockEnabled(),
       paystackTest: p.provider === "paystack" && paystackTestMode(),
+      currentPeriodEnd: (await subscriptionOf(ctx, shop)).periodEnd,
+      attempts: Math.min(attempts, 5),
     };
   },
 });
@@ -276,10 +295,72 @@ export const payment = sellerQuery({
  * admin "Plans & features" page) and `quotePurchase`: full price, minus
  * the credit for paid days left when moving up from a paid plan. A hidden
  * plan can't be bought, and a downgrade is never charged (the current plan
- * just runs to its end). An open checkout for the same plan and amount is
- * reused; any other (another plan, or a credit that has changed since) is
- * cancelled first, so a shop has at most one open payment.
+ * just runs to its end). See `beginCheckout` for the open-payment rule.
  */
+/**
+ * Prices and opens a checkout for the caller's shop (shared by `startCheckout`
+ * and `restartCheckout`, so the price and period rules exist once). An open
+ * payment that has not been handed to the provider yet ("created": a double
+ * click) is reused; any other open one, including one already sent to the
+ * provider (its hosted page may have been used), is cancelled first, so a
+ * shop has at most one open payment and every click opens a fresh page.
+ */
+async function beginCheckout(
+  ctx: SellerMutationCtx,
+  shop: Doc<"shops">,
+  { plan, period, country, method }: { plan: "pro" | "business"; period: 1 | 3 | 6 | 12; country?: string; method?: "mpesa" | "card" },
+): Promise<Id<"payments">> {
+  const provider = activeProvider();
+  if (provider === null) fail("PAYMENTS_UNAVAILABLE");
+  // The buyer's country and method (plan dialog): only a listed pair is accepted.
+  if ((country === undefined) !== (method === undefined)) fail("PAYMENTS_UNAVAILABLE");
+  if (country !== undefined && method !== undefined && !methodAllowed(country, method)) fail("PAYMENTS_UNAVAILABLE");
+  const config = await readPlanConfig(ctx);
+  const price = config.plans[plan].monthlyMinor;
+  if (!config.plans[plan].visible || price === null || price <= 0) fail("PLAN_INVALID");
+  const setting = enabledPeriod(config.periods, period);
+  if (setting === null) fail("PERIOD_UNAVAILABLE");
+  const terms = periodTerms(price, setting);
+  const quote = quotePurchase(await subscriptionOf(ctx, shop, config), plan, Date.now(), pricesOf(config), terms);
+  if (quote.kind === "downgrade" || quote.amountMinor <= 0) fail("PLAN_INVALID");
+
+  for (const open of await openPayments(ctx, shop._id)) {
+    if (
+      open.status === "created" &&
+      open.plan === plan &&
+      open.provider === provider.id &&
+      open.amountMinor === quote.amountMinor &&
+      (open.periodMonths ?? 1) === period &&
+      open.method === method
+    ) {
+      return open._id;
+    }
+    await cancelOpenPayment(ctx, open);
+  }
+
+  const paymentId = await ctx.db.insert("payments", {
+    shopId: shop._id,
+    shopName: shop.name,
+    userId: ctx.user._id,
+    plan,
+    country,
+    method,
+    testMode: provider.id === "mock" || paystackTestMode(),
+    amountMinor: quote.amountMinor,
+    creditMinor: quote.creditMinor > 0 ? quote.creditMinor : undefined,
+    periodMonths: period,
+    periodDays: terms.days,
+    discountPercent: terms.discountPercent,
+    listMinor: terms.listMinor,
+    currency: PLAN_CURRENCY,
+    provider: provider.id,
+    status: "created",
+  });
+  await logPayment(ctx, (await ctx.db.get("payments", paymentId))!, "payment.started", ctx.user);
+  await ctx.scheduler.runAfter(0, internal.payments.core.startWithProvider, { paymentId });
+  return paymentId;
+}
+
 export const startCheckout = sellerMutation({
   permission: PERMISSION,
   args: {
@@ -292,54 +373,31 @@ export const startCheckout = sellerMutation({
   returns: v.id("payments"),
   handler: async (ctx, { plan, period = 1, country, method }) => {
     const shop = await requireOwnShop(ctx);
-    const provider = activeProvider();
-    if (provider === null) fail("PAYMENTS_UNAVAILABLE");
-    // The buyer's country and method (plan dialog): only a listed pair is accepted.
-    if ((country === undefined) !== (method === undefined)) fail("PAYMENTS_UNAVAILABLE");
-    if (country !== undefined && method !== undefined && !methodAllowed(country, method)) fail("PAYMENTS_UNAVAILABLE");
-    const config = await readPlanConfig(ctx);
-    const price = config.plans[plan].monthlyMinor;
-    if (!config.plans[plan].visible || price === null || price <= 0) fail("PLAN_INVALID");
-    const setting = enabledPeriod(config.periods, period);
-    if (setting === null) fail("PERIOD_UNAVAILABLE");
-    const terms = periodTerms(price, setting);
-    const quote = quotePurchase(await subscriptionOf(ctx, shop, config), plan, Date.now(), pricesOf(config), terms);
-    if (quote.kind === "downgrade" || quote.amountMinor <= 0) fail("PLAN_INVALID");
+    return await beginCheckout(ctx, shop, { plan, period, country, method });
+  },
+});
 
-    for (const open of await openPayments(ctx, shop._id)) {
-      if (
-        open.plan === plan &&
-        open.provider === provider.id &&
-        open.amountMinor === quote.amountMinor &&
-        (open.periodMonths ?? 1) === period &&
-        open.method === method
-      ) {
-        return open._id;
-      }
-      await cancelOpenPayment(ctx, open);
-    }
-
-    const paymentId = await ctx.db.insert("payments", {
-      shopId: shop._id,
-      shopName: shop.name,
-      userId: ctx.user._id,
-      plan,
-      country,
-      method,
-      testMode: provider.id === "mock" || paystackTestMode(),
-      amountMinor: quote.amountMinor,
-      creditMinor: quote.creditMinor > 0 ? quote.creditMinor : undefined,
-      periodMonths: period,
-      periodDays: terms.days,
-      discountPercent: terms.discountPercent,
-      listMinor: terms.listMinor,
-      currency: PLAN_CURRENCY,
-      provider: provider.id,
-      status: "created",
+/**
+ * "Start over" on the checkout page: closes the open payment and opens a new
+ * one with the same plan, period, country and method. Everything is priced
+ * again on the server (a period switched off since is refused).
+ */
+export const restartCheckout = sellerMutation({
+  permission: PERMISSION,
+  args: { paymentId: v.id("payments") },
+  returns: v.id("payments"),
+  handler: async (ctx, { paymentId }) => {
+    const shop = await requireOwnShop(ctx);
+    const payment = await requireOwnPayment(ctx, paymentId);
+    if (!isOpenPayment(payment.status)) fail("PAYMENT_NOT_OPEN");
+    if (payment.plan !== "pro" && payment.plan !== "business") fail("PLAN_INVALID");
+    await cancelOpenPayment(ctx, payment);
+    return await beginCheckout(ctx, shop, {
+      plan: payment.plan,
+      period: (payment.periodMonths ?? 1) as 1 | 3 | 6 | 12,
+      country: payment.country,
+      method: payment.method,
     });
-    await logPayment(ctx, (await ctx.db.get("payments", paymentId))!, "payment.started", ctx.user);
-    await ctx.scheduler.runAfter(0, internal.payments.core.startWithProvider, { paymentId });
-    return paymentId;
   },
 });
 

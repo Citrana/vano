@@ -6,12 +6,21 @@ providers, checkout, the scheduled jobs or billing admin updates this file
 in the same commit, with a dated entry in the change log below
 (see CLAUDE.md "Billing").
 
-**Last updated: 2026-12-30 08:30 CAT (UTC+02:00)**
+**Last updated: 2026-12-30 10:00 CAT (UTC+02:00)**
 
 ## Change log
 
 Newest first. Format: `YYYY-MM-DD HH:MM TZ — what changed (files)`.
 
+- **2026-12-30 10:00 CAT (UTC+02:00)**: **checkout page and open-payment rule**. `startCheckout` now reuses
+  an open payment only while it is `created` (a double click); one already sent to the provider is
+  cancelled and a fresh payment (fresh Paystack page) opens, because a used Paystack link bounces the
+  buyer straight back. The shared helper `beginCheckout` prices everything; new `billing.restartCheckout`
+  ("Start over": closes the open payment, reopens the same plan / period / method, priced again on the
+  server). `billing.payment` also returns `currentPeriodEnd` and `attempts` (earlier cancelled / failed /
+  expired payments for the same plan and period in the 24 h before this one). The checkout page shows the
+  plan, period, discount, credit, method, dates, reference and a status line, with Start over and Change
+  plan or period. (`convex/billing.ts`, `checkout-view.tsx`, `checkout-summary.tsx`)
 - **2026-12-30 08:30 CAT (UTC+02:00)**: **Paystack return fix**. `callback_url` pointed at the old
   `/dashboard/settings/plan/checkout/<id>` (404), so the checkout page never ran `confirmReturn`
   and a paid payment stayed Pending locally. It is now `/dashboard/plan/checkout/<id>`; plan

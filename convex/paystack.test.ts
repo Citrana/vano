@@ -222,13 +222,15 @@ describe("country and payment method", () => {
     await expect(me.mutation(api.billing.startCheckout, { plan: "pro", method: "card" })).rejects.toThrow(/PAYMENTS_UNAVAILABLE/);
   });
 
-  test("the same choice reuses the open checkout; another method replaces it", async () => {
+  test("a checkout already sent to Paystack is replaced, never reused; another method replaces it too", async () => {
     const t = newTest();
     const { me, paymentId } = await start(t, { country: "KE", method: "mpesa" });
-    expect(await me.mutation(api.billing.startCheckout, { plan: "pro", country: "KE", method: "mpesa" })).toBe(paymentId);
-    const other = await me.mutation(api.billing.startCheckout, { plan: "pro", country: "KE", method: "card" });
-    expect(other).not.toBe(paymentId);
+    const same = await me.mutation(api.billing.startCheckout, { plan: "pro", country: "KE", method: "mpesa" });
+    expect(same).not.toBe(paymentId);
     expect((await paymentOf(t, paymentId))?.status).toBe("cancelled");
+    const other = await me.mutation(api.billing.startCheckout, { plan: "pro", country: "KE", method: "card" });
+    expect(other).not.toBe(same);
+    expect((await paymentOf(t, same))?.status).toBe("cancelled");
   });
 });
 
@@ -360,14 +362,18 @@ describe("billing periods", () => {
     expect(await paymentOf(t, id)).toMatchObject({ amountMinor: 29900, periodMonths: 1, discountPercent: 0 });
   });
 
-  test("an open checkout is reused only for the same period", async () => {
+  test("choosing a period again opens a fresh payment for that period; restart keeps the period", async () => {
     const t = newTest();
     await setPeriods(t);
     const { paymentId, me } = await periodCheckout(t, 3);
-    expect(await me.mutation(api.billing.startCheckout, { plan: "pro", period: 3 })).toBe(paymentId);
-    const other = await me.mutation(api.billing.startCheckout, { plan: "pro", period: 12 });
-    expect(other).not.toBe(paymentId);
+    const again = await me.mutation(api.billing.startCheckout, { plan: "pro", period: 3 });
+    expect(again).not.toBe(paymentId);
     expect((await paymentOf(t, paymentId))?.status).toBe("cancelled");
+    const restarted = await me.mutation(api.billing.restartCheckout, { paymentId: again });
+    expect(await paymentOf(t, restarted)).toMatchObject({ periodMonths: 3, periodDays: 90 });
+    const other = await me.mutation(api.billing.startCheckout, { plan: "pro", period: 12 });
+    expect(other).not.toBe(restarted);
+    expect((await paymentOf(t, restarted))?.status).toBe("cancelled");
   });
 
   test("a verified charge extends by the period's days, once, however often it repeats", async () => {

@@ -49,13 +49,59 @@ describe("startCheckout", () => {
     expect(await actions(t)).toEqual(["payment.started"]);
   });
 
-  test("reuses an open checkout for the same plan, cancels one for another plan", async () => {
+  test("a double click reuses the checkout not yet sent to the provider; one already sent is replaced", async () => {
+    const t = newTest();
+    const seller = await sellerWithShop(t);
+    await setSubscription(t, seller.shopId, { plan: "free", status: "free" });
+    const me = as(t, seller.userId);
+    const first = await me.mutation(api.billing.startCheckout, { plan: "pro" });
+    expect(await me.mutation(api.billing.startCheckout, { plan: "pro" })).toBe(first);
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await paymentOf(t, first))?.status).toBe("pending");
+    // Already handed to the provider (its page may have been used): a fresh payment.
+    const second = await me.mutation(api.billing.startCheckout, { plan: "pro" });
+    expect(second).not.toBe(first);
+    expect((await paymentOf(t, first))?.status).toBe("cancelled");
+    const other = await me.mutation(api.billing.startCheckout, { plan: "business" });
+    expect(other).not.toBe(second);
+    expect((await paymentOf(t, second))?.status).toBe("cancelled");
+  });
+
+  test("restartCheckout starts over with the same choices, priced again on the server", async () => {
     const t = newTest();
     const { paymentId, me } = await checkout(t, "pro");
-    expect(await me.mutation(api.billing.startCheckout, { plan: "pro" })).toBe(paymentId);
-    const other = await me.mutation(api.billing.startCheckout, { plan: "business" });
-    expect(other).not.toBe(paymentId);
+    const again = await me.mutation(api.billing.restartCheckout, { paymentId });
+    expect(again).not.toBe(paymentId);
     expect((await paymentOf(t, paymentId))?.status).toBe("cancelled");
+    expect(await paymentOf(t, again)).toMatchObject({
+      plan: "pro",
+      amountMinor: DEFAULT_PLAN_CONFIG.plans.pro.monthlyMinor,
+      periodMonths: 1,
+      status: "created",
+    });
+    // The first one is closed now.
+    await expect(me.mutation(api.billing.restartCheckout, { paymentId })).rejects.toThrow(/PAYMENT_NOT_OPEN/);
+  });
+
+  test("restartCheckout never touches another shop's payment", async () => {
+    const t = newTest();
+    const { paymentId } = await checkout(t, "pro");
+    const other = await sellerWithShop(t, "other@example.com", { slug: "autre-boutique" });
+    await expect(as(t, other.userId).mutation(api.billing.restartCheckout, { paymentId })).rejects.toThrow(/NOT_FOUND/);
+  });
+
+  test("the checkout page gets the plan's current end and the earlier attempts that didn't go through", async () => {
+    const t = newTest();
+    const { paymentId, me, shopId } = await checkout(t, "pro");
+    expect(await me.query(api.billing.payment, { paymentId })).toMatchObject({ attempts: 0, currentPeriodEnd: null });
+    vi.setSystemTime(Date.now() + 1000);
+    const again = await me.mutation(api.billing.restartCheckout, { paymentId });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await me.query(api.billing.payment, { paymentId: again })).toMatchObject({ attempts: 1 });
+    expect(await me.query(api.billing.payment, { paymentId })).toMatchObject({ attempts: 0 });
+    const end = Date.now() + 10 * DAY_MS;
+    await setSubscription(t, shopId, { plan: "pro", status: "active", periodEnd: end, source: "payment" });
+    expect(await me.query(api.billing.payment, { paymentId: again })).toMatchObject({ currentPeriodEnd: end });
   });
 
   test("payments off: PAYMENTS_UNAVAILABLE (and the mock needs both env vars)", async () => {
@@ -167,7 +213,6 @@ describe("plan changes: amounts and new periods", () => {
     await setSubscription(t, seller.shopId, { plan: "pro", status: "active", periodEnd: end, paidStart: end - 30 * DAY_MS, paidEnd: end, source: "payment" });
     const me = as(t, seller.userId);
     const first = await pay(t, me, "business");
-    expect(await pay(t, me, "business")).toBe(first);
     vi.advanceTimersByTime(3 * DAY_MS);
     const second = await pay(t, me, "business");
     expect(second).not.toBe(first);
