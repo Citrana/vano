@@ -11,6 +11,7 @@ import { shopDowngradeImpact } from "./lib/shopDowngrade";
 import { currencyValidator } from "./lib/money";
 import { historyFilterValidator, matchesFilter } from "./lib/paymentHistory";
 import { methodAllowed, methodValidator } from "./lib/paymentMethods";
+import { enabledPeriod, periodTerms, periodValidator } from "./lib/billingPeriods";
 import { readPlanConfig } from "./lib/planConfig";
 import { limitsValidator, toLimitsResult } from "./lib/planValidators";
 import { isPendingChange } from "./lib/planEmails";
@@ -25,6 +26,7 @@ import {
   type SubscriptionState,
 } from "./lib/subscriptions";
 import {
+  PERIOD_DAYS,
   PLAN_CURRENCY,
   paidPlanValidator,
   planIdValidator,
@@ -58,6 +60,11 @@ const paymentRow = v.object({
   plan: planIdValidator,
   amountMinor: v.number(),
   creditMinor: v.number(),
+  /** The billing period bought, its days, the discount and the price before it (defaults for older payments). */
+  periodMonths: v.number(),
+  periodDays: v.number(),
+  discountPercent: v.number(),
+  listMinor: v.number(),
   currency: currencyValidator,
   status: paymentStatusValidator,
   provider: providerIdValidator,
@@ -78,6 +85,10 @@ function toRow(p: Doc<"payments">) {
     plan: p.plan,
     amountMinor: p.amountMinor,
     creditMinor: p.creditMinor ?? 0,
+    periodMonths: p.periodMonths ?? 1,
+    periodDays: p.periodDays ?? PERIOD_DAYS,
+    discountPercent: p.discountPercent ?? 0,
+    listMinor: p.listMinor ?? p.amountMinor + (p.creditMinor ?? 0),
     currency: p.currency,
     status: p.status,
     provider: p.provider,
@@ -131,6 +142,8 @@ export const mine = sellerQuery({
     /** The paid days inside the period (for the upgrade credit preview). */
     paidStart: v.union(v.number(), v.null()),
     paidEnd: v.union(v.number(), v.null()),
+    /** What the paid window is worth, for the upgrade credit preview. */
+    paidMinor: v.union(v.number(), v.null()),
     /** The resolved limits (plan config + exceptions), for `canShopDo` in the UI. */
     limits: limitsValidator,
     usage: v.object({ products: v.number(), overLimit: v.number(), pinned: v.number() }),
@@ -160,6 +173,7 @@ export const mine = sellerQuery({
       periodEnd: state.periodEnd,
       paidStart: state.paidStart ?? null,
       paidEnd: state.paidEnd ?? null,
+      paidMinor: state.paidMinor ?? null,
       limits: toLimitsResult(limits),
       usage: {
         products: products.length,
@@ -268,9 +282,15 @@ export const payment = sellerQuery({
  */
 export const startCheckout = sellerMutation({
   permission: PERMISSION,
-  args: { plan: paidPlanValidator, country: v.optional(v.string()), method: v.optional(methodValidator) },
+  args: {
+    plan: paidPlanValidator,
+    /** Months to pay for (1, 3, 6, 12); the server prices it, only enabled periods are accepted. */
+    period: v.optional(periodValidator),
+    country: v.optional(v.string()),
+    method: v.optional(methodValidator),
+  },
   returns: v.id("payments"),
-  handler: async (ctx, { plan, country, method }) => {
+  handler: async (ctx, { plan, period = 1, country, method }) => {
     const shop = await requireOwnShop(ctx);
     const provider = activeProvider();
     if (provider === null) fail("PAYMENTS_UNAVAILABLE");
@@ -280,7 +300,10 @@ export const startCheckout = sellerMutation({
     const config = await readPlanConfig(ctx);
     const price = config.plans[plan].monthlyMinor;
     if (!config.plans[plan].visible || price === null || price <= 0) fail("PLAN_INVALID");
-    const quote = quotePurchase(await subscriptionOf(ctx, shop, config), plan, Date.now(), pricesOf(config));
+    const setting = enabledPeriod(config.periods, period);
+    if (setting === null) fail("PERIOD_UNAVAILABLE");
+    const terms = periodTerms(price, setting);
+    const quote = quotePurchase(await subscriptionOf(ctx, shop, config), plan, Date.now(), pricesOf(config), terms);
     if (quote.kind === "downgrade" || quote.amountMinor <= 0) fail("PLAN_INVALID");
 
     for (const open of await openPayments(ctx, shop._id)) {
@@ -288,6 +311,7 @@ export const startCheckout = sellerMutation({
         open.plan === plan &&
         open.provider === provider.id &&
         open.amountMinor === quote.amountMinor &&
+        (open.periodMonths ?? 1) === period &&
         open.method === method
       ) {
         return open._id;
@@ -305,6 +329,10 @@ export const startCheckout = sellerMutation({
       testMode: provider.id === "mock" || paystackTestMode(),
       amountMinor: quote.amountMinor,
       creditMinor: quote.creditMinor > 0 ? quote.creditMinor : undefined,
+      periodMonths: period,
+      periodDays: terms.days,
+      discountPercent: terms.discountPercent,
+      listMinor: terms.listMinor,
       currency: PLAN_CURRENCY,
       provider: provider.id,
       status: "created",

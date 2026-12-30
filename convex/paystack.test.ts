@@ -304,3 +304,137 @@ describe("provider choice", () => {
     await expect(as(t, seller.userId).mutation(api.billing.startCheckout, { plan: "business" })).rejects.toThrow(/PAYMENTS_UNAVAILABLE/);
   });
 });
+
+describe("billing periods", () => {
+  /** A super admin turns the 3 / 12 month periods on (3: 5 %, 12: 20 %). */
+  async function setPeriods(t: T, over: { 3?: boolean; 12?: boolean } = { 3: true, 12: true }, discount12 = 20) {
+    const roles = await builtInRoles(t);
+    const admin = as(t, await insertUserWithRole(t, "boss@vano.app", roles.super_admin));
+    const version = (await admin.query(api.admin.plans.get, {})).version;
+    await admin.mutation(api.admin.plans.updatePeriods, {
+      expectedVersion: version,
+      periods: [
+        { months: 1, discountPercent: 0, enabled: true },
+        { months: 3, discountPercent: 5, enabled: over[3] ?? false },
+        { months: 6, discountPercent: 0, enabled: false },
+        { months: 12, discountPercent: discount12, enabled: over[12] ?? false },
+      ],
+    });
+    return admin;
+  }
+  async function periodCheckout(t: T, period: 1 | 3 | 6 | 12, plan: "pro" | "business" = "pro") {
+    const seller = await sellerWithShop(t);
+    await setSubscription(t, seller.shopId, { plan: "free", status: "free" });
+    const me = as(t, seller.userId);
+    const paymentId = await me.mutation(api.billing.startCheckout, { plan, period });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    return { ...seller, me, paymentId };
+  }
+  const paidFor = (paymentId: Id<"payments">, shopId: Id<"shops">, amount: number, period: string) =>
+    paid(paymentId, shopId, { amount, metadata: { paymentId, shopId, plan: "pro", period } });
+
+  test("the server prices the period; the stored payment and the Paystack call carry it", async () => {
+    const t = newTest();
+    await setPeriods(t);
+    const { paymentId } = await periodCheckout(t, 12);
+    expect(await paymentOf(t, paymentId)).toMatchObject({
+      amountMinor: 287000, // 12 × 299 = 3,588 at 20 % off = 2,870
+      listMinor: 358800,
+      periodMonths: 12,
+      periodDays: 365,
+      discountPercent: 20,
+    });
+    const init = calls.find((c) => c.url.includes("/transaction/initialize"))!;
+    expect(init.body).toMatchObject({ amount: 287000, metadata: { plan: "pro", period: "12" } });
+  });
+
+  test("a period that is off (or never existed) can't be bought; 1 month always works", async () => {
+    const t = newTest();
+    const seller = await sellerWithShop(t);
+    const me = as(t, seller.userId);
+    await expect(me.mutation(api.billing.startCheckout, { plan: "pro", period: 12 })).rejects.toThrow(/PERIOD_UNAVAILABLE/);
+    await expect(me.mutation(api.billing.startCheckout, { plan: "pro", period: 2 as 3 })).rejects.toThrow();
+    await setPeriods(t, { 12: true });
+    await expect(me.mutation(api.billing.startCheckout, { plan: "pro", period: 3 })).rejects.toThrow(/PERIOD_UNAVAILABLE/);
+    const id = await me.mutation(api.billing.startCheckout, { plan: "pro" });
+    expect(await paymentOf(t, id)).toMatchObject({ amountMinor: 29900, periodMonths: 1, discountPercent: 0 });
+  });
+
+  test("an open checkout is reused only for the same period", async () => {
+    const t = newTest();
+    await setPeriods(t);
+    const { paymentId, me } = await periodCheckout(t, 3);
+    expect(await me.mutation(api.billing.startCheckout, { plan: "pro", period: 3 })).toBe(paymentId);
+    const other = await me.mutation(api.billing.startCheckout, { plan: "pro", period: 12 });
+    expect(other).not.toBe(paymentId);
+    expect((await paymentOf(t, paymentId))?.status).toBe("cancelled");
+  });
+
+  test("a verified charge extends by the period's days, once, however often it repeats", async () => {
+    const t = newTest();
+    await setPeriods(t);
+    const { paymentId, shopId, me } = await periodCheckout(t, 12);
+    verifyData = paidFor(paymentId, shopId, 287000, "12");
+    expect((await webhook(t, paymentId)).status).toBe(200);
+    const end = Date.now() + 365 * DAY_MS;
+    expect(await subOf(t, shopId)).toMatchObject({ plan: "pro", status: "active", periodEnd: end, paidMinor: 287000 });
+    expect(await paymentOf(t, paymentId)).toMatchObject({ status: "succeeded", periodEndAfter: end });
+    vi.setSystemTime(Date.now() + 1000);
+    await webhook(t, paymentId);
+    await me.mutation(api.billing.confirmReturn, { paymentId });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await subOf(t, shopId)).toMatchObject({ periodEnd: end });
+  });
+
+  test("a later change of the discount doesn't alter a purchase already priced", async () => {
+    const t = newTest();
+    const admin = await setPeriods(t);
+    const { paymentId, shopId } = await periodCheckout(t, 12);
+    const version = (await admin.query(api.admin.plans.get, {})).version;
+    await admin.mutation(api.admin.plans.updatePeriods, {
+      expectedVersion: version,
+      periods: [
+        { months: 1, discountPercent: 0, enabled: true },
+        { months: 3, discountPercent: 5, enabled: true },
+        { months: 6, discountPercent: 0, enabled: false },
+        { months: 12, discountPercent: 50, enabled: true },
+      ],
+    });
+    verifyData = paidFor(paymentId, shopId, 287000, "12");
+    await webhook(t, paymentId);
+    expect(await subOf(t, shopId)).toMatchObject({ periodEnd: Date.now() + 365 * DAY_MS });
+  });
+
+  test("a charge for another period or amount never gives time", async () => {
+    for (const [amount, period] of [[287000, "3"], [287000, "1"], [29900, "12"]] as const) {
+      const t = newTest();
+      await setPeriods(t);
+      const { paymentId, shopId } = await periodCheckout(t, 12);
+      verifyData = paidFor(paymentId, shopId, amount, period);
+      await webhook(t, paymentId);
+      expect(await paymentOf(t, paymentId)).toMatchObject({ status: "failed", failureCode: "charge_mismatch" });
+      expect((await subOf(t, shopId))?.plan).toBe("free");
+    }
+  });
+
+  test("payments from before periods (no period anywhere) still apply as 1 month", async () => {
+    const t = newTest();
+    const { paymentId, shopId } = await checkout(t);
+    await t.run((ctx) => ctx.db.patch("payments", paymentId, { periodMonths: undefined, periodDays: undefined, discountPercent: undefined, listMinor: undefined }));
+    verifyData = paid(paymentId, shopId);
+    await webhook(t, paymentId);
+    expect(await subOf(t, shopId)).toMatchObject({ periodEnd: Date.now() + 30 * DAY_MS });
+  });
+
+  test("the receipt rows and admin list show the period; the admin can filter by it", async () => {
+    const t = newTest();
+    const admin = await setPeriods(t);
+    const { paymentId, me } = await periodCheckout(t, 3);
+    expect(await me.query(api.billing.payment, { paymentId })).toMatchObject({ periodMonths: 3, periodDays: 90, discountPercent: 5 });
+    const list = (period?: 1 | 3 | 6 | 12) => admin.query(api.admin.billing.payments, { paginationOpts: { numItems: 10, cursor: null }, period });
+    expect((await list(3)).page).toHaveLength(1);
+    expect((await list(3)).page[0]).toMatchObject({ periodMonths: 3, discountPercent: 5 });
+    expect((await list(12)).page).toHaveLength(0);
+    expect((await list(1)).page).toHaveLength(0);
+  });
+});
