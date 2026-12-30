@@ -1,6 +1,6 @@
 import type { Language } from "./catalog";
 import type { PaidPlanId, PlanChangeStatus, PlanId } from "./plans";
-import { effectivePlan, quotePurchase, stateAt, type PlanPrices, type SubscriptionState } from "./subscriptions";
+import { effectivePlan, quotePurchase, stateAt, type PlanPrices, type PurchaseTerms, type SubscriptionState } from "./subscriptions";
 
 /**
  * Plan emails (CLAUDE.md "Emails", docs/payments.md section 15): the
@@ -32,9 +32,10 @@ export function receiptKind(
   plan: PaidPlanId,
   now: number,
   prices: PlanPrices,
+  terms?: PurchaseTerms,
 ): ReceiptKind {
   const state = stateAt(previous, now);
-  const quote = quotePurchase(state, plan, now, prices);
+  const quote = quotePurchase(state, plan, now, prices, terms);
   const trialing = state.status === "trialing";
   if (quote.kind === "upgrade") return { kind: "upgrade", trial: trialing ? "ended" : null };
   if (quote.kind === "renew") return { kind: "renewal", trial: trialing ? "kept" : null };

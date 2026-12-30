@@ -7,6 +7,7 @@ import { formatBillingDate, receiptKind } from "../lib/planEmails";
 import { PERIOD_DAYS, formatPlanPrice, isPaidPlan } from "../lib/plans";
 import { shopDowngradeImpact } from "../lib/shopDowngrade";
 import { effectivePlan, pricesOf, stateAt, type SubscriptionState } from "../lib/subscriptions";
+import { purchaseTermsOf } from "../lib/paymentTerms";
 import { maskEmail } from "./address";
 import { sendEmail } from "./send";
 import { planDowngradeEmail, planReceiptEmail } from "./templates/planEmails";
@@ -57,8 +58,10 @@ export async function sendPaymentReceipt(
     }
     const language = shop.language;
     const config = await readPlanConfig(ctx);
+    const terms = purchaseTermsOf(payment);
+    const saved = (payment.listMinor ?? terms.totalMinor) - terms.totalMinor;
     const before = stateAt(previous, now);
-    const { kind, trial } = receiptKind(before, payment.plan, now, pricesOf(config));
+    const { kind, trial } = receiptKind(before, payment.plan, now, pricesOf(config), terms);
     const name = (plan: Doc<"payments">["plan"]) => config.plans[plan].name[language];
     const credit = payment.creditMinor ?? 0;
     await sendEmail(ctx, {
@@ -76,6 +79,12 @@ export async function sendPaymentReceipt(
             ? addedFeatures(catalogOf(config), effectivePlan(before), next.plan, language).map((line) => line.label)
             : [],
         trial,
+        period: {
+          months: payment.periodMonths ?? 1,
+          days: terms.days,
+          discountPercent: payment.discountPercent ?? 0,
+          saved: saved > 0 ? formatPlanPrice(saved, language) : null,
+        },
         url: `${site}/dashboard/settings/plan`,
       }),
     });
