@@ -67,7 +67,7 @@ export function ChangeRequestDialog({
   const defaultDial = splitWhatsapp(current, country as CountryCode).country
   const form = useForm<ChangeRequestValues>({
     resolver: zodResolver(changeRequestSchema(tv, field)),
-    defaultValues: { newValue: "", whatsappCountry: defaultDial, whatsappNumber: "", reason: "" },
+    defaultValues: { newValue: field === "slug" ? current : "", whatsappCountry: defaultDial, whatsappNumber: "", reason: "" },
   })
   const { register, control, formState, setValue, trigger } = form
   const { errors, isSubmitting } = formState
@@ -87,7 +87,7 @@ export function ChangeRequestDialog({
   function close(next: boolean) {
     onOpenChange(next)
     if (!next) {
-      form.reset()
+      form.reset({ newValue: field === "slug" ? current : "", whatsappCountry: defaultDial, whatsappNumber: "", reason: "" })
       setVerification(null)
       setCode("")
       setCodeError(null)
@@ -150,7 +150,9 @@ export function ChangeRequestDialog({
   }
 
   const needsVerification = field === "whatsapp"
-  const canSubmit = !needsVerification || activeVerification?.verified === true
+  const slugPrefix = displayShopUrl("").replace(/\/*$/, "/")
+  const unchanged = field === "slug" && newValue === current
+  const canSubmit = !unchanged && (!needsVerification || activeVerification?.verified === true)
 
   return (
     <Dialog open={open} onOpenChange={close}>
@@ -177,23 +179,31 @@ export function ChangeRequestDialog({
               id="cr-newValue"
               label={t("newSlug")}
               required
-              help={<span className="break-all">{tf("slugHelp", { url: displayShopUrl(newValue || "…") })}</span>}
               error={errors.newValue?.message}
             >
               {(p) => (
                 <div className="flex flex-col gap-1.5">
-                  <Input
-                    {...p}
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    maxLength={30}
-                    {...register("newValue", {
-                      onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-                        setValue("newValue", e.target.value.toLowerCase().replace(/\s+/g, "-")),
-                    })}
-                  />
-                  <SlugStatus slug={newValue} />
+                  <div className="flex items-stretch">
+                    <span
+                      aria-hidden
+                      className="flex max-w-[55%] shrink-0 items-center overflow-hidden rounded-l-md border border-r-0 bg-muted px-3 text-sm text-muted-foreground"
+                    >
+                      <span className="truncate">{slugPrefix}</span>
+                    </span>
+                    <Input
+                      {...p}
+                      className="min-w-0 rounded-l-none"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      maxLength={30}
+                      {...register("newValue", {
+                        onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+                          setValue("newValue", e.target.value.toLowerCase().replace(/\s+/g, "-")),
+                      })}
+                    />
+                  </div>
+                  {newValue !== current ? <SlugStatus slug={newValue} /> : null}
                   <p role="note" className="rounded-md bg-secondary p-2.5 text-xs text-muted-foreground">
                     {tq("changeLinkWarning")}
                   </p>
