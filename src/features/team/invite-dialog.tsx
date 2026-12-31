@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input"
 import { NativeSelect } from "@/components/ui/native-select"
 import { useErrorMessage } from "@/lib/use-error-message"
 import { InviteLink } from "./invite-link"
+import { RoleCapabilities } from "./role-capabilities"
 import { inviteSchema, type InviteValues } from "./schemas"
 
 /** What the dialog shows after a link was made (create or renew). */
@@ -121,6 +122,7 @@ export function InviteDialog({
                   </label>
                 ))}
               </div>
+              <RoleCapabilities role={role} />
             </fieldset>
             <Field id="invite-email" label={t("email")} help={t("emailHelp")} error={errors.email?.message}>
               {(p) => <Input {...p} type="email" inputMode="email" autoComplete="off" {...form.register("email")} />}
