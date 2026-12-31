@@ -67,6 +67,44 @@ export const OWNER_ONLY: readonly Permission[] = SELLER_PERMISSIONS.filter(
 );
 
 /**
+ * What a role can do, in plain words (Team page, invite dialog). One row per
+ * permission a seller area holds, in display order; labels are
+ * `TeamRoles.capabilities.<key>`. `roleCapabilities` derives the lists from
+ * `TEAM_ROLES`, so they can never disagree with what the server enforces.
+ */
+export const ROLE_CAPABILITIES = [
+  { key: "viewProducts", permission: "ownProducts.view" },
+  { key: "editProducts", permission: "ownProducts.manage" },
+  { key: "viewStock", permission: "ownStock.view" },
+  { key: "manageStock", permission: "ownStock.manage" },
+  { key: "recordSales", permission: "ownSales.manage" },
+  { key: "viewCustomers", permission: "ownCustomers.view" },
+  { key: "customerInsights", permission: "ownCustomers.manage" },
+  { key: "manageOffers", permission: "ownOffers.manage" },
+  { key: "editLook", permission: "ownLook.manage" },
+  { key: "viewAnalytics", permission: "ownStats.view" },
+  { key: "viewReports", permission: "ownReports.view" },
+  { key: "seeProfit", permission: "ownProfit.view" },
+  { key: "shopSettings", permission: "ownShop.manage" },
+  { key: "viewActivity", permission: "ownActivity.view" },
+  { key: "billing", permission: "ownBilling.manage" },
+  { key: "manageTeam", permission: "ownTeam.manage" },
+] as const satisfies readonly { key: string; permission: Permission }[];
+
+export type CapabilityKey = (typeof ROLE_CAPABILITIES)[number]["key"];
+
+/** The capabilities a preset role has and lacks, in display order. */
+export function roleCapabilities(role: TeamRole): { can: CapabilityKey[]; cannot: CapabilityKey[] } {
+  const held = TEAM_ROLES[role];
+  const can: CapabilityKey[] = [];
+  const cannot: CapabilityKey[] = [];
+  for (const row of ROLE_CAPABILITIES) {
+    (held.includes(row.permission) ? can : cannot).push(row.key);
+  }
+  return { can, cannot };
+}
+
+/**
  * Shopvano support (CLAUDE.md "Assisted shops"): an admin helping a shop. Every
  * seller permission except the owner-only ones (plan, billing, team).
  */

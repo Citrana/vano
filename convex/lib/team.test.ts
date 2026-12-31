@@ -3,7 +3,16 @@ import { canShopDo, usableMemberIds } from "./entitlements";
 import { SELLER_PERMISSIONS } from "./permissions";
 import type { PlanLimits } from "./planFeatures";
 import { effectivePermissions } from "./shopAccess";
-import { inviteStateAt, isInviteToken, memberLabel, OWNER_ONLY, TEAM_ROLES } from "./team";
+import {
+  inviteStateAt,
+  isInviteToken,
+  memberLabel,
+  OWNER_ONLY,
+  ROLE_CAPABILITIES,
+  roleCapabilities,
+  TEAM_ROLE_IDS,
+  TEAM_ROLES,
+} from "./team";
 import type { Id } from "../_generated/dataModel";
 
 const limits = (teamMembers: number, teams = true): PlanLimits => ({
@@ -69,5 +78,44 @@ describe("team rules", () => {
     expect(isInviteToken("A".repeat(64))).toBe(false);
     expect(memberLabel({ name: " Amina ", email: "a@x.cd" })).toBe("Amina");
     expect(memberLabel({ email: "a@x.cd" })).toBe("a@x.cd");
+  });
+});
+
+describe("roleCapabilities", () => {
+  test("every seller permission has a capability row", () => {
+    const covered = new Set<string>(ROLE_CAPABILITIES.map((r) => r.permission));
+    // ownShop.view is the baseline every member has (opening the dashboard), not a capability.
+    const missing = SELLER_PERMISSIONS.filter((p) => p !== "ownShop.view" && !covered.has(p));
+    expect(missing).toEqual([]);
+  });
+
+  test("keys are unique", () => {
+    const keys = ROLE_CAPABILITIES.map((r) => r.key);
+    expect(new Set(keys).size).toBe(keys.length);
+  });
+
+  test("can and cannot split every row, following TEAM_ROLES", () => {
+    for (const role of TEAM_ROLE_IDS) {
+      const { can, cannot } = roleCapabilities(role);
+      expect(can.length + cannot.length).toBe(ROLE_CAPABILITIES.length);
+      for (const row of ROLE_CAPABILITIES) {
+        const has = TEAM_ROLES[role].includes(row.permission);
+        expect(can.includes(row.key)).toBe(has);
+        expect(cannot.includes(row.key)).toBe(!has);
+      }
+    }
+  });
+
+  test("plan, billing and team are never given to a team role", () => {
+    for (const role of TEAM_ROLE_IDS) {
+      expect(roleCapabilities(role).cannot).toEqual(expect.arrayContaining(["billing", "manageTeam"]));
+    }
+  });
+
+  test("examples: seller records sales but can't see profit; viewer only views", () => {
+    expect(roleCapabilities("seller").can).toContain("recordSales");
+    expect(roleCapabilities("seller").cannot).toContain("seeProfit");
+    expect(roleCapabilities("manager").can).toContain("seeProfit");
+    expect(roleCapabilities("viewer").can).toEqual(["viewStock", "viewAnalytics", "viewReports"]);
   });
 });
