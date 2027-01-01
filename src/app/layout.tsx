@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: BRAND_NAME, template: `%s · ${BRAND_NAME}` },
-  description: "Open your fashion shop online and get orders on WhatsApp.",
+  description: "Open your online shop and get orders on WhatsApp.",
 }
 
 export const viewport: Viewport = {

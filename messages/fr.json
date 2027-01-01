@@ -3947,7 +3947,7 @@
   },
   "Emails": {
     "layout": {
-      "tagline": "Des boutiques en ligne pour la mode",
+      "tagline": "Une boutique pour chaque vendeur",
       "footer": "Vous recevez cet e-mail parce que vous avez un compte {brand}.",
       "help": "Besoin d’aide ? Écrivez-nous à",
       "helpSubject": "Support {brand} : j’ai besoin d’aide avec un email"
