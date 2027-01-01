@@ -13,11 +13,13 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } f
 import { Field } from "@/components/ui/field"
 import { NativeSelect } from "@/components/ui/native-select"
 import { useErrorMessage } from "@/lib/use-error-message"
+import { RoleCapabilities } from "./role-capabilities"
 import { useRoleName } from "./role-label"
 import type { MemberRow } from "./team-page"
 
 /**
- * One member in the Team page drawer: change the role (saved at once),
+ * One member in the Team page drawer: change the role (picked, checked against
+ * what it can do, then saved with a button),
  * suspend / reactivate, remove (asks first). Every change applies on the
  * member's next action; the server is the boundary.
  */
@@ -32,6 +34,10 @@ export function MemberDetails({ member, onRemoved }: { member: MemberRow; onRemo
   const remove = useMutation(api.team.removeMember)
   const [busy, setBusy] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  const [draft, setDraft] = useState<{ memberId: string; role: TeamRole } | null>(null)
+  // A pick only counts for the member it was made on; a saved role clears it.
+  const draftRole = draft && draft.memberId === member._id ? draft.role : member.role
+  const roleChanged = draftRole !== member.role
   const suspended = member.state === "suspended"
 
   async function run(action: () => Promise<unknown>, done: string) {
@@ -58,25 +64,44 @@ export function MemberDetails({ member, onRemoved }: { member: MemberRow; onRemo
       </DetailList>
       {member.state === "paused" ? <p className="text-sm text-muted-foreground">{t("pausedBody")}</p> : null}
 
-      <Field id="member-role" label={t("role")} help={tr(`${member.role}.description`)}>
-        {(p) => (
-          <NativeSelect
-            {...p}
-            value={member.role}
-            disabled={busy}
-            onChange={(e) => {
-              const role = e.target.value as TeamRole
-              void run(() => changeRole({ memberId: member._id, role }), t("roleSaved", { role: roleName(role) }))
-            }}
-          >
-            {TEAM_ROLE_IDS.map((id) => (
-              <option key={id} value={id}>
-                {roleName(id)}
-              </option>
-            ))}
-          </NativeSelect>
-        )}
-      </Field>
+      <div className="flex flex-col gap-3">
+        <Field id="member-role" label={t("role")} help={tr(`${draftRole}.description`)}>
+          {(p) => (
+            <NativeSelect
+              {...p}
+              value={draftRole}
+              disabled={busy}
+              onChange={(e) => setDraft({ memberId: member._id, role: e.target.value as TeamRole })}
+            >
+              {TEAM_ROLE_IDS.map((id) => (
+                <option key={id} value={id}>
+                  {roleName(id)}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
+        </Field>
+        <RoleCapabilities role={draftRole} />
+        {roleChanged ? (
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              disabled={busy}
+              onClick={async () => {
+                await run(
+                  () => changeRole({ memberId: member._id, role: draftRole }),
+                  t("roleSaved", { role: roleName(draftRole) }),
+                )
+                setDraft(null)
+              }}
+            >
+              {t("save")}
+            </Button>
+            <Button variant="outline" disabled={busy} onClick={() => setDraft(null)}>
+              {t("cancel")}
+            </Button>
+          </div>
+        ) : null}
+      </div>
 
       <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row">
         <Button

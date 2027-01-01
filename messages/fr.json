@@ -4221,6 +4221,26 @@
     "support": {
       "name": "Support {brand}",
       "description": "L'équipe {brand}, qui aide avec votre boutique."
+    },
+    "canTitle": "Peut",
+    "cannotTitle": "Ne peut pas",
+    "capabilities": {
+      "viewProducts": "Voir les produits",
+      "editProducts": "Ajouter, modifier et supprimer des produits",
+      "viewStock": "Voir le stock",
+      "manageStock": "Ajouter et ajuster le stock",
+      "recordSales": "Enregistrer des ventes",
+      "viewCustomers": "Voir les noms et téléphones des clients",
+      "customerInsights": "Voir les totaux, l'historique et les notes des clients",
+      "manageOffers": "Gérer les offres, lots et codes de réduction",
+      "editLook": "Modifier l'apparence de la boutique",
+      "viewAnalytics": "Voir les visites et les clics WhatsApp",
+      "viewReports": "Voir les analyses de ventes et les rapports",
+      "seeProfit": "Voir le bénéfice, les prix de revient et la valeur du stock",
+      "shopSettings": "Modifier les paramètres de la boutique",
+      "viewActivity": "Voir l'historique d'activité",
+      "billing": "Gérer le forfait et la facturation",
+      "manageTeam": "Gérer l'équipe"
     }
   },
   "Team": {
@@ -4275,6 +4295,7 @@
       "reactivated": "Membre réactivé",
       "remove": "Retirer de l'équipe",
       "suspendHint": "Suspendre garde la place du membre ; retirer la libère. Les deux s'appliquent tout de suite.",
+      "save": "Enregistrer le rôle",
       "removeTitle": "Retirer {name} ?",
       "removeBody": "Le membre perd l'accès à cette boutique tout de suite. Ses ventes et actions passées restent dans votre historique.",
       "cancel": "Annuler",

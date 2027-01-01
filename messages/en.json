@@ -4221,6 +4221,26 @@
     "support": {
       "name": "{brand} support",
       "description": "The {brand} team, helping with your shop."
+    },
+    "canTitle": "Can",
+    "cannotTitle": "Cannot",
+    "capabilities": {
+      "viewProducts": "See products",
+      "editProducts": "Add, edit and delete products",
+      "viewStock": "See stock",
+      "manageStock": "Add and adjust stock",
+      "recordSales": "Record sales",
+      "viewCustomers": "See customer names and phones",
+      "customerInsights": "See customer totals, history and notes",
+      "manageOffers": "Manage offers, bundles and discount codes",
+      "editLook": "Change the shop look",
+      "viewAnalytics": "See views and WhatsApp taps",
+      "viewReports": "See sales analytics and reports",
+      "seeProfit": "See profit, cost prices and stock value",
+      "shopSettings": "Change shop settings",
+      "viewActivity": "See the activity history",
+      "billing": "Manage the plan and billing",
+      "manageTeam": "Manage the team"
     }
   },
   "Team": {
@@ -4275,6 +4295,7 @@
       "reactivated": "Member reactivated",
       "remove": "Remove from team",
       "suspendHint": "Suspending keeps the member's seat; removing frees it. Both take effect at once.",
+      "save": "Save role",
       "removeTitle": "Remove {name}?",
       "removeBody": "They lose access to this shop right away. Their past sales and activity stay in your history.",
       "cancel": "Cancel",
