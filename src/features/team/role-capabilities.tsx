@@ -37,10 +37,10 @@ function CapabilityList({
   return (
     <div className="flex flex-col gap-1.5">
       <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{title}</p>
-      <ul className={allowed ? "flex flex-col gap-1" : "flex flex-col gap-1 text-muted-foreground"}>
+      <ul className="flex flex-col gap-1">
         {keys.map((key) => (
           <li key={key} className="flex items-start gap-2">
-            <Icon aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <Icon aria-hidden className={allowed ? "mt-0.5 size-4 shrink-0 text-success" : "mt-0.5 size-4 shrink-0 text-destructive"} />
             <span>{label(key)}</span>
           </li>
         ))}
